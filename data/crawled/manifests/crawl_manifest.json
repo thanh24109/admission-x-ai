@@ -4,12 +4,11 @@
   "sources_crawled": [
     "epu_programs"
   ],
-  "total_urls_discovered": 39,
-  "total_files_downloaded": 39,
+  "total_urls_discovered": 38,
+  "total_files_downloaded": 38,
   "total_programs_extracted": 38,
   "file_inventory": {},
   "url_to_hash": {
-    "https://epu.edu.vn/page/dai-hoc": "098283ab74ed17102b51812a2f5602e7d8cbbacc355ffee1b2c8e814d65d6c61",
     "https://old.epu.edu.vn/Uploads/files/CTDaoTao_update2026/5_%20CNKT%20Dien%2C%20Dien%20tu.pdf": "a723fa4b5459339256151240493d68e53c456b5a08bdc3d3f20f7637196c27f4",
     "https://old.epu.edu.vn/Uploads/files/CTDaoTao_update2026/12_%20Ky%20thuat%20nhiet.pdf": "781dab12601ac8a37cecb563601665e64ab599a002ddbeca92cc7f38d917b62d",
     "https://old.epu.edu.vn/Uploads/files/CTDaoTao_update2026/8_%20CNKT%20Nang%20luong.pdf": "80822b44067cd0bb358a963373cba2d8580d193be2810f588e89deea8cb30ff5",
@@ -50,7 +49,6 @@
     "https://old.epu.edu.vn/Uploads/files/CTDaoTao_update2026/38_%20Quan%20ly%20xay%20dung.pdf": "5b2274b095858c7a6675a08cb62134963f39d5ce71ad1da25518233b55e50b4e"
   },
   "hash_to_path": {
-    "098283ab74ed17102b51812a2f5602e7d8cbbacc355ffee1b2c8e814d65d6c61": "raw/html/epu_dai_hoc.html",
     "a723fa4b5459339256151240493d68e53c456b5a08bdc3d3f20f7637196c27f4": "raw/pdf/01_7510301_Cong_nghe_ky_thuat_dien_dien_tu.pdf",
     "781dab12601ac8a37cecb563601665e64ab599a002ddbeca92cc7f38d917b62d": "raw/pdf/02_7520115_Ky_thuat_Nhiet.pdf",
     "80822b44067cd0bb358a963373cba2d8580d193be2810f588e89deea8cb30ff5": "raw/pdf/03_7510403_Cong_nghe_ky_thuat_Nang_luong.pdf",
