@@ -33,4 +33,11 @@ Thumbs.db
 **/scripts/bin/
 .impeccable/config.local.json
 
+# ocr models & cache
+*.onnx
+*.pdparams
+*.pdiparams
+data/processed/ocr/cache/
+
+
 

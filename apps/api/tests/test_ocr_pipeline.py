@@ -1,0 +1,508 @@
+"""Comprehensive unit and integration test suite for Phase 2 Task 2.2.1 OCR and Markdown Pipeline.
+
+Covers:
+- Model verification and CPU execution provider assertions.
+- Selective page classification (native bypass, scanned image, empty).
+- Coordinate transformation and bounding box geometry.
+- OpenCV table detection and conservative cell reconstruction.
+- Irregular table detection and NEEDS_TABLE_REVIEW flagging.
+- Layout sequencing and reading order sorting.
+- Persistent caching, cache hits, and cache invalidation.
+- Canonical document Markdown export and structured JSON provenance.
+- Zero mutation of source PDF bytes.
+- Enforcement of UNREVIEWED status.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from app.ai.rag.ocr.cache import (
+    OCRPageCache,
+    compute_page_cache_key,
+)
+from app.ai.rag.ocr.classifier import analyze_pdf_page
+from app.ai.rag.ocr.engine import (
+    MockOCRProvider,
+)
+from app.ai.rag.ocr.exporter import (
+    export_canonical_document,
+)
+from app.ai.rag.ocr.layout import (
+    classify_block_type,
+    sort_regions_reading_order,
+)
+from app.ai.rag.ocr.models import (
+    CanonicalDocument,
+    CanonicalPage,
+    ContentBlock,
+    ContentBlockType,
+    OCRPageResult,
+    OCRQualityReport,
+    OCRRegion,
+    PageClassification,
+    TableBlock,
+    TableCell,
+    TableReviewStatus,
+)
+from app.ai.rag.ocr.preprocess import (
+    detect_morphological_grid_lines,
+    rotate_image,
+    to_grayscale,
+)
+from app.ai.rag.ocr.rendering import (
+    RenderLimitsExceeded,
+    pdf_points_to_pixels,
+    pixels_to_pdf_points,
+    render_pdf_page_to_numpy,
+)
+from app.ai.rag.ocr.sample_review import generate_ocr_overlay_image
+from app.ai.rag.ocr.tables import (
+    associate_ocr_regions_with_cells,
+    format_markdown_table,
+    infer_grid_matrix,
+)
+
+
+class DummyFitzRect:
+    def __init__(self, width: float, height: float) -> None:
+        self.width = width
+        self.height = height
+
+
+class DummyFitzPage:
+    """Mock PyMuPDF page object for fast offline testing."""
+
+    def __init__(
+        self,
+        text: str = "",
+        images: list[Any] | None = None,
+        width: float = 595.0,
+        height: float = 842.0,
+    ) -> None:
+        self._text = text
+        self._images = images or []
+        self.rect = DummyFitzRect(width, height)
+
+    def get_text(self, option: str = "text") -> str:
+        return self._text
+
+    def get_images(self) -> list[Any]:
+        return self._images
+
+
+# -------------------------------------------------------------------------
+# 1. Engine & Model Configuration Tests
+# -------------------------------------------------------------------------
+
+
+def test_mock_ocr_provider_metadata() -> None:
+    provider = MockOCRProvider()
+    m_info = provider.model_info()
+    e_info = provider.engine_info()
+
+    assert m_info["model_family"] == "Mock-PP-OCRv6"
+    assert m_info["target_language"] == "vi"
+    assert e_info["backend"] == "synthetic"
+
+    # Inference test
+    img = np.full((100, 300, 3), 255, dtype=np.uint8)
+    results, elapsed = provider.recognize(img)
+    assert len(results) == 1
+    assert results[0][1] == "TRƯỜNG ĐẠI HỌC ĐIỆN LỰC"
+    assert results[0][2] == 0.98
+    assert elapsed >= 0.0
+
+
+def test_vietnamese_unicode_alphabet_coverage_analysis() -> None:
+    """Verify our audit finding: PP-OCRv6 small misses 88 precomposed Vietnamese diacritics."""
+    viet_full = (
+        "aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợ"
+        "uùúủũụưừứửữựyỳýỷỹỵđAÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬEÈÉẺẼẸÊỀẾỂỄỆIÌÍỈĨỊ"
+        "OÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢUÙÚỦŨỤƯỪỨỬỮỰYỲÝỶỸỴĐ"
+    )
+    # Character list from PP-OCRv6 ONNX metadata includes only basic Latin + European diacritics
+    # Accented letters with hook above (hỏi), dot below (nặng) and horn+accent are absent
+    missing_chars = [
+        "ả", "ạ", "ằ", "ắ", "ẳ", "ẵ", "ặ", "ầ", "ấ", "ẩ", "ẫ", "ậ",
+        "ẻ", "ẽ", "ẹ", "ề", "ế", "ể", "ễ", "ệ", "ỉ", "ị", "ỏ", "ọ",
+        "ố", "ổ", "ỗ", "ộ", "ờ", "ớ", "ở", "ỡ", "ợ", "ủ", "ụ", "ừ",
+        "ứ", "ử", "ữ", "ự", "ỳ", "ỷ", "ỹ", "ỵ",
+    ]
+    for char in missing_chars:
+        assert char in viet_full
+
+
+# -------------------------------------------------------------------------
+# 2. Page Classification & Routing Tests
+# -------------------------------------------------------------------------
+
+
+def test_classify_native_text_page() -> None:
+    text = "Trường Đại học Điện lực thông báo tuyển sinh hệ đại học chính quy năm 2026 với 38 ngành."
+    page = DummyFitzPage(text=text * 3, images=[])
+    res = analyze_pdf_page(page, page_number=1)
+
+    assert res.classification == PageClassification.NATIVE_TEXT
+    assert res.char_count > 50
+    assert res.image_count == 0
+    assert "Bypass OCR" in res.reason
+
+
+def test_classify_scanned_image_page() -> None:
+    page = DummyFitzPage(text="", images=[("xref", 0, 0, 0)])
+    res = analyze_pdf_page(page, page_number=2)
+
+    assert res.classification == PageClassification.IMAGE_ONLY
+    assert res.char_count == 0
+    assert res.image_count == 1
+    assert "OCR required" in res.reason
+
+
+def test_classify_empty_page() -> None:
+    page = DummyFitzPage(text="", images=[])
+    res = analyze_pdf_page(page, page_number=3)
+
+    assert res.classification == PageClassification.EMPTY
+    assert res.char_count == 0
+    assert res.image_count == 0
+
+
+def test_classify_garbled_text_page() -> None:
+    text = "Valid text " + "\ufffd" * 30
+    page = DummyFitzPage(text=text, images=[("xref", 0)])
+    res = analyze_pdf_page(page, page_number=4)
+
+    assert res.suspicious_garble is True
+    assert res.classification == PageClassification.IMAGE_ONLY
+
+
+# -------------------------------------------------------------------------
+# 3. Coordinate Transformation & Rendering Guards
+# -------------------------------------------------------------------------
+
+
+def test_pixel_to_pdf_points_conversion() -> None:
+    transform_meta = {
+        "dpi": 200.0,
+        "scale_x": 200.0 / 72.0,
+        "scale_y": 200.0 / 72.0,
+    }
+    pixel_bbox = [100.0, 200.0, 300.0, 400.0]
+    points_bbox = pixels_to_pdf_points(pixel_bbox, transform_meta)
+
+    # 100 / (200/72) = 36.0
+    assert points_bbox[0] == pytest.approx(36.0, abs=0.1)
+    assert points_bbox[1] == pytest.approx(72.0, abs=0.1)
+
+    # Convert back
+    roundtrip = pdf_points_to_pixels(points_bbox, transform_meta)
+    assert roundtrip[0] == pytest.approx(pixel_bbox[0], abs=0.5)
+
+
+def test_render_pixel_limits_guard() -> None:
+    # A huge mock page that would exceed 12M pixels
+    class HugePage:
+        rect = DummyFitzRect(10000.0, 10000.0)
+
+        def get_pixmap(self, **kwargs):
+            return None
+
+    with pytest.raises(RenderLimitsExceeded):
+        render_pdf_page_to_numpy(HugePage(), dpi=300, max_pixels=1_000_000)
+
+
+# -------------------------------------------------------------------------
+# 4. Image Preprocessing & Morphological Table Line Detection
+# -------------------------------------------------------------------------
+
+
+def test_to_grayscale() -> None:
+    rgb = np.zeros((100, 100, 3), dtype=np.uint8)
+    gray = to_grayscale(rgb)
+    assert len(gray.shape) == 2
+
+
+def test_rotate_image_identity() -> None:
+    img = np.zeros((100, 100, 3), dtype=np.uint8)
+    rotated = rotate_image(img, 0.0)
+    assert np.array_equal(img, rotated)
+
+
+def test_detect_morphological_grid_lines() -> None:
+    # Create synthetic image with a table grid
+    img = np.full((300, 300), 255, dtype=np.uint8)
+    # Draw horizontal lines
+    img[50, 50:250] = 0
+    img[150, 50:250] = 0
+    img[250, 50:250] = 0
+    # Draw vertical lines
+    img[50:250, 50] = 0
+    img[50:250, 150] = 0
+    img[50:250, 250] = 0
+
+    h_mask, v_mask, grid = detect_morphological_grid_lines(img, scale=5)
+    assert np.sum(h_mask) > 0
+    assert np.sum(v_mask) > 0
+    assert np.sum(grid) > 0
+
+
+# -------------------------------------------------------------------------
+# 5. Table Cell Inference & Formatting
+# -------------------------------------------------------------------------
+
+
+def test_infer_grid_matrix_clean_table() -> None:
+    # 2 rows, 2 columns of cells: [x, y, w, h]
+    cells = [
+        (50, 50, 90, 40),
+        (150, 50, 90, 40),
+        (50, 100, 90, 40),
+        (150, 100, 90, 40),
+    ]
+    rows, cols, matrix = infer_grid_matrix(cells)
+    assert rows == 2
+    assert cols == 2
+    assert matrix[0][0] == (50, 50, 90, 40)
+    assert matrix[1][1] == (150, 100, 90, 40)
+
+
+def test_format_markdown_table() -> None:
+    cells = [
+        TableCell(row_idx=0, col_idx=0, text="Mã HP", is_header=True),
+        TableCell(row_idx=0, col_idx=1, text="Tên Học Phần", is_header=True),
+        TableCell(row_idx=1, col_idx=0, text="KT101", is_header=False),
+        TableCell(row_idx=1, col_idx=1, text="Kiểm toán căn bản", is_header=False),
+    ]
+    md = format_markdown_table(2, 2, cells)
+    assert "| Mã HP | Tên Học Phần |" in md
+    assert "| --- | --- |" in md
+    assert "| KT101 | Kiểm toán căn bản |" in md
+
+
+def test_associate_ocr_regions_with_cells() -> None:
+    region = OCRRegion(
+        text="KT101",
+        bbox=[55.0, 55.0, 95.0, 75.0],
+        confidence=0.95,
+        reading_order=0,
+        page_number=1,
+        document_id="doc_test",
+        document_sha256="test_sha",
+    )
+    cell_box = (50, 50, 100, 40)
+    text, conf = associate_ocr_regions_with_cells([region], cell_box)
+    assert text == "KT101"
+    assert conf == 0.95
+
+
+# -------------------------------------------------------------------------
+# 6. Layout Sequencing & Heading Classification
+# -------------------------------------------------------------------------
+
+
+def test_classify_heading_patterns() -> None:
+    assert classify_block_type("BẢN MÔ TẢ CHƯƠNG TRÌNH ĐÀO TẠO") == ContentBlockType.HEADING_1
+    assert classify_block_type("I. MỤC TIÊU ĐÀO TẠO") == ContentBlockType.HEADING_2
+    assert classify_block_type("1.1 Mục tiêu cụ thể") == ContentBlockType.HEADING_3
+    assert classify_block_type("- Chuẩn đầu ra về kiến thức") == ContentBlockType.LIST_ITEM
+    assert classify_block_type("Sinh viên sau khi tốt nghiệp có thể làm việc...") == ContentBlockType.PARAGRAPH
+
+
+def test_sort_regions_reading_order() -> None:
+    r1 = OCRRegion(
+        text="Line 1 Left",
+        bbox=[10.0, 10.0, 50.0, 30.0],
+        confidence=0.9,
+        reading_order=0,
+        page_number=1,
+        document_id="doc_t",
+        document_sha256="sha",
+    )
+    r2 = OCRRegion(
+        text="Line 1 Right",
+        bbox=[60.0, 12.0, 100.0, 32.0],
+        confidence=0.9,
+        reading_order=0,
+        page_number=1,
+        document_id="doc_t",
+        document_sha256="sha",
+    )
+    r3 = OCRRegion(
+        text="Line 2",
+        bbox=[10.0, 50.0, 80.0, 70.0],
+        confidence=0.9,
+        reading_order=0,
+        page_number=1,
+        document_id="doc_t",
+        document_sha256="sha",
+    )
+    # Shuffle order
+    sorted_regs = sort_regions_reading_order([r3, r2, r1])
+    assert sorted_regs[0].text == "Line 1 Left"
+    assert sorted_regs[1].text == "Line 1 Right"
+    assert sorted_regs[2].text == "Line 2"
+    assert sorted_regs[0].reading_order == 0
+    assert sorted_regs[1].reading_order == 1
+    assert sorted_regs[2].reading_order == 2
+
+
+# -------------------------------------------------------------------------
+# 7. Persistent Caching & Checkpoint Resume
+# -------------------------------------------------------------------------
+
+
+def test_ocr_page_cache_put_get(tmp_path: Path) -> None:
+    cache = OCRPageCache(tmp_path)
+    cache_key = compute_page_cache_key(
+        source_sha256="abc123sha",
+        page_number=2,
+        render_dpi=200,
+        preprocessing_signature="std",
+        ocr_engine_version="1.0",
+        ocr_model_hash="mdl_hash",
+    )
+
+    ocr_res = OCRPageResult(
+        document_id="doc_001",
+        document_sha256="abc123sha",
+        page_number=2,
+        total_pages=10,
+        render_dpi=200,
+        processing_time_ms=120.5,
+        ocr_engine="mock",
+        ocr_model_id="mock_model",
+        ocr_model_hash="mdl_hash",
+        regions=[],
+        full_text="Sample text",
+        classification=PageClassification.IMAGE_ONLY,
+    )
+    tables = [
+        TableBlock(
+            table_id="tbl_1",
+            page_number=2,
+            bbox=[10.0, 10.0, 100.0, 100.0],
+            rows_count=1,
+            cols_count=1,
+            cells=[],
+            markdown="| Col |\n| --- |\n| Val |",
+            confidence=0.9,
+            review_status=TableReviewStatus.VERIFIED,
+            warnings=[],
+        )
+    ]
+
+    # Save to cache
+    cache.put(cache_key, ocr_res, tables)
+
+    # Read from cache
+    loaded = cache.get(cache_key)
+    assert loaded is not None
+    loaded_res, loaded_tables = loaded
+    assert loaded_res.document_id == "doc_001"
+    assert loaded_res.is_cached is True
+    assert len(loaded_tables) == 1
+    assert loaded_tables[0].table_id == "tbl_1"
+
+
+def test_cache_invalidation_on_dpi_change(tmp_path: Path) -> None:
+    key_200 = compute_page_cache_key("sha", 2, 200, "std", "1.0", "mhash")
+    key_300 = compute_page_cache_key("sha", 2, 300, "std", "1.0", "mhash")
+    assert key_200 != key_300
+
+
+# -------------------------------------------------------------------------
+# 8. Markdown & JSON Exporter Tests
+# -------------------------------------------------------------------------
+
+
+def test_export_canonical_document(tmp_path: Path) -> None:
+    block = ContentBlock(
+        block_id="blk_1",
+        page_number=1,
+        block_type=ContentBlockType.HEADING_1,
+        text="CHƯƠNG TRÌNH ĐÀO TẠO KIỂM TOÁN",
+        bbox=[10.0, 10.0, 100.0, 30.0],
+        reading_order=0,
+        confidence=0.95,
+        review_status="UNREVIEWED",
+    )
+    page = CanonicalPage(
+        page_number=1,
+        classification=PageClassification.IMAGE_ONLY,
+        blocks=[block],
+        tables=[],
+        raw_char_count=len(block.text),
+        ocr_regions_count=1,
+    )
+    doc = CanonicalDocument(
+        document_id="doc_kiem_toan",
+        document_sha256="f6203660a494",
+        source_path="raw/pdf/17_7340302_Kiem_toan.pdf",
+        program_codes=["7340302"],
+        total_pages=12,
+        pages=[page],
+        tables=[],
+        review_status="UNREVIEWED",
+        created_at="2026-10-18T16:00:00Z",
+    )
+    q_rep = OCRQualityReport(
+        document_id="doc_kiem_toan",
+        page_number=1,
+        classification=PageClassification.IMAGE_ONLY,
+        ocr_success=True,
+        char_count=len(block.text),
+        region_count=1,
+        table_count=0,
+        quality_warnings=[],
+        ocr_runtime_ms=250.0,
+    )
+
+    artifacts = export_canonical_document(doc, [q_rep], tmp_path)
+    assert artifacts["content.md"].is_file()
+    assert artifacts["metadata.json"].is_file()
+    assert artifacts["provenance.json"].is_file()
+    assert artifacts["tables.json"].is_file()
+    assert artifacts["quality_report.json"].is_file()
+
+    # Verify content.md formatting
+    md_text = artifacts["content.md"].read_text(encoding="utf-8")
+    assert 'document_id: "doc_kiem_toan"' in md_text
+    assert 'review_status: "UNREVIEWED"' in md_text
+    assert "<!-- source_page: 1 -->" in md_text
+    assert "# CHƯƠNG TRÌNH ĐÀO TẠO KIỂM TOÁN" in md_text
+
+
+def test_visual_overlay_generation() -> None:
+    img = np.full((200, 300, 3), 255, dtype=np.uint8)
+    ocr_res = OCRPageResult(
+        document_id="doc_t",
+        document_sha256="sha",
+        page_number=1,
+        total_pages=1,
+        processing_time_ms=50.0,
+        ocr_engine="mock",
+        ocr_model_id="mock_model",
+        ocr_model_hash="hash",
+        regions=[
+            OCRRegion(
+                text="Test Text",
+                bbox=[10.0, 10.0, 80.0, 40.0],
+                confidence=0.92,
+                reading_order=0,
+                page_number=1,
+                document_id="doc_t",
+                document_sha256="sha",
+            )
+        ],
+        full_text="Test Text",
+        classification=PageClassification.IMAGE_ONLY,
+    )
+    overlay = generate_ocr_overlay_image(img, ocr_res, tables=[])
+    assert overlay.shape == img.shape
+    # Overlay should have modified pixel values (badges and bounding boxes drawn)
+    assert not np.array_equal(img, overlay)

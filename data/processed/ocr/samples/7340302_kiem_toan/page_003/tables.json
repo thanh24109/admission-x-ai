@@ -1,0 +1,1058 @@
+[
+  {
+    "table_id": "tbl_doc_f6203660a494_p3_1",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      141.0,
+      1488.0,
+      721.0
+    ],
+    "rows_count": 8,
+    "cols_count": 2,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLOs",
+        "bbox": [
+          226.0,
+          146.0,
+          350.0,
+          190.0
+        ],
+        "is_header": true,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ni dung chun đu ra",
+        "bbox": [
+          349.0,
+          142.0,
+          1488.0,
+          189.0
+        ],
+        "is_header": true,
+        "confidence": 0.9969
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO2",
+        "bbox": [
+          226.0,
+          189.0,
+          350.0,
+          350.0
+        ],
+        "is_header": false,
+        "confidence": 0.9924
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích và đánh giá đưc kin thc co s ngành, kin thc ngành, kin thúc chuyên ngành, chuyên sâu và các công c hin đi ca līnh vc k toán, kim toán, kim soát, qun tr doanh nghip đ gii quyt các vn đ k thut liên quan đn công vic cůa ngành kim toán.",
+        "bbox": [
+          349.0,
+          185.0,
+          1488.0,
+          350.0
+        ],
+        "is_header": false,
+        "confidence": 0.983175
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ký năng",
+        "bbox": [
+          227.0,
+          347.0,
+          1487.0,
+          391.0
+        ],
+        "is_header": false,
+        "confidence": 0.8131
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO3",
+        "bbox": [
+          227.0,
+          391.0,
+          350.0,
+          472.0
+        ],
+        "is_header": false,
+        "confidence": 0.9952
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Th hin tư duy phn bin, tư duy h thông, đi mói sáng to, tinh thn khi nghip, t chúc và qun lý công tác kim toán trong t chúc.",
+        "bbox": [
+          349.0,
+          388.0,
+          1486.0,
+          472.0
+        ],
+        "is_header": false,
+        "confidence": 0.9724
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO4",
+        "bbox": [
+          227.0,
+          471.0,
+          350.0,
+          515.0
+        ],
+        "is_header": false,
+        "confidence": 0.9951
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "T chc làm vic nhóm và s dng k năng giao tip hiu qu.",
+        "bbox": [
+          349.0,
+          468.0,
+          1486.0,
+          514.0
+        ],
+        "is_header": false,
+        "confidence": 0.991
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO5",
+        "bbox": [
+          227.0,
+          514.0,
+          350.0,
+          557.0
+        ],
+        "is_header": false,
+        "confidence": 0.9946
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vn dng năng lc s, công ngh thông tin trong công tác kim toán.",
+        "bbox": [
+          349.0,
+          510.0,
+          1486.0,
+          557.0
+        ],
+        "is_header": false,
+        "confidence": 0.9872
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Năng lc t chů và trách nhim",
+        "bbox": [
+          227.0,
+          554.0,
+          1486.0,
+          599.0
+        ],
+        "is_header": false,
+        "confidence": 0.9756
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO6",
+        "bbox": [
+          227.0,
+          598.0,
+          350.0,
+          719.0
+        ],
+        "is_header": false,
+        "confidence": 0.9752
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Nhn thúc và đưa ra nhn đnh, đánh giá chuyên môn trên co s xem xét đo đc, trách nhim ngh nghip và bi cnh toàn cu, môi trưòng, kinh t và xã hi đưong đi; có ý thc hc tâp sut đi.",
+        "bbox": [
+          349.0,
+          595.0,
+          1486.0,
+          719.0
+        ],
+        "is_header": false,
+        "confidence": 0.9758
+      }
+    ],
+    "markdown": "| PLOs | Ni dung chun đu ra |\n| --- | --- |\n| PLO2 | Phân tích và đánh giá đưc kin thc co s ngành, kin thc ngành, kin thúc chuyên ngành, chuyên sâu và các công c hin đi ca līnh vc k toán, kim toán, kim soát, qun tr doanh nghip đ gii quyt các vn đ k thut liên quan đn công vic cůa ngành kim toán. |\n| Ký năng |  |\n| PLO3 | Th hin tư duy phn bin, tư duy h thông, đi mói sáng to, tinh thn khi nghip, t chúc và qun lý công tác kim toán trong t chúc. |\n| PLO4 | T chc làm vic nhóm và s dng k năng giao tip hiu qu. |\n| PLO5 | Vn dng năng lc s, công ngh thông tin trong công tác kim toán. |\n| Năng lc t chů và trách nhim |  |\n| PLO6 | Nhn thúc và đưa ra nhn đnh, đánh giá chuyên môn trên co s xem xét đo đc, trách nhim ngh nghip và bi cnh toàn cu, môi trưòng, kinh t và xã hi đưong đi; có ý thc hc tâp sut đi. |",
+    "confidence": 0.9748,
+    "review_status": "VERIFIED",
+    "warnings": []
+  },
+  {
+    "table_id": "tbl_doc_f6203660a494_p3_2",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      791.0,
+      1500.0,
+      2125.0
+    ],
+    "rows_count": 14,
+    "cols_count": 4,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLOs",
+        "bbox": [
+          227.0,
+          795.0,
+          350.0,
+          879.0
+        ],
+        "is_header": true,
+        "confidence": 0.9992
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PIs",
+        "bbox": [
+          349.0,
+          795.0,
+          465.0,
+          878.0
+        ],
+        "is_header": true,
+        "confidence": 0.9921
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ni dung chí báo",
+        "bbox": [
+          464.0,
+          792.0,
+          1328.0,
+          878.0
+        ],
+        "is_header": true,
+        "confidence": 0.9551
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Trong sô (%)",
+        "bbox": [
+          1327.0,
+          791.0,
+          1496.0,
+          875.0
+        ],
+        "is_header": true,
+        "confidence": 0.9638
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI1.1",
+        "bbox": [
+          349.0,
+          878.0,
+          465.0,
+          959.0
+        ],
+        "is_header": false,
+        "confidence": 0.9991
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vân dng kin thc v khoa hc co bn trong līnh vc k toán - kim toán.",
+        "bbox": [
+          464.0,
+          875.0,
+          1328.0,
+          959.0
+        ],
+        "is_header": false,
+        "confidence": 0.9687
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1327.0,
+          875.0,
+          1496.0,
+          956.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI1.2",
+        "bbox": [
+          349.0,
+          958.0,
+          465.0,
+          1079.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vn dng các kin thc v khoa hc xã hi, chính tri và pháp lut đ gii quyt tình hung trong công vic kim toán.",
+        "bbox": [
+          464.0,
+          955.0,
+          1328.0,
+          1079.0
+        ],
+        "is_header": false,
+        "confidence": 0.9878333333333332
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "60",
+        "bbox": [
+          1327.0,
+          955.0,
+          1496.0,
+          1076.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO2",
+        "bbox": [
+          227.0,
+          1079.0,
+          351.0,
+          1561.0
+        ],
+        "is_header": false,
+        "confidence": 0.9907
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.1",
+        "bbox": [
+          350.0,
+          1079.0,
+          465.0,
+          1159.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vn dng đuc các quy đnh, nguyên tăc và các quy đnh cůa pháp lut trong công vic k toán - kim toán.",
+        "bbox": [
+          464.0,
+          1075.0,
+          1328.0,
+          1159.0
+        ],
+        "is_header": false,
+        "confidence": 0.9750000000000001
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "20",
+        "bbox": [
+          1327.0,
+          1075.0,
+          1496.0,
+          1156.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.2",
+        "bbox": [
+          350.0,
+          1159.0,
+          465.0,
+          1240.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vn dng đưc các kin thc co bn trong qun lý, điu hành, t chc công tác kim toán.",
+        "bbox": [
+          464.0,
+          1155.0,
+          1328.0,
+          1240.0
+        ],
+        "is_header": false,
+        "confidence": 0.98855
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1327.0,
+          1155.0,
+          1497.0,
+          1236.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.3",
+        "bbox": [
+          350.0,
+          1240.0,
+          466.0,
+          1321.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vn dng đưc kin thúc đ lp k hoch, t chúc và giám sát trong quá trình thc hin công tác kim toán",
+        "bbox": [
+          465.0,
+          1236.0,
+          1329.0,
+          1321.0
+        ],
+        "is_header": false,
+        "confidence": 0.9809
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1328.0,
+          1236.0,
+          1497.0,
+          1318.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.4",
+        "bbox": [
+          350.0,
+          1321.0,
+          466.0,
+          1441.0
+        ],
+        "is_header": false,
+        "confidence": 0.9871
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích đưc các kin thc v hoch đnh chin lưrc và lãnh đo thc hin công vic trong līnh vc k toán - kim toán",
+        "bbox": [
+          465.0,
+          1317.0,
+          1328.0,
+          1441.0
+        ],
+        "is_header": false,
+        "confidence": 0.9834
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "15",
+        "bbox": [
+          1328.0,
+          1317.0,
+          1497.0,
+          1438.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.5",
+        "bbox": [
+          350.0,
+          1441.0,
+          466.0,
+          1561.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Đánh giá đưc các kin thc và k năng chuyên sâu trong līnh vc kim toán đ làm vic trong môi trưòng kinh doanh toàn cu.",
+        "bbox": [
+          465.0,
+          1437.0,
+          1329.0,
+          1560.0
+        ],
+        "is_header": false,
+        "confidence": 0.9766666666666667
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "15",
+        "bbox": [
+          1328.0,
+          1437.0,
+          1497.0,
+          1557.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO3",
+        "bbox": [
+          228.0,
+          1561.0,
+          351.0,
+          1804.0
+        ],
+        "is_header": false,
+        "confidence": 0.9959
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI3.1",
+        "bbox": [
+          351.0,
+          1560.0,
+          466.0,
+          1642.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có k năng phn bin, phê phán và đưa ra các bin pháp x lý khác nhau trong līnh vc k toán - kim toán.",
+        "bbox": [
+          465.0,
+          1557.0,
+          1329.0,
+          1642.0
+        ],
+        "is_header": false,
+        "confidence": 0.9859
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "35",
+        "bbox": [
+          1328.0,
+          1556.0,
+          1497.0,
+          1638.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI3.2",
+        "bbox": [
+          350.0,
+          1641.0,
+          466.0,
+          1723.0
+        ],
+        "is_header": false,
+        "confidence": 0.9966
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có k năng phát hin, phân tích và gii quyt các vn đ trong līnh vc k toán - kim toán.",
+        "bbox": [
+          465.0,
+          1638.0,
+          1329.0,
+          1722.0
+        ],
+        "is_header": false,
+        "confidence": 0.9757
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1328.0,
+          1637.0,
+          1497.0,
+          1719.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI3.3",
+        "bbox": [
+          351.0,
+          1722.0,
+          466.0,
+          1804.0
+        ],
+        "is_header": false,
+        "confidence": 0.9994
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có năng lc đi mói, khi nghip và t chc qun lý các hot đng trong công vic kim toán.",
+        "bbox": [
+          465.0,
+          1719.0,
+          1329.0,
+          1803.0
+        ],
+        "is_header": false,
+        "confidence": 0.9936
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1328.0,
+          1718.0,
+          1497.0,
+          1800.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO4",
+        "bbox": [
+          228.0,
+          1803.0,
+          351.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.997
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.1",
+        "bbox": [
+          351.0,
+          1803.0,
+          466.0,
+          1923.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có k năng t chc, hưóng dn ngưi khác thc hin công vic và đánh giá kt qu thc hin công vic trong līnh vc k toán - kim toán",
+        "bbox": [
+          465.0,
+          1800.0,
+          1329.0,
+          1923.0
+        ],
+        "is_header": false,
+        "confidence": 0.9929666666666667
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1328.0,
+          1799.0,
+          1498.0,
+          1919.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.2",
+        "bbox": [
+          351.0,
+          1922.0,
+          466.0,
+          2043.0
+        ],
+        "is_header": false,
+        "confidence": 0.9995
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có kh năng trình bày, chuyn ti thông tin tói nhóm, lãnh đo đon vi; có khå năng ph bin kin thc, k năng trong thc hin công vic kim toán",
+        "bbox": [
+          466.0,
+          1919.0,
+          1330.0,
+          2043.0
+        ],
+        "is_header": false,
+        "confidence": 0.9726
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1329.0,
+          1918.0,
+          1498.0,
+          2040.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.3",
+        "bbox": [
+          351.0,
+          2043.0,
+          466.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "S dng đuc ting Anh đ giao tip và khai thác tài liu trong công vic kim toán khi cn thit",
+        "bbox": [
+          466.0,
+          2040.0,
+          1330.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9894000000000001
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1329.0,
+          2039.0,
+          1499.0,
+          2120.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": 1.0
+      }
+    ],
+    "markdown": "| PLOs | PIs | Ni dung chí báo | Trong sô (%) |\n| --- | --- | --- | --- |\n| PI1.1 | Vân dng kin thc v khoa hc co bn trong līnh vc k toán - kim toán. | 40 |  |\n| PI1.2 | Vn dng các kin thc v khoa hc xã hi, chính tri và pháp lut đ gii quyt tình hung trong công vic kim toán. | 60 |  |\n| PLO2 | PI2.1 | Vn dng đuc các quy đnh, nguyên tăc và các quy đnh cůa pháp lut trong công vic k toán - kim toán. | 20 |\n| PI2.2 | Vn dng đưc các kin thc co bn trong qun lý, điu hành, t chc công tác kim toán. | 25 |  |\n| PI2.3 | Vn dng đưc kin thúc đ lp k hoch, t chúc và giám sát trong quá trình thc hin công tác kim toán | 25 |  |\n| PI2.4 | Phân tích đưc các kin thc v hoch đnh chin lưrc và lãnh đo thc hin công vic trong līnh vc k toán - kim toán | 15 |  |\n| PI2.5 | Đánh giá đưc các kin thc và k năng chuyên sâu trong līnh vc kim toán đ làm vic trong môi trưòng kinh doanh toàn cu. | 15 |  |\n| PLO3 | PI3.1 | Có k năng phn bin, phê phán và đưa ra các bin pháp x lý khác nhau trong līnh vc k toán - kim toán. | 35 |\n| PI3.2 | Có k năng phát hin, phân tích và gii quyt các vn đ trong līnh vc k toán - kim toán. | 40 |  |\n| PI3.3 | Có năng lc đi mói, khi nghip và t chc qun lý các hot đng trong công vic kim toán. | 25 |  |\n| PLO4 | PI4.1 | Có k năng t chc, hưóng dn ngưi khác thc hin công vic và đánh giá kt qu thc hin công vic trong līnh vc k toán - kim toán | 40 |\n| PI4.2 | Có kh năng trình bày, chuyn ti thông tin tói nhóm, lãnh đo đon vi; có khå năng ph bin kin thc, k năng trong thc hin công vic kim toán | 30 |  |\n| PI4.3 | S dng đuc ting Anh đ giao tip và khai thác tài liu trong công vic kim toán khi cn thit | 30 |  |",
+    "confidence": 0.9923,
+    "review_status": "VERIFIED",
+    "warnings": []
+  }
+]

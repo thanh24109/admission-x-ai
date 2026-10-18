@@ -1,0 +1,17 @@
+{
+  "document_id": "doc_f6203660a494",
+  "page_number": 11,
+  "classification": "IMAGE_ONLY",
+  "ocr_success": true,
+  "char_count": 1519,
+  "region_count": 307,
+  "table_count": 1,
+  "quality_warnings": [],
+  "suspicious_regions": [],
+  "table_issues": [],
+  "review_requirements": [
+    "Human verification of accented Vietnamese tone marks"
+  ],
+  "ocr_runtime_ms": 6888.98,
+  "peak_rss_mb": null
+}

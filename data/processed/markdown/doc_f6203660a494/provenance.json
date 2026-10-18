@@ -1,0 +1,842 @@
+[
+  {
+    "block_id": "blk_doc_f6203660a494_p2_0",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      795.6285400390625,
+      128.18548583984375,
+      927.649169921875,
+      172.46774291992188
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9462,
+    "reading_order": 0
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_1",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      337.6455993652344,
+      163.14515686035156,
+      1389.1370849609375,
+      216.75
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.5942,
+    "reading_order": 1
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_2",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      719.6875,
+      212.0886993408203,
+      1003.5902099609375,
+      255.2056427001953
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9966,
+    "reading_order": 2
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_3",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      709.172607421875,
+      254.04031372070312,
+      1011.7684936523438,
+      295.9919128417969
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9919,
+    "reading_order": 3
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_4",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      286.2393493652344,
+      290.1653137207031,
+      1445.2166748046875,
+      341.43951416015625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9622,
+    "reading_order": 4
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_5",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      635.5681762695312,
+      335.6128845214844,
+      1084.20458984375,
+      381.06048583984375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9698,
+    "reading_order": 5
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_6",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      306.1008605957031,
+      413.68951416015625,
+      878.5795288085938,
+      464.96368408203125
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.981,
+    "reading_order": 6
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_7",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      308.4375,
+      461.46771240234375,
+      632.063232421875,
+      502.2540283203125
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9777,
+    "reading_order": 7
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_8",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      723.1925048828125,
+      494.0967712402344,
+      887.9261474609375,
+      546.5362548828125
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9994,
+    "reading_order": 8
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_9",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      307.2691650390625,
+      501.08868408203125,
+      532.7556762695312,
+      544.2056274414062
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9839,
+    "reading_order": 9
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_10",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      306.1008605957031,
+      540.7096557617188,
+      532.7556762695312,
+      586.1572265625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9934,
+    "reading_order": 10
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_11",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      722.024169921875,
+      541.875,
+      865.7279663085938,
+      589.6531982421875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 1.0,
+    "reading_order": 11
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_12",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      306.1008605957031,
+      584.991943359375,
+      584.1619262695312,
+      626.9435424804688
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9888,
+    "reading_order": 12
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_13",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      725.5291137695312,
+      584.991943359375,
+      862.2230224609375,
+      625.7781982421875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 1.0,
+    "reading_order": 13
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_14",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      719.6875,
+      623.4475708007812,
+      850.539794921875,
+      671.2257690429688
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9785,
+    "reading_order": 14
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_15",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      307.2691650390625,
+      625.7781982421875,
+      564.3004150390625,
+      667.7297973632812
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9454,
+    "reading_order": 15
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_16",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      306.1008605957031,
+      665.399169921875,
+      579.4886474609375,
+      710.8467407226562
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9721,
+    "reading_order": 16
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_17",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      722.024169921875,
+      667.7297973632812,
+      826.0050048828125,
+      709.6814575195312
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9032,
+    "reading_order": 17
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_18",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      304.9325256347656,
+      703.8547973632812,
+      948.6790161132812,
+      753.9636840820312
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.977,
+    "reading_order": 18
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_19",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      304.9325256347656,
+      748.1370849609375,
+      619.211669921875,
+      793.5846557617188
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9728,
+    "reading_order": 19
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_20",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      724.3607788085938,
+      750.4677124023438,
+      1100.56103515625,
+      794.75
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9694,
+    "reading_order": 20
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_21",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      302.59588623046875,
+      790.0886840820312,
+      1495.45458984375,
+      837.8668823242188
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9804,
+    "reading_order": 21
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_22",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      224.31817626953125,
+      836.7015991210938,
+      1496.6229248046875,
+      891.4717407226562
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9852,
+    "reading_order": 22
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_23",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      225.48651123046875,
+      886.8104248046875,
+      621.5482788085938,
+      935.7540283203125
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.983,
+    "reading_order": 23
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_24",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      307.2691650390625,
+      938.0846557617188,
+      1067.8480224609375,
+      984.6975708007812
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9821,
+    "reading_order": 24
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_25",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      1625.1385498046875,
+      961.39111328125,
+      1643.8316650390625,
+      992.8547973632812
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.582,
+    "reading_order": 25
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_26",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      303.76422119140625,
+      988.1935424804688,
+      818.9950561523438,
+      1035.9716796875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.978,
+    "reading_order": 26
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_27",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      303.76422119140625,
+      1038.3023681640625,
+      605.1917724609375,
+      1083.75
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9986,
+    "reading_order": 27
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_28",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      301.42755126953125,
+      1086.08056640625,
+      1495.45458984375,
+      1135.024169921875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9889,
+    "reading_order": 28
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_29",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1133.85888671875,
+      1495.45458984375,
+      1189.7943115234375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9914,
+    "reading_order": 29
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_30",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1185.133056640625,
+      1494.2862548828125,
+      1237.572509765625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9902,
+    "reading_order": 30
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_31",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      221.98153686523438,
+      1231.7459716796875,
+      1494.2862548828125,
+      1288.8466796875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9896,
+    "reading_order": 31
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_32",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      221.98153686523438,
+      1281.854736328125,
+      1491.9495849609375,
+      1338.95556640625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9712,
+    "reading_order": 32
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_33",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1334.2943115234375,
+      480.1811218261719,
+      1380.9072265625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.999,
+    "reading_order": 33
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_34",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      302.59588623046875,
+      1386.7337646484375,
+      600.5184936523438,
+      1428.6854248046875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9901,
+    "reading_order": 34
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_35",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      299.0909118652344,
+      1431.01611328125,
+      1495.45458984375,
+      1488.116943359375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9823,
+    "reading_order": 35
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_36",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1484.6209716796875,
+      1169.4921875,
+      1531.2337646484375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9929,
+    "reading_order": 36
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_37",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      299.0909118652344,
+      1532.399169921875,
+      1491.9495849609375,
+      1583.67333984375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9766,
+    "reading_order": 37
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_38",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1581.3426513671875,
+      1491.9495849609375,
+      1633.7822265625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9882,
+    "reading_order": 38
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_39",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      223.1498565673828,
+      1633.7822265625,
+      800.3018798828125,
+      1675.7337646484375
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9766,
+    "reading_order": 39
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_40",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      297.9225769042969,
+      1682.7257080078125,
+      1491.9495849609375,
+      1734.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9892,
+    "reading_order": 40
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_41",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      221.98153686523438,
+      1734.0,
+      656.5980224609375,
+      1779.447509765625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9832,
+    "reading_order": 41
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_42",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      299.0909118652344,
+      1780.61279296875,
+      892.5994262695312,
+      1830.7216796875
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9729,
+    "reading_order": 42
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_43",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      297.9225769042969,
+      1828.39111328125,
+      578.3203125,
+      1877.3345947265625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9705,
+    "reading_order": 43
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p2_44",
+    "document_id": "doc_f6203660a494",
+    "page_number": 2,
+    "bbox": [
+      225.0,
+      1884.0,
+      1488.0,
+      2097.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.5,
+    "reading_order": 44
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p3_0",
+    "document_id": "doc_f6203660a494",
+    "page_number": 3,
+    "bbox": [
+      838.8778076171875,
+      86.23387145996094,
+      866.344482421875,
+      122.3588638305664
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 1.0,
+    "reading_order": 0
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p3_1",
+    "document_id": "doc_f6203660a494",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      141.0,
+      1488.0,
+      721.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9748,
+    "reading_order": 1
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p3_2",
+    "document_id": "doc_f6203660a494",
+    "page_number": 3,
+    "bbox": [
+      296.4111022949219,
+      732.9878540039062,
+      1166.18896484375,
+      778.4354858398438
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9596,
+    "reading_order": 2
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p3_3",
+    "document_id": "doc_f6203660a494",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      791.0,
+      1500.0,
+      2125.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9923,
+    "reading_order": 3
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p7_0",
+    "document_id": "doc_f6203660a494",
+    "page_number": 7,
+    "bbox": [
+      1195.681396484375,
+      92.2975845336914,
+      1225.01611328125,
+      128.515625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9999,
+    "reading_order": 0
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p7_1",
+    "document_id": "doc_f6203660a494",
+    "page_number": 7,
+    "bbox": [
+      325.0,
+      142.0,
+      2096.0,
+      1462.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9979,
+    "reading_order": 1
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p10_0",
+    "document_id": "doc_f6203660a494",
+    "page_number": 10,
+    "bbox": [
+      1171.875,
+      99.30752563476562,
+      1219.921875,
+      139.03054809570312
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 1.0,
+    "reading_order": 0
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p10_1",
+    "document_id": "doc_f6203660a494",
+    "page_number": 10,
+    "bbox": [
+      262.5,
+      154.21875,
+      919.921875,
+      205.625
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9787,
+    "reading_order": 1
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p10_2",
+    "document_id": "doc_f6203660a494",
+    "page_number": 10,
+    "bbox": [
+      208.0,
+      212.0,
+      2197.0,
+      1487.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.993,
+    "reading_order": 2
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p11_0",
+    "document_id": "doc_f6203660a494",
+    "page_number": 11,
+    "bbox": [
+      1185.9375,
+      89.79686737060547,
+      1236.328125,
+      132.94601440429688
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 1.0,
+    "reading_order": 0
+  },
+  {
+    "block_id": "blk_doc_f6203660a494_p11_1",
+    "document_id": "doc_f6203660a494",
+    "page_number": 11,
+    "bbox": [
+      213.0,
+      143.0,
+      2209.0,
+      1454.0
+    ],
+    "extraction_method": "rapidocr:PP-OCRv6_small",
+    "ocr_model": "PP-OCRv6_rec_small",
+    "confidence": 0.9928,
+    "reading_order": 1
+  }
+]

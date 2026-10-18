@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "doc_f6203660a494",
+  "source_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
+  "source_path": "raw/pdf/17_7340302_Kiem_toan.pdf",
+  "document_type": "curriculum",
+  "program_codes": [
+    "7340302"
+  ],
+  "total_pages": 12,
+  "processed_pages_count": 5,
+  "total_tables_count": 6,
+  "review_status": "UNREVIEWED",
+  "parser_version": "pymupdf-1.28.2",
+  "ocr_version": "rapidocr:PP-OCRv6_small",
+  "created_at": "2026-10-18T10:00:33.261865+00:00"
+}
