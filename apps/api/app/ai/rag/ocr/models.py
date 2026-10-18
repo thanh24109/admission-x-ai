@@ -41,8 +41,23 @@ class ContentBlockType(str, Enum):
 class TableReviewStatus(str, Enum):
     """Verification state for recovered tables."""
 
-    VERIFIED = "VERIFIED"  # Table geometry and cell alignment cleanly recovered
+    UNREVIEWED = "UNREVIEWED"  # Default status for automated extractions
     NEEDS_TABLE_REVIEW = "NEEDS_TABLE_REVIEW"  # Ambiguous geometry, irregular rows/cols, or partial cells
+    VERIFIED = "VERIFIED"  # Table geometry and cell alignment cleanly verified by human auditor
+    HUMAN_APPROVED = "HUMAN_APPROVED"  # Explicit sign-off by human auditor
+
+
+class ExecutionStatus(str, Enum):
+    """Granular pipeline execution and QA stages."""
+
+    OCR_EXECUTED = "OCR_EXECUTED"
+    OCR_TEXT_EXTRACTED = "OCR_TEXT_EXTRACTED"
+    OCR_PARTIAL = "OCR_PARTIAL"
+    OCR_FAILED = "OCR_FAILED"
+    MARKDOWN_EXPORTED = "MARKDOWN_EXPORTED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    CONTENT_QA_PASSED = "CONTENT_QA_PASSED"
+    HUMAN_APPROVED = "HUMAN_APPROVED"
 
 
 class ReviewStatus(str, Enum):
@@ -116,7 +131,9 @@ class TableCell(BaseModel):
         default=None, description="Cell bounding box [x0, y0, x1, y1] in image pixels"
     )
     is_header: bool = Field(default=False, description="Whether this cell is part of table header")
-    confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Average OCR confidence for text")
+    confidence: float | None = Field(
+        default=None, ge=0.0, le=1.0, description="Average OCR confidence for text, null if cell has no text"
+    )
 
 
 class TableBlock(BaseModel):
@@ -131,10 +148,10 @@ class TableBlock(BaseModel):
     cols_count: int = Field(ge=0, description="Total number of inferred columns")
     cells: list[TableCell] = Field(default_factory=list, description="List of cells")
     markdown: str = Field(default="", description="Rendered Markdown table representation")
-    confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Table extraction confidence")
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0, description="Table extraction confidence")
     review_status: TableReviewStatus = Field(
         default=TableReviewStatus.NEEDS_TABLE_REVIEW,
-        description="Review status flag (defaults to NEEDS_TABLE_REVIEW for complex/irregular scans)",
+        description="Review status flag (defaults to NEEDS_TABLE_REVIEW for complex/irregular scans or UNREVIEWED)",
     )
     warnings: list[str] = Field(default_factory=list, description="Diagnostic warnings during recovery")
 
@@ -166,6 +183,9 @@ class CanonicalPage(BaseModel):
     classification: PageClassification = Field(description="Page classification modality")
     blocks: list[ContentBlock] = Field(default_factory=list, description="Ordered content blocks")
     tables: list[TableBlock] = Field(default_factory=list, description="Tables located on this page")
+    raw_ocr_regions: list[OCRRegion] = Field(
+        default_factory=list, description="All raw OCR regions preserved on this page independently of tables"
+    )
     raw_char_count: int = Field(ge=0, description="Character count extracted")
     ocr_regions_count: int = Field(ge=0, description="Number of OCR regions detected")
     quality_warnings: list[str] = Field(default_factory=list, description="Quality warnings")
@@ -186,7 +206,7 @@ class CanonicalDocument(BaseModel):
     tables: list[TableBlock] = Field(default_factory=list, description="All tables extracted")
     review_status: str = Field(default="UNREVIEWED", description="Always UNREVIEWED unless human signed-off")
     parser_version: str = Field(default="pymupdf-1.28.2", description="PDF parser version")
-    ocr_version: str = Field(default="rapidocr-3.10.0:PP-OCRv6_small", description="OCR engine and model")
+    ocr_version: str = Field(default="rapidocr-3.10.0:PP-OCRv6_medium_vi", description="OCR engine and model")
     created_at: str = Field(description="ISO 8601 creation timestamp")
 
 
@@ -214,6 +234,9 @@ class OCRQualityReport(BaseModel):
     page_number: int = Field(ge=1, description="1-based page number")
     classification: PageClassification = Field(description="Page classification")
     ocr_success: bool = Field(description="True if OCR finished without fatal exceptions")
+    execution_status: ExecutionStatus = Field(
+        default=ExecutionStatus.OCR_EXECUTED, description="Granular execution/QA stage"
+    )
     char_count: int = Field(ge=0, description="Total recognized characters")
     region_count: int = Field(ge=0, description="Total recognized text regions")
     table_count: int = Field(ge=0, description="Total tables detected")
@@ -227,6 +250,15 @@ class OCRQualityReport(BaseModel):
     )
     ocr_runtime_ms: float = Field(ge=0.0, description="Execution time in milliseconds")
     peak_rss_mb: float | None = Field(default=None, description="Peak memory RSS in megabytes")
+    ground_truth_cer: float | None = Field(
+        default=None, ge=0.0, description="Measured Character Error Rate against ground truth if benchmarked"
+    )
+    ground_truth_wer: float | None = Field(
+        default=None, ge=0.0, description="Measured Word Error Rate against ground truth if benchmarked"
+    )
+    unassigned_regions_count: int = Field(
+        default=0, ge=0, description="OCR regions not mapped to any table cell or paragraph"
+    )
 
 
 class OCRConfig(BaseModel):
@@ -239,6 +271,10 @@ class OCRConfig(BaseModel):
     model_type: str = "small"
     language: str = "vi"
     device: str = "cpu"
+    det_model_path: str | None = None
+    rec_model_path: str | None = None
+    rec_keys_path: str | None = None
+    table_reconstruction_version: str = "v1.1"
     max_workers: int = 1
     cpu_threads: int = 2
     intra_op_threads: int = 2

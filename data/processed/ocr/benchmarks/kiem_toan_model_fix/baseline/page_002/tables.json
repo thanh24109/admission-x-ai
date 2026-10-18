@@ -1,0 +1,21 @@
+[
+  {
+    "table_id": "tbl_doc_f6203660a494_p2_1",
+    "page_number": 2,
+    "bbox": [
+      225.0,
+      1884.0,
+      1488.0,
+      2097.0
+    ],
+    "rows_count": 0,
+    "cols_count": 0,
+    "cells": [],
+    "markdown": "<!-- [table_ref: tbl_doc_f6203660a494_p2_1] [NEEDS_TABLE_REVIEW] (Unsegmented cells) -->",
+    "confidence": 0.5,
+    "review_status": "NEEDS_TABLE_REVIEW",
+    "warnings": [
+      "Table contour detected, but cell segmentation was inconclusive or sparse."
+    ]
+  }
+]

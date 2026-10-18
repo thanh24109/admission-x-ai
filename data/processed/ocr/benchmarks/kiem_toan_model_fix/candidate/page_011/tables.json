@@ -1,0 +1,4595 @@
+[
+  {
+    "table_id": "tbl_doc_f6203660a494_p11_1",
+    "page_number": 11,
+    "bbox": [
+      213.0,
+      143.0,
+      2209.0,
+      1454.0
+    ],
+    "rows_count": 26,
+    "cols_count": 12,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "TT",
+        "bbox": [
+          218.0,
+          144.0,
+          296.0,
+          263.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Học Ật",
+        "bbox": [
+          296.0,
+          144.0,
+          392.0,
+          263.0
+        ],
+        "is_header": true,
+        "confidence": 0.8577
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Mã HP",
+        "bbox": [
+          391.0,
+          145.0,
+          531.0,
+          264.0
+        ],
+        "is_header": true,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tên Học phần",
+        "bbox": [
+          530.0,
+          146.0,
+          1122.0,
+          268.0
+        ],
+        "is_header": true,
+        "confidence": 0.9988
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "TC",
+        "bbox": [
+          1122.0,
+          150.0,
+          1201.0,
+          268.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "LT",
+        "bbox": [
+          1201.0,
+          151.0,
+          1299.0,
+          269.0
+        ],
+        "is_header": true,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "TH",
+        "bbox": [
+          1299.0,
+          151.0,
+          1398.0,
+          269.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "MH tiên 1ọẢNh",
+        "bbox": [
+          1397.0,
+          152.0,
+          1536.0,
+          270.0
+        ],
+        "is_header": true,
+        "confidence": 0.9049
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Khối Kiến thức",
+        "bbox": [
+          1536.0,
+          152.0,
+          1674.0,
+          270.0
+        ],
+        "is_header": true,
+        "confidence": 0.9847333333333333
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Hình thức thi",
+        "bbox": [
+          1674.0,
+          152.0,
+          1891.0,
+          270.0
+        ],
+        "is_header": true,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Quy sộn điểm",
+        "bbox": [
+          1891.0,
+          152.0,
+          2021.0,
+          270.0
+        ],
+        "is_header": true,
+        "confidence": 0.9022
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Khoa QL",
+        "bbox": [
+          2020.0,
+          151.0,
+          2207.0,
+          270.0
+        ],
+        "is_header": true,
+        "confidence": 0.9861
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "27",
+        "bbox": [
+          217.0,
+          262.0,
+          296.0,
+          341.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          295.0,
+          262.0,
+          391.0,
+          342.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004869",
+        "bbox": [
+          391.0,
+          263.0,
+          530.0,
+          343.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tịn học ứng dụng và hệ thống thông tin kế toán",
+        "bbox": [
+          530.0,
+          264.0,
+          1122.0,
+          346.0
+        ],
+        "is_header": false,
+        "confidence": 0.97955
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1122.0,
+          268.0,
+          1201.0,
+          346.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1201.0,
+          268.0,
+          1299.0,
+          347.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "60",
+        "bbox": [
+          1299.0,
+          268.0,
+          1398.0,
+          347.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001838",
+        "bbox": [
+          1397.0,
+          269.0,
+          1536.0,
+          348.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1536.0,
+          269.0,
+          1674.0,
+          348.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thực hành",
+        "bbox": [
+          1674.0,
+          269.0,
+          1891.0,
+          349.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          270.0,
+          2021.0,
+          349.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2021.0,
+          269.0,
+          2208.0,
+          349.0
+        ],
+        "is_header": false,
+        "confidence": 0.9973
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "28",
+        "bbox": [
+          217.0,
+          340.0,
+          295.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          295.0,
+          341.0,
+          391.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003216",
+        "bbox": [
+          390.0,
+          341.0,
+          530.0,
+          382.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tiếng Anh chuyên ngành Kiếm toán",
+        "bbox": [
+          529.0,
+          342.0,
+          1122.0,
+          385.0
+        ],
+        "is_header": false,
+        "confidence": 0.9757
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1122.0,
+          346.0,
+          1201.0,
+          386.0
+        ],
+        "is_header": false,
+        "confidence": 0.9689
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1200.0,
+          346.0,
+          1299.0,
+          386.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1299.0,
+          346.0,
+          1397.0,
+          387.0
+        ],
+        "is_header": false,
+        "confidence": 0.9797
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003144",
+        "bbox": [
+          1397.0,
+          347.0,
+          1536.0,
+          387.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1536.0,
+          347.0,
+          1674.0,
+          388.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận",
+        "bbox": [
+          1674.0,
+          348.0,
+          1891.0,
+          389.0
+        ],
+        "is_header": false,
+        "confidence": 0.9849
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          348.0,
+          2021.0,
+          389.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2021.0,
+          348.0,
+          2208.0,
+          389.0
+        ],
+        "is_header": false,
+        "confidence": 0.89
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "29",
+        "bbox": [
+          217.0,
+          380.0,
+          295.0,
+          421.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          295.0,
+          380.0,
+          391.0,
+          421.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004695",
+        "bbox": [
+          390.0,
+          381.0,
+          530.0,
+          422.0
+        ],
+        "is_header": false,
+        "confidence": 0.9212
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích kinh doanh",
+        "bbox": [
+          529.0,
+          381.0,
+          1122.0,
+          425.0
+        ],
+        "is_header": false,
+        "confidence": 0.9987
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1122.0,
+          385.0,
+          1201.0,
+          426.0
+        ],
+        "is_header": false,
+        "confidence": 0.9834
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1200.0,
+          385.0,
+          1299.0,
+          426.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1299.0,
+          386.0,
+          1397.0,
+          427.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001023",
+        "bbox": [
+          1397.0,
+          386.0,
+          1536.0,
+          427.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1536.0,
+          387.0,
+          1674.0,
+          427.0
+        ],
+        "is_header": false,
+        "confidence": 0.9579
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận",
+        "bbox": [
+          1674.0,
+          387.0,
+          1891.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 0.9597
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          388.0,
+          2021.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2021.0,
+          388.0,
+          2208.0,
+          429.0
+        ],
+        "is_header": false,
+        "confidence": 0.9418
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          217.0,
+          420.0,
+          295.0,
+          460.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          295.0,
+          420.0,
+          390.0,
+          460.0
+        ],
+        "is_header": false,
+        "confidence": 0.9937
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004868",
+        "bbox": [
+          390.0,
+          421.0,
+          529.0,
+          461.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thuế và thực hành",
+        "bbox": [
+          529.0,
+          421.0,
+          1122.0,
+          464.0
+        ],
+        "is_header": false,
+        "confidence": 0.9966
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1121.0,
+          425.0,
+          1201.0,
+          465.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1200.0,
+          425.0,
+          1299.0,
+          465.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1299.0,
+          425.0,
+          1397.0,
+          466.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001838",
+        "bbox": [
+          1397.0,
+          426.0,
+          1536.0,
+          467.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1536.0,
+          426.0,
+          1674.0,
+          467.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận",
+        "bbox": [
+          1674.0,
+          427.0,
+          1891.0,
+          468.0
+        ],
+        "is_header": false,
+        "confidence": 0.976
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          428.0,
+          2021.0,
+          468.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2021.0,
+          428.0,
+          2208.0,
+          468.0
+        ],
+        "is_header": false,
+        "confidence": 0.9011
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "31",
+        "bbox": [
+          216.0,
+          459.0,
+          295.0,
+          500.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "7",
+        "bbox": [
+          295.0,
+          460.0,
+          390.0,
+          500.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004864",
+        "bbox": [
+          390.0,
+          460.0,
+          529.0,
+          501.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm soát quán lý",
+        "bbox": [
+          529.0,
+          461.0,
+          1121.0,
+          504.0
+        ],
+        "is_header": false,
+        "confidence": 0.9602
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1121.0,
+          464.0,
+          1200.0,
+          505.0
+        ],
+        "is_header": false,
+        "confidence": 0.9096
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1200.0,
+          464.0,
+          1299.0,
+          505.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1298.0,
+          465.0,
+          1397.0,
+          505.0
+        ],
+        "is_header": false,
+        "confidence": 0.9782
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1397.0,
+          465.0,
+          1536.0,
+          506.0
+        ],
+        "is_header": false,
+        "confidence": 0.9994
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1535.0,
+          466.0,
+          1674.0,
+          506.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Trắc nghiệm",
+        "bbox": [
+          1674.0,
+          466.0,
+          1891.0,
+          508.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          467.0,
+          2021.0,
+          508.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2021.0,
+          467.0,
+          2208.0,
+          508.0
+        ],
+        "is_header": false,
+        "confidence": 0.8781
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "32",
+        "bbox": [
+          216.0,
+          499.0,
+          295.0,
+          539.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          295.0,
+          499.0,
+          390.0,
+          539.0
+        ],
+        "is_header": false,
+        "confidence": 0.9819
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002338",
+        "bbox": [
+          390.0,
+          500.0,
+          529.0,
+          540.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tài chính doanh nghiệp",
+        "bbox": [
+          529.0,
+          500.0,
+          1121.0,
+          543.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1121.0,
+          504.0,
+          1200.0,
+          544.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1200.0,
+          504.0,
+          1298.0,
+          544.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1298.0,
+          504.0,
+          1397.0,
+          545.0
+        ],
+        "is_header": false,
+        "confidence": 0.9588
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002208",
+        "bbox": [
+          1397.0,
+          505.0,
+          1535.0,
+          545.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1535.0,
+          506.0,
+          1674.0,
+          546.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận",
+        "bbox": [
+          1673.0,
+          506.0,
+          1891.0,
+          547.0
+        ],
+        "is_header": false,
+        "confidence": 0.9832
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1891.0,
+          507.0,
+          2021.0,
+          547.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2021.0,
+          507.0,
+          2208.0,
+          547.0
+        ],
+        "is_header": false,
+        "confidence": 0.9531
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "33",
+        "bbox": [
+          216.0,
+          538.0,
+          295.0,
+          617.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          294.0,
+          538.0,
+          390.0,
+          618.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004870",
+        "bbox": [
+          389.0,
+          539.0,
+          529.0,
+          618.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tố chức và thực hành kế toán trong doanh nghiệp",
+        "bbox": [
+          528.0,
+          540.0,
+          1121.0,
+          621.0
+        ],
+        "is_header": false,
+        "confidence": 0.9731
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1121.0,
+          543.0,
+          1200.0,
+          622.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1199.0,
+          543.0,
+          1298.0,
+          622.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1298.0,
+          544.0,
+          1397.0,
+          623.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003786",
+        "bbox": [
+          1396.0,
+          544.0,
+          1535.0,
+          623.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1535.0,
+          545.0,
+          1674.0,
+          624.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thực hành",
+        "bbox": [
+          1673.0,
+          545.0,
+          1891.0,
+          625.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          546.0,
+          2021.0,
+          625.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          546.0,
+          2208.0,
+          626.0
+        ],
+        "is_header": false,
+        "confidence": 0.9972
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "34",
+        "bbox": [
+          216.0,
+          616.0,
+          294.0,
+          656.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          294.0,
+          617.0,
+          389.0,
+          656.0
+        ],
+        "is_header": false,
+        "confidence": 0.9974
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004865",
+        "bbox": [
+          389.0,
+          617.0,
+          529.0,
+          657.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán nội bộ",
+        "bbox": [
+          528.0,
+          618.0,
+          1121.0,
+          660.0
+        ],
+        "is_header": false,
+        "confidence": 0.9951
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1120.0,
+          621.0,
+          1200.0,
+          661.0
+        ],
+        "is_header": false,
+        "confidence": 0.9678
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1199.0,
+          621.0,
+          1298.0,
+          661.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1298.0,
+          622.0,
+          1396.0,
+          662.0
+        ],
+        "is_header": false,
+        "confidence": 0.8299
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1396.0,
+          622.0,
+          1535.0,
+          663.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1535.0,
+          623.0,
+          1673.0,
+          663.0
+        ],
+        "is_header": false,
+        "confidence": 0.9893
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Trắc nghiệm",
+        "bbox": [
+          1673.0,
+          623.0,
+          1891.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": 0.9518
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          624.0,
+          2021.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          625.0,
+          2208.0,
+          665.0
+        ],
+        "is_header": false,
+        "confidence": 0.9343
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "35",
+        "bbox": [
+          216.0,
+          655.0,
+          294.0,
+          732.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          294.0,
+          655.0,
+          389.0,
+          733.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004692",
+        "bbox": [
+          389.0,
+          656.0,
+          529.0,
+          734.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Lập, trình bày và phân tích báo cáo tài chính",
+        "bbox": [
+          528.0,
+          657.0,
+          1121.0,
+          737.0
+        ],
+        "is_header": false,
+        "confidence": 0.9959
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1120.0,
+          660.0,
+          1200.0,
+          738.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1199.0,
+          661.0,
+          1298.0,
+          738.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1297.0,
+          661.0,
+          1396.0,
+          738.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001023",
+        "bbox": [
+          1396.0,
+          661.0,
+          1535.0,
+          739.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1534.0,
+          662.0,
+          1673.0,
+          740.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự Iuận",
+        "bbox": [
+          1673.0,
+          663.0,
+          1890.0,
+          741.0
+        ],
+        "is_header": false,
+        "confidence": 0.9523
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          663.0,
+          2021.0,
+          741.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          664.0,
+          2208.0,
+          742.0
+        ],
+        "is_header": false,
+        "confidence": 0.9985
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "36",
+        "bbox": [
+          216.0,
+          732.0,
+          294.0,
+          810.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          294.0,
+          732.0,
+          389.0,
+          810.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004681",
+        "bbox": [
+          389.0,
+          733.0,
+          529.0,
+          811.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Đề án tmôn học ngành Kế toán - Kiếm toán",
+        "bbox": [
+          528.0,
+          733.0,
+          1120.0,
+          814.0
+        ],
+        "is_header": false,
+        "confidence": 0.99525
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1120.0,
+          737.0,
+          1199.0,
+          815.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1199.0,
+          737.0,
+          1298.0,
+          815.0
+        ],
+        "is_header": false,
+        "confidence": 0.9738
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "90",
+        "bbox": [
+          1297.0,
+          738.0,
+          1396.0,
+          816.0
+        ],
+        "is_header": false,
+        "confidence": 0.9937
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1396.0,
+          738.0,
+          1534.0,
+          817.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1534.0,
+          739.0,
+          1673.0,
+          817.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "BCCĐ Tự luận Trắc nghiệm Trắc nghiệm Trắc nghiệm Tự luận",
+        "bbox": [
+          1672.0,
+          739.0,
+          1891.0,
+          1056.0
+        ],
+        "is_header": false,
+        "confidence": 0.9920833333333334
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1890.0,
+          740.0,
+          2020.0,
+          819.0
+        ],
+        "is_header": false,
+        "confidence": 0.9992
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          741.0,
+          2208.0,
+          819.0
+        ],
+        "is_header": false,
+        "confidence": 0.9994
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "37",
+        "bbox": [
+          216.0,
+          809.0,
+          294.0,
+          849.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          294.0,
+          809.0,
+          389.0,
+          850.0
+        ],
+        "is_header": false,
+        "confidence": 0.9321
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001506",
+        "bbox": [
+          389.0,
+          810.0,
+          528.0,
+          850.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Luật kinh tế",
+        "bbox": [
+          528.0,
+          811.0,
+          1120.0,
+          854.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1120.0,
+          814.0,
+          1199.0,
+          854.0
+        ],
+        "is_header": false,
+        "confidence": 0.9786
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1199.0,
+          814.0,
+          1297.0,
+          855.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1297.0,
+          815.0,
+          1396.0,
+          855.0
+        ],
+        "is_header": false,
+        "confidence": 0.943
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002018",
+        "bbox": [
+          1396.0,
+          815.0,
+          1534.0,
+          856.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1534.0,
+          816.0,
+          1673.0,
+          857.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          818.0,
+          2021.0,
+          858.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          818.0,
+          2208.0,
+          859.0
+        ],
+        "is_header": false,
+        "confidence": 0.9165
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "38",
+        "bbox": [
+          215.0,
+          848.0,
+          294.0,
+          889.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          294.0,
+          849.0,
+          389.0,
+          889.0
+        ],
+        "is_header": false,
+        "confidence": 0.9645
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001157",
+        "bbox": [
+          389.0,
+          849.0,
+          528.0,
+          890.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán tài chính 1",
+        "bbox": [
+          528.0,
+          850.0,
+          1120.0,
+          894.0
+        ],
+        "is_header": false,
+        "confidence": 0.9982
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1120.0,
+          853.0,
+          1199.0,
+          894.0
+        ],
+        "is_header": false,
+        "confidence": 0.9989
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1199.0,
+          854.0,
+          1297.0,
+          895.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1297.0,
+          854.0,
+          1396.0,
+          895.0
+        ],
+        "is_header": false,
+        "confidence": 0.9737
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1396.0,
+          855.0,
+          1534.0,
+          896.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1534.0,
+          856.0,
+          1673.0,
+          896.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          857.0,
+          2021.0,
+          898.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2020.0,
+          858.0,
+          2208.0,
+          899.0
+        ],
+        "is_header": false,
+        "confidence": 0.9303
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "39",
+        "bbox": [
+          215.0,
+          888.0,
+          294.0,
+          929.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          293.0,
+          888.0,
+          389.0,
+          929.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001158",
+        "bbox": [
+          389.0,
+          889.0,
+          528.0,
+          930.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán tài chính 2",
+        "bbox": [
+          528.0,
+          890.0,
+          1120.0,
+          933.0
+        ],
+        "is_header": false,
+        "confidence": 0.9761
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1120.0,
+          893.0,
+          1199.0,
+          934.0
+        ],
+        "is_header": false,
+        "confidence": 0.8276
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1199.0,
+          894.0,
+          1297.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1297.0,
+          894.0,
+          1396.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": 0.9707
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001157",
+        "bbox": [
+          1396.0,
+          895.0,
+          1534.0,
+          936.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1534.0,
+          895.0,
+          1673.0,
+          936.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          897.0,
+          2021.0,
+          938.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          897.0,
+          2208.0,
+          939.0
+        ],
+        "is_header": false,
+        "confidence": 0.8417
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          215.0,
+          928.0,
+          293.0,
+          1007.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "7",
+        "bbox": [
+          293.0,
+          928.0,
+          389.0,
+          1007.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004687",
+        "bbox": [
+          388.0,
+          929.0,
+          528.0,
+          1008.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm soát nội bộ và quán trị rủi r0 trong tổ chức",
+        "bbox": [
+          527.0,
+          930.0,
+          1120.0,
+          1012.0
+        ],
+        "is_header": false,
+        "confidence": 0.97385
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1119.0,
+          933.0,
+          1199.0,
+          1012.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1198.0,
+          934.0,
+          1297.0,
+          1013.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1297.0,
+          934.0,
+          1396.0,
+          1013.0
+        ],
+        "is_header": false,
+        "confidence": 0.979
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1395.0,
+          935.0,
+          1534.0,
+          1014.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1534.0,
+          935.0,
+          1673.0,
+          1015.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          937.0,
+          2020.0,
+          1016.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          938.0,
+          2208.0,
+          1017.0
+        ],
+        "is_header": false,
+        "confidence": 0.9994
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "41",
+        "bbox": [
+          215.0,
+          1006.0,
+          293.0,
+          1046.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "7",
+        "bbox": [
+          293.0,
+          1006.0,
+          389.0,
+          1046.0
+        ],
+        "is_header": false,
+        "confidence": 0.9994
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "'004863",
+        "bbox": [
+          388.0,
+          1007.0,
+          527.0,
+          1047.0
+        ],
+        "is_header": false,
+        "confidence": 0.9481
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kế toán các ngành kinh doanh dặc biệt",
+        "bbox": [
+          527.0,
+          1007.0,
+          1119.0,
+          1051.0
+        ],
+        "is_header": false,
+        "confidence": 0.9909
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1119.0,
+          1011.0,
+          1198.0,
+          1052.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "60",
+        "bbox": [
+          1198.0,
+          1012.0,
+          1297.0,
+          1052.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1296.0,
+          1012.0,
+          1395.0,
+          1053.0
+        ],
+        "is_header": false,
+        "confidence": 0.9595
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001838",
+        "bbox": [
+          1395.0,
+          1013.0,
+          1534.0,
+          1053.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1534.0,
+          1014.0,
+          1672.0,
+          1054.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1890.0,
+          1015.0,
+          2020.0,
+          1056.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          1016.0,
+          2207.0,
+          1056.0
+        ],
+        "is_header": false,
+        "confidence": 0.9032
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "42",
+        "bbox": [
+          214.0,
+          1045.0,
+          293.0,
+          1085.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "7",
+        "bbox": [
+          293.0,
+          1045.0,
+          388.0,
+          1086.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004303",
+        "bbox": [
+          388.0,
+          1046.0,
+          527.0,
+          1087.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thực hành kiểm toán báo cáo tài chính",
+        "bbox": [
+          527.0,
+          1047.0,
+          1119.0,
+          1091.0
+        ],
+        "is_header": false,
+        "confidence": 0.9958
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1119.0,
+          1051.0,
+          1198.0,
+          1091.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1198.0,
+          1051.0,
+          1297.0,
+          1092.0
+        ],
+        "is_header": false,
+        "confidence": 0.9917
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "120",
+        "bbox": [
+          1296.0,
+          1052.0,
+          1395.0,
+          1092.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001158.",
+        "bbox": [
+          1395.0,
+          1052.0,
+          1534.0,
+          1093.0
+        ],
+        "is_header": false,
+        "confidence": 0.9717
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1533.0,
+          1053.0,
+          1672.0,
+          1094.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "BCCĐ BCCĐ BCCĐ",
+        "bbox": [
+          1672.0,
+          1054.0,
+          1890.0,
+          1174.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996666666666667
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1890.0,
+          1055.0,
+          2020.0,
+          1095.0
+        ],
+        "is_header": false,
+        "confidence": 0.5186
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2020.0,
+          1055.0,
+          2207.0,
+          1096.0
+        ],
+        "is_header": false,
+        "confidence": 0.9142
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "43",
+        "bbox": [
+          214.0,
+          1085.0,
+          293.0,
+          1124.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "8",
+        "bbox": [
+          293.0,
+          1085.0,
+          388.0,
+          1125.0
+        ],
+        "is_header": false,
+        "confidence": 0.9992
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004574",
+        "bbox": [
+          388.0,
+          1085.0,
+          527.0,
+          1126.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thực tập tốt nghiệp",
+        "bbox": [
+          527.0,
+          1086.0,
+          1119.0,
+          1130.0
+        ],
+        "is_header": false,
+        "confidence": 0.9954
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1119.0,
+          1090.0,
+          1198.0,
+          1131.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1198.0,
+          1091.0,
+          1296.0,
+          1131.0
+        ],
+        "is_header": false,
+        "confidence": 0.9922
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "120",
+        "bbox": [
+          1296.0,
+          1091.0,
+          1395.0,
+          1132.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004303",
+        "bbox": [
+          1395.0,
+          1092.0,
+          1533.0,
+          1132.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1533.0,
+          1093.0,
+          1672.0,
+          1133.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1890.0,
+          1094.0,
+          2020.0,
+          1135.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          1095.0,
+          2207.0,
+          1136.0
+        ],
+        "is_header": false,
+        "confidence": 0.9199
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "44",
+        "bbox": [
+          214.0,
+          1124.0,
+          292.0,
+          1164.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "8",
+        "bbox": [
+          292.0,
+          1124.0,
+          388.0,
+          1164.0
+        ],
+        "is_header": false,
+        "confidence": 0.9989
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004593",
+        "bbox": [
+          388.0,
+          1125.0,
+          527.0,
+          1165.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Khoá 1uận tốt nghiệp",
+        "bbox": [
+          527.0,
+          1126.0,
+          1119.0,
+          1169.0
+        ],
+        "is_header": false,
+        "confidence": 0.9746
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "7",
+        "bbox": [
+          1119.0,
+          1130.0,
+          1198.0,
+          1170.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1198.0,
+          1130.0,
+          1296.0,
+          1170.0
+        ],
+        "is_header": false,
+        "confidence": 0.9279
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "210",
+        "bbox": [
+          1296.0,
+          1131.0,
+          1395.0,
+          1171.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004574",
+        "bbox": [
+          1395.0,
+          1131.0,
+          1533.0,
+          1172.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CN",
+        "bbox": [
+          1533.0,
+          1132.0,
+          1672.0,
+          1173.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1890.0,
+          1134.0,
+          2020.0,
+          1174.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          1134.0,
+          2207.0,
+          1175.0
+        ],
+        "is_header": false,
+        "confidence": 0.9436
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          214.0,
+          1163.0,
+          293.0,
+          1203.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Các học phần tự chọn: 004723 Phương pháp tối ưu trong kinh tế 2 30 0 004546 CSN Tự luận 1 KTQL",
+        "bbox": [
+          292.0,
+          1164.0,
+          2207.0,
+          1253.0
+        ],
+        "is_header": false,
+        "confidence": 0.9734181818181817
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          215.0,
+          1203.0,
+          293.0,
+          1243.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1203.0,
+          388.0,
+          1243.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004723",
+        "bbox": [
+          388.0,
+          1203.0,
+          527.0,
+          1244.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phương pháp tối ưu trong kinh tế",
+        "bbox": [
+          527.0,
+          1204.0,
+          1119.0,
+          1248.0
+        ],
+        "is_header": false,
+        "confidence": 0.9889
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1119.0,
+          1208.0,
+          1198.0,
+          1249.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1198.0,
+          1209.0,
+          1296.0,
+          1249.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1296.0,
+          1210.0,
+          1395.0,
+          1250.0
+        ],
+        "is_header": false,
+        "confidence": 0.8897
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004546",
+        "bbox": [
+          1395.0,
+          1210.0,
+          1533.0,
+          1251.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CSN",
+        "bbox": [
+          1533.0,
+          1211.0,
+          1672.0,
+          1251.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1890.0,
+          1213.0,
+          2020.0,
+          1253.0
+        ],
+        "is_header": false,
+        "confidence": 0.9324
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2019.0,
+          1213.0,
+          2207.0,
+          1254.0
+        ],
+        "is_header": false,
+        "confidence": 0.9105
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "46",
+        "bbox": [
+          215.0,
+          1242.0,
+          293.0,
+          1283.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1243.0,
+          388.0,
+          1283.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003881",
+        "bbox": [
+          388.0,
+          1243.0,
+          527.0,
+          1284.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Lập trình Python",
+        "bbox": [
+          527.0,
+          1244.0,
+          1119.0,
+          1288.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1119.0,
+          1248.0,
+          1198.0,
+          1288.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1198.0,
+          1248.0,
+          1296.0,
+          1289.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1296.0,
+          1249.0,
+          1395.0,
+          1290.0
+        ],
+        "is_header": false,
+        "confidence": 0.8723
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Không",
+        "bbox": [
+          1395.0,
+          1250.0,
+          1533.0,
+          1290.0
+        ],
+        "is_header": false,
+        "confidence": 0.9403
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CSN",
+        "bbox": [
+          1533.0,
+          1250.0,
+          1672.0,
+          1291.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận Trắc nghiệm",
+        "bbox": [
+          1672.0,
+          1251.0,
+          1889.0,
+          1332.0
+        ],
+        "is_header": false,
+        "confidence": 0.98725
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1890.0,
+          1252.0,
+          2020.0,
+          1293.0
+        ],
+        "is_header": false,
+        "confidence": 0.9875
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2020.0,
+          1253.0,
+          2207.0,
+          1294.0
+        ],
+        "is_header": false,
+        "confidence": 0.9266
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "48",
+        "bbox": [
+          215.0,
+          1282.0,
+          293.0,
+          1323.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1282.0,
+          388.0,
+          1323.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004301",
+        "bbox": [
+          388.0,
+          1283.0,
+          526.0,
+          1324.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán hoạt động",
+        "bbox": [
+          526.0,
+          1284.0,
+          1119.0,
+          1328.0
+        ],
+        "is_header": false,
+        "confidence": 0.9774
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1118.0,
+          1288.0,
+          1198.0,
+          1328.0
+        ],
+        "is_header": false,
+        "confidence": 0.9987
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1197.0,
+          1288.0,
+          1296.0,
+          1329.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1296.0,
+          1288.0,
+          1395.0,
+          1329.0
+        ],
+        "is_header": false,
+        "confidence": 0.9925
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1394.0,
+          1289.0,
+          1533.0,
+          1330.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1533.0,
+          1290.0,
+          1672.0,
+          1331.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1889.0,
+          1292.0,
+          2020.0,
+          1333.0
+        ],
+        "is_header": false,
+        "confidence": 0.7173
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2020.0,
+          1293.0,
+          2207.0,
+          1334.0
+        ],
+        "is_header": false,
+        "confidence": 0.9214
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "49",
+        "bbox": [
+          215.0,
+          1322.0,
+          293.0,
+          1362.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1322.0,
+          388.0,
+          1363.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004698",
+        "bbox": [
+          388.0,
+          1323.0,
+          526.0,
+          1364.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tài chính cá nhân ứng dụng",
+        "bbox": [
+          526.0,
+          1324.0,
+          1118.0,
+          1367.0
+        ],
+        "is_header": false,
+        "confidence": 0.9981
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1118.0,
+          1327.0,
+          1197.0,
+          1368.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1197.0,
+          1328.0,
+          1296.0,
+          1368.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1296.0,
+          1328.0,
+          1395.0,
+          1369.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001216",
+        "bbox": [
+          1394.0,
+          1329.0,
+          1533.0,
+          1370.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1533.0,
+          1330.0,
+          1672.0,
+          1371.0
+        ],
+        "is_header": false,
+        "confidence": 0.9995
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tự luận",
+        "bbox": [
+          1672.0,
+          1331.0,
+          1890.0,
+          1372.0
+        ],
+        "is_header": false,
+        "confidence": 0.993
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1889.0,
+          1332.0,
+          2020.0,
+          1373.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          1333.0,
+          2207.0,
+          1374.0
+        ],
+        "is_header": false,
+        "confidence": 0.8687
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "50",
+        "bbox": [
+          215.0,
+          1362.0,
+          293.0,
+          1403.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1362.0,
+          388.0,
+          1403.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002176",
+        "bbox": [
+          388.0,
+          1362.0,
+          526.0,
+          1404.0
+        ],
+        "is_header": false,
+        "confidence": 0.9523
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Quản lý nhân Iực",
+        "bbox": [
+          526.0,
+          1363.0,
+          1118.0,
+          1407.0
+        ],
+        "is_header": false,
+        "confidence": 0.963
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1118.0,
+          1367.0,
+          1197.0,
+          1408.0
+        ],
+        "is_header": false,
+        "confidence": 0.994
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1197.0,
+          1368.0,
+          1296.0,
+          1408.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "0",
+        "bbox": [
+          1296.0,
+          1368.0,
+          1395.0,
+          1409.0
+        ],
+        "is_header": false,
+        "confidence": 0.7014
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002244",
+        "bbox": [
+          1395.0,
+          1368.0,
+          1533.0,
+          1410.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1533.0,
+          1369.0,
+          1672.0,
+          1411.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Trắc nghiệm 1",
+        "bbox": [
+          1672.0,
+          1370.0,
+          2020.0,
+          1413.0
+        ],
+        "is_header": false,
+        "confidence": 0.9753000000000001
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTQL",
+        "bbox": [
+          2020.0,
+          1372.0,
+          2207.0,
+          1414.0
+        ],
+        "is_header": false,
+        "confidence": 0.9016
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "51",
+        "bbox": [
+          215.0,
+          1402.0,
+          293.0,
+          1443.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          293.0,
+          1402.0,
+          388.0,
+          1443.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004722",
+        "bbox": [
+          388.0,
+          1403.0,
+          527.0,
+          1444.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Khới sự kinh doanh",
+        "bbox": [
+          526.0,
+          1404.0,
+          1119.0,
+          1447.0
+        ],
+        "is_header": false,
+        "confidence": 0.9857
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1118.0,
+          1407.0,
+          1198.0,
+          1448.0
+        ],
+        "is_header": false,
+        "confidence": 0.9941
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1197.0,
+          1408.0,
+          1296.0,
+          1448.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1296.0,
+          1408.0,
+          1395.0,
+          1449.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002244",
+        "bbox": [
+          1395.0,
+          1409.0,
+          1533.0,
+          1449.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ngành",
+        "bbox": [
+          1533.0,
+          1410.0,
+          1672.0,
+          1450.0
+        ],
+        "is_header": false,
+        "confidence": 0.9408
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "BCCĐ",
+        "bbox": [
+          1672.0,
+          1410.0,
+          2020.0,
+          1452.0
+        ],
+        "is_header": false,
+        "confidence": 0.9993
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "KTOL",
+        "bbox": [
+          2020.0,
+          1413.0,
+          2207.0,
+          1454.0
+        ],
+        "is_header": false,
+        "confidence": 0.925
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 11,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      }
+    ],
+    "markdown": "| TT | Học Ật | Mã HP | Tên Học phần | TC | LT | TH | MH tiên 1ọẢNh | Khối Kiến thức | Hình thức thi | Quy sộn điểm | Khoa QL |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 27 | 6 | 004869 | Tịn học ứng dụng và hệ thống thông tin kế toán | 4 | 30 | 60 | 001838 | Ngành | Thực hành | 2 | KTQL |\n| 28 | 4 | 003216 | Tiếng Anh chuyên ngành Kiếm toán | 3 | 45 | 0 | 003144 | Ngành | Tự luận | 2 | KTOL |\n| 29 | 6 | 004695 | Phân tích kinh doanh | 3 | 30 | 30 | 001023 | Ngành | Tự luận | 2 | KTOL |\n| 30 | 5 | 004868 | Thuế và thực hành | 4 | 45 | 30 | 001838 | Ngành | Tự luận | 2 | KTQL |\n| 31 | 7 | 004864 | Kiếm soát quán lý | 3 | 45 | 0 | 004689 | Ngành | Trắc nghiệm | 2 | KTOL |\n| 32 | 5 | 002338 | Tài chính doanh nghiệp | 3 | 45 | 0 | 002208 | Ngành | Tự luận | 2 | KTOL |\n| 33 | 6 | 004870 | Tố chức và thực hành kế toán trong doanh nghiệp | 4 | 45 | 30 | 003786 | Ngành | Thực hành | 2 | KTQL |\n| 34 | 5 | 004865 | Kiếm toán nội bộ | 3 | 45 | 0 | 004689 | Ngành | Trắc nghiệm | 2 | KTQL |\n| 35 | 6 | 004692 | Lập, trình bày và phân tích báo cáo tài chính | 3 | 30 | 30 | 001023 | Ngành | Tự Iuận | 2 | KTQL |\n| 36 | 4 | 004681 | Đề án tmôn học ngành Kế toán - Kiếm toán | 3 | 0 | 90 | 004689 | Ngành | BCCĐ Tự luận Trắc nghiệm Trắc nghiệm Trắc nghiệm Tự luận | 1 | KTQL |\n| 37 | 5 | 001506 | Luật kinh tế | 2 | 30 | 0 | 002018 | Ngành | 2 | KTQL |  |\n| 38 | 5 | 001157 | Kiếm toán tài chính 1 | 3 | 45 | 0 | 004689 | CN | 2 | KTOL |  |\n| 39 | 6 | 001158 | Kiếm toán tài chính 2 | 3 | 45 | 0 | 001157 | CN | 2 | KTQL |  |\n| 40 | 7 | 004687 | Kiếm soát nội bộ và quán trị rủi r0 trong tổ chức | 3 | 45 | 0 | 004689 | CN | 2 | KTQL |  |\n| 41 | 7 | '004863 | Kế toán các ngành kinh doanh dặc biệt | 4 | 60 | 0 | 001838 | CN | 2 | KTQL |  |\n| 42 | 7 | 004303 | Thực hành kiểm toán báo cáo tài chính | 4 | 0 | 120 | 001158. | CN | BCCĐ BCCĐ BCCĐ | 1 | KTOL |\n| 43 | 8 | 004574 | Thực tập tốt nghiệp | 4 | 0 | 120 | 004303 | CN |  | KTQL |  |\n| 44 | 8 | 004593 | Khoá 1uận tốt nghiệp | 7 | 0 | 210 | 004574 | CN |  | KTQL |  |\n|  | Các học phần tự chọn: 004723 Phương pháp tối ưu trong kinh tế 2 30 0 004546 CSN Tự luận 1 KTQL |  |  |  |  |  |  |  |  |  |  |\n| 45 |  | 004723 | Phương pháp tối ưu trong kinh tế | 2 | 30 | 0 | 004546 | CSN | 1 | KTQL |  |\n| 46 |  | 003881 | Lập trình Python | 2 | 30 | 0 | Không | CSN | Tự luận Trắc nghiệm | 1 | KTOL |\n| 48 |  | 004301 | Kiếm toán hoạt động | 3 | 45 | 0 | 004689 | Ngành | 1 | KTOL |  |\n| 49 |  | 004698 | Tài chính cá nhân ứng dụng | 3 | 30 | 30 | 001216 | Ngành | Tự luận | 2 | KTQL |\n| 50 |  | 002176 | Quản lý nhân Iực | 3 | 45 | 0 | 002244 | Ngành | Trắc nghiệm 1 | KTQL |  |\n| 51 |  | 004722 | Khới sự kinh doanh | 3 | 30 | 30 | 002244 | Ngành | BCCĐ | KTOL |  |",
+    "confidence": 0.9806,
+    "review_status": "UNREVIEWED",
+    "warnings": []
+  }
+]

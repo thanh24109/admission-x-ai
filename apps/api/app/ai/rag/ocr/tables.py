@@ -134,7 +134,7 @@ def infer_grid_matrix(
 def associate_ocr_regions_with_cells(
     ocr_regions: list[OCRRegion],
     cell_bbox: tuple[int, int, int, int],
-) -> tuple[str, float]:
+) -> tuple[str, float | None]:
     """Associate OCR text regions that fall within or overlap with the cell bbox."""
     cx, cy, cw, ch = cell_bbox
     cell_x1 = cx + cw
@@ -159,7 +159,7 @@ def associate_ocr_regions_with_cells(
             confidences.append(reg.confidence)
 
     combined_text = " ".join(matching_texts)
-    avg_conf = float(np.mean(confidences)) if confidences else 1.0
+    avg_conf = float(np.mean(confidences)) if confidences else None
     return combined_text, avg_conf
 
 
@@ -204,8 +204,8 @@ def detect_and_recover_tables(
     """Detect and recover tables from an image using morphology and OCR region mapping.
 
     Returns:
-        List of TableBlock objects. If table structure is irregular or complex,
-        it is marked NEEDS_TABLE_REVIEW.
+        List of TableBlock objects. Reconstructed tables remain UNREVIEWED
+        or NEEDS_TABLE_REVIEW. No automatic VERIFIED status is assigned without human review.
     """
     gray = to_grayscale(image)
     _, _, table_grid = detect_morphological_grid_lines(gray)
@@ -225,17 +225,9 @@ def detect_and_recover_tables(
         cell_boxes = extract_cells_from_table_region(table_grid, t_bbox)
 
         if not cell_boxes or len(cell_boxes) < 4:
-            # Table outline detected but grid line cell segmentation was ambiguous
             warnings.append(
                 "Table contour detected, but cell segmentation was inconclusive or sparse."
             )
-            # Find any OCR regions inside the table bounding box to avoid lost evidence
-            inside_ocr: list[str] = []
-            for r in ocr_regions:
-                rx0, ry0, rx1, ry1 = r.bbox
-                if (tx <= rx0 and rx1 <= tx + tw) and (ty <= ry0 and ry1 <= ty + th):
-                    inside_ocr.append(r.text)
-
             recovered_tables.append(
                 TableBlock(
                     table_id=table_id,
@@ -245,7 +237,7 @@ def detect_and_recover_tables(
                     cols_count=0,
                     cells=[],
                     markdown=f"<!-- [table_ref: {table_id}] [NEEDS_TABLE_REVIEW] (Unsegmented cells) -->",
-                    confidence=0.5,
+                    confidence=None,
                     review_status=TableReviewStatus.NEEDS_TABLE_REVIEW,
                     warnings=warnings,
                 )
@@ -253,6 +245,21 @@ def detect_and_recover_tables(
             continue
 
         num_rows, num_cols, matrix = infer_grid_matrix(cell_boxes)
+
+        # Infer whether row 0 has header-like characteristics
+        header_keywords = {
+            "tt", "stt", "mã", "mã hp", "tên", "tên học phần", "tc", "số tc",
+            "lt", "th", "tiên quyết", "ghi chú", "plo", "chuẩn đầu ra", "kỳ", "học phần"
+        }
+        row0_texts: list[str] = []
+        for c_idx in range(num_cols):
+            box = matrix[0][c_idx]
+            if box is not None:
+                txt, _ = associate_ocr_regions_with_cells(ocr_regions, box)
+                row0_texts.append(txt.lower().strip())
+        is_row0_header = any(
+            any(kw in t for kw in header_keywords) for t in row0_texts if t
+        ) or (len([t for t in row0_texts if t]) >= 2 and all(not t.isdigit() for t in row0_texts if t))
 
         # Build TableCell objects
         table_cells: list[TableCell] = []
@@ -275,42 +282,41 @@ def detect_and_recover_tables(
                             col_idx=c_idx,
                             text=text,
                             bbox=cell_bbox_list,
-                            is_header=(r_idx == 0),
+                            is_header=(r_idx == 0 and is_row0_header),
                             confidence=conf,
                         )
                     )
-                    cell_confidences.append(conf)
+                    if conf is not None:
+                        cell_confidences.append(conf)
                 else:
-                    # Empty or irregular missing cell
+                    # Empty or irregular missing cell: confidence must be None
                     table_cells.append(
                         TableCell(
                             row_idx=r_idx,
                             col_idx=c_idx,
                             text="",
                             bbox=None,
-                            is_header=(r_idx == 0),
-                            confidence=1.0,
+                            is_header=(r_idx == 0 and is_row0_header),
+                            confidence=None,
                         )
                     )
 
-        avg_table_conf = float(np.mean(cell_confidences)) if cell_confidences else 0.8
+        avg_table_conf = float(np.mean(cell_confidences)) if cell_confidences else None
 
         # Quality check: is the grid reasonably complete?
         actual_cells_found = len([c for c in table_cells if c.bbox is not None])
         expected_cells = num_rows * num_cols
         fill_ratio = actual_cells_found / max(expected_cells, 1)
 
-        if fill_ratio < 0.75:
+        # Audit requirement: NEVER automatically mark as VERIFIED based on OCR confidence.
+        # Only human review may verify. Automated extractions stay UNREVIEWED or NEEDS_TABLE_REVIEW.
+        if fill_ratio < 0.80 or num_rows < 2 or num_cols < 2:
             warnings.append(
                 f"Irregular table grid: {actual_cells_found}/{expected_cells} cells recovered (fill ratio {fill_ratio:.1%})."
             )
             review_status = TableReviewStatus.NEEDS_TABLE_REVIEW
         else:
-            review_status = (
-                TableReviewStatus.VERIFIED
-                if avg_table_conf >= 0.85
-                else TableReviewStatus.NEEDS_TABLE_REVIEW
-            )
+            review_status = TableReviewStatus.UNREVIEWED
 
         # Generate Markdown
         md_table = format_markdown_table(num_rows, num_cols, table_cells)
@@ -324,7 +330,7 @@ def detect_and_recover_tables(
                 cols_count=num_cols,
                 cells=table_cells,
                 markdown=md_table,
-                confidence=round(avg_table_conf, 4),
+                confidence=round(avg_table_conf, 4) if avg_table_conf is not None else None,
                 review_status=review_status,
                 warnings=warnings,
             )

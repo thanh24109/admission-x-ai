@@ -1,0 +1,450 @@
+{
+  "metadata": {
+    "document_id": "doc_f6203660a494",
+    "pdf_filename": "17_7340302_Kiem_toan.pdf",
+    "program_code": "7340302",
+    "major_name": "Kiểm toán",
+    "pages_sampled": [
+      2,
+      3,
+      7,
+      10,
+      11
+    ],
+    "description": "Manually verified ground truth text samples for Task 2.2.1 OCR benchmark"
+  },
+  "samples": [
+    {
+      "page_number": 2,
+      "region_id": "p2_heading_1",
+      "category": "heading",
+      "ground_truth": "Phụ lục",
+      "bbox_approx": [
+        790,
+        120,
+        935,
+        175
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_heading_2",
+      "category": "heading",
+      "ground_truth": "Ngành Kiểm toán",
+      "bbox_approx": [
+        710,
+        210,
+        1010,
+        258
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_code",
+      "category": "program_code",
+      "ground_truth": "Mã ngành 7340302",
+      "bbox_approx": [
+        699,
+        246,
+        940,
+        290
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_decision",
+      "category": "paragraph",
+      "ground_truth": "(Ban hành kèm theo Quyết định số 1325/QĐ-ĐHĐL, ngày 31 tháng 8 năm 2023",
+      "bbox_approx": [
+        303,
+        301,
+        1335,
+        345
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_institution",
+      "category": "institution",
+      "ground_truth": "của Trường Đại học Điện lực)",
+      "bbox_approx": [
+        603,
+        351,
+        1035,
+        395
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_section_1",
+      "category": "heading",
+      "ground_truth": "1. Thông tin về chương trình đào tạo",
+      "bbox_approx": [
+        145,
+        412,
+        705,
+        458
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_vn_name_label",
+      "category": "label",
+      "ground_truth": "Tên tiếng Việt:",
+      "bbox_approx": [
+        194,
+        506,
+        388,
+        545
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_vn_name_val",
+      "category": "value",
+      "ground_truth": "Kiểm toán",
+      "bbox_approx": [
+        694,
+        506,
+        835,
+        545
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_en_name_label",
+      "category": "label",
+      "ground_truth": "Tên tiếng Anh:",
+      "bbox_approx": [
+        194,
+        552,
+        388,
+        591
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_en_name_val",
+      "category": "value",
+      "ground_truth": "Auditing",
+      "bbox_approx": [
+        694,
+        552,
+        804,
+        591
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_degree_val",
+      "category": "value",
+      "ground_truth": "Đại học",
+      "bbox_approx": [
+        719,
+        623,
+        850,
+        671
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_degree_name",
+      "category": "value",
+      "ground_truth": "Tên văn bằng Sau tốt nghiệp: Bằng Cử nhân",
+      "bbox_approx": [
+        304,
+        703,
+        948,
+        753
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_duration_val",
+      "category": "value",
+      "ground_truth": "4năm",
+      "bbox_approx": [
+        722,
+        667,
+        826,
+        709
+      ]
+    },
+    {
+      "page_number": 2,
+      "region_id": "p2_institution_awarding",
+      "category": "value",
+      "ground_truth": "Trường Đại học Điện lực",
+      "bbox_approx": [
+        724,
+        750,
+        1100,
+        794
+      ]
+    },
+    {
+      "page_number": 3,
+      "region_id": "p3_plo_title",
+      "category": "table_header",
+      "ground_truth": "Nội dung chuẩn đầu ra",
+      "bbox_approx": [
+        731,
+        141,
+        1098,
+        186
+      ]
+    },
+    {
+      "page_number": 3,
+      "region_id": "p3_plo_text_1",
+      "category": "paragraph",
+      "ground_truth": "Phân tích và đánh giá được kiến thức cơ sở ngành, kiến thức ngành, kiến thức",
+      "bbox_approx": [
+        357,
+        185,
+        1477,
+        228
+      ]
+    },
+    {
+      "page_number": 3,
+      "region_id": "p3_plo_text_2",
+      "category": "paragraph",
+      "ground_truth": "chuyên ngành, chuyên sâu và các công cụ hiện đại của lĩnh vực kế toán, kiểm",
+      "bbox_approx": [
+        358,
+        223,
+        1475,
+        270
+      ]
+    },
+    {
+      "page_number": 3,
+      "region_id": "p3_plo_text_3",
+      "category": "paragraph",
+      "ground_truth": "toán, kiểm soát, quản trị doanh nghiệp để giải quyết các vấn đề kỹ thuật liên",
+      "bbox_approx": [
+        357,
+        264,
+        1476,
+        309
+      ]
+    },
+    {
+      "page_number": 3,
+      "region_id": "p3_plo_text_4",
+      "category": "paragraph",
+      "ground_truth": "quan đến công việc của ngành kiểm toán:",
+      "bbox_approx": [
+        358,
+        305,
+        943,
+        350
+      ]
+    },
+    {
+      "page_number": 7,
+      "region_id": "p7_header_title",
+      "category": "heading",
+      "ground_truth": "CHUẨN ĐẦU RA (PLO)",
+      "bbox_approx": [
+        1584,
+        147,
+        1943,
+        193
+      ]
+    },
+    {
+      "page_number": 7,
+      "region_id": "p7_col_name",
+      "category": "table_header",
+      "ground_truth": "Nội dung kiến thức/tên học phần",
+      "bbox_approx": [
+        647,
+        165,
+        1113,
+        214
+      ]
+    },
+    {
+      "page_number": 7,
+      "region_id": "p7_col_code",
+      "category": "table_header",
+      "ground_truth": "Mã HP",
+      "bbox_approx": [
+        1334,
+        171,
+        1451,
+        216
+      ]
+    },
+    {
+      "page_number": 7,
+      "region_id": "p7_col_tc",
+      "category": "table_header",
+      "ground_truth": "TC",
+      "bbox_approx": [
+        1476,
+        168,
+        1544,
+        218
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_section",
+      "category": "heading",
+      "ground_truth": "12. Kế hoạch đào tạo dự kiến theo từng kỳ",
+      "bbox_approx": [
+        262,
+        154,
+        919,
+        205
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_c1_code",
+      "category": "course_code",
+      "ground_truth": "003923",
+      "bbox_approx": [
+        392,
+        334,
+        506,
+        378
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_c1_name",
+      "category": "course_name",
+      "ground_truth": "Triết học Mác Lênin",
+      "bbox_approx": [
+        527,
+        334,
+        813,
+        376
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_c1_tc",
+      "category": "credit",
+      "ground_truth": "3",
+      "bbox_approx": [
+        1128,
+        334,
+        1163,
+        375
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_c2_code",
+      "category": "course_code",
+      "ground_truth": "003925",
+      "bbox_approx": [
+        393,
+        375,
+        506,
+        415
+      ]
+    },
+    {
+      "page_number": 10,
+      "region_id": "p10_c2_name",
+      "category": "course_name",
+      "ground_truth": "Kinh tế Chính trị Mác Lênin",
+      "bbox_approx": [
+        527,
+        376,
+        918,
+        414
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_code",
+      "category": "course_code",
+      "ground_truth": "004869",
+      "bbox_approx": [
+        401,
+        278,
+        516,
+        323
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_name_pt1",
+      "category": "course_name",
+      "ground_truth": "Tin học ứng dụng và hệ thống thông tin",
+      "bbox_approx": [
+        537,
+        261,
+        1080,
+        310
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_name_pt2",
+      "category": "course_name",
+      "ground_truth": "kế toán",
+      "bbox_approx": [
+        534,
+        295,
+        650,
+        344
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_tc",
+      "category": "credit",
+      "ground_truth": "4",
+      "bbox_approx": [
+        1144,
+        285,
+        1177,
+        326
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_prereq",
+      "category": "course_code",
+      "ground_truth": "001838",
+      "bbox_approx": [
+        1407,
+        284,
+        1524,
+        328
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c27_exam",
+      "category": "value",
+      "ground_truth": "Thực hành",
+      "bbox_approx": [
+        1703,
+        286,
+        1860,
+        331
+      ]
+    },
+    {
+      "page_number": 11,
+      "region_id": "p11_c28_code",
+      "category": "course_code",
+      "ground_truth": "003216",
+      "bbox_approx": [
+        401,
+        338,
+        519,
+        382
+      ]
+    }
+  ]
+}

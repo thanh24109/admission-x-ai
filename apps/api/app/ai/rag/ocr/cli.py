@@ -103,6 +103,24 @@ def main(argv: list[str] | None = None) -> int:
         help="Custom output root directory (default: data/processed)",
     )
     parser.add_argument(
+        "--rec-model",
+        type=str,
+        default=None,
+        help="Custom recognition ONNX model path or filename",
+    )
+    parser.add_argument(
+        "--dict-path",
+        type=str,
+        default=None,
+        help="Custom recognition character dictionary path or filename",
+    )
+    parser.add_argument(
+        "--det-model",
+        type=str,
+        default=None,
+        help="Custom detection ONNX model path or filename",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable detailed debug logs",
@@ -142,6 +160,9 @@ def main(argv: list[str] | None = None) -> int:
         default_dpi=args.dpi,
         cache_enabled=args.resume and not args.force,
         resume_enabled=args.resume,
+        rec_model_path=args.rec_model,
+        rec_keys_path=args.dict_path,
+        det_model_path=args.det_model,
     )
 
     try:

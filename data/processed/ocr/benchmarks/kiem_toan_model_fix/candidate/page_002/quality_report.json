@@ -1,0 +1,23 @@
+{
+  "document_id": "doc_f6203660a494",
+  "page_number": 2,
+  "classification": "IMAGE_ONLY",
+  "ocr_success": true,
+  "execution_status": "OCR_TEXT_EXTRACTED",
+  "char_count": 1942,
+  "region_count": 53,
+  "table_count": 1,
+  "quality_warnings": [],
+  "suspicious_regions": [],
+  "table_issues": [
+    "Table contour detected, but cell segmentation was inconclusive or sparse."
+  ],
+  "review_requirements": [
+    "Human verification of accented Vietnamese tone marks"
+  ],
+  "ocr_runtime_ms": 20472.29,
+  "peak_rss_mb": 238.53,
+  "ground_truth_cer": null,
+  "ground_truth_wer": null,
+  "unassigned_regions_count": 0
+}

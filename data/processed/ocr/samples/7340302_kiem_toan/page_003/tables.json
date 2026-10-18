@@ -16,7 +16,7 @@
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "PLOs",
+        "text": "PLOS",
         "bbox": [
           226.0,
           146.0,
@@ -24,14 +24,14 @@
           190.0
         ],
         "is_header": true,
-        "confidence": 0.9996
+        "confidence": 1.0
       },
       {
         "row_idx": 0,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Ni dung chun đu ra",
+        "text": "Nội dung chuấn đầu ra",
         "bbox": [
           349.0,
           142.0,
@@ -39,7 +39,7 @@
           189.0
         ],
         "is_header": true,
-        "confidence": 0.9969
+        "confidence": 0.9892
       },
       {
         "row_idx": 1,
@@ -54,14 +54,14 @@
           350.0
         ],
         "is_header": false,
-        "confidence": 0.9924
+        "confidence": 0.9944
       },
       {
         "row_idx": 1,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Phân tích và đánh giá đưc kin thc co s ngành, kin thc ngành, kin thúc chuyên ngành, chuyên sâu và các công c hin đi ca līnh vc k toán, kim toán, kim soát, qun tr doanh nghip đ gii quyt các vn đ k thut liên quan đn công vic cůa ngành kim toán.",
+        "text": "Phân tích và đánh giá được kiến thức cơ sở ngành, kiến thức ngành, kiến thức chuyên ngành, chuyên sâu và các công cụ hiện đại của tĩnh vực kế toán, kiểm toán, kiểm soát, quản trị doanh nghiệp để giải quyết các vấn đề kỹ thuật 1iên quan đến công việc của ngành kiểm toán:",
         "bbox": [
           349.0,
           185.0,
@@ -69,14 +69,14 @@
           350.0
         ],
         "is_header": false,
-        "confidence": 0.983175
+        "confidence": 0.98575
       },
       {
         "row_idx": 2,
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "Ký năng",
+        "text": "Kỹ năng",
         "bbox": [
           227.0,
           347.0,
@@ -84,7 +84,7 @@
           391.0
         ],
         "is_header": false,
-        "confidence": 0.8131
+        "confidence": 0.9999
       },
       {
         "row_idx": 2,
@@ -94,7 +94,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -109,14 +109,14 @@
           472.0
         ],
         "is_header": false,
-        "confidence": 0.9952
+        "confidence": 0.9979
       },
       {
         "row_idx": 3,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Th hin tư duy phn bin, tư duy h thông, đi mói sáng to, tinh thn khi nghip, t chúc và qun lý công tác kim toán trong t chúc.",
+        "text": "Thế hiện tư duy phản biện, tư duy hệ thống, đổi mới sáng tạo, tính thần khởi nghiệp, tổ chức và quản lý công tác kiểm toán trong tổ chức:",
         "bbox": [
           349.0,
           388.0,
@@ -124,7 +124,7 @@
           472.0
         ],
         "is_header": false,
-        "confidence": 0.9724
+        "confidence": 0.9841
       },
       {
         "row_idx": 4,
@@ -139,14 +139,14 @@
           515.0
         ],
         "is_header": false,
-        "confidence": 0.9951
+        "confidence": 0.9945
       },
       {
         "row_idx": 4,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "T chc làm vic nhóm và s dng k năng giao tip hiu qu.",
+        "text": "Tổ chức làm việc nhóm và sử dụng kỹ năng giao tiếp hiệu quải",
         "bbox": [
           349.0,
           468.0,
@@ -154,7 +154,7 @@
           514.0
         ],
         "is_header": false,
-        "confidence": 0.991
+        "confidence": 0.9828
       },
       {
         "row_idx": 5,
@@ -169,14 +169,14 @@
           557.0
         ],
         "is_header": false,
-        "confidence": 0.9946
+        "confidence": 0.9957
       },
       {
         "row_idx": 5,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vn dng năng lc s, công ngh thông tin trong công tác kim toán.",
+        "text": "Vận dụng năng lực số, công nghệ thông tin trong công tác kiểm toán.",
         "bbox": [
           349.0,
           510.0,
@@ -184,14 +184,14 @@
           557.0
         ],
         "is_header": false,
-        "confidence": 0.9872
+        "confidence": 0.9813
       },
       {
         "row_idx": 6,
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "Năng lc t chů và trách nhim",
+        "text": "Năng lực tự chủ và trách nhiệm",
         "bbox": [
           227.0,
           554.0,
@@ -199,7 +199,7 @@
           599.0
         ],
         "is_header": false,
-        "confidence": 0.9756
+        "confidence": 0.9712
       },
       {
         "row_idx": 6,
@@ -209,14 +209,14 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 7,
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "PLO6",
+        "text": "PL06",
         "bbox": [
           227.0,
           598.0,
@@ -224,14 +224,14 @@
           719.0
         ],
         "is_header": false,
-        "confidence": 0.9752
+        "confidence": 0.9537
       },
       {
         "row_idx": 7,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Nhn thúc và đưa ra nhn đnh, đánh giá chuyên môn trên co s xem xét đo đc, trách nhim ngh nghip và bi cnh toàn cu, môi trưòng, kinh t và xã hi đưong đi; có ý thc hc tâp sut đi.",
+        "text": "Nhận thức và đưa ra nhận định, đánh giá chuyên môn trên cơ sở Xem xét đạo đức, trách nhiệm nghề nghiệp và bội cảnh toàn cầu, tôi trường, kinh tế và xã hội đương đại: có ý thức học tập suốt đời:",
         "bbox": [
           349.0,
           595.0,
@@ -239,12 +239,12 @@
           719.0
         ],
         "is_header": false,
-        "confidence": 0.9758
+        "confidence": 0.9792666666666667
       }
     ],
-    "markdown": "| PLOs | Ni dung chun đu ra |\n| --- | --- |\n| PLO2 | Phân tích và đánh giá đưc kin thc co s ngành, kin thc ngành, kin thúc chuyên ngành, chuyên sâu và các công c hin đi ca līnh vc k toán, kim toán, kim soát, qun tr doanh nghip đ gii quyt các vn đ k thut liên quan đn công vic cůa ngành kim toán. |\n| Ký năng |  |\n| PLO3 | Th hin tư duy phn bin, tư duy h thông, đi mói sáng to, tinh thn khi nghip, t chúc và qun lý công tác kim toán trong t chúc. |\n| PLO4 | T chc làm vic nhóm và s dng k năng giao tip hiu qu. |\n| PLO5 | Vn dng năng lc s, công ngh thông tin trong công tác kim toán. |\n| Năng lc t chů và trách nhim |  |\n| PLO6 | Nhn thúc và đưa ra nhn đnh, đánh giá chuyên môn trên co s xem xét đo đc, trách nhim ngh nghip và bi cnh toàn cu, môi trưòng, kinh t và xã hi đưong đi; có ý thc hc tâp sut đi. |",
-    "confidence": 0.9748,
-    "review_status": "VERIFIED",
+    "markdown": "| PLOS | Nội dung chuấn đầu ra |\n| --- | --- |\n| PLO2 | Phân tích và đánh giá được kiến thức cơ sở ngành, kiến thức ngành, kiến thức chuyên ngành, chuyên sâu và các công cụ hiện đại của tĩnh vực kế toán, kiểm toán, kiểm soát, quản trị doanh nghiệp để giải quyết các vấn đề kỹ thuật 1iên quan đến công việc của ngành kiểm toán: |\n| Kỹ năng |  |\n| PLO3 | Thế hiện tư duy phản biện, tư duy hệ thống, đổi mới sáng tạo, tính thần khởi nghiệp, tổ chức và quản lý công tác kiểm toán trong tổ chức: |\n| PLO4 | Tổ chức làm việc nhóm và sử dụng kỹ năng giao tiếp hiệu quải |\n| PLO5 | Vận dụng năng lực số, công nghệ thông tin trong công tác kiểm toán. |\n| Năng lực tự chủ và trách nhiệm |  |\n| PL06 | Nhận thức và đưa ra nhận định, đánh giá chuyên môn trên cơ sở Xem xét đạo đức, trách nhiệm nghề nghiệp và bội cảnh toàn cầu, tôi trường, kinh tế và xã hội đương đại: có ý thức học tập suốt đời: |",
+    "confidence": 0.9864,
+    "review_status": "UNREVIEWED",
     "warnings": []
   },
   {
@@ -264,7 +264,7 @@
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "PLOs",
+        "text": "PLOS",
         "bbox": [
           227.0,
           795.0,
@@ -272,7 +272,7 @@
           879.0
         ],
         "is_header": true,
-        "confidence": 0.9992
+        "confidence": 1.0
       },
       {
         "row_idx": 0,
@@ -287,14 +287,14 @@
           878.0
         ],
         "is_header": true,
-        "confidence": 0.9921
+        "confidence": 0.9789
       },
       {
         "row_idx": 0,
         "col_idx": 2,
         "row_span": 1,
         "col_span": 1,
-        "text": "Ni dung chí báo",
+        "text": "Nội dung chỉ báo",
         "bbox": [
           464.0,
           792.0,
@@ -302,14 +302,14 @@
           878.0
         ],
         "is_header": true,
-        "confidence": 0.9551
+        "confidence": 0.9813
       },
       {
         "row_idx": 0,
         "col_idx": 3,
         "row_span": 1,
         "col_span": 1,
-        "text": "Trong sô (%)",
+        "text": "Trọng số &",
         "bbox": [
           1327.0,
           791.0,
@@ -317,7 +317,7 @@
           875.0
         ],
         "is_header": true,
-        "confidence": 0.9638
+        "confidence": 0.86345
       },
       {
         "row_idx": 1,
@@ -332,14 +332,14 @@
           959.0
         ],
         "is_header": false,
-        "confidence": 0.9991
+        "confidence": 0.9054
       },
       {
         "row_idx": 1,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vân dng kin thc v khoa hc co bn trong līnh vc k toán - kim toán.",
+        "text": "Vận dụng kiến thức về khoa học cơ bản trong tĩnh vực kế toán - kiểm toán.",
         "bbox": [
           464.0,
           875.0,
@@ -347,7 +347,7 @@
           959.0
         ],
         "is_header": false,
-        "confidence": 0.9687
+        "confidence": 0.9773000000000001
       },
       {
         "row_idx": 1,
@@ -372,7 +372,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 2,
@@ -387,14 +387,14 @@
           1079.0
         ],
         "is_header": false,
-        "confidence": 0.9996
+        "confidence": 0.9728
       },
       {
         "row_idx": 2,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vn dng các kin thc v khoa hc xã hi, chính tri và pháp lut đ gii quyt tình hung trong công vic kim toán.",
+        "text": "Vận dụng các kiến thức về khoa học xã hội, chính trị và Pháp 1uật để giải quyết tình huống trong công việc kiểm toán.",
         "bbox": [
           464.0,
           955.0,
@@ -402,7 +402,7 @@
           1079.0
         ],
         "is_header": false,
-        "confidence": 0.9878333333333332
+        "confidence": 0.9848666666666667
       },
       {
         "row_idx": 2,
@@ -427,7 +427,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -442,7 +442,7 @@
           1561.0
         ],
         "is_header": false,
-        "confidence": 0.9907
+        "confidence": 0.9979
       },
       {
         "row_idx": 3,
@@ -457,14 +457,14 @@
           1159.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9779
       },
       {
         "row_idx": 3,
         "col_idx": 2,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vn dng đuc các quy đnh, nguyên tăc và các quy đnh cůa pháp lut trong công vic k toán - kim toán.",
+        "text": "Vận dụng được các quy định, nguyên tắc và các quy định của pháp 1uật trong công việc kế toán - kiểm toán:",
         "bbox": [
           464.0,
           1075.0,
@@ -472,7 +472,7 @@
           1159.0
         ],
         "is_header": false,
-        "confidence": 0.9750000000000001
+        "confidence": 0.9834
       },
       {
         "row_idx": 3,
@@ -502,14 +502,14 @@
           1240.0
         ],
         "is_header": false,
-        "confidence": 0.9997
+        "confidence": 0.9766
       },
       {
         "row_idx": 4,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vn dng đưc các kin thc co bn trong qun lý, điu hành, t chc công tác kim toán.",
+        "text": "Vận dụng được các kiến thức cơ bản trong quản lý, điều hành, tổ chức công tác kiểm toán.",
         "bbox": [
           464.0,
           1155.0,
@@ -517,7 +517,7 @@
           1240.0
         ],
         "is_header": false,
-        "confidence": 0.98855
+        "confidence": 0.97155
       },
       {
         "row_idx": 4,
@@ -542,7 +542,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 5,
@@ -557,14 +557,14 @@
           1321.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.984
       },
       {
         "row_idx": 5,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Vn dng đưc kin thúc đ lp k hoch, t chúc và giám sát trong quá trình thc hin công tác kim toán",
+        "text": "Vận dụng được kiến thức để lập kế hoạch, tổ chức và giám Sái trong quá trình thực hiện công tác kiểm toán",
         "bbox": [
           465.0,
           1236.0,
@@ -572,7 +572,7 @@
           1321.0
         ],
         "is_header": false,
-        "confidence": 0.9809
+        "confidence": 0.97875
       },
       {
         "row_idx": 5,
@@ -597,7 +597,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 6,
@@ -612,14 +612,14 @@
           1441.0
         ],
         "is_header": false,
-        "confidence": 0.9871
+        "confidence": 0.9966
       },
       {
         "row_idx": 6,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Phân tích đưc các kin thc v hoch đnh chin lưrc và lãnh đo thc hin công vic trong līnh vc k toán - kim toán",
+        "text": "Phân tích được các kiến thức về hoạch định chiến 1ược và 1ãnh đạo thực hiện công việc trong lĩnh vực kế toán - kiểm toán",
         "bbox": [
           465.0,
           1317.0,
@@ -627,7 +627,7 @@
           1441.0
         ],
         "is_header": false,
-        "confidence": 0.9834
+        "confidence": 0.9865333333333334
       },
       {
         "row_idx": 6,
@@ -652,7 +652,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 7,
@@ -667,14 +667,14 @@
           1561.0
         ],
         "is_header": false,
-        "confidence": 0.9998
+        "confidence": 0.9721
       },
       {
         "row_idx": 7,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Đánh giá đưc các kin thc và k năng chuyên sâu trong līnh vc kim toán đ làm vic trong môi trưòng kinh doanh toàn cu.",
+        "text": "Đánh giá được các kiến thức và kỹ năng chuyên sâu trong Iĩnh vực kiểm toán để 1àm việc trong môi trường kinh doanh toàn cầu.",
         "bbox": [
           465.0,
           1437.0,
@@ -682,7 +682,7 @@
           1560.0
         ],
         "is_header": false,
-        "confidence": 0.9766666666666667
+        "confidence": 0.9887333333333334
       },
       {
         "row_idx": 7,
@@ -707,7 +707,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 8,
@@ -722,7 +722,7 @@
           1804.0
         ],
         "is_header": false,
-        "confidence": 0.9959
+        "confidence": 0.9957
       },
       {
         "row_idx": 8,
@@ -737,14 +737,14 @@
           1642.0
         ],
         "is_header": false,
-        "confidence": 0.9996
+        "confidence": 0.9524
       },
       {
         "row_idx": 8,
         "col_idx": 2,
         "row_span": 1,
         "col_span": 1,
-        "text": "Có k năng phn bin, phê phán và đưa ra các bin pháp x lý khác nhau trong līnh vc k toán - kim toán.",
+        "text": "Có kỹ năng phản biện, phê phán và đưa ta các biện pháp xử lý khác nhau trong tĩnh vực kế toán - kiểm toán:",
         "bbox": [
           465.0,
           1557.0,
@@ -752,7 +752,7 @@
           1642.0
         ],
         "is_header": false,
-        "confidence": 0.9859
+        "confidence": 0.96785
       },
       {
         "row_idx": 8,
@@ -782,14 +782,14 @@
           1723.0
         ],
         "is_header": false,
-        "confidence": 0.9966
+        "confidence": 0.9821
       },
       {
         "row_idx": 9,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Có k năng phát hin, phân tích và gii quyt các vn đ trong līnh vc k toán - kim toán.",
+        "text": "Có kỹ năng phát hiện, phân tích và giải quyết các vấn đề trong lĩnh vực kế toán - kiểm toán.",
         "bbox": [
           465.0,
           1638.0,
@@ -797,7 +797,7 @@
           1722.0
         ],
         "is_header": false,
-        "confidence": 0.9757
+        "confidence": 0.9804999999999999
       },
       {
         "row_idx": 9,
@@ -822,14 +822,14 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 10,
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "PI3.3",
+        "text": "P13.3",
         "bbox": [
           351.0,
           1722.0,
@@ -837,14 +837,14 @@
           1804.0
         ],
         "is_header": false,
-        "confidence": 0.9994
+        "confidence": 0.8809
       },
       {
         "row_idx": 10,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Có năng lc đi mói, khi nghip và t chc qun lý các hot đng trong công vic kim toán.",
+        "text": "Có năng tực đổi mới, khởi nghiệp và tổ chức quản lý các hoạt động trong công việc kiểm toán",
         "bbox": [
           465.0,
           1719.0,
@@ -852,7 +852,7 @@
           1803.0
         ],
         "is_header": false,
-        "confidence": 0.9936
+        "confidence": 0.97855
       },
       {
         "row_idx": 10,
@@ -877,7 +877,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -892,7 +892,7 @@
           2123.0
         ],
         "is_header": false,
-        "confidence": 0.997
+        "confidence": 0.9433
       },
       {
         "row_idx": 11,
@@ -907,14 +907,14 @@
           1923.0
         ],
         "is_header": false,
-        "confidence": 0.9996
+        "confidence": 0.9586
       },
       {
         "row_idx": 11,
         "col_idx": 2,
         "row_span": 1,
         "col_span": 1,
-        "text": "Có k năng t chc, hưóng dn ngưi khác thc hin công vic và đánh giá kt qu thc hin công vic trong līnh vc k toán - kim toán",
+        "text": "Có kỹ năng tổ chức, hướng dẫn người khác thực hiện công Việc và đánh giá kết quả thực hiện công việc trong lĩnh vực kế toán - kiểm toán",
         "bbox": [
           465.0,
           1800.0,
@@ -922,7 +922,7 @@
           1923.0
         ],
         "is_header": false,
-        "confidence": 0.9929666666666667
+        "confidence": 0.9902000000000001
       },
       {
         "row_idx": 11,
@@ -952,14 +952,14 @@
           2043.0
         ],
         "is_header": false,
-        "confidence": 0.9995
+        "confidence": 0.9322
       },
       {
         "row_idx": 12,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Có kh năng trình bày, chuyn ti thông tin tói nhóm, lãnh đo đon vi; có khå năng ph bin kin thc, k năng trong thc hin công vic kim toán",
+        "text": "Có khả năng trình bày, chuyển tải thông tin tới nhóm, 1ãnh đạo đơn vịị có khả năng phổ biến kiến thức, kỹ năng trong thực hiện công việc kiểm toán",
         "bbox": [
           466.0,
           1919.0,
@@ -967,7 +967,7 @@
           2043.0
         ],
         "is_header": false,
-        "confidence": 0.9726
+        "confidence": 0.9901666666666666
       },
       {
         "row_idx": 12,
@@ -992,7 +992,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 13,
@@ -1007,14 +1007,14 @@
           2123.0
         ],
         "is_header": false,
-        "confidence": 0.9997
+        "confidence": 0.9151
       },
       {
         "row_idx": 13,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "S dng đuc ting Anh đ giao tip và khai thác tài liu trong công vic kim toán khi cn thit",
+        "text": "Sử dụng được tiếng Anh để giao tiếp và khai thác tài liệu trong công việc kiểm toán khi cần thiết",
         "bbox": [
           466.0,
           2040.0,
@@ -1022,7 +1022,7 @@
           2123.0
         ],
         "is_header": false,
-        "confidence": 0.9894000000000001
+        "confidence": 0.9909
       },
       {
         "row_idx": 13,
@@ -1047,12 +1047,12 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       }
     ],
-    "markdown": "| PLOs | PIs | Ni dung chí báo | Trong sô (%) |\n| --- | --- | --- | --- |\n| PI1.1 | Vân dng kin thc v khoa hc co bn trong līnh vc k toán - kim toán. | 40 |  |\n| PI1.2 | Vn dng các kin thc v khoa hc xã hi, chính tri và pháp lut đ gii quyt tình hung trong công vic kim toán. | 60 |  |\n| PLO2 | PI2.1 | Vn dng đuc các quy đnh, nguyên tăc và các quy đnh cůa pháp lut trong công vic k toán - kim toán. | 20 |\n| PI2.2 | Vn dng đưc các kin thc co bn trong qun lý, điu hành, t chc công tác kim toán. | 25 |  |\n| PI2.3 | Vn dng đưc kin thúc đ lp k hoch, t chúc và giám sát trong quá trình thc hin công tác kim toán | 25 |  |\n| PI2.4 | Phân tích đưc các kin thc v hoch đnh chin lưrc và lãnh đo thc hin công vic trong līnh vc k toán - kim toán | 15 |  |\n| PI2.5 | Đánh giá đưc các kin thc và k năng chuyên sâu trong līnh vc kim toán đ làm vic trong môi trưòng kinh doanh toàn cu. | 15 |  |\n| PLO3 | PI3.1 | Có k năng phn bin, phê phán và đưa ra các bin pháp x lý khác nhau trong līnh vc k toán - kim toán. | 35 |\n| PI3.2 | Có k năng phát hin, phân tích và gii quyt các vn đ trong līnh vc k toán - kim toán. | 40 |  |\n| PI3.3 | Có năng lc đi mói, khi nghip và t chc qun lý các hot đng trong công vic kim toán. | 25 |  |\n| PLO4 | PI4.1 | Có k năng t chc, hưóng dn ngưi khác thc hin công vic và đánh giá kt qu thc hin công vic trong līnh vc k toán - kim toán | 40 |\n| PI4.2 | Có kh năng trình bày, chuyn ti thông tin tói nhóm, lãnh đo đon vi; có khå năng ph bin kin thc, k năng trong thc hin công vic kim toán | 30 |  |\n| PI4.3 | S dng đuc ting Anh đ giao tip và khai thác tài liu trong công vic kim toán khi cn thit | 30 |  |",
-    "confidence": 0.9923,
-    "review_status": "VERIFIED",
+    "markdown": "| PLOS | PIs | Nội dung chỉ báo | Trọng số & |\n| --- | --- | --- | --- |\n| PI1.1 | Vận dụng kiến thức về khoa học cơ bản trong tĩnh vực kế toán - kiểm toán. | 40 |  |\n| PI1.2 | Vận dụng các kiến thức về khoa học xã hội, chính trị và Pháp 1uật để giải quyết tình huống trong công việc kiểm toán. | 60 |  |\n| PLO2 | PI2.1 | Vận dụng được các quy định, nguyên tắc và các quy định của pháp 1uật trong công việc kế toán - kiểm toán: | 20 |\n| PI2.2 | Vận dụng được các kiến thức cơ bản trong quản lý, điều hành, tổ chức công tác kiểm toán. | 25 |  |\n| PI2.3 | Vận dụng được kiến thức để lập kế hoạch, tổ chức và giám Sái trong quá trình thực hiện công tác kiểm toán | 25 |  |\n| PI2.4 | Phân tích được các kiến thức về hoạch định chiến 1ược và 1ãnh đạo thực hiện công việc trong lĩnh vực kế toán - kiểm toán | 15 |  |\n| PI2.5 | Đánh giá được các kiến thức và kỹ năng chuyên sâu trong Iĩnh vực kiểm toán để 1àm việc trong môi trường kinh doanh toàn cầu. | 15 |  |\n| PLO3 | PI3.1 | Có kỹ năng phản biện, phê phán và đưa ta các biện pháp xử lý khác nhau trong tĩnh vực kế toán - kiểm toán: | 35 |\n| PI3.2 | Có kỹ năng phát hiện, phân tích và giải quyết các vấn đề trong lĩnh vực kế toán - kiểm toán. | 40 |  |\n| P13.3 | Có năng tực đổi mới, khởi nghiệp và tổ chức quản lý các hoạt động trong công việc kiểm toán | 25 |  |\n| PLO4 | PI4.1 | Có kỹ năng tổ chức, hướng dẫn người khác thực hiện công Việc và đánh giá kết quả thực hiện công việc trong lĩnh vực kế toán - kiểm toán | 40 |\n| PI4.2 | Có khả năng trình bày, chuyển tải thông tin tới nhóm, 1ãnh đạo đơn vịị có khả năng phổ biến kiến thức, kỹ năng trong thực hiện công việc kiểm toán | 30 |  |\n| PI4.3 | Sử dụng được tiếng Anh để giao tiếp và khai thác tài liệu trong công việc kiểm toán khi cần thiết | 30 |  |",
+    "confidence": 0.9769,
+    "review_status": "UNREVIEWED",
     "warnings": []
   }
 ]

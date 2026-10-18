@@ -1,0 +1,4410 @@
+[
+  {
+    "table_id": "tbl_doc_f6203660a494_p7_1",
+    "page_number": 7,
+    "bbox": [
+      325.0,
+      142.0,
+      2096.0,
+      1462.0
+    ],
+    "rows_count": 27,
+    "cols_count": 11,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "TT",
+        "bbox": [
+          332.0,
+          143.0,
+          442.0,
+          233.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Mã HP",
+        "bbox": [
+          1325.0,
+          149.0,
+          1465.0,
+          238.0
+        ],
+        "is_header": true,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "TC",
+        "bbox": [
+          1465.0,
+          150.0,
+          1556.0,
+          238.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "CHUẤN ĐÀU RA (PLO)",
+        "bbox": [
+          1556.0,
+          150.0,
+          1974.0,
+          195.0
+        ],
+        "is_header": true,
+        "confidence": 0.9552
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ghi chú",
+        "bbox": [
+          1973.0,
+          149.0,
+          2095.0,
+          239.0
+        ],
+        "is_header": true,
+        "confidence": 0.9995
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": true,
+        "confidence": null
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1",
+        "bbox": [
+          1556.0,
+          194.0,
+          1626.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1626.0,
+          194.0,
+          1695.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1695.0,
+          194.0,
+          1765.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 0.9913
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1765.0,
+          194.0,
+          1834.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "5",
+        "bbox": [
+          1834.0,
+          194.0,
+          1904.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "6",
+        "bbox": [
+          1904.0,
+          194.0,
+          1974.0,
+          239.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.1.5",
+        "bbox": [
+          332.0,
+          231.0,
+          441.0,
+          279.0
+        ],
+        "is_header": false,
+        "confidence": 0.9859
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Nguyên 1ý kế toán",
+        "bbox": [
+          441.0,
+          232.0,
+          1325.0,
+          284.0
+        ],
+        "is_header": false,
+        "confidence": 0.9411
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001838",
+        "bbox": [
+          1325.0,
+          237.0,
+          1465.0,
+          285.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1465.0,
+          238.0,
+          1556.0,
+          285.0
+        ],
+        "is_header": false,
+        "confidence": 0.9977
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1556.0,
+          238.0,
+          1626.0,
+          285.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1626.0,
+          238.0,
+          1696.0,
+          285.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          238.0,
+          1765.0,
+          286.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1765.0,
+          238.0,
+          1834.0,
+          286.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          238.0,
+          1904.0,
+          286.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          238.0,
+          1974.0,
+          286.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          238.0,
+          2095.0,
+          286.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.1.6",
+        "bbox": [
+          331.0,
+          278.0,
+          441.0,
+          327.0
+        ],
+        "is_header": false,
+        "confidence": 0.9024
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Quản lý tài chính",
+        "bbox": [
+          441.0,
+          279.0,
+          1325.0,
+          332.0
+        ],
+        "is_header": false,
+        "confidence": 0.9941
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002208",
+        "bbox": [
+          1325.0,
+          284.0,
+          1465.0,
+          332.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1465.0,
+          284.0,
+          1556.0,
+          332.0
+        ],
+        "is_header": false,
+        "confidence": 0.9949
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1556.0,
+          285.0,
+          1626.0,
+          332.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1626.0,
+          285.0,
+          1696.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          285.0,
+          1765.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1765.0,
+          285.0,
+          1834.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          285.0,
+          1905.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          285.0,
+          1974.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          285.0,
+          2095.0,
+          333.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "T.2",
+        "bbox": [
+          331.0,
+          326.0,
+          441.0,
+          375.0
+        ],
+        "is_header": false,
+        "confidence": 0.8524
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiến thức cơ sở ngành tự chọn (chọn 2 TC",
+        "bbox": [
+          441.0,
+          326.0,
+          1325.0,
+          380.0
+        ],
+        "is_header": false,
+        "confidence": 0.9664
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1324.0,
+          331.0,
+          1465.0,
+          380.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          331.0,
+          1556.0,
+          380.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1556.0,
+          332.0,
+          1626.0,
+          380.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1626.0,
+          332.0,
+          1695.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1695.0,
+          332.0,
+          1765.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1765.0,
+          332.0,
+          1834.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          332.0,
+          1905.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1904.0,
+          333.0,
+          1974.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          333.0,
+          2096.0,
+          381.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.1",
+        "bbox": [
+          331.0,
+          374.0,
+          441.0,
+          422.0
+        ],
+        "is_header": false,
+        "confidence": 0.8896
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phương pháp tối ưu trong kinh tế",
+        "bbox": [
+          441.0,
+          374.0,
+          1324.0,
+          426.0
+        ],
+        "is_header": false,
+        "confidence": 0.9993
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004723",
+        "bbox": [
+          1324.0,
+          379.0,
+          1465.0,
+          427.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          379.0,
+          1556.0,
+          427.0
+        ],
+        "is_header": false,
+        "confidence": 0.9892
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1556.0,
+          380.0,
+          1626.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1626.0,
+          380.0,
+          1695.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          380.0,
+          1765.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1765.0,
+          380.0,
+          1834.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1834.0,
+          380.0,
+          1905.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          381.0,
+          1974.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          381.0,
+          2095.0,
+          428.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.2",
+        "bbox": [
+          331.0,
+          421.0,
+          441.0,
+          468.0
+        ],
+        "is_header": false,
+        "confidence": 0.9969
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kinh doanh và Công nghệ (BT-ACCA Diploma)",
+        "bbox": [
+          440.0,
+          422.0,
+          1324.0,
+          473.0
+        ],
+        "is_header": false,
+        "confidence": 0.9866
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004764",
+        "bbox": [
+          1324.0,
+          426.0,
+          1464.0,
+          473.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          426.0,
+          1556.0,
+          474.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1556.0,
+          427.0,
+          1626.0,
+          474.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1626.0,
+          427.0,
+          1696.0,
+          474.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          427.0,
+          1765.0,
+          475.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1765.0,
+          428.0,
+          1834.0,
+          475.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1834.0,
+          428.0,
+          1905.0,
+          475.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          428.0,
+          1974.0,
+          475.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          428.0,
+          2096.0,
+          475.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.3",
+        "bbox": [
+          331.0,
+          467.0,
+          440.0,
+          515.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Lập trình Python",
+        "bbox": [
+          440.0,
+          468.0,
+          1324.0,
+          519.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003881",
+        "bbox": [
+          1324.0,
+          472.0,
+          1464.0,
+          520.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          473.0,
+          1556.0,
+          520.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1556.0,
+          473.0,
+          1626.0,
+          521.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1625.0,
+          474.0,
+          1695.0,
+          521.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          474.0,
+          1765.0,
+          521.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1765.0,
+          474.0,
+          1834.0,
+          521.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1834.0,
+          474.0,
+          1904.0,
+          522.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          474.0,
+          1974.0,
+          522.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          474.0,
+          2095.0,
+          522.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.4",
+        "bbox": [
+          330.0,
+          514.0,
+          440.0,
+          562.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Ghi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma)",
+        "bbox": [
+          440.0,
+          515.0,
+          1324.0,
+          567.0
+        ],
+        "is_header": false,
+        "confidence": 0.9752
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004733",
+        "bbox": [
+          1324.0,
+          519.0,
+          1464.0,
+          567.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          520.0,
+          1556.0,
+          568.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1556.0,
+          520.0,
+          1626.0,
+          568.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1625.0,
+          520.0,
+          1695.0,
+          568.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          520.0,
+          1765.0,
+          569.0
+        ],
+        "is_header": false,
+        "confidence": 0.5624
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1765.0,
+          521.0,
+          1834.0,
+          569.0
+        ],
+        "is_header": false,
+        "confidence": 0.9956
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          521.0,
+          1904.0,
+          569.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          521.0,
+          1974.0,
+          569.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          521.0,
+          2095.0,
+          569.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.5",
+        "bbox": [
+          330.0,
+          561.0,
+          440.0,
+          610.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Quản lý thông tin chi phí trong tổ chức (MA1- Diploma)",
+        "bbox": [
+          440.0,
+          562.0,
+          1324.0,
+          615.0
+        ],
+        "is_header": false,
+        "confidence": 0.9691
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004734",
+        "bbox": [
+          1324.0,
+          566.0,
+          1464.0,
+          615.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          567.0,
+          1556.0,
+          616.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1556.0,
+          567.0,
+          1625.0,
+          616.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1625.0,
+          567.0,
+          1695.0,
+          616.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1695.0,
+          568.0,
+          1765.0,
+          617.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1764.0,
+          568.0,
+          1834.0,
+          617.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          568.0,
+          1904.0,
+          617.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1904.0,
+          568.0,
+          1974.0,
+          617.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          568.0,
+          2095.0,
+          665.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "1.2.6",
+        "bbox": [
+          330.0,
+          609.0,
+          440.0,
+          658.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Các nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma)",
+        "bbox": [
+          439.0,
+          609.0,
+          1323.0,
+          662.0
+        ],
+        "is_header": false,
+        "confidence": 0.987
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004735",
+        "bbox": [
+          1323.0,
+          614.0,
+          1464.0,
+          663.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1464.0,
+          615.0,
+          1556.0,
+          663.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1555.0,
+          615.0,
+          1625.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1625.0,
+          615.0,
+          1695.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1695.0,
+          616.0,
+          1764.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1764.0,
+          616.0,
+          1834.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          616.0,
+          1904.0,
+          664.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1904.0,
+          616.0,
+          1974.0,
+          665.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          330.0,
+          657.0,
+          440.0,
+          705.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiến thức ngành",
+        "bbox": [
+          439.0,
+          657.0,
+          1323.0,
+          710.0
+        ],
+        "is_header": false,
+        "confidence": 0.9953
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1323.0,
+          662.0,
+          1464.0,
+          710.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "48",
+        "bbox": [
+          1463.0,
+          662.0,
+          1555.0,
+          711.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1555.0,
+          663.0,
+          1625.0,
+          711.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1625.0,
+          663.0,
+          1695.0,
+          711.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1695.0,
+          663.0,
+          1765.0,
+          711.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1764.0,
+          664.0,
+          1834.0,
+          711.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          664.0,
+          1904.0,
+          712.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1904.0,
+          664.0,
+          1974.0,
+          712.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          664.0,
+          2095.0,
+          712.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1",
+        "bbox": [
+          330.0,
+          704.0,
+          439.0,
+          752.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiến thức ngành bắt buộc",
+        "bbox": [
+          439.0,
+          705.0,
+          1323.0,
+          756.0
+        ],
+        "is_header": false,
+        "confidence": 0.9808
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1323.0,
+          709.0,
+          1464.0,
+          757.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "45",
+        "bbox": [
+          1463.0,
+          710.0,
+          1555.0,
+          757.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1555.0,
+          710.0,
+          1625.0,
+          758.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1625.0,
+          710.0,
+          1695.0,
+          758.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1694.0,
+          711.0,
+          1764.0,
+          758.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1764.0,
+          711.0,
+          1834.0,
+          758.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1834.0,
+          711.0,
+          1904.0,
+          759.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1904.0,
+          711.0,
+          1974.0,
+          759.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1974.0,
+          711.0,
+          2095.0,
+          759.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.1",
+        "bbox": [
+          329.0,
+          751.0,
+          439.0,
+          799.0
+        ],
+        "is_header": false,
+        "confidence": 0.9992
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kế toán doanh nghiệp",
+        "bbox": [
+          439.0,
+          751.0,
+          1323.0,
+          804.0
+        ],
+        "is_header": false,
+        "confidence": 0.9917
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001023",
+        "bbox": [
+          1323.0,
+          756.0,
+          1463.0,
+          804.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1463.0,
+          757.0,
+          1555.0,
+          805.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1555.0,
+          757.0,
+          1625.0,
+          805.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1625.0,
+          757.0,
+          1694.0,
+          805.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1694.0,
+          757.0,
+          1764.0,
+          806.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1764.0,
+          758.0,
+          1833.0,
+          806.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1833.0,
+          758.0,
+          1904.0,
+          806.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          758.0,
+          1973.0,
+          806.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          758.0,
+          2095.0,
+          807.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.2",
+        "bbox": [
+          329.0,
+          798.0,
+          439.0,
+          881.0
+        ],
+        "is_header": false,
+        "confidence": 0.9474
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA Diploma)",
+        "bbox": [
+          438.0,
+          798.0,
+          1323.0,
+          886.0
+        ],
+        "is_header": false,
+        "confidence": 0.9779
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004686",
+        "bbox": [
+          1322.0,
+          803.0,
+          1463.0,
+          887.0
+        ],
+        "is_header": false,
+        "confidence": 0.9889
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1463.0,
+          804.0,
+          1555.0,
+          887.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1555.0,
+          804.0,
+          1625.0,
+          887.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1624.0,
+          805.0,
+          1694.0,
+          888.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1694.0,
+          805.0,
+          1764.0,
+          888.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1764.0,
+          805.0,
+          1834.0,
+          888.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1833.0,
+          805.0,
+          1904.0,
+          889.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          805.0,
+          1973.0,
+          889.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 14,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          806.0,
+          2095.0,
+          889.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.3",
+        "bbox": [
+          329.0,
+          880.0,
+          438.0,
+          927.0
+        ],
+        "is_header": false,
+        "confidence": 0.9981
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kế toán quán trị và chi phí",
+        "bbox": [
+          438.0,
+          880.0,
+          1323.0,
+          933.0
+        ],
+        "is_header": false,
+        "confidence": 0.9785
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001051",
+        "bbox": [
+          1322.0,
+          886.0,
+          1463.0,
+          934.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1463.0,
+          886.0,
+          1555.0,
+          934.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1554.0,
+          887.0,
+          1624.0,
+          934.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1624.0,
+          887.0,
+          1694.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1694.0,
+          887.0,
+          1764.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1764.0,
+          888.0,
+          1833.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1833.0,
+          888.0,
+          1904.0,
+          935.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          888.0,
+          1973.0,
+          936.0
+        ],
+        "is_header": false,
+        "confidence": 0.9596
+      },
+      {
+        "row_idx": 15,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          888.0,
+          2095.0,
+          936.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.4",
+        "bbox": [
+          329.0,
+          926.0,
+          438.0,
+          974.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán căn bản và dạo dức nghề nghiệp",
+        "bbox": [
+          438.0,
+          927.0,
+          1322.0,
+          980.0
+        ],
+        "is_header": false,
+        "confidence": 0.9757
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004689",
+        "bbox": [
+          1322.0,
+          932.0,
+          1463.0,
+          980.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1463.0,
+          933.0,
+          1554.0,
+          981.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1554.0,
+          933.0,
+          1624.0,
+          981.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1624.0,
+          934.0,
+          1694.0,
+          981.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1694.0,
+          934.0,
+          1764.0,
+          982.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1764.0,
+          935.0,
+          1833.0,
+          982.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1833.0,
+          935.0,
+          1904.0,
+          982.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          935.0,
+          1973.0,
+          983.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 16,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          935.0,
+          2095.0,
+          983.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.5",
+        "bbox": [
+          328.0,
+          973.0,
+          438.0,
+          1021.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tin học ứng dụng và hệ thống thông tin kế toán",
+        "bbox": [
+          438.0,
+          974.0,
+          1322.0,
+          1027.0
+        ],
+        "is_header": false,
+        "confidence": 0.9556
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004869",
+        "bbox": [
+          1322.0,
+          979.0,
+          1463.0,
+          1028.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1462.0,
+          980.0,
+          1554.0,
+          1028.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1554.0,
+          980.0,
+          1624.0,
+          1029.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1624.0,
+          981.0,
+          1694.0,
+          1029.0
+        ],
+        "is_header": false,
+        "confidence": 0.7686
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1693.0,
+          981.0,
+          1764.0,
+          1029.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1763.0,
+          981.0,
+          1833.0,
+          1029.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1833.0,
+          981.0,
+          1903.0,
+          1030.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          982.0,
+          1973.0,
+          1030.0
+        ],
+        "is_header": false,
+        "confidence": 0.5147
+      },
+      {
+        "row_idx": 17,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          982.0,
+          2095.0,
+          1030.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.6",
+        "bbox": [
+          328.0,
+          1020.0,
+          438.0,
+          1069.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tiếng Anh chuyên ngành kiếm toán",
+        "bbox": [
+          437.0,
+          1021.0,
+          1322.0,
+          1075.0
+        ],
+        "is_header": false,
+        "confidence": 0.994
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "003216",
+        "bbox": [
+          1322.0,
+          1026.0,
+          1462.0,
+          1075.0
+        ],
+        "is_header": false,
+        "confidence": 0.9299
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1462.0,
+          1027.0,
+          1554.0,
+          1076.0
+        ],
+        "is_header": false,
+        "confidence": 0.9724
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1554.0,
+          1028.0,
+          1624.0,
+          1076.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1624.0,
+          1028.0,
+          1693.0,
+          1076.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1693.0,
+          1028.0,
+          1763.0,
+          1077.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1763.0,
+          1029.0,
+          1833.0,
+          1077.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1833.0,
+          1029.0,
+          1903.0,
+          1077.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          1029.0,
+          1973.0,
+          1078.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 18,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          1029.0,
+          2095.0,
+          1078.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.7",
+        "bbox": [
+          328.0,
+          1068.0,
+          437.0,
+          1116.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích kinh doanh",
+        "bbox": [
+          437.0,
+          1068.0,
+          1322.0,
+          1122.0
+        ],
+        "is_header": false,
+        "confidence": 0.9975
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004695",
+        "bbox": [
+          1321.0,
+          1074.0,
+          1462.0,
+          1123.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1462.0,
+          1075.0,
+          1554.0,
+          1123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9996
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1554.0,
+          1075.0,
+          1624.0,
+          1124.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1623.0,
+          1076.0,
+          1693.0,
+          1124.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1693.0,
+          1076.0,
+          1763.0,
+          1124.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1763.0,
+          1076.0,
+          1833.0,
+          1124.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1833.0,
+          1077.0,
+          1903.0,
+          1125.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1903.0,
+          1077.0,
+          1973.0,
+          1125.0
+        ],
+        "is_header": false,
+        "confidence": 0.9123
+      },
+      {
+        "row_idx": 19,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1973.0,
+          1077.0,
+          2094.0,
+          1125.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.8",
+        "bbox": [
+          327.0,
+          1115.0,
+          437.0,
+          1164.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thuế và thực hành",
+        "bbox": [
+          437.0,
+          1116.0,
+          1321.0,
+          1169.0
+        ],
+        "is_header": false,
+        "confidence": 0.9839
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004868",
+        "bbox": [
+          1321.0,
+          1122.0,
+          1462.0,
+          1170.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1462.0,
+          1122.0,
+          1554.0,
+          1171.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1553.0,
+          1123.0,
+          1623.0,
+          1171.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1623.0,
+          1123.0,
+          1693.0,
+          1171.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1693.0,
+          1123.0,
+          1763.0,
+          1172.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1763.0,
+          1124.0,
+          1832.0,
+          1172.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1832.0,
+          1124.0,
+          1903.0,
+          1172.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1902.0,
+          1124.0,
+          1973.0,
+          1172.0
+        ],
+        "is_header": false,
+        "confidence": 0.9969
+      },
+      {
+        "row_idx": 20,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1972.0,
+          1125.0,
+          2094.0,
+          1173.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.9",
+        "bbox": [
+          327.0,
+          1163.0,
+          437.0,
+          1211.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Luật kinh tế",
+        "bbox": [
+          437.0,
+          1163.0,
+          1321.0,
+          1217.0
+        ],
+        "is_header": false,
+        "confidence": 0.9989
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "001506",
+        "bbox": [
+          1321.0,
+          1169.0,
+          1462.0,
+          1217.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1461.0,
+          1170.0,
+          1553.0,
+          1218.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2",
+        "bbox": [
+          1553.0,
+          1170.0,
+          1623.0,
+          1218.0
+        ],
+        "is_header": false,
+        "confidence": 0.9911
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1623.0,
+          1171.0,
+          1693.0,
+          1219.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1693.0,
+          1171.0,
+          1763.0,
+          1219.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1763.0,
+          1171.0,
+          1832.0,
+          1219.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1832.0,
+          1172.0,
+          1903.0,
+          1219.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1902.0,
+          1172.0,
+          1972.0,
+          1220.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 21,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1972.0,
+          1172.0,
+          2094.0,
+          1221.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.10",
+        "bbox": [
+          327.0,
+          1210.0,
+          436.0,
+          1258.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tài chính doanh nghiệp",
+        "bbox": [
+          436.0,
+          1210.0,
+          1321.0,
+          1263.0
+        ],
+        "is_header": false,
+        "confidence": 0.9742
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "002338",
+        "bbox": [
+          1320.0,
+          1216.0,
+          1461.0,
+          1264.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1461.0,
+          1217.0,
+          1553.0,
+          1265.0
+        ],
+        "is_header": false,
+        "confidence": 0.9987
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1553.0,
+          1217.0,
+          1623.0,
+          1265.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1623.0,
+          1218.0,
+          1692.0,
+          1265.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1692.0,
+          1218.0,
+          1762.0,
+          1266.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1762.0,
+          1219.0,
+          1832.0,
+          1266.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1832.0,
+          1219.0,
+          1902.0,
+          1267.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1902.0,
+          1219.0,
+          1972.0,
+          1267.0
+        ],
+        "is_header": false,
+        "confidence": 0.9977
+      },
+      {
+        "row_idx": 22,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1972.0,
+          1220.0,
+          2094.0,
+          1268.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.11",
+        "bbox": [
+          327.0,
+          1257.0,
+          436.0,
+          1305.0
+        ],
+        "is_header": false,
+        "confidence": 0.9988
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tổ chức và thực hành kế toán trong doanh nghiệp",
+        "bbox": [
+          436.0,
+          1257.0,
+          1320.0,
+          1311.0
+        ],
+        "is_header": false,
+        "confidence": 0.9803
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004870",
+        "bbox": [
+          1320.0,
+          1263.0,
+          1461.0,
+          1312.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "4",
+        "bbox": [
+          1461.0,
+          1264.0,
+          1553.0,
+          1312.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1553.0,
+          1264.0,
+          1623.0,
+          1313.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1622.0,
+          1265.0,
+          1692.0,
+          1313.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1692.0,
+          1265.0,
+          1762.0,
+          1314.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1762.0,
+          1266.0,
+          1832.0,
+          1314.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1832.0,
+          1266.0,
+          1902.0,
+          1314.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1902.0,
+          1266.0,
+          1972.0,
+          1315.0
+        ],
+        "is_header": false,
+        "confidence": 0.9988
+      },
+      {
+        "row_idx": 23,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1972.0,
+          1267.0,
+          2093.0,
+          1316.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.12",
+        "bbox": [
+          327.0,
+          1305.0,
+          436.0,
+          1353.0
+        ],
+        "is_header": false,
+        "confidence": 0.9974
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kiếm toán nội bộ",
+        "bbox": [
+          436.0,
+          1305.0,
+          1320.0,
+          1359.0
+        ],
+        "is_header": false,
+        "confidence": 0.9734
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004865",
+        "bbox": [
+          1320.0,
+          1311.0,
+          1461.0,
+          1359.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1461.0,
+          1312.0,
+          1553.0,
+          1360.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1552.0,
+          1312.0,
+          1622.0,
+          1360.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1622.0,
+          1313.0,
+          1692.0,
+          1361.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1692.0,
+          1313.0,
+          1762.0,
+          1361.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1762.0,
+          1313.0,
+          1831.0,
+          1362.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1831.0,
+          1314.0,
+          1902.0,
+          1362.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1901.0,
+          1314.0,
+          1971.0,
+          1362.0
+        ],
+        "is_header": false,
+        "confidence": 0.9944
+      },
+      {
+        "row_idx": 24,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1971.0,
+          1315.0,
+          2093.0,
+          1363.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.13",
+        "bbox": [
+          326.0,
+          1352.0,
+          436.0,
+          1402.0
+        ],
+        "is_header": false,
+        "confidence": 0.9332
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Lập, trình bày và phân tích báo cáo tài chính",
+        "bbox": [
+          436.0,
+          1353.0,
+          1320.0,
+          1407.0
+        ],
+        "is_header": false,
+        "confidence": 0.9723
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004692",
+        "bbox": [
+          1320.0,
+          1358.0,
+          1460.0,
+          1408.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1460.0,
+          1359.0,
+          1552.0,
+          1408.0
+        ],
+        "is_header": false,
+        "confidence": 0.9997
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1552.0,
+          1360.0,
+          1622.0,
+          1409.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1622.0,
+          1360.0,
+          1692.0,
+          1409.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1691.0,
+          1360.0,
+          1762.0,
+          1410.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1761.0,
+          1361.0,
+          1831.0,
+          1410.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1831.0,
+          1361.0,
+          1901.0,
+          1411.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1901.0,
+          1362.0,
+          1971.0,
+          1411.0
+        ],
+        "is_header": false,
+        "confidence": 0.9998
+      },
+      {
+        "row_idx": 25,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1971.0,
+          1362.0,
+          2093.0,
+          1412.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "2.1.14",
+        "bbox": [
+          327.0,
+          1401.0,
+          436.0,
+          1451.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Đề án tmôn học ngành Kế toán - Kiếm toán",
+        "bbox": [
+          436.0,
+          1402.0,
+          1320.0,
+          1457.0
+        ],
+        "is_header": false,
+        "confidence": 0.9866
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "004681",
+        "bbox": [
+          1319.0,
+          1407.0,
+          1460.0,
+          1458.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1460.0,
+          1408.0,
+          1552.0,
+          1458.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 4,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1552.0,
+          1408.0,
+          1622.0,
+          1459.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 5,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1621.0,
+          1408.0,
+          1692.0,
+          1459.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 6,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1691.0,
+          1409.0,
+          1762.0,
+          1459.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 7,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1761.0,
+          1409.0,
+          1831.0,
+          1460.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 8,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": [
+          1830.0,
+          1410.0,
+          1901.0,
+          1460.0
+        ],
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 9,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "3",
+        "bbox": [
+          1900.0,
+          1410.0,
+          1971.0,
+          1461.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 26,
+        "col_idx": 10,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      }
+    ],
+    "markdown": "| TT | Mã HP | TC | CHUẤN ĐÀU RA (PLO) | Ghi chú |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 | 5 | 6 |  |  |  |  |  |\n| 1.1.5 | Nguyên 1ý kế toán | 001838 | 3 |  | 3 | 2 | 2 |  | 2 |  |\n| 1.1.6 | Quản lý tài chính | 002208 | 3 |  | 3 | 2 |  |  | 2 |  |\n| T.2 | Kiến thức cơ sở ngành tự chọn (chọn 2 TC |  | 2 |  |  |  |  |  |  |  |\n| 1.2.1 | Phương pháp tối ưu trong kinh tế | 004723 | 2 | 2 |  | 2 |  | 2 | 2 |  |\n| 1.2.2 | Kinh doanh và Công nghệ (BT-ACCA Diploma) | 004764 | 2 | 2 |  | 2 | 3 | 2 | 2 |  |\n| 1.2.3 | Lập trình Python | 003881 | 2 | 2 |  | 2 | 2 | 2 | 2 |  |\n| 1.2.4 | Ghi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma) | 004733 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.5 | Quản lý thông tin chi phí trong tổ chức (MA1- Diploma) | 004734 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.6 | Các nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma) | 004735 | 2 |  | 3 | 3 | 3 |  | 3 |  |\n| 2 | Kiến thức ngành |  | 48 |  |  |  |  |  |  |  |\n| 2.1 | Kiến thức ngành bắt buộc |  | 45 |  |  |  |  |  |  |  |\n| 2.1.1 | Kế toán doanh nghiệp | 001023 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.2 | Kế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA Diploma) | 004686 | 4 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.3 | Kế toán quán trị và chi phí | 001051 | 2 | 3 | 3 |  | 2 |  | 3 |  |\n| 2.1.4 | Kiếm toán căn bản và dạo dức nghề nghiệp | 004689 | 4 |  | 3 | 3 | 2 |  | 3 |  |\n| 2.1.5 | Tin học ứng dụng và hệ thống thông tin kế toán | 004869 | 4 | 3 | 3 | 2 | 3 | 3 | 3 |  |\n| 2.1.6 | Tiếng Anh chuyên ngành kiếm toán | 003216 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.7 | Phân tích kinh doanh | 004695 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.8 | Thuế và thực hành | 004868 | 4 | 3 | 3 | 3 | 3 |  | 3 |  |\n| 2.1.9 | Luật kinh tế | 001506 | 2 | 2 | 3 | 3 |  |  | 3 |  |\n| 2.1.10 | Tài chính doanh nghiệp | 002338 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.11 | Tổ chức và thực hành kế toán trong doanh nghiệp | 004870 | 4 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.12 | Kiếm toán nội bộ | 004865 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.13 | Lập, trình bày và phân tích báo cáo tài chính | 004692 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.14 | Đề án tmôn học ngành Kế toán - Kiếm toán | 004681 | 3 |  | 3 |  | 3 |  | 3 |  |",
+    "confidence": 0.9873,
+    "review_status": "UNREVIEWED",
+    "warnings": []
+  }
+]

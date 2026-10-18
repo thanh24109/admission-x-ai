@@ -4,14 +4,14 @@
   "page_number": 2,
   "total_pages": 12,
   "render_dpi": 200,
-  "processing_time_ms": 5122.97,
-  "peak_rss_mb": null,
+  "processing_time_ms": 20472.29,
+  "peak_rss_mb": 238.53,
   "ocr_engine": "rapidocr",
-  "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-  "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+  "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+  "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86",
   "regions": [
     {
-      "text": "Phų lc",
+      "text": "Phụ Iục",
       "bbox": [
         795.6285400390625,
         128.18548583984375,
@@ -36,17 +36,17 @@
           172.46774291992188
         ]
       ],
-      "confidence": 0.9462,
+      "confidence": 0.9979,
       "reading_order": 0,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "BA  O   O O   OC",
+      "text": "OỎH IÝI ỎI HNỊII OÝI OYO HNỊII ĐNOAHO YI ỌI NYI",
       "bbox": [
         337.6455993652344,
         163.14515686035156,
@@ -71,17 +71,17 @@
           209.758056640625
         ]
       ],
-      "confidence": 0.5942,
+      "confidence": 0.8475,
       "reading_order": 1,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Ngành Kim toán",
+      "text": "Ngành Kiểm toán",
       "bbox": [
         719.6875,
         212.0886993408203,
@@ -106,14 +106,14 @@
           255.2056427001953
         ]
       ],
-      "confidence": 0.9966,
+      "confidence": 0.9994,
       "reading_order": 2,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Mã ngành 7340302",
@@ -141,17 +141,17 @@
           293.6612854003906
         ]
       ],
-      "confidence": 0.9919,
+      "confidence": 0.9986,
       "reading_order": 3,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "(Ban hành kèm theo Quyt đnh s 325/QĐ-ĐHĐL, ngày3} tháng 8 năm 2023",
+      "text": "(Ban hành kèm theo Quyết định số 1625QĐ-ĐHĐL, ngàyới tháng 8 năm 2023",
       "bbox": [
         286.2393493652344,
         290.1653137207031,
@@ -176,17 +176,17 @@
           335.6128845214844
         ]
       ],
-      "confidence": 0.9622,
+      "confidence": 0.9711,
       "reading_order": 4,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "ca Trưòng Đi hc Đin lc)",
+      "text": "Của Trường Đại học Điện Iực)",
       "bbox": [
         635.5681762695312,
         335.6128845214844,
@@ -211,17 +211,17 @@
           377.56451416015625
         ]
       ],
-      "confidence": 0.9698,
+      "confidence": 0.9681,
       "reading_order": 5,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "1. Thông tin v chưong trình đào to",
+      "text": "1. Thông tin về chương trình đào tạo",
       "bbox": [
         306.1008605957031,
         413.68951416015625,
@@ -246,17 +246,17 @@
           460.3023986816406
         ]
       ],
-      "confidence": 0.981,
+      "confidence": 0.9939,
       "reading_order": 6,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Chưong trình đào to:",
+      "text": "Chương trình đào tạo:",
       "bbox": [
         308.4375,
         461.46771240234375,
@@ -281,17 +281,17 @@
           499.9233703613281
         ]
       ],
-      "confidence": 0.9777,
+      "confidence": 0.9839,
       "reading_order": 7,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tên ting Vit:",
+      "text": "Tên tiếng Việt:",
       "bbox": [
         307.2691650390625,
         501.08868408203125,
@@ -316,17 +316,17 @@
           544.2056274414062
         ]
       ],
-      "confidence": 0.9839,
+      "confidence": 0.9988,
       "reading_order": 8,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kim toán",
+      "text": "Kiểm toán",
       "bbox": [
         723.1925048828125,
         494.0967712402344,
@@ -357,11 +357,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tên ting Anh:",
+      "text": "Tên tiếng Anh:",
       "bbox": [
         306.1008605957031,
         540.7096557617188,
@@ -386,14 +386,14 @@
           583.8265991210938
         ]
       ],
-      "confidence": 0.9934,
+      "confidence": 0.9771,
       "reading_order": 10,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Auditing",
@@ -421,17 +421,17 @@
           587.3225708007812
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.997,
       "reading_order": 11,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Mã ngành đào to:",
+      "text": "Mã ngành đào tạo:",
       "bbox": [
         306.1008605957031,
         584.991943359375,
@@ -456,14 +456,14 @@
           626.9435424804688
         ]
       ],
-      "confidence": 0.9888,
+      "confidence": 0.9405,
       "reading_order": 12,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "7340302",
@@ -497,11 +497,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Trình đ đào to:",
+      "text": "Trình độ đào tạo:",
       "bbox": [
         307.2691650390625,
         625.7781982421875,
@@ -526,17 +526,17 @@
           665.399169921875
         ]
       ],
-      "confidence": 0.9454,
+      "confidence": 0.9472,
       "reading_order": 14,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Đąi hc",
+      "text": "Đại học",
       "bbox": [
         719.6875,
         623.4475708007812,
@@ -561,17 +561,17 @@
           668.8951416015625
         ]
       ],
-      "confidence": 0.9785,
+      "confidence": 0.9998,
       "reading_order": 15,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Thòi gian đào to:",
+      "text": "Thời gian đào tạo:",
       "bbox": [
         306.1008605957031,
         665.399169921875,
@@ -596,17 +596,17 @@
           708.51611328125
         ]
       ],
-      "confidence": 0.9721,
+      "confidence": 0.9872,
       "reading_order": 16,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "4 năm",
+      "text": "4năm",
       "bbox": [
         722.024169921875,
         667.7297973632812,
@@ -631,17 +631,17 @@
           709.6814575195312
         ]
       ],
-      "confidence": 0.9032,
+      "confidence": 0.9975,
       "reading_order": 17,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tên văn bng sau tt nghip: Bng C nhân",
+      "text": "Tên văn bằng Sau tốt nghiệp: Bằng Cử nhân",
       "bbox": [
         304.9325256347656,
         703.8547973632812,
@@ -666,17 +666,17 @@
           750.4677124023438
         ]
       ],
-      "confidence": 0.977,
+      "confidence": 0.9723,
       "reading_order": 18,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tên đon v cp bng:",
+      "text": "Tên đơn vị cấp bằng:",
       "bbox": [
         304.9325256347656,
         748.1370849609375,
@@ -701,17 +701,17 @@
           791.2540283203125
         ]
       ],
-      "confidence": 0.9728,
+      "confidence": 0.999,
       "reading_order": 19,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Trưòng Đi hc Đin lc",
+      "text": "Trường Đại học Điện Iực",
       "bbox": [
         724.3607788085938,
         750.4677124023438,
@@ -736,17 +736,17 @@
           792.4193115234375
         ]
       ],
-      "confidence": 0.9694,
+      "confidence": 0.9697,
       "reading_order": 20,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Nhà trưòng đưc công nhn kim đnh cht lưng theo Quyt đnh s 226/QĐ-",
+      "text": "Nhà trường được công nhận kiểm định chất 1ượng theo Quyết định số 226/QĐ-",
       "bbox": [
         302.59588623046875,
         790.0886840820312,
@@ -771,17 +771,17 @@
           835.5362548828125
         ]
       ],
-      "confidence": 0.9804,
+      "confidence": 0.9965,
       "reading_order": 21,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "KĐCL ngày 30 tháng 6 năm 2018 do Trung tâm Kim đnh cht lưng giáo dc Đi",
+      "text": "KĐCL, ngày 30 tháng 6 năm 2018 do Trung tâm Kiểm định chất Iượng giáo dục Đại",
       "bbox": [
         224.31817626953125,
         836.7015991210938,
@@ -806,17 +806,17 @@
           885.6451416015625
         ]
       ],
-      "confidence": 0.9852,
+      "confidence": 0.969,
       "reading_order": 22,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "hc Quc gia Hà Ni cp.",
+      "text": "học Quốc gia Hà Nội cấp.",
       "bbox": [
         225.48651123046875,
         886.8104248046875,
@@ -841,17 +841,87 @@
           933.42333984375
         ]
       ],
-      "confidence": 0.983,
+      "confidence": 0.9838,
       "reading_order": 23,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Thi đim cp nht bn mô t: năm hc 2022 - 2023",
+      "text": "n1",
+      "bbox": [
+        1623.97021484375,
+        897.29833984375,
+        1643.8316650390625,
+        931.0927124023438
+      ],
+      "polygon": [
+        [
+          1623.97021484375,
+          897.29833984375
+        ],
+        [
+          1643.8316650390625,
+          897.29833984375
+        ],
+        [
+          1643.8316650390625,
+          931.0927124023438
+        ],
+        [
+          1623.97021484375,
+          931.0927124023438
+        ]
+      ],
+      "confidence": 0.8774,
+      "reading_order": 25,
+      "page_number": 2,
+      "document_id": "doc_f6203660a494",
+      "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
+      "ocr_engine": "rapidocr",
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
+    },
+    {
+      "text": "-",
+      "bbox": [
+        1628.6434326171875,
+        880.9838256835938,
+        1643.8316650390625,
+        898.4636840820312
+      ],
+      "polygon": [
+        [
+          1628.6434326171875,
+          880.9838256835938
+        ],
+        [
+          1643.8316650390625,
+          880.9838256835938
+        ],
+        [
+          1643.8316650390625,
+          898.4636840820312
+        ],
+        [
+          1628.6434326171875,
+          898.4636840820312
+        ]
+      ],
+      "confidence": 1.0,
+      "reading_order": 24,
+      "page_number": 2,
+      "document_id": "doc_f6203660a494",
+      "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
+      "ocr_engine": "rapidocr",
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
+    },
+    {
+      "text": "Thời điểm cập nhật bản mô tả: năm học 2022 - 2023",
       "bbox": [
         307.2691650390625,
         938.0846557617188,
@@ -876,17 +946,17 @@
           981.2015991210938
         ]
       ],
-      "confidence": 0.9821,
-      "reading_order": 24,
+      "confidence": 0.9935,
+      "reading_order": 26,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "20",
+      "text": "P",
       "bbox": [
         1625.1385498046875,
         961.39111328125,
@@ -911,17 +981,17 @@
           992.8547973632812
         ]
       ],
-      "confidence": 0.582,
-      "reading_order": 25,
+      "confidence": 0.7823,
+      "reading_order": 27,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "2. Mc tiêu chưong trình đào to",
+      "text": "2. Mục tiêu chương trình đào tạo",
       "bbox": [
         303.76422119140625,
         988.1935424804688,
@@ -946,17 +1016,17 @@
           1031.3104248046875
         ]
       ],
-      "confidence": 0.978,
-      "reading_order": 26,
+      "confidence": 0.9959,
+      "reading_order": 28,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "2.1. Mc tiêu chung",
+      "text": "2.1, Mục tiêu chung",
       "bbox": [
         303.76422119140625,
         1038.3023681640625,
@@ -981,17 +1051,17 @@
           1081.4193115234375
         ]
       ],
-      "confidence": 0.9986,
-      "reading_order": 27,
+      "confidence": 0.998,
+      "reading_order": 29,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Đào to ngưi hc có phm cht chính tr, đo đc, có kin thc toàn din v k",
+      "text": "Đào tạo người học có phẩm chất chính trị, đạo đức, có kiến thức toàn diện về kế",
       "bbox": [
         301.42755126953125,
         1086.08056640625,
@@ -1016,17 +1086,17 @@
           1132.6934814453125
         ]
       ],
-      "confidence": 0.9889,
-      "reading_order": 28,
+      "confidence": 0.9901,
+      "reading_order": 30,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "toán - kim toán; k năng thc hành ngh nghip, ng dng khoa hc công ngh trong",
+      "text": "toán - kiểm toán: kỹ năng thực hành nghề nghiệp, ứng dụng khoa học công nghệ trong",
       "bbox": [
         223.1498565673828,
         1133.85888671875,
@@ -1051,17 +1121,17 @@
           1180.4716796875
         ]
       ],
-      "confidence": 0.9914,
-      "reading_order": 29,
+      "confidence": 0.9961,
+      "reading_order": 31,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "t chc công vic kim toán; kh năng giao tip hiu qu; kh năng hc tp sut đòi; có",
+      "text": "tổ chức công việc kiểm toán: khả năng giao tiếp hiệu quải khả năng học tập suốt đời: có",
       "bbox": [
         223.1498565673828,
         1185.133056640625,
@@ -1086,17 +1156,17 @@
           1231.7459716796875
         ]
       ],
-      "confidence": 0.9902,
-      "reading_order": 30,
+      "confidence": 0.9803,
+      "reading_order": 32,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "kh năng xác đnh và gii quyt các vn đ trong chuyên môn; có kh năng sáng to,",
+      "text": "khả năng Xác định và giải quyết các vấn dề trong chuyên tmôn: có khả năng sáng tạo,",
       "bbox": [
         221.98153686523438,
         1231.7459716796875,
@@ -1121,17 +1191,17 @@
           1280.689453125
         ]
       ],
-      "confidence": 0.9896,
-      "reading_order": 31,
+      "confidence": 0.9826,
+      "reading_order": 33,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "thích nghi môi trưòng làm vic; có đo đc ngh nghip và ý thc phc v cng đng,",
+      "text": "thích nghi tmôi trường làm việc: có đạo đức nghề nghiệp và ý thức phục vụ cộng đồng:",
       "bbox": [
         221.98153686523438,
         1281.854736328125,
@@ -1156,17 +1226,17 @@
           1331.963623046875
         ]
       ],
-      "confidence": 0.9712,
-      "reading_order": 32,
+      "confidence": 0.9771,
+      "reading_order": 34,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "hi nhp quc t.",
+      "text": "hội nhập quốc tế:",
       "bbox": [
         223.1498565673828,
         1334.2943115234375,
@@ -1191,17 +1261,17 @@
           1380.9072265625
         ]
       ],
-      "confidence": 0.999,
-      "reading_order": 33,
+      "confidence": 0.959,
+      "reading_order": 35,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "2.2. Mc tiêu c th",
+      "text": "2.2. Mục tiêu cụ thể",
       "bbox": [
         302.59588623046875,
         1386.7337646484375,
@@ -1226,17 +1296,17 @@
           1428.6854248046875
         ]
       ],
-      "confidence": 0.9901,
-      "reading_order": 34,
+      "confidence": 0.9694,
+      "reading_order": 36,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "PEO1. Ngưòi hc có khå năng áp dng kin thc chuyên môn toàn din, kh năng",
+      "text": "PE01, Người học có khả năng áp dụng kiến thức chuyên môn toàn diện, khả năng",
       "bbox": [
         299.0909118652344,
         1431.01611328125,
@@ -1261,17 +1331,17 @@
           1481.125
         ]
       ],
-      "confidence": 0.9823,
-      "reading_order": 35,
+      "confidence": 0.9834,
+      "reading_order": 37,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "ng dng và đi mói sáng to trong līnh vc k toán - kim toán.",
+      "text": "ứng dụng và đổi mới sáng tạo trong tĩnh vực kế toán - kiểm toán:",
       "bbox": [
         223.1498565673828,
         1484.6209716796875,
@@ -1296,17 +1366,17 @@
           1530.0684814453125
         ]
       ],
-      "confidence": 0.9929,
-      "reading_order": 36,
+      "confidence": 0.985,
+      "reading_order": 38,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "PEO2. Ngưòi hc có kh năng lp k hoch, t chc thc hin, gii quyt các vn",
+      "text": "PE02, Người học có khả năng lập kế hoạch, tổ chức thực hiện, giải quyết các vấn",
       "bbox": [
         299.0909118652344,
         1532.399169921875,
@@ -1331,17 +1401,17 @@
           1579.0120849609375
         ]
       ],
-      "confidence": 0.9766,
-      "reading_order": 37,
+      "confidence": 0.9804,
+      "reading_order": 39,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "đ chuyên môn và kh năng hc tp sut đi, thích nghi trong môi trưòng làm vic khác",
+      "text": "đề chuyên tmôn và khả năng học tập suốt đời, thích nghi trong tmôi trường làm việc khác",
       "bbox": [
         223.1498565673828,
         1581.3426513671875,
@@ -1366,17 +1436,17 @@
           1626.790283203125
         ]
       ],
-      "confidence": 0.9882,
-      "reading_order": 38,
+      "confidence": 0.9872,
+      "reading_order": 40,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "nhau trong līnh vc k toán - kim toán",
+      "text": "nhau trong tĩnh vực kế toán - kiểm toán",
       "bbox": [
         223.1498565673828,
         1633.7822265625,
@@ -1401,17 +1471,17 @@
           1675.7337646484375
         ]
       ],
-      "confidence": 0.9766,
-      "reading_order": 39,
+      "confidence": 0.9859,
+      "reading_order": 41,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "PEO3. Ngưòi hc có đo đc và trách nhim trong công vic, có thái đ tích cc",
+      "text": "PE03, Người học có đạo đức và trách nhiệm trong công việc, có thái độ tích cực",
       "bbox": [
         297.9225769042969,
         1682.7257080078125,
@@ -1436,17 +1506,17 @@
           1728.17333984375
         ]
       ],
-      "confidence": 0.9892,
-      "reading_order": 40,
+      "confidence": 0.9875,
+      "reading_order": 42,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "và ý thc phc v cng đng.",
+      "text": "và ý thức phục vụ cộng đồng:",
       "bbox": [
         221.98153686523438,
         1734.0,
@@ -1471,17 +1541,17 @@
           1779.447509765625
         ]
       ],
-      "confidence": 0.9832,
-      "reading_order": 41,
+      "confidence": 0.984,
+      "reading_order": 43,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "3. Chun đu ra chương trình đào to",
+      "text": "3. Chuẩn đầu ra chương trình đào tạo",
       "bbox": [
         299.0909118652344,
         1780.61279296875,
@@ -1506,17 +1576,17 @@
           1826.0604248046875
         ]
       ],
-      "confidence": 0.9729,
-      "reading_order": 42,
+      "confidence": 0.9927,
+      "reading_order": 44,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "3.1 Chun đu ra",
+      "text": "3.1 Chuẩn đầu ra",
       "bbox": [
         297.9225769042969,
         1828.39111328125,
@@ -1541,17 +1611,17 @@
           1875.0040283203125
         ]
       ],
-      "confidence": 0.9705,
-      "reading_order": 43,
+      "confidence": 0.9913,
+      "reading_order": 45,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "PLOs",
+      "text": "PLOS",
       "bbox": [
         233.66477966308594,
         1881.995849609375,
@@ -1576,17 +1646,17 @@
           1927.4434814453125
         ]
       ],
-      "confidence": 0.9996,
-      "reading_order": 44,
+      "confidence": 1.0,
+      "reading_order": 46,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Ni dung chun đu ra",
+      "text": "Nội dung chuấn đầu ra",
       "bbox": [
         733.7073974609375,
         1885.4918212890625,
@@ -1611,17 +1681,17 @@
           1928.6087646484375
         ]
       ],
-      "confidence": 0.9847,
-      "reading_order": 45,
+      "confidence": 0.981,
+      "reading_order": 47,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kin thúc",
+      "text": "Kiến thức",
       "bbox": [
         775.7670288085938,
         1928.6087646484375,
@@ -1646,17 +1716,17 @@
           1968.229736328125
         ]
       ],
-      "confidence": 0.9896,
-      "reading_order": 46,
+      "confidence": 0.9998,
+      "reading_order": 48,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Vn dng kin thúc v khoa hoc chính tr và pháp lut; v khoa hc co bn; kin",
+      "text": "Vận dụng kiến thức về khoa học chính trị và pháp tuật: về khoa học cơ bản: kiến",
       "bbox": [
         362.1803894042969,
         1968.229736328125,
@@ -1681,17 +1751,17 @@
           2010.181396484375
         ]
       ],
-      "confidence": 0.9678,
-      "reading_order": 47,
+      "confidence": 0.9928,
+      "reading_order": 49,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "PLO1",
+      "text": "PLOI",
       "bbox": [
         232.49644470214844,
         2007.8507080078125,
@@ -1716,17 +1786,17 @@
           2049.80224609375
         ]
       ],
-      "confidence": 0.9932,
-      "reading_order": 48,
+      "confidence": 0.9984,
+      "reading_order": 50,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "thc v công ngh thông tin; v khoa hoc xã hi; s dung ngoi ng đ đ xác",
+      "text": "thức về công nghệ thông tin: về khoa học xã hội: sử dụng ngoại ngữ để để xác",
       "bbox": [
         359.84375,
         2009.01611328125,
@@ -1751,17 +1821,17 @@
           2050.9677734375
         ]
       ],
-      "confidence": 0.9752,
-      "reading_order": 49,
+      "confidence": 0.9757,
+      "reading_order": 51,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "đinh, xây dng và gii quyt các vn đ thuc līnh vc kinh doanh và qun lý.",
+      "text": "định, Xây dựng và giải quyết các vấn đề thuộc tĩnh vực kinh doanh và quản lý:",
       "bbox": [
         361.0120849609375,
         2048.636962890625,
@@ -1786,17 +1856,17 @@
           2094.084716796875
         ]
       ],
-      "confidence": 0.9845,
-      "reading_order": 50,
+      "confidence": 0.9686,
+      "reading_order": 52,
       "page_number": 2,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     }
   ],
-  "full_text": "Phų lc\nBA  O   O O   OC\nNgành Kim toán\nMã ngành 7340302\n(Ban hành kèm theo Quyt đnh s 325/QĐ-ĐHĐL, ngày3} tháng 8 năm 2023\nca Trưòng Đi hc Đin lc)\n1. Thông tin v chưong trình đào to\nChưong trình đào to:\nTên ting Vit:\nKim toán\nTên ting Anh:\nAuditing\nMã ngành đào to:\n7340302\nTrình đ đào to:\nĐąi hc\nThòi gian đào to:\n4 năm\nTên văn bng sau tt nghip: Bng C nhân\nTên đon v cp bng:\nTrưòng Đi hc Đin lc\nNhà trưòng đưc công nhn kim đnh cht lưng theo Quyt đnh s 226/QĐ-\nKĐCL ngày 30 tháng 6 năm 2018 do Trung tâm Kim đnh cht lưng giáo dc Đi\nhc Quc gia Hà Ni cp.\nThi đim cp nht bn mô t: năm hc 2022 - 2023\n20\n2. Mc tiêu chưong trình đào to\n2.1. Mc tiêu chung\nĐào to ngưi hc có phm cht chính tr, đo đc, có kin thc toàn din v k\ntoán - kim toán; k năng thc hành ngh nghip, ng dng khoa hc công ngh trong\nt chc công vic kim toán; kh năng giao tip hiu qu; kh năng hc tp sut đòi; có\nkh năng xác đnh và gii quyt các vn đ trong chuyên môn; có kh năng sáng to,\nthích nghi môi trưòng làm vic; có đo đc ngh nghip và ý thc phc v cng đng,\nhi nhp quc t.\n2.2. Mc tiêu c th\nPEO1. Ngưòi hc có khå năng áp dng kin thc chuyên môn toàn din, kh năng\nng dng và đi mói sáng to trong līnh vc k toán - kim toán.\nPEO2. Ngưòi hc có kh năng lp k hoch, t chc thc hin, gii quyt các vn\nđ chuyên môn và kh năng hc tp sut đi, thích nghi trong môi trưòng làm vic khác\nnhau trong līnh vc k toán - kim toán\nPEO3. Ngưòi hc có đo đc và trách nhim trong công vic, có thái đ tích cc\nvà ý thc phc v cng đng.\n3. Chun đu ra chương trình đào to\n3.1 Chun đu ra\nPLOs\nNi dung chun đu ra\nKin thúc\nVn dng kin thúc v khoa hoc chính tr và pháp lut; v khoa hc co bn; kin\nPLO1\nthc v công ngh thông tin; v khoa hoc xã hi; s dung ngoi ng đ đ xác\nđinh, xây dng và gii quyt các vn đ thuc līnh vc kinh doanh và qun lý.",
+  "full_text": "Phụ Iục\nOỎH IÝI ỎI HNỊII OÝI OYO HNỊII ĐNOAHO YI ỌI NYI\nNgành Kiểm toán\nMã ngành 7340302\n(Ban hành kèm theo Quyết định số 1625QĐ-ĐHĐL, ngàyới tháng 8 năm 2023\nCủa Trường Đại học Điện Iực)\n1. Thông tin về chương trình đào tạo\nChương trình đào tạo:\nTên tiếng Việt:\nKiểm toán\nTên tiếng Anh:\nAuditing\nMã ngành đào tạo:\n7340302\nTrình độ đào tạo:\nĐại học\nThời gian đào tạo:\n4năm\nTên văn bằng Sau tốt nghiệp: Bằng Cử nhân\nTên đơn vị cấp bằng:\nTrường Đại học Điện Iực\nNhà trường được công nhận kiểm định chất 1ượng theo Quyết định số 226/QĐ-\nKĐCL, ngày 30 tháng 6 năm 2018 do Trung tâm Kiểm định chất Iượng giáo dục Đại\nhọc Quốc gia Hà Nội cấp.\nn1\n-\nThời điểm cập nhật bản mô tả: năm học 2022 - 2023\nP\n2. Mục tiêu chương trình đào tạo\n2.1, Mục tiêu chung\nĐào tạo người học có phẩm chất chính trị, đạo đức, có kiến thức toàn diện về kế\ntoán - kiểm toán: kỹ năng thực hành nghề nghiệp, ứng dụng khoa học công nghệ trong\ntổ chức công việc kiểm toán: khả năng giao tiếp hiệu quải khả năng học tập suốt đời: có\nkhả năng Xác định và giải quyết các vấn dề trong chuyên tmôn: có khả năng sáng tạo,\nthích nghi tmôi trường làm việc: có đạo đức nghề nghiệp và ý thức phục vụ cộng đồng:\nhội nhập quốc tế:\n2.2. Mục tiêu cụ thể\nPE01, Người học có khả năng áp dụng kiến thức chuyên môn toàn diện, khả năng\nứng dụng và đổi mới sáng tạo trong tĩnh vực kế toán - kiểm toán:\nPE02, Người học có khả năng lập kế hoạch, tổ chức thực hiện, giải quyết các vấn\nđề chuyên tmôn và khả năng học tập suốt đời, thích nghi trong tmôi trường làm việc khác\nnhau trong tĩnh vực kế toán - kiểm toán\nPE03, Người học có đạo đức và trách nhiệm trong công việc, có thái độ tích cực\nvà ý thức phục vụ cộng đồng:\n3. Chuẩn đầu ra chương trình đào tạo\n3.1 Chuẩn đầu ra\nPLOS\nNội dung chuấn đầu ra\nKiến thức\nVận dụng kiến thức về khoa học chính trị và pháp tuật: về khoa học cơ bản: kiến\nPLOI\nthức về công nghệ thông tin: về khoa học xã hội: sử dụng ngoại ngữ để để xác\nđịnh, Xây dựng và giải quyết các vấn đề thuộc tĩnh vực kinh doanh và quản lý:",
   "classification": "IMAGE_ONLY",
-  "is_cached": true
+  "is_cached": false
 }

@@ -24,7 +24,7 @@
           233.0
         ],
         "is_header": true,
-        "confidence": 0.9994
+        "confidence": 1.0
       },
       {
         "row_idx": 0,
@@ -39,7 +39,7 @@
           238.0
         ],
         "is_header": true,
-        "confidence": 0.935
+        "confidence": 0.9997
       },
       {
         "row_idx": 0,
@@ -54,14 +54,14 @@
           238.0
         ],
         "is_header": true,
-        "confidence": 0.9978
+        "confidence": 1.0
       },
       {
         "row_idx": 0,
         "col_idx": 3,
         "row_span": 1,
         "col_span": 1,
-        "text": "CHUÅN ĐÀU RA (PLO)",
+        "text": "CHUẤN ĐÀU RA (PLO)",
         "bbox": [
           1556.0,
           150.0,
@@ -69,7 +69,7 @@
           195.0
         ],
         "is_header": true,
-        "confidence": 0.9626
+        "confidence": 0.9552
       },
       {
         "row_idx": 0,
@@ -84,7 +84,7 @@
           239.0
         ],
         "is_header": true,
-        "confidence": 0.99985
+        "confidence": 0.9995
       },
       {
         "row_idx": 0,
@@ -94,7 +94,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 0,
@@ -104,7 +104,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 0,
@@ -114,7 +114,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 0,
@@ -124,7 +124,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 0,
@@ -134,7 +134,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 0,
@@ -144,7 +144,7 @@
         "text": "",
         "bbox": null,
         "is_header": true,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 1,
@@ -159,7 +159,7 @@
           239.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 1,
@@ -174,7 +174,7 @@
           239.0
         ],
         "is_header": false,
-        "confidence": 0.9998
+        "confidence": 1.0
       },
       {
         "row_idx": 1,
@@ -189,7 +189,7 @@
           239.0
         ],
         "is_header": false,
-        "confidence": 0.9997
+        "confidence": 0.9913
       },
       {
         "row_idx": 1,
@@ -219,7 +219,7 @@
           239.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 1,
@@ -234,7 +234,7 @@
           239.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 1,
@@ -244,7 +244,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 1,
@@ -254,7 +254,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 1,
@@ -264,7 +264,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 1,
@@ -274,7 +274,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 1,
@@ -284,7 +284,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 2,
@@ -299,14 +299,14 @@
           279.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9859
       },
       {
         "row_idx": 2,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Nguyên lý k toán",
+        "text": "Nguyên 1ý kế toán",
         "bbox": [
           441.0,
           232.0,
@@ -314,7 +314,7 @@
           284.0
         ],
         "is_header": false,
-        "confidence": 0.9833
+        "confidence": 0.9411
       },
       {
         "row_idx": 2,
@@ -344,7 +344,7 @@
           285.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9977
       },
       {
         "row_idx": 2,
@@ -359,7 +359,7 @@
           285.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 2,
@@ -404,7 +404,7 @@
           286.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 2,
@@ -419,7 +419,7 @@
           286.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 2,
@@ -434,7 +434,7 @@
           286.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 2,
@@ -449,7 +449,7 @@
           286.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -464,14 +464,14 @@
           327.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9024
       },
       {
         "row_idx": 3,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Qun lý tài chính",
+        "text": "Quản lý tài chính",
         "bbox": [
           441.0,
           279.0,
@@ -479,7 +479,7 @@
           332.0
         ],
         "is_header": false,
-        "confidence": 0.9535
+        "confidence": 0.9941
       },
       {
         "row_idx": 3,
@@ -509,7 +509,7 @@
           332.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9949
       },
       {
         "row_idx": 3,
@@ -524,7 +524,7 @@
           332.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -569,7 +569,7 @@
           333.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -584,7 +584,7 @@
           333.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 3,
@@ -614,14 +614,14 @@
           333.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
         "col_idx": 0,
         "row_span": 1,
         "col_span": 1,
-        "text": "1.2",
+        "text": "T.2",
         "bbox": [
           331.0,
           326.0,
@@ -629,14 +629,14 @@
           375.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.8524
       },
       {
         "row_idx": 4,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kin thc co s ngành t chn (chon 2 TC)",
+        "text": "Kiến thức cơ sở ngành tự chọn (chọn 2 TC",
         "bbox": [
           441.0,
           326.0,
@@ -644,7 +644,7 @@
           380.0
         ],
         "is_header": false,
-        "confidence": 0.9534
+        "confidence": 0.9664
       },
       {
         "row_idx": 4,
@@ -659,7 +659,7 @@
           380.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -689,7 +689,7 @@
           380.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -704,7 +704,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -719,7 +719,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -734,7 +734,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -749,7 +749,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -764,7 +764,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 4,
@@ -779,7 +779,7 @@
           381.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 5,
@@ -794,14 +794,14 @@
           422.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.8896
       },
       {
         "row_idx": 5,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Phưong pháp ti uưu trong kinh t",
+        "text": "Phương pháp tối ưu trong kinh tế",
         "bbox": [
           441.0,
           374.0,
@@ -809,7 +809,7 @@
           426.0
         ],
         "is_header": false,
-        "confidence": 0.9797
+        "confidence": 0.9993
       },
       {
         "row_idx": 5,
@@ -839,7 +839,7 @@
           427.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9892
       },
       {
         "row_idx": 5,
@@ -854,7 +854,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 5,
@@ -869,7 +869,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 5,
@@ -884,7 +884,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 5,
@@ -899,7 +899,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 5,
@@ -929,7 +929,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 5,
@@ -944,7 +944,7 @@
           428.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 6,
@@ -959,14 +959,14 @@
           468.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9969
       },
       {
         "row_idx": 6,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kinh doanh và Công ngh (BT-ACCA Diploma)",
+        "text": "Kinh doanh và Công nghệ (BT-ACCA Diploma)",
         "bbox": [
           440.0,
           422.0,
@@ -974,7 +974,7 @@
           473.0
         ],
         "is_header": false,
-        "confidence": 0.9934
+        "confidence": 0.9866
       },
       {
         "row_idx": 6,
@@ -1004,7 +1004,7 @@
           474.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 6,
@@ -1034,7 +1034,7 @@
           474.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 6,
@@ -1064,7 +1064,7 @@
           475.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 6,
@@ -1094,7 +1094,7 @@
           475.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 6,
@@ -1109,7 +1109,7 @@
           475.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 7,
@@ -1131,7 +1131,7 @@
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Lp trình Python",
+        "text": "Lập trình Python",
         "bbox": [
           440.0,
           468.0,
@@ -1139,7 +1139,7 @@
           519.0
         ],
         "is_header": false,
-        "confidence": 0.9674
+        "confidence": 0.9998
       },
       {
         "row_idx": 7,
@@ -1154,7 +1154,7 @@
           520.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 7,
@@ -1184,7 +1184,7 @@
           521.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 7,
@@ -1199,7 +1199,7 @@
           521.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 7,
@@ -1229,7 +1229,7 @@
           521.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 7,
@@ -1244,7 +1244,7 @@
           522.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 7,
@@ -1259,7 +1259,7 @@
           522.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 7,
@@ -1274,7 +1274,7 @@
           522.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 8,
@@ -1289,14 +1289,14 @@
           562.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 8,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Ghi chép nghip v tài chính co bn (FA1 - ACCA Diploma)",
+        "text": "Ghi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma)",
         "bbox": [
           440.0,
           515.0,
@@ -1304,7 +1304,7 @@
           567.0
         ],
         "is_header": false,
-        "confidence": 0.9756
+        "confidence": 0.9752
       },
       {
         "row_idx": 8,
@@ -1334,7 +1334,7 @@
           568.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 8,
@@ -1349,7 +1349,7 @@
           568.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 8,
@@ -1379,7 +1379,7 @@
           569.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.5624
       },
       {
         "row_idx": 8,
@@ -1394,7 +1394,7 @@
           569.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9956
       },
       {
         "row_idx": 8,
@@ -1409,7 +1409,7 @@
           569.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 8,
@@ -1439,7 +1439,7 @@
           569.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 9,
@@ -1454,14 +1454,14 @@
           610.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 9,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Qun lý thông tin chi phí trong t chc (MA1- Diploma)",
+        "text": "Quản lý thông tin chi phí trong tổ chức (MA1- Diploma)",
         "bbox": [
           440.0,
           562.0,
@@ -1469,7 +1469,7 @@
           615.0
         ],
         "is_header": false,
-        "confidence": 0.9968
+        "confidence": 0.9691
       },
       {
         "row_idx": 9,
@@ -1514,7 +1514,7 @@
           616.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 9,
@@ -1559,7 +1559,7 @@
           617.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 9,
@@ -1574,7 +1574,7 @@
           617.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 9,
@@ -1589,7 +1589,7 @@
           617.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 9,
@@ -1604,7 +1604,7 @@
           665.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 10,
@@ -1619,14 +1619,14 @@
           658.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9997
       },
       {
         "row_idx": 10,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Các nguyên tc k toán căn bán (FA2 - ACCA Diploma)",
+        "text": "Các nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma)",
         "bbox": [
           439.0,
           609.0,
@@ -1634,7 +1634,7 @@
           662.0
         ],
         "is_header": false,
-        "confidence": 0.9891
+        "confidence": 0.987
       },
       {
         "row_idx": 10,
@@ -1679,7 +1679,7 @@
           664.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 10,
@@ -1709,7 +1709,7 @@
           664.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 10,
@@ -1739,7 +1739,7 @@
           664.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 10,
@@ -1754,7 +1754,7 @@
           665.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 10,
@@ -1764,7 +1764,7 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1786,7 +1786,7 @@
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kin thúc ngành",
+        "text": "Kiến thức ngành",
         "bbox": [
           439.0,
           657.0,
@@ -1794,7 +1794,7 @@
           710.0
         ],
         "is_header": false,
-        "confidence": 0.9223
+        "confidence": 0.9953
       },
       {
         "row_idx": 11,
@@ -1809,7 +1809,7 @@
           710.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1839,7 +1839,7 @@
           711.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1854,7 +1854,7 @@
           711.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1869,7 +1869,7 @@
           711.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1884,7 +1884,7 @@
           711.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1899,7 +1899,7 @@
           712.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1914,7 +1914,7 @@
           712.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 11,
@@ -1929,7 +1929,7 @@
           712.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -1944,14 +1944,14 @@
           752.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 12,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kin thc ngành bt buc",
+        "text": "Kiến thức ngành bắt buộc",
         "bbox": [
           439.0,
           705.0,
@@ -1959,7 +1959,7 @@
           756.0
         ],
         "is_header": false,
-        "confidence": 0.9764
+        "confidence": 0.9808
       },
       {
         "row_idx": 12,
@@ -1974,7 +1974,7 @@
           757.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -1989,7 +1989,7 @@
           757.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 12,
@@ -2004,7 +2004,7 @@
           758.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2019,7 +2019,7 @@
           758.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2034,7 +2034,7 @@
           758.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2049,7 +2049,7 @@
           758.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2064,7 +2064,7 @@
           759.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2079,7 +2079,7 @@
           759.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 12,
@@ -2094,7 +2094,7 @@
           759.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 13,
@@ -2109,14 +2109,14 @@
           799.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9992
       },
       {
         "row_idx": 13,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "K toán doanh nghip",
+        "text": "Kế toán doanh nghiệp",
         "bbox": [
           439.0,
           751.0,
@@ -2124,7 +2124,7 @@
           804.0
         ],
         "is_header": false,
-        "confidence": 0.9957
+        "confidence": 0.9917
       },
       {
         "row_idx": 13,
@@ -2154,7 +2154,7 @@
           805.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9996
       },
       {
         "row_idx": 13,
@@ -2169,7 +2169,7 @@
           805.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 13,
@@ -2214,7 +2214,7 @@
           806.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 13,
@@ -2229,7 +2229,7 @@
           806.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 13,
@@ -2244,7 +2244,7 @@
           806.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 13,
@@ -2259,7 +2259,7 @@
           807.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 14,
@@ -2274,14 +2274,14 @@
           881.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9474
       },
       {
         "row_idx": 14,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "K toán tài chính theo chun mc quc t IFRSs (FFA - ACCA Diploma)",
+        "text": "Kế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA Diploma)",
         "bbox": [
           438.0,
           798.0,
@@ -2289,7 +2289,7 @@
           886.0
         ],
         "is_header": false,
-        "confidence": 0.99055
+        "confidence": 0.9779
       },
       {
         "row_idx": 14,
@@ -2304,7 +2304,7 @@
           887.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9889
       },
       {
         "row_idx": 14,
@@ -2334,7 +2334,7 @@
           887.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 14,
@@ -2364,7 +2364,7 @@
           888.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 14,
@@ -2394,7 +2394,7 @@
           889.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 14,
@@ -2424,7 +2424,7 @@
           889.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 15,
@@ -2439,14 +2439,14 @@
           927.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9981
       },
       {
         "row_idx": 15,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "K toán qun tr và chi phí",
+        "text": "Kế toán quán trị và chi phí",
         "bbox": [
           438.0,
           880.0,
@@ -2454,7 +2454,7 @@
           933.0
         ],
         "is_header": false,
-        "confidence": 0.9749
+        "confidence": 0.9785
       },
       {
         "row_idx": 15,
@@ -2484,7 +2484,7 @@
           934.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 15,
@@ -2529,7 +2529,7 @@
           935.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 15,
@@ -2544,7 +2544,7 @@
           935.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 15,
@@ -2559,7 +2559,7 @@
           935.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 15,
@@ -2574,7 +2574,7 @@
           936.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9596
       },
       {
         "row_idx": 15,
@@ -2589,7 +2589,7 @@
           936.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 16,
@@ -2604,14 +2604,14 @@
           974.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 16,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kim toán căn bn và đo đc ngh nghip",
+        "text": "Kiếm toán căn bản và dạo dức nghề nghiệp",
         "bbox": [
           438.0,
           927.0,
@@ -2619,7 +2619,7 @@
           980.0
         ],
         "is_header": false,
-        "confidence": 0.9883
+        "confidence": 0.9757
       },
       {
         "row_idx": 16,
@@ -2664,7 +2664,7 @@
           981.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 16,
@@ -2679,7 +2679,7 @@
           981.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 16,
@@ -2724,7 +2724,7 @@
           982.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 16,
@@ -2739,7 +2739,7 @@
           983.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9998
       },
       {
         "row_idx": 16,
@@ -2754,7 +2754,7 @@
           983.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 17,
@@ -2769,14 +2769,14 @@
           1021.0
         ],
         "is_header": false,
-        "confidence": 0.9915
+        "confidence": 0.9998
       },
       {
         "row_idx": 17,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Tin hc ng dng và h thng thông tin k toán",
+        "text": "Tin học ứng dụng và hệ thống thông tin kế toán",
         "bbox": [
           438.0,
           974.0,
@@ -2784,7 +2784,7 @@
           1027.0
         ],
         "is_header": false,
-        "confidence": 0.9971
+        "confidence": 0.9556
       },
       {
         "row_idx": 17,
@@ -2844,7 +2844,7 @@
           1029.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.7686
       },
       {
         "row_idx": 17,
@@ -2859,7 +2859,7 @@
           1029.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 17,
@@ -2874,7 +2874,7 @@
           1029.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 17,
@@ -2904,7 +2904,7 @@
           1030.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.5147
       },
       {
         "row_idx": 17,
@@ -2919,7 +2919,7 @@
           1030.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 18,
@@ -2934,14 +2934,14 @@
           1069.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9997
       },
       {
         "row_idx": 18,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Ting Anh chuyên ngành kim toán",
+        "text": "Tiếng Anh chuyên ngành kiếm toán",
         "bbox": [
           437.0,
           1021.0,
@@ -2949,7 +2949,7 @@
           1075.0
         ],
         "is_header": false,
-        "confidence": 0.9984
+        "confidence": 0.994
       },
       {
         "row_idx": 18,
@@ -2964,7 +2964,7 @@
           1075.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9299
       },
       {
         "row_idx": 18,
@@ -2979,7 +2979,7 @@
           1076.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9724
       },
       {
         "row_idx": 18,
@@ -2994,7 +2994,7 @@
           1076.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 18,
@@ -3024,7 +3024,7 @@
           1077.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 18,
@@ -3039,7 +3039,7 @@
           1077.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 18,
@@ -3054,7 +3054,7 @@
           1077.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 18,
@@ -3084,7 +3084,7 @@
           1078.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 19,
@@ -3099,7 +3099,7 @@
           1116.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9997
       },
       {
         "row_idx": 19,
@@ -3114,7 +3114,7 @@
           1122.0
         ],
         "is_header": false,
-        "confidence": 0.9984
+        "confidence": 0.9975
       },
       {
         "row_idx": 19,
@@ -3144,7 +3144,7 @@
           1123.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9996
       },
       {
         "row_idx": 19,
@@ -3159,7 +3159,7 @@
           1124.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 19,
@@ -3189,7 +3189,7 @@
           1124.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 19,
@@ -3204,7 +3204,7 @@
           1124.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 19,
@@ -3234,7 +3234,7 @@
           1125.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9123
       },
       {
         "row_idx": 19,
@@ -3249,7 +3249,7 @@
           1125.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 20,
@@ -3264,14 +3264,14 @@
           1164.0
         ],
         "is_header": false,
-        "confidence": 0.9995
+        "confidence": 0.9999
       },
       {
         "row_idx": 20,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Thu và thc hành",
+        "text": "Thuế và thực hành",
         "bbox": [
           437.0,
           1116.0,
@@ -3279,7 +3279,7 @@
           1169.0
         ],
         "is_header": false,
-        "confidence": 0.9949
+        "confidence": 0.9839
       },
       {
         "row_idx": 20,
@@ -3324,7 +3324,7 @@
           1171.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 20,
@@ -3384,7 +3384,7 @@
           1172.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 20,
@@ -3399,7 +3399,7 @@
           1172.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9969
       },
       {
         "row_idx": 20,
@@ -3414,7 +3414,7 @@
           1173.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 21,
@@ -3429,14 +3429,14 @@
           1211.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 21,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Lut kinh t",
+        "text": "Luật kinh tế",
         "bbox": [
           437.0,
           1163.0,
@@ -3444,7 +3444,7 @@
           1217.0
         ],
         "is_header": false,
-        "confidence": 0.9779
+        "confidence": 0.9989
       },
       {
         "row_idx": 21,
@@ -3474,7 +3474,7 @@
           1218.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 21,
@@ -3489,7 +3489,7 @@
           1218.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9911
       },
       {
         "row_idx": 21,
@@ -3534,7 +3534,7 @@
           1219.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 21,
@@ -3549,7 +3549,7 @@
           1219.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 21,
@@ -3564,7 +3564,7 @@
           1220.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 21,
@@ -3579,7 +3579,7 @@
           1221.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 22,
@@ -3601,7 +3601,7 @@
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Tài chính doanh nghip",
+        "text": "Tài chính doanh nghiệp",
         "bbox": [
           436.0,
           1210.0,
@@ -3609,7 +3609,7 @@
           1263.0
         ],
         "is_header": false,
-        "confidence": 0.9991
+        "confidence": 0.9742
       },
       {
         "row_idx": 22,
@@ -3639,7 +3639,7 @@
           1265.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9987
       },
       {
         "row_idx": 22,
@@ -3654,7 +3654,7 @@
           1265.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 22,
@@ -3684,7 +3684,7 @@
           1266.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 22,
@@ -3699,7 +3699,7 @@
           1266.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 22,
@@ -3714,7 +3714,7 @@
           1267.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 22,
@@ -3729,7 +3729,7 @@
           1267.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9977
       },
       {
         "row_idx": 22,
@@ -3744,7 +3744,7 @@
           1268.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 23,
@@ -3759,14 +3759,14 @@
           1305.0
         ],
         "is_header": false,
-        "confidence": 0.9554
+        "confidence": 0.9988
       },
       {
         "row_idx": 23,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "T chc và thc hành k toán trong doanh nghip",
+        "text": "Tổ chức và thực hành kế toán trong doanh nghiệp",
         "bbox": [
           436.0,
           1257.0,
@@ -3774,7 +3774,7 @@
           1311.0
         ],
         "is_header": false,
-        "confidence": 0.997
+        "confidence": 0.9803
       },
       {
         "row_idx": 23,
@@ -3819,7 +3819,7 @@
           1313.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 23,
@@ -3849,7 +3849,7 @@
           1314.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 23,
@@ -3864,7 +3864,7 @@
           1314.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 23,
@@ -3894,7 +3894,7 @@
           1315.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9988
       },
       {
         "row_idx": 23,
@@ -3909,7 +3909,7 @@
           1316.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 24,
@@ -3924,14 +3924,14 @@
           1353.0
         ],
         "is_header": false,
-        "confidence": 0.9982
+        "confidence": 0.9974
       },
       {
         "row_idx": 24,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Kim toán ni b",
+        "text": "Kiếm toán nội bộ",
         "bbox": [
           436.0,
           1305.0,
@@ -3939,7 +3939,7 @@
           1359.0
         ],
         "is_header": false,
-        "confidence": 0.9938
+        "confidence": 0.9734
       },
       {
         "row_idx": 24,
@@ -3984,7 +3984,7 @@
           1360.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 24,
@@ -4014,7 +4014,7 @@
           1361.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 24,
@@ -4044,7 +4044,7 @@
           1362.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 24,
@@ -4059,7 +4059,7 @@
           1362.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9944
       },
       {
         "row_idx": 24,
@@ -4074,7 +4074,7 @@
           1363.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 25,
@@ -4089,14 +4089,14 @@
           1402.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9332
       },
       {
         "row_idx": 25,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Lp, trình bày và phân tích báo cáo tài chính",
+        "text": "Lập, trình bày và phân tích báo cáo tài chính",
         "bbox": [
           436.0,
           1353.0,
@@ -4104,7 +4104,7 @@
           1407.0
         ],
         "is_header": false,
-        "confidence": 0.993
+        "confidence": 0.9723
       },
       {
         "row_idx": 25,
@@ -4134,7 +4134,7 @@
           1408.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9997
       },
       {
         "row_idx": 25,
@@ -4149,7 +4149,7 @@
           1409.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 25,
@@ -4194,7 +4194,7 @@
           1410.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 25,
@@ -4224,7 +4224,7 @@
           1411.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 0.9998
       },
       {
         "row_idx": 25,
@@ -4239,7 +4239,7 @@
           1412.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 26,
@@ -4254,14 +4254,14 @@
           1451.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": 0.9999
       },
       {
         "row_idx": 26,
         "col_idx": 1,
         "row_span": 1,
         "col_span": 1,
-        "text": "Đ án môn hc ngành K toán - Kim toán",
+        "text": "Đề án tmôn học ngành Kế toán - Kiếm toán",
         "bbox": [
           436.0,
           1402.0,
@@ -4269,7 +4269,7 @@
           1457.0
         ],
         "is_header": false,
-        "confidence": 0.9894
+        "confidence": 0.9866
       },
       {
         "row_idx": 26,
@@ -4299,7 +4299,7 @@
           1458.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 26,
@@ -4314,7 +4314,7 @@
           1459.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 26,
@@ -4329,7 +4329,7 @@
           1459.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 26,
@@ -4344,7 +4344,7 @@
           1459.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 26,
@@ -4359,7 +4359,7 @@
           1460.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 26,
@@ -4374,7 +4374,7 @@
           1460.0
         ],
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       },
       {
         "row_idx": 26,
@@ -4389,7 +4389,7 @@
           1461.0
         ],
         "is_header": false,
-        "confidence": 0.9999
+        "confidence": 1.0
       },
       {
         "row_idx": 26,
@@ -4399,12 +4399,12 @@
         "text": "",
         "bbox": null,
         "is_header": false,
-        "confidence": 1.0
+        "confidence": null
       }
     ],
-    "markdown": "| TT | Mã HP | TC | CHUÅN ĐÀU RA (PLO) | Ghi chú |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 | 5 | 6 |  |  |  |  |  |\n| 1.1.5 | Nguyên lý k toán | 001838 | 3 |  | 3 | 2 | 2 |  | 2 |  |\n| 1.1.6 | Qun lý tài chính | 002208 | 3 |  | 3 | 2 |  |  | 2 |  |\n| 1.2 | Kin thc co s ngành t chn (chon 2 TC) |  | 2 |  |  |  |  |  |  |  |\n| 1.2.1 | Phưong pháp ti uưu trong kinh t | 004723 | 2 | 2 |  | 2 |  | 2 | 2 |  |\n| 1.2.2 | Kinh doanh và Công ngh (BT-ACCA Diploma) | 004764 | 2 | 2 |  | 2 | 3 | 2 | 2 |  |\n| 1.2.3 | Lp trình Python | 003881 | 2 | 2 |  | 2 | 2 | 2 | 2 |  |\n| 1.2.4 | Ghi chép nghip v tài chính co bn (FA1 - ACCA Diploma) | 004733 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.5 | Qun lý thông tin chi phí trong t chc (MA1- Diploma) | 004734 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.6 | Các nguyên tc k toán căn bán (FA2 - ACCA Diploma) | 004735 | 2 |  | 3 | 3 | 3 |  | 3 |  |\n| 2 | Kin thúc ngành |  | 48 |  |  |  |  |  |  |  |\n| 2.1 | Kin thc ngành bt buc |  | 45 |  |  |  |  |  |  |  |\n| 2.1.1 | K toán doanh nghip | 001023 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.2 | K toán tài chính theo chun mc quc t IFRSs (FFA - ACCA Diploma) | 004686 | 4 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.3 | K toán qun tr và chi phí | 001051 | 2 | 3 | 3 |  | 2 |  | 3 |  |\n| 2.1.4 | Kim toán căn bn và đo đc ngh nghip | 004689 | 4 |  | 3 | 3 | 2 |  | 3 |  |\n| 2.1.5 | Tin hc ng dng và h thng thông tin k toán | 004869 | 4 | 3 | 3 | 2 | 3 | 3 | 3 |  |\n| 2.1.6 | Ting Anh chuyên ngành kim toán | 003216 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.7 | Phân tích kinh doanh | 004695 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.8 | Thu và thc hành | 004868 | 4 | 3 | 3 | 3 | 3 |  | 3 |  |\n| 2.1.9 | Lut kinh t | 001506 | 2 | 2 | 3 | 3 |  |  | 3 |  |\n| 2.1.10 | Tài chính doanh nghip | 002338 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.11 | T chc và thc hành k toán trong doanh nghip | 004870 | 4 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.12 | Kim toán ni b | 004865 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.13 | Lp, trình bày và phân tích báo cáo tài chính | 004692 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.14 | Đ án môn hc ngành K toán - Kim toán | 004681 | 3 |  | 3 |  | 3 |  | 3 |  |",
-    "confidence": 0.9979,
-    "review_status": "VERIFIED",
+    "markdown": "| TT | Mã HP | TC | CHUẤN ĐÀU RA (PLO) | Ghi chú |  |  |  |  |  |  |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 | 5 | 6 |  |  |  |  |  |\n| 1.1.5 | Nguyên 1ý kế toán | 001838 | 3 |  | 3 | 2 | 2 |  | 2 |  |\n| 1.1.6 | Quản lý tài chính | 002208 | 3 |  | 3 | 2 |  |  | 2 |  |\n| T.2 | Kiến thức cơ sở ngành tự chọn (chọn 2 TC |  | 2 |  |  |  |  |  |  |  |\n| 1.2.1 | Phương pháp tối ưu trong kinh tế | 004723 | 2 | 2 |  | 2 |  | 2 | 2 |  |\n| 1.2.2 | Kinh doanh và Công nghệ (BT-ACCA Diploma) | 004764 | 2 | 2 |  | 2 | 3 | 2 | 2 |  |\n| 1.2.3 | Lập trình Python | 003881 | 2 | 2 |  | 2 | 2 | 2 | 2 |  |\n| 1.2.4 | Ghi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma) | 004733 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.5 | Quản lý thông tin chi phí trong tổ chức (MA1- Diploma) | 004734 | 2 |  | 3 | 2 | 3 |  | 2 |  |\n| 1.2.6 | Các nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma) | 004735 | 2 |  | 3 | 3 | 3 |  | 3 |  |\n| 2 | Kiến thức ngành |  | 48 |  |  |  |  |  |  |  |\n| 2.1 | Kiến thức ngành bắt buộc |  | 45 |  |  |  |  |  |  |  |\n| 2.1.1 | Kế toán doanh nghiệp | 001023 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.2 | Kế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA Diploma) | 004686 | 4 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.3 | Kế toán quán trị và chi phí | 001051 | 2 | 3 | 3 |  | 2 |  | 3 |  |\n| 2.1.4 | Kiếm toán căn bản và dạo dức nghề nghiệp | 004689 | 4 |  | 3 | 3 | 2 |  | 3 |  |\n| 2.1.5 | Tin học ứng dụng và hệ thống thông tin kế toán | 004869 | 4 | 3 | 3 | 2 | 3 | 3 | 3 |  |\n| 2.1.6 | Tiếng Anh chuyên ngành kiếm toán | 003216 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.7 | Phân tích kinh doanh | 004695 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.8 | Thuế và thực hành | 004868 | 4 | 3 | 3 | 3 | 3 |  | 3 |  |\n| 2.1.9 | Luật kinh tế | 001506 | 2 | 2 | 3 | 3 |  |  | 3 |  |\n| 2.1.10 | Tài chính doanh nghiệp | 002338 | 3 |  | 3 | 3 |  |  | 3 |  |\n| 2.1.11 | Tổ chức và thực hành kế toán trong doanh nghiệp | 004870 | 4 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.12 | Kiếm toán nội bộ | 004865 | 3 |  | 3 |  | 3 |  | 3 |  |\n| 2.1.13 | Lập, trình bày và phân tích báo cáo tài chính | 004692 | 3 |  | 3 | 3 |  | 3 | 3 |  |\n| 2.1.14 | Đề án tmôn học ngành Kế toán - Kiếm toán | 004681 | 3 |  | 3 |  | 3 |  | 3 |  |",
+    "confidence": 0.9873,
+    "review_status": "UNREVIEWED",
     "warnings": []
   }
 ]

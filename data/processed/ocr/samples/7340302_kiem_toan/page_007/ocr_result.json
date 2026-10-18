@@ -4,11 +4,11 @@
   "page_number": 7,
   "total_pages": 12,
   "render_dpi": 200,
-  "processing_time_ms": 5695.91,
-  "peak_rss_mb": null,
+  "processing_time_ms": 30061.07,
+  "peak_rss_mb": 302.1,
   "ocr_engine": "rapidocr",
-  "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-  "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+  "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+  "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86",
   "regions": [
     {
       "text": "7",
@@ -36,17 +36,17 @@
           128.515625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.5335,
       "reading_order": 0,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "CHUÅN ĐÀU RA (PLO)",
+      "text": "CHUẤN ĐÀU RA (PLO)",
       "bbox": [
         1584.072509765625,
         147.20880126953125,
@@ -71,14 +71,14 @@
           190.43679809570312
         ]
       ],
-      "confidence": 0.9626,
+      "confidence": 0.9552,
       "reading_order": 1,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Ghi",
@@ -106,14 +106,14 @@
           199.78338623046875
         ]
       ],
-      "confidence": 0.9998,
+      "confidence": 0.999,
       "reading_order": 2,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "TT",
@@ -141,17 +141,17 @@
           211.46661376953125
         ]
       ],
-      "confidence": 0.9994,
+      "confidence": 1.0,
       "reading_order": 3,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Ni dung kin thc/tên hc phn",
+      "text": "Nội dung kiến thức/tên học phần",
       "bbox": [
         647.7096557617188,
         165.90199279785156,
@@ -176,14 +176,14 @@
           212.63494873046875
         ]
       ],
-      "confidence": 0.9811,
+      "confidence": 0.9926,
       "reading_order": 4,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Mã HP",
@@ -211,14 +211,14 @@
           216.13992309570312
         ]
       ],
-      "confidence": 0.935,
+      "confidence": 0.9997,
       "reading_order": 5,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "TC",
@@ -246,14 +246,14 @@
           218.4765625
         ]
       ],
-      "confidence": 0.9978,
+      "confidence": 1.0,
       "reading_order": 6,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1",
@@ -281,14 +281,14 @@
           236.0014190673828
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 7,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -316,14 +316,14 @@
           237.1697540283203
         ]
       ],
-      "confidence": 0.9998,
+      "confidence": 1.0,
       "reading_order": 8,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -351,14 +351,14 @@
           237.1697540283203
         ]
       ],
-      "confidence": 0.9997,
+      "confidence": 0.9913,
       "reading_order": 9,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -392,8 +392,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "5",
@@ -421,14 +421,14 @@
           237.1697540283203
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 11,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "6",
@@ -456,14 +456,14 @@
           238.33807373046875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 12,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "chú",
@@ -491,14 +491,14 @@
           238.33807373046875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 13,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.1.5",
@@ -526,17 +526,17 @@
           276.89276123046875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9859,
       "reading_order": 14,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Nguyên lý k toán",
+      "text": "Nguyên 1ý kế toán",
       "bbox": [
         445.8870849609375,
         232.49644470214844,
@@ -561,14 +561,14 @@
           279.2294006347656
         ]
       ],
-      "confidence": 0.9833,
+      "confidence": 0.9411,
       "reading_order": 15,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "001838",
@@ -602,8 +602,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -631,14 +631,14 @@
           283.9027099609375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9977,
       "reading_order": 17,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -672,8 +672,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -707,8 +707,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -736,14 +736,14 @@
           283.9027099609375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 20,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -771,14 +771,14 @@
           285.0710144042969
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 21,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.1.6",
@@ -806,17 +806,17 @@
           325.9623718261719
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9024,
       "reading_order": 22,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Qun lý tài chính",
+      "text": "Quản lý tài chính",
       "bbox": [
         450.58062744140625,
         283.9027099609375,
@@ -841,14 +841,14 @@
           323.6257019042969
         ]
       ],
-      "confidence": 0.9535,
+      "confidence": 0.9941,
       "reading_order": 23,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "002208",
@@ -882,8 +882,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -911,14 +911,14 @@
           332.9722900390625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9949,
       "reading_order": 25,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -952,8 +952,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -987,8 +987,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1022,11 +1022,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "1.2",
+      "text": "T.2",
       "bbox": [
         349.6693420410156,
         325.9623718261719,
@@ -1051,17 +1051,17 @@
           376.2002868652344
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.8524,
       "reading_order": 29,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kin thc co s ngành t chn (chon 2 TC)",
+      "text": "Kiến thức cơ sở ngành tự chọn (chọn 2 TC",
       "bbox": [
         454.1007995605469,
         325.9623718261719,
@@ -1086,14 +1086,14 @@
           371.5269775390625
         ]
       ],
-      "confidence": 0.9534,
+      "confidence": 0.9664,
       "reading_order": 30,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1127,8 +1127,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.1",
@@ -1156,17 +1156,17 @@
           421.7649230957031
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.8896,
       "reading_order": 32,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Phưong pháp ti uưu trong kinh t",
+      "text": "Phương pháp tối ưu trong kinh tế",
       "bbox": [
         445.8870849609375,
         373.8636474609375,
@@ -1191,14 +1191,14 @@
           419.42828369140625
         ]
       ],
-      "confidence": 0.9797,
+      "confidence": 0.9993,
       "reading_order": 33,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004723",
@@ -1232,8 +1232,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1261,14 +1261,14 @@
           426.4382019042969
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9892,
       "reading_order": 35,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1296,14 +1296,14 @@
           426.4382019042969
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 36,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1331,14 +1331,14 @@
           427.6065368652344
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 37,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1372,8 +1372,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1401,14 +1401,14 @@
           427.6065368652344
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 39,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.2",
@@ -1436,17 +1436,17 @@
           467.3295593261719
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9969,
       "reading_order": 40,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kinh doanh và Công ngh (BT-ACCA Diploma)",
+      "text": "Kinh doanh và Công nghệ (BT-ACCA Diploma)",
       "bbox": [
         445.8870849609375,
         421.7649230957031,
@@ -1471,14 +1471,14 @@
           464.9928894042969
         ]
       ],
-      "confidence": 0.9934,
+      "confidence": 0.9866,
       "reading_order": 41,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004764",
@@ -1512,8 +1512,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1541,14 +1541,14 @@
           473.1711730957031
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 43,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1582,8 +1582,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1617,8 +1617,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -1646,14 +1646,14 @@
           472.0028381347656
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 46,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1687,8 +1687,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1716,14 +1716,14 @@
           474.3395080566406
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 48,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.3",
@@ -1757,11 +1757,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Lp trình Python",
+      "text": "Lập trình Python",
       "bbox": [
         447.0604553222656,
         470.83453369140625,
@@ -1786,14 +1786,14 @@
           514.0625
         ]
       ],
-      "confidence": 0.9674,
+      "confidence": 0.9998,
       "reading_order": 50,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "003881",
@@ -1821,14 +1821,14 @@
           518.7357788085938
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 51,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1862,8 +1862,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1891,14 +1891,14 @@
           519.9041137695312
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 53,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1932,8 +1932,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1961,14 +1961,14 @@
           521.0724487304688
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 55,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -1996,14 +1996,14 @@
           518.7357788085938
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 56,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2031,14 +2031,14 @@
           522.2407836914062
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 57,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.4",
@@ -2066,17 +2066,17 @@
           561.9638061523438
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 58,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Ghi chép nghip v tài chính co bn (FA1 - ACCA Diploma)",
+      "text": "Ghi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma)",
       "bbox": [
         447.0604553222656,
         516.399169921875,
@@ -2101,14 +2101,14 @@
           559.6271362304688
         ]
       ],
-      "confidence": 0.9756,
+      "confidence": 0.9752,
       "reading_order": 59,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004733",
@@ -2142,8 +2142,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2171,14 +2171,14 @@
           566.6370849609375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 61,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2212,8 +2212,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2241,14 +2241,14 @@
           567.805419921875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.5624,
       "reading_order": 63,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2276,14 +2276,14 @@
           567.805419921875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9956,
       "reading_order": 64,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2317,8 +2317,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.5",
@@ -2346,17 +2346,17 @@
           609.8650512695312
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 66,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Qun lý thông tin chi phí trong t chc (MA1- Diploma)",
+      "text": "Quản lý thông tin chi phí trong tổ chức (MA1- Diploma)",
       "bbox": [
         447.0604553222656,
         561.9638061523438,
@@ -2381,14 +2381,14 @@
           607.5284423828125
         ]
       ],
-      "confidence": 0.9968,
+      "confidence": 0.9691,
       "reading_order": 67,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004734",
@@ -2422,8 +2422,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2457,8 +2457,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2492,8 +2492,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2527,8 +2527,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2556,14 +2556,14 @@
           613.3700561523438
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 72,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2591,14 +2591,14 @@
           615.7066650390625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 73,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "1.2.6",
@@ -2626,17 +2626,17 @@
           655.4296875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9997,
       "reading_order": 74,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Các nguyên tc k toán căn bán (FA2 - ACCA Diploma)",
+      "text": "Các nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma)",
       "bbox": [
         444.71368408203125,
         607.5284423828125,
@@ -2661,14 +2661,14 @@
           654.2613525390625
         ]
       ],
-      "confidence": 0.9891,
+      "confidence": 0.987,
       "reading_order": 75,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004735",
@@ -2702,8 +2702,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2737,8 +2737,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2772,8 +2772,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2801,14 +2801,14 @@
           661.2713012695312
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 79,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2842,8 +2842,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -2871,14 +2871,14 @@
           663.6079711914062
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 81,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -2912,11 +2912,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kin thúc ngành",
+      "text": "Kiến thức ngành",
       "bbox": [
         445.8870849609375,
         656.5980224609375,
@@ -2941,14 +2941,14 @@
           699.8259887695312
         ]
       ],
-      "confidence": 0.9223,
+      "confidence": 0.9953,
       "reading_order": 83,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "48",
@@ -2982,8 +2982,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1",
@@ -3011,17 +3011,17 @@
           750.0639038085938
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 85,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kin thc ngành bt buc",
+      "text": "Kiến thức ngành bắt buộc",
       "bbox": [
         444.71368408203125,
         702.1626586914062,
@@ -3046,14 +3046,14 @@
           748.8956298828125
         ]
       ],
-      "confidence": 0.9764,
+      "confidence": 0.9808,
       "reading_order": 86,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "45",
@@ -3081,14 +3081,14 @@
           758.2421875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 87,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.1",
@@ -3116,17 +3116,17 @@
           796.796875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9992,
       "reading_order": 88,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "K toán doanh nghip",
+      "text": "Kế toán doanh nghiệp",
       "bbox": [
         443.5403137207031,
         752.4005737304688,
@@ -3151,14 +3151,14 @@
           797.9652099609375
         ]
       ],
-      "confidence": 0.9957,
+      "confidence": 0.9917,
       "reading_order": 89,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "001023",
@@ -3192,8 +3192,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3221,14 +3221,14 @@
           802.6384887695312
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9996,
       "reading_order": 91,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3262,8 +3262,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3297,8 +3297,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3326,17 +3326,17 @@
           803.8068237304688
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 94,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "K toán tài chính theo chun mc quc t IFRSs (FFA - ACCA",
+      "text": "Kế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA",
       "bbox": [
         443.5403137207031,
         795.6285400390625,
@@ -3361,14 +3361,14 @@
           841.1931762695312
         ]
       ],
-      "confidence": 0.9811,
+      "confidence": 0.9561,
       "reading_order": 95,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.2",
@@ -3396,14 +3396,14 @@
           864.5596923828125
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9474,
       "reading_order": 96,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Diploma)",
@@ -3431,14 +3431,14 @@
           883.2528686523438
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9997,
       "reading_order": 97,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004686",
@@ -3466,14 +3466,14 @@
           866.8963012695312
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9889,
       "reading_order": 98,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -3507,8 +3507,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3542,8 +3542,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3577,8 +3577,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3612,8 +3612,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.3",
@@ -3641,17 +3641,17 @@
           927.649169921875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9981,
       "reading_order": 103,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "K toán qun tr và chi phí",
+      "text": "Kế toán quán trị và chi phí",
       "bbox": [
         443.5403137207031,
         877.4112548828125,
@@ -3676,14 +3676,14 @@
           924.1441650390625
         ]
       ],
-      "confidence": 0.9749,
+      "confidence": 0.9785,
       "reading_order": 104,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "001051",
@@ -3717,8 +3717,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -3746,14 +3746,14 @@
           932.3224487304688
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 106,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3787,8 +3787,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3822,8 +3822,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -3851,14 +3851,14 @@
           933.4907836914062
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 109,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -3886,14 +3886,14 @@
           934.6591186523438
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9596,
       "reading_order": 110,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.4",
@@ -3921,17 +3921,17 @@
           973.2138061523438
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 111,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kim toán căn bn và đo đc ngh nghip",
+      "text": "Kiếm toán căn bản và dạo dức nghề nghiệp",
       "bbox": [
         444.71368408203125,
         926.4808349609375,
@@ -3956,14 +3956,14 @@
           969.7088012695312
         ]
       ],
-      "confidence": 0.9883,
+      "confidence": 0.9757,
       "reading_order": 112,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004689",
@@ -3997,8 +3997,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -4032,8 +4032,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4061,14 +4061,14 @@
           979.055419921875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 115,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4102,8 +4102,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -4137,8 +4137,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4166,14 +4166,14 @@
           982.5603637695312
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9998,
       "reading_order": 118,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.5",
@@ -4201,17 +4201,17 @@
           1021.1150512695312
         ]
       ],
-      "confidence": 0.9915,
+      "confidence": 0.9998,
       "reading_order": 119,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tin hc ng dng và h thng thông tin k toán",
+      "text": "Tin học ứng dụng và hệ thống thông tin kế toán",
       "bbox": [
         443.5403137207031,
         974.3821411132812,
@@ -4236,14 +4236,14 @@
           1021.1150512695312
         ]
       ],
-      "confidence": 0.9971,
+      "confidence": 0.9556,
       "reading_order": 120,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004869",
@@ -4277,8 +4277,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -4312,8 +4312,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4347,8 +4347,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4376,14 +4376,14 @@
           1028.125
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.7686,
       "reading_order": 124,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -4411,14 +4411,14 @@
           1025.788330078125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 125,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4446,14 +4446,14 @@
           1026.9566650390625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 126,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4487,8 +4487,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4516,14 +4516,14 @@
           1029.2933349609375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.5147,
       "reading_order": 128,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.6",
@@ -4551,17 +4551,17 @@
           1067.8480224609375
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9997,
       "reading_order": 129,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Ting Anh chuyên ngành kim toán",
+      "text": "Tiếng Anh chuyên ngành kiếm toán",
       "bbox": [
         443.5403137207031,
         1019.9467163085938,
@@ -4586,14 +4586,14 @@
           1066.6796875
         ]
       ],
-      "confidence": 0.9984,
+      "confidence": 0.994,
       "reading_order": 130,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "003216",
@@ -4621,14 +4621,14 @@
           1072.5213623046875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9299,
       "reading_order": 131,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4656,14 +4656,14 @@
           1074.85791015625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9724,
       "reading_order": 132,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4697,8 +4697,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4726,14 +4726,14 @@
           1076.0262451171875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 134,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4767,8 +4767,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.7",
@@ -4796,14 +4796,14 @@
           1115.749267578125
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9997,
       "reading_order": 136,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "Phân tích kinh doanh",
@@ -4831,14 +4831,14 @@
           1112.244384765625
         ]
       ],
-      "confidence": 0.9984,
+      "confidence": 0.9975,
       "reading_order": 137,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004695",
@@ -4872,8 +4872,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4901,14 +4901,14 @@
           1121.5909423828125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9996,
       "reading_order": 139,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4942,8 +4942,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -4971,14 +4971,14 @@
           1121.5909423828125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 141,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5012,8 +5012,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5041,14 +5041,14 @@
           1123.9276123046875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9123,
       "reading_order": 143,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.8",
@@ -5076,17 +5076,17 @@
           1162.4822998046875
         ]
       ],
-      "confidence": 0.9995,
+      "confidence": 0.9999,
       "reading_order": 144,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Thu và thc hành",
+      "text": "Thuế và thực hành",
       "bbox": [
         441.19354248046875,
         1113.41259765625,
@@ -5111,14 +5111,14 @@
           1160.1456298828125
         ]
       ],
-      "confidence": 0.9949,
+      "confidence": 0.9839,
       "reading_order": 145,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004868",
@@ -5152,8 +5152,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -5187,8 +5187,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5216,14 +5216,14 @@
           1167.155517578125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 148,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5257,8 +5257,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5292,8 +5292,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5327,8 +5327,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5356,14 +5356,14 @@
           1171.828857421875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9969,
       "reading_order": 152,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.9",
@@ -5391,17 +5391,17 @@
           1211.5518798828125
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 153,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Lut kinh t",
+      "text": "Luật kinh tế",
       "bbox": [
         441.19354248046875,
         1163.650634765625,
@@ -5426,14 +5426,14 @@
           1208.046875
         ]
       ],
-      "confidence": 0.9779,
+      "confidence": 0.9989,
       "reading_order": 154,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "001506",
@@ -5467,8 +5467,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -5496,14 +5496,14 @@
           1216.22509765625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 156,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2",
@@ -5531,14 +5531,14 @@
           1217.3934326171875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9911,
       "reading_order": 157,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5572,8 +5572,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5607,8 +5607,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5636,14 +5636,14 @@
           1219.7301025390625
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 160,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.10",
@@ -5677,11 +5677,11 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Tài chính doanh nghip",
+      "text": "Tài chính doanh nghiệp",
       "bbox": [
         441.19354248046875,
         1211.5518798828125,
@@ -5706,14 +5706,14 @@
           1253.611572265625
         ]
       ],
-      "confidence": 0.9991,
+      "confidence": 0.9742,
       "reading_order": 162,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "002338",
@@ -5747,8 +5747,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5776,14 +5776,14 @@
           1264.12646484375
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9987,
       "reading_order": 164,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5817,8 +5817,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5846,14 +5846,14 @@
           1262.9581298828125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 166,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -5881,14 +5881,14 @@
           1266.463134765625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9977,
       "reading_order": 167,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.11",
@@ -5916,17 +5916,17 @@
           1306.18603515625
         ]
       ],
-      "confidence": 0.9554,
+      "confidence": 0.9988,
       "reading_order": 168,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "T chc và thc hành k toán trong doanh nghip",
+      "text": "Tổ chức và thực hành kế toán trong doanh nghiệp",
       "bbox": [
         441.19354248046875,
         1255.9481201171875,
@@ -5951,14 +5951,14 @@
           1301.5128173828125
         ]
       ],
-      "confidence": 0.997,
+      "confidence": 0.9803,
       "reading_order": 169,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004870",
@@ -5992,8 +5992,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "4",
@@ -6027,8 +6027,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6062,8 +6062,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6091,14 +6091,14 @@
           1310.859375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 173,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6132,8 +6132,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6161,14 +6161,14 @@
           1314.3643798828125
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9988,
       "reading_order": 175,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.12",
@@ -6196,17 +6196,17 @@
           1350.5823974609375
         ]
       ],
-      "confidence": 0.9982,
+      "confidence": 0.9974,
       "reading_order": 176,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Kim toán ni b",
+      "text": "Kiếm toán nội bộ",
       "bbox": [
         441.19354248046875,
         1302.68115234375,
@@ -6231,14 +6231,14 @@
           1349.4140625
         ]
       ],
-      "confidence": 0.9938,
+      "confidence": 0.9734,
       "reading_order": 177,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004865",
@@ -6272,8 +6272,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6307,8 +6307,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6342,8 +6342,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6377,8 +6377,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6406,14 +6406,14 @@
           1362.265625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9944,
       "reading_order": 182,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.13",
@@ -6441,17 +6441,17 @@
           1399.6519775390625
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9332,
       "reading_order": 183,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Lp, trình bày và phân tích báo cáo tài chính",
+      "text": "Lập, trình bày và phân tích báo cáo tài chính",
       "bbox": [
         440.0201416015625,
         1355.2557373046875,
@@ -6476,14 +6476,14 @@
           1398.483642578125
         ]
       ],
-      "confidence": 0.993,
+      "confidence": 0.9723,
       "reading_order": 184,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004692",
@@ -6517,8 +6517,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6546,14 +6546,14 @@
           1406.6619873046875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9997,
       "reading_order": 186,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6587,8 +6587,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6622,8 +6622,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6657,8 +6657,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6686,14 +6686,14 @@
           1410.1668701171875
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 0.9998,
       "reading_order": 190,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "2.1.14",
@@ -6721,17 +6721,17 @@
           1448.7215576171875
         ]
       ],
-      "confidence": 1.0,
+      "confidence": 0.9999,
       "reading_order": 191,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
-      "text": "Đ án môn hc ngành K toán - Kim toán",
+      "text": "Đề án tmôn học ngành Kế toán - Kiếm toán",
       "bbox": [
         438.8467712402344,
         1400.8203125,
@@ -6756,14 +6756,14 @@
           1447.55322265625
         ]
       ],
-      "confidence": 0.9894,
+      "confidence": 0.9866,
       "reading_order": 192,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "004681",
@@ -6797,8 +6797,8 @@
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6826,14 +6826,14 @@
           1455.7315673828125
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 194,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6861,14 +6861,14 @@
           1456.89990234375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 195,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6896,14 +6896,14 @@
           1456.89990234375
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 196,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     },
     {
       "text": "3",
@@ -6931,17 +6931,52 @@
           1459.236572265625
         ]
       ],
-      "confidence": 0.9999,
+      "confidence": 1.0,
       "reading_order": 197,
       "page_number": 7,
       "document_id": "doc_f6203660a494",
       "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
       "ocr_engine": "rapidocr",
-      "ocr_model_id": "PP-OCRv6_rec_small.onnx",
-      "ocr_model_hash": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884"
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
+    },
+    {
+      "text": "TNEROUNO",
+      "bbox": [
+        1117.064453125,
+        1625.1385498046875,
+        1399.8507080078125,
+        1643.8316650390625
+      ],
+      "polygon": [
+        [
+          1117.064453125,
+          1625.1385498046875
+        ],
+        [
+          1399.8507080078125,
+          1625.1385498046875
+        ],
+        [
+          1399.8507080078125,
+          1643.8316650390625
+        ],
+        [
+          1117.064453125,
+          1643.8316650390625
+        ]
+      ],
+      "confidence": 0.5498,
+      "reading_order": 1,
+      "page_number": 7,
+      "document_id": "doc_f6203660a494",
+      "document_sha256": "f6203660a4946501088a64aff14668e517dd81d021ff4f0e4094a4509a133c49",
+      "ocr_engine": "rapidocr",
+      "ocr_model_id": "vi_v6_medium_rec_run5b.onnx",
+      "ocr_model_hash": "2297ec45ea875187ef6c3b06e266843817fc3976e842889d658115a8de899f86"
     }
   ],
-  "full_text": "7\nCHUÅN ĐÀU RA (PLO)\nGhi\nTT\nNi dung kin thc/tên hc phn\nMã HP\nTC\n1\n2\n3\n4\n5\n6\nchú\n1.1.5\nNguyên lý k toán\n001838\n3\n3\n2\n2\n2\n1.1.6\nQun lý tài chính\n002208\n3\n3\n2\n2\n1.2\nKin thc co s ngành t chn (chon 2 TC)\n2\n1.2.1\nPhưong pháp ti uưu trong kinh t\n004723\n2\n2\n2\n2\n2\n1.2.2\nKinh doanh và Công ngh (BT-ACCA Diploma)\n004764\n2\n2\n2\n3\n2\n2\n1.2.3\nLp trình Python\n003881\n2\n2\n2\n2\n2\n2\n1.2.4\nGhi chép nghip v tài chính co bn (FA1 - ACCA Diploma)\n004733\n2\n3\n2\n3\n2\n1.2.5\nQun lý thông tin chi phí trong t chc (MA1- Diploma)\n004734\n2\n3\n2\n3\n2\n1.2.6\nCác nguyên tc k toán căn bán (FA2 - ACCA Diploma)\n004735\n2\n3\n3\n3\n3\n2\nKin thúc ngành\n48\n2.1\nKin thc ngành bt buc\n45\n2.1.1\nK toán doanh nghip\n001023\n3\n3\n3\n3\nK toán tài chính theo chun mc quc t IFRSs (FFA - ACCA\n2.1.2\nDiploma)\n004686\n4\n3\n3\n3\n2.1.3\nK toán qun tr và chi phí\n001051\n2\n3\n3\n2\n3\n2.1.4\nKim toán căn bn và đo đc ngh nghip\n004689\n4\n3\n3\n2\n3\n2.1.5\nTin hc ng dng và h thng thông tin k toán\n004869\n4\n3\n3\n2\n3\n3\n3\n2.1.6\nTing Anh chuyên ngành kim toán\n003216\n3\n3\n3\n3\n2.1.7\nPhân tích kinh doanh\n004695\n3\n3\n3\n3\n3\n2.1.8\nThu và thc hành\n004868\n4\n3\n3\n3\n3\n3\n2.1.9\nLut kinh t\n001506\n2\n2\n3\n3\n3\n2.1.10\nTài chính doanh nghip\n002338\n3\n3\n3\n3\n2.1.11\nT chc và thc hành k toán trong doanh nghip\n004870\n4\n3\n3\n3\n3\n2.1.12\nKim toán ni b\n004865\n3\n3\n3\n3\n2.1.13\nLp, trình bày và phân tích báo cáo tài chính\n004692\n3\n3\n3\n3\n3\n2.1.14\nĐ án môn hc ngành K toán - Kim toán\n004681\n3\n3\n3\n3",
+  "full_text": "7\nCHUẤN ĐÀU RA (PLO)\nGhi\nTT\nNội dung kiến thức/tên học phần\nMã HP\nTC\n1\n2\n3\n4\n5\n6\nchú\n1.1.5\nNguyên 1ý kế toán\n001838\n3\n3\n2\n2\n2\n1.1.6\nQuản lý tài chính\n002208\n3\n3\n2\n2\nT.2\nKiến thức cơ sở ngành tự chọn (chọn 2 TC\n2\n1.2.1\nPhương pháp tối ưu trong kinh tế\n004723\n2\n2\n2\n2\n2\n1.2.2\nKinh doanh và Công nghệ (BT-ACCA Diploma)\n004764\n2\n2\n2\n3\n2\n2\n1.2.3\nLập trình Python\n003881\n2\n2\n2\n2\n2\n2\n1.2.4\nGhi chép nghiệp vụ tài chính cơ bản (FA1 - ACCA Diploma)\n004733\n2\n3\n2\n3\n2\n1.2.5\nQuản lý thông tin chi phí trong tổ chức (MA1- Diploma)\n004734\n2\n3\n2\n3\n2\n1.2.6\nCác nguyên tắc kế toán căn bàn (FA2 - AcCA Diploma)\n004735\n2\n3\n3\n3\n3\n2\nKiến thức ngành\n48\n2.1\nKiến thức ngành bắt buộc\n45\n2.1.1\nKế toán doanh nghiệp\n001023\n3\n3\n3\n3\nKế toán tài chính theo chuấn mực quốc tế IFRSs (FFA - AcCA\n2.1.2\nDiploma)\n004686\n4\n3\n3\n3\n2.1.3\nKế toán quán trị và chi phí\n001051\n2\n3\n3\n2\n3\n2.1.4\nKiếm toán căn bản và dạo dức nghề nghiệp\n004689\n4\n3\n3\n2\n3\n2.1.5\nTin học ứng dụng và hệ thống thông tin kế toán\n004869\n4\n3\n3\n2\n3\n3\n3\n2.1.6\nTiếng Anh chuyên ngành kiếm toán\n003216\n3\n3\n3\n3\n2.1.7\nPhân tích kinh doanh\n004695\n3\n3\n3\n3\n3\n2.1.8\nThuế và thực hành\n004868\n4\n3\n3\n3\n3\n3\n2.1.9\nLuật kinh tế\n001506\n2\n2\n3\n3\n3\n2.1.10\nTài chính doanh nghiệp\n002338\n3\n3\n3\n3\n2.1.11\nTổ chức và thực hành kế toán trong doanh nghiệp\n004870\n4\n3\n3\n3\n3\n2.1.12\nKiếm toán nội bộ\n004865\n3\n3\n3\n3\n2.1.13\nLập, trình bày và phân tích báo cáo tài chính\n004692\n3\n3\n3\n3\n3\n2.1.14\nĐề án tmôn học ngành Kế toán - Kiếm toán\n004681\n3\n3\n3\n3\nTNEROUNO",
   "classification": "IMAGE_ONLY",
-  "is_cached": true
+  "is_cached": false
 }

@@ -122,6 +122,34 @@ def classify_block_type(text: str, is_all_caps: bool = False, char_count: int = 
     return ContentBlockType.PARAGRAPH
 
 
+def is_ocr_region_captured_in_table(reg: OCRRegion, tbl: TableBlock) -> bool:
+    """Check if an OCR region's text is faithfully captured within reconstructed table cells."""
+    if not tbl.cells or tbl.rows_count == 0 or tbl.cols_count == 0:
+        return False
+
+    reg_text = reg.text.strip().lower()
+    if not reg_text:
+        return True
+
+    # Check if this region's text exists inside any non-empty cell of the table
+    for cell in tbl.cells:
+        cell_text = cell.text.strip().lower()
+        if reg_text in cell_text or cell_text in reg_text:
+            return True
+
+    # Also check if region center is inside an actual cell with bounding box
+    rx0, ry0, rx1, ry1 = reg.bbox
+    rcx = (rx0 + rx1) / 2.0
+    rcy = (ry0 + ry1) / 2.0
+    for cell in tbl.cells:
+        if cell.bbox is not None:
+            cx0, cy0, cx1, cy1 = cell.bbox
+            if (cx0 - 4 <= rcx <= cx1 + 4) and (cy0 - 4 <= rcy <= cy1 + 4):
+                return True
+
+    return False
+
+
 def reconstruct_page_layout(
     ocr_regions: list[OCRRegion],
     tables: list[TableBlock],
@@ -132,21 +160,29 @@ def reconstruct_page_layout(
     """Reconstruct page layout into an ordered sequence of ContentBlocks.
 
     Interleaves paragraphs, headings, and table references in correct visual order.
-    Eliminates text blocks that are subsumed by tables.
+    CRITICAL: Never silently discards recognized OCR text.
+    Regions inside uncertain or unsegmented tables are preserved as fallback content blocks.
     """
-    # 1. Filter out text regions that fall inside any table
-    non_table_regions: list[OCRRegion] = []
+    # 1. Determine which OCR regions are safely captured by tables
+    retained_regions: list[OCRRegion] = []
     for reg in ocr_regions:
-        inside = False
+        inside_table = False
+        captured = False
+
         for tbl in tables:
             if is_region_inside_table(reg.bbox, tbl.bbox):
-                inside = True
-                break
-        if not inside:
-            non_table_regions.append(reg)
+                inside_table = True
+                if is_ocr_region_captured_in_table(reg, tbl):
+                    captured = True
+                    break
 
-    # 2. Sort non-table regions
-    sorted_regions = sort_regions_reading_order(non_table_regions)
+        # If not inside any table, or inside a table but NOT safely captured in its cells:
+        # RETAIN the region to prevent data loss.
+        if (not inside_table) or (not captured):
+            retained_regions.append(reg)
+
+    # 2. Sort retained regions into reading order
+    sorted_regions = sort_regions_reading_order(retained_regions)
 
     # 3. Create items list to interleave with tables
     # Each item has: (top_y, item_type, data)

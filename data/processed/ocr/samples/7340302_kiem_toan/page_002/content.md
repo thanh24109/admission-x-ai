@@ -1,91 +1,109 @@
 <!-- source_page: 2 -->
 
-Phų lc
+Phụ Iục
 
-## BA  O   O O   OC
+## OỎH IÝI ỎI HNỊII OÝI OYO HNỊII ĐNOAHO YI ỌI NYI
 
-Ngành Kim toán
+Ngành Kiểm toán
 
 Mã ngành 7340302
 
-(Ban hành kèm theo Quyt đnh s 325/QĐ-ĐHĐL, ngày3} tháng 8 năm 2023
+(Ban hành kèm theo Quyết định số 1625QĐ-ĐHĐL, ngàyới tháng 8 năm 2023
 
-ca Trưòng Đi hc Đin lc)
+Của Trường Đại học Điện Iực)
 
-1. Thông tin v chưong trình đào to
+1. Thông tin về chương trình đào tạo
 
-Chưong trình đào to:
+# Chương trình đào tạo:
 
-Kim toán
+Kiểm toán
 
-Tên ting Vit:
+Tên tiếng Việt:
 
-Tên ting Anh:
+Tên tiếng Anh:
 
 Auditing
 
-Mã ngành đào to:
+Mã ngành đào tạo:
 
 7340302
 
-Đąi hc
+Đại học
 
-Trình đ đào to:
+Trình độ đào tạo:
 
-Thòi gian đào to:
+Thời gian đào tạo:
 
-4 năm
+4năm
 
-Tên văn bng sau tt nghip: Bng C nhân
+Tên văn bằng Sau tốt nghiệp: Bằng Cử nhân
 
-Tên đon v cp bng:
+Tên đơn vị cấp bằng:
 
-Trưòng Đi hc Đin lc
+Trường Đại học Điện Iực
 
-Nhà trưòng đưc công nhn kim đnh cht lưng theo Quyt đnh s 226/QĐ-
+Nhà trường được công nhận kiểm định chất 1ượng theo Quyết định số 226/QĐ-
 
-KĐCL ngày 30 tháng 6 năm 2018 do Trung tâm Kim đnh cht lưng giáo dc Đi
+KĐCL, ngày 30 tháng 6 năm 2018 do Trung tâm Kiểm định chất Iượng giáo dục Đại
 
-hc Quc gia Hà Ni cp.
+-
 
-Thi đim cp nht bn mô t: năm hc 2022 - 2023
+học Quốc gia Hà Nội cấp.
 
-20
+n1
 
-2. Mc tiêu chưong trình đào to
+Thời điểm cập nhật bản mô tả: năm học 2022 - 2023
 
-### 2.1. Mc tiêu chung
+P
 
-Đào to ngưi hc có phm cht chính tr, đo đc, có kin thc toàn din v k
+2. Mục tiêu chương trình đào tạo
 
-toán - kim toán; k năng thc hành ngh nghip, ng dng khoa hc công ngh trong
+2.1, Mục tiêu chung
 
-t chc công vic kim toán; kh năng giao tip hiu qu; kh năng hc tp sut đòi; có
+Đào tạo người học có phẩm chất chính trị, đạo đức, có kiến thức toàn diện về kế
 
-kh năng xác đnh và gii quyt các vn đ trong chuyên môn; có kh năng sáng to,
+toán - kiểm toán: kỹ năng thực hành nghề nghiệp, ứng dụng khoa học công nghệ trong
 
-thích nghi môi trưòng làm vic; có đo đc ngh nghip và ý thc phc v cng đng,
+tổ chức công việc kiểm toán: khả năng giao tiếp hiệu quải khả năng học tập suốt đời: có
 
-hi nhp quc t.
+khả năng Xác định và giải quyết các vấn dề trong chuyên tmôn: có khả năng sáng tạo,
 
-### 2.2. Mc tiêu c th
+thích nghi tmôi trường làm việc: có đạo đức nghề nghiệp và ý thức phục vụ cộng đồng:
 
-PEO1. Ngưòi hc có khå năng áp dng kin thc chuyên môn toàn din, kh năng
+hội nhập quốc tế:
 
-ng dng và đi mói sáng to trong līnh vc k toán - kim toán.
+### 2.2. Mục tiêu cụ thể
 
-PEO2. Ngưòi hc có kh năng lp k hoch, t chc thc hin, gii quyt các vn
+PE01, Người học có khả năng áp dụng kiến thức chuyên môn toàn diện, khả năng
 
-đ chuyên môn và kh năng hc tp sut đi, thích nghi trong môi trưòng làm vic khác
+ứng dụng và đổi mới sáng tạo trong tĩnh vực kế toán - kiểm toán:
 
-nhau trong līnh vc k toán - kim toán
+PE02, Người học có khả năng lập kế hoạch, tổ chức thực hiện, giải quyết các vấn
 
-PEO3. Ngưòi hc có đo đc và trách nhim trong công vic, có thái đ tích cc
+đề chuyên tmôn và khả năng học tập suốt đời, thích nghi trong tmôi trường làm việc khác
 
-và ý thc phc v cng đng.
+nhau trong tĩnh vực kế toán - kiểm toán
 
-3. Chun đu ra chương trình đào to
+PE03, Người học có đạo đức và trách nhiệm trong công việc, có thái độ tích cực
 
-### 3.1 Chun đu ra
+và ý thức phục vụ cộng đồng:
+
+3. Chuẩn đầu ra chương trình đào tạo
+
+### 3.1 Chuẩn đầu ra
+
+## PLOS
 
 <!-- [table_ref: tbl_doc_f6203660a494_p2_1] [NEEDS_TABLE_REVIEW] (Unsegmented cells) -->
+
+Nội dung chuấn đầu ra
+
+Kiến thức
+
+Vận dụng kiến thức về khoa học chính trị và pháp tuật: về khoa học cơ bản: kiến
+
+## PLOI
+
+thức về công nghệ thông tin: về khoa học xã hội: sử dụng ngoại ngữ để để xác
+
+định, Xây dựng và giải quyết các vấn đề thuộc tĩnh vực kinh doanh và quản lý:

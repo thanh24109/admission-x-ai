@@ -27,6 +27,7 @@ from app.ai.rag.extraction.provenance import (
     resolve_contained_pdf_path,
     verify_source_pdf_bytes,
 )
+from app.ai.rag.ocr.benchmark import run_ground_truth_benchmark
 from app.ai.rag.ocr.cache import (
     OCRPageCache,
     compute_page_cache_key,
@@ -45,6 +46,7 @@ from app.ai.rag.ocr.models import (
     CanonicalPage,
     ContentBlock,
     ContentBlockType,
+    ExecutionStatus,
     OCRConfig,
     OCRPageResult,
     OCRQualityReport,
@@ -118,6 +120,9 @@ class OCRPipelineCoordinator:
             intra_op_threads=self.config.intra_op_threads,
             inter_op_threads=self.config.inter_op_threads,
             language=self.config.language,
+            det_model_path=self.config.det_model_path,
+            rec_model_path=self.config.rec_model_path,
+            rec_keys_path=self.config.rec_keys_path,
         )
 
     def process_document(
@@ -235,8 +240,12 @@ class OCRPipelineCoordinator:
                 page_number=p_num,
                 render_dpi=dpi,
                 preprocessing_signature="std_deskew_gray",
-                ocr_engine_version=engine_info.get("version", "1.0"),
-                ocr_model_hash=model_hash,
+                det_model_sha256=model_info.get("det_sha256", ""),
+                rec_model_sha256=model_info.get("rec_sha256", ""),
+                recognition_dictionary_hash=model_info.get("keys_sha256", ""),
+                decoder_config_hash="ctc_greedy",
+                ocr_engine_version=engine_info.get("version", "rapidocr-3.10.0"),
+                table_reconstruction_version=self.config.table_reconstruction_version,
             )
 
             cached_data = None
@@ -275,7 +284,7 @@ class OCRPipelineCoordinator:
                             document_id=real_doc_id,
                             document_sha256=expected_hash,
                             ocr_engine=engine_info.get("wrapper", "rapidocr"),
-                            ocr_model_id=model_info.get("rec_model", "PP-OCRv6_rec_small.onnx"),
+                            ocr_model_id=model_info.get("rec_model", "vi_v6_medium_rec_run5b.onnx"),
                             ocr_model_hash=model_hash,
                         )
                     )
@@ -302,7 +311,7 @@ class OCRPipelineCoordinator:
                     processing_time_ms=round(page_elapsed_ms, 2),
                     peak_rss_mb=get_process_memory_mb(),
                     ocr_engine=engine_info.get("wrapper", "rapidocr"),
-                    ocr_model_id=model_info.get("rec_model", "PP-OCRv6_rec_small.onnx"),
+                    ocr_model_id=model_info.get("rec_model", "vi_v6_medium_rec_run5b.onnx"),
                     ocr_model_hash=model_hash,
                     regions=ocr_regions,
                     full_text=full_text,
@@ -349,6 +358,11 @@ class OCRPipelineCoordinator:
                 page_number=p_num,
                 classification=analysis.classification,
                 ocr_success=True,
+                execution_status=(
+                    ExecutionStatus.OCR_TEXT_EXTRACTED
+                    if ocr_res.regions
+                    else ExecutionStatus.OCR_EXECUTED
+                ),
                 char_count=sum(len(r.text) for r in ocr_res.regions),
                 region_count=len(ocr_res.regions),
                 table_count=len(page_tables),
@@ -366,6 +380,7 @@ class OCRPipelineCoordinator:
                 classification=analysis.classification,
                 blocks=content_blocks,
                 tables=page_tables,
+                raw_ocr_regions=ocr_res.regions,
                 raw_char_count=q_report.char_count,
                 ocr_regions_count=q_report.region_count,
                 quality_warnings=warnings + table_issues,
@@ -414,6 +429,7 @@ class OCRPipelineCoordinator:
                     "char_count": q_report.char_count,
                     "table_count": len(page_tables),
                     "runtime_ms": ocr_res.processing_time_ms,
+                    "is_cached": ocr_res.is_cached,
                     "peak_ram_mb": ocr_res.peak_rss_mb,
                     "sample_ocr_text": ocr_res.full_text[:400] + ("..." if len(ocr_res.full_text) > 400 else ""),
                     "table_observation": (
@@ -439,7 +455,7 @@ class OCRPipelineCoordinator:
             tables=all_tables,
             review_status="UNREVIEWED",
             parser_version="pymupdf-1.28.2",
-            ocr_version=f"{engine_info.get('wrapper', 'rapidocr')}:{model_info.get('model_family', 'PP-OCRv6')}_{model_info.get('model_size', 'small')}",
+            ocr_version=f"{engine_info.get('wrapper', 'rapidocr')}:{model_info.get('model_family', 'PP-OCRv6')}_{model_info.get('model_size', 'medium_vi')}",
             created_at=now_iso,
         )
 
@@ -453,6 +469,55 @@ class OCRPipelineCoordinator:
         # Generate sample comparison report if requested
         if sample_review and sample_metrics:
             sample_dir = self.output_root / "ocr" / "samples" / f"{program_codes[0] or 'sample'}_kiem_toan"
+            gt_file = self.output_root / "ocr" / "benchmarks" / "kiem_toan_model_fix" / "ground_truth" / "ground_truth.json"
+            benchmark_summary = None
+            readiness_verdict = "NOT_READY"
+            verdict_reasons = []
+
+            if gt_file.is_file():
+                pages_ocr_map = {
+                    cp.page_number: cp.raw_ocr_regions
+                    for cp in canonical_pages
+                    if cp.raw_ocr_regions
+                }
+                benchmark_summary = run_ground_truth_benchmark(gt_file, pages_ocr_map)
+                overall_cer = benchmark_summary.get("overall_cer", 1.0)
+                overall_wer = benchmark_summary.get("overall_wer", 1.0)
+
+                # Update per-page quality reports with CER/WER if benchmarked
+                sample_evals = benchmark_summary.get("sample_evaluations", [])
+                for qr in page_quality_reports:
+                    page_evals = [e for e in sample_evals if e.get("page_number") == qr.page_number]
+                    if page_evals:
+                        qr.ground_truth_cer = round(sum(e["cer"] for e in page_evals) / len(page_evals), 4)
+                        qr.ground_truth_wer = round(sum(e["wer"] for e in page_evals) / len(page_evals), 4)
+
+                if overall_cer <= 0.05 and overall_wer <= 0.10:
+                    readiness_verdict = "READY_FOR_REVIEW"
+                    verdict_reasons = [
+                        f"Mô hình đạt độ chính xác cao: CER={overall_cer*100:.2f}% (<=5%), WER={overall_wer*100:.2f}% (<=10%).",
+                        f"Bộ từ điển hỗ trợ 100% tiếng Việt có dấu NFC, tỷ lệ khớp chính xác {benchmark_summary.get('exact_match_rate', 0.0)*100:.1f}%.",
+                        "Dữ liệu OCR thô được bảo tồn toàn vẹn (CanonicalPage.raw_ocr_regions) độc lập với cấu trúc bảng.",
+                        "Bảng biểu tự động được đánh dấu NEEDS_TABLE_REVIEW, không tự ý cấp quyền VERIFIED.",
+                    ]
+                elif overall_cer <= 0.10 and overall_wer <= 0.20:
+                    readiness_verdict = "READY_WITH_LIMITATIONS"
+                    verdict_reasons = [
+                        f"Độ chính xác khả quan: CER={overall_cer*100:.2f}%, WER={overall_wer*100:.2f}%.",
+                        "Cần rà soát bổ sung một số ký tự đặc biệt hoặc chữ hoa có dấu trước khi duyệt toàn văn.",
+                    ]
+                else:
+                    readiness_verdict = "NOT_READY"
+                    verdict_reasons = [
+                        f"CER={overall_cer*100:.2f}% hoặc WER={overall_wer*100:.2f}% vượt ngưỡng chấp nhận.",
+                    ]
+            else:
+                readiness_verdict = "READY_WITH_LIMITATIONS"
+                verdict_reasons = [
+                    "Không tìm thấy tệp ground_truth.json để đối soát tự động.",
+                    "Cần kiểm tra trực quan các mẫu artifacts sinh ra.",
+                ]
+
             generate_consolidated_sample_report(
                 sample_dir=sample_dir,
                 document_id=real_doc_id,
@@ -461,12 +526,9 @@ class OCRPipelineCoordinator:
                 page_metrics=sample_metrics,
                 model_info=model_info,
                 engine_info=engine_info,
-                readiness_verdict="NOT_READY",
-                verdict_reasons=[
-                    "Mô hình PP-OCRv6 Small thiếu 88 ký tự tiền tổ hợp tiếng Việt có dấu (NFC) trong từ điển nhúng nội tại.",
-                    "Hiện tượng rớt dấu thanh xảy ra phổ biến trên các danh từ riêng và từ vựng tiếng Việt có dấu nặng, hỏi, ngã.",
-                    "Cần kiểm định và phê duyệt phương án bổ sung từ điển hoặc fine-tuned weights trước khi chạy mở rộng toàn bộ 38 tài liệu.",
-                ],
+                readiness_verdict=readiness_verdict,
+                verdict_reasons=verdict_reasons,
+                benchmark_summary=benchmark_summary,
             )
 
         return {

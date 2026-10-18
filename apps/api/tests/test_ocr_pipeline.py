@@ -63,6 +63,7 @@ from app.ai.rag.ocr.rendering import (
 from app.ai.rag.ocr.sample_review import generate_ocr_overlay_image
 from app.ai.rag.ocr.tables import (
     associate_ocr_regions_with_cells,
+    detect_and_recover_tables,
     format_markdown_table,
     infer_grid_matrix,
 )
@@ -506,3 +507,194 @@ def test_visual_overlay_generation() -> None:
     assert overlay.shape == img.shape
     # Overlay should have modified pixel values (badges and bounding boxes drawn)
     assert not np.array_equal(img, overlay)
+
+
+# -------------------------------------------------------------------------
+# 9. Task 2.2.1 Fix Regression Tests: Tables, Raw OCR, Cache & Metrics
+# -------------------------------------------------------------------------
+
+
+def test_empty_table_cell_has_none_confidence() -> None:
+    """Missing or empty table cells must have confidence=None, never fake 1.0."""
+    cell_box = (10, 10, 50, 20)
+    # No regions overlapping cell
+    text, conf = associate_ocr_regions_with_cells([], cell_box)
+    assert text == ""
+    assert conf is None
+
+    cell = TableCell(row_idx=0, col_idx=0, text=text, confidence=conf)
+    assert cell.confidence is None
+
+
+def test_no_automatically_verified_tables() -> None:
+    """Tables must default to UNREVIEWED or NEEDS_TABLE_REVIEW, never automatically VERIFIED."""
+    # Synthetic grid
+    img = np.full((300, 300, 3), 255, dtype=np.uint8)
+    # Draw simple 2x2 grid
+    img[50:52, 50:250] = 0
+    img[150:152, 50:250] = 0
+    img[250:252, 50:250] = 0
+    img[50:250, 50:52] = 0
+    img[50:250, 150:152] = 0
+    img[50:250, 250:252] = 0
+
+    tables = detect_and_recover_tables(img, ocr_regions=[], document_id="doc_t", page_number=1)
+    for tbl in tables:
+        assert tbl.review_status != TableReviewStatus.VERIFIED
+        assert tbl.review_status in (TableReviewStatus.UNREVIEWED, TableReviewStatus.NEEDS_TABLE_REVIEW)
+
+
+def test_cache_invalidation_multicomponent() -> None:
+    """Changing rec model, det model, dictionary, or engine must invalidate the cache key."""
+    base_key = compute_page_cache_key(
+        source_sha256="src_sha",
+        page_number=1,
+        render_dpi=200,
+        preprocessing_signature="std",
+        det_model_sha256="det_sha_1",
+        rec_model_sha256="rec_sha_1",
+        recognition_dictionary_hash="dict_sha_1",
+        decoder_config_hash="ctc_greedy",
+        ocr_engine_version="rapidocr-3.10.0",
+        table_reconstruction_version="v1.1",
+    )
+
+    diff_rec_key = compute_page_cache_key(
+        source_sha256="src_sha",
+        page_number=1,
+        render_dpi=200,
+        preprocessing_signature="std",
+        det_model_sha256="det_sha_1",
+        rec_model_sha256="rec_sha_2",  # Different rec model
+        recognition_dictionary_hash="dict_sha_1",
+        decoder_config_hash="ctc_greedy",
+        ocr_engine_version="rapidocr-3.10.0",
+        table_reconstruction_version="v1.1",
+    )
+    assert base_key != diff_rec_key
+
+    diff_dict_key = compute_page_cache_key(
+        source_sha256="src_sha",
+        page_number=1,
+        render_dpi=200,
+        preprocessing_signature="std",
+        det_model_sha256="det_sha_1",
+        rec_model_sha256="rec_sha_1",
+        recognition_dictionary_hash="dict_sha_2",  # Different dictionary
+        decoder_config_hash="ctc_greedy",
+        ocr_engine_version="rapidocr-3.10.0",
+        table_reconstruction_version="v1.1",
+    )
+    assert base_key != diff_dict_key
+
+    diff_det_key = compute_page_cache_key(
+        source_sha256="src_sha",
+        page_number=1,
+        render_dpi=200,
+        preprocessing_signature="std",
+        det_model_sha256="det_sha_2",  # Different det model
+        rec_model_sha256="rec_sha_1",
+        recognition_dictionary_hash="dict_sha_1",
+        decoder_config_hash="ctc_greedy",
+        ocr_engine_version="rapidocr-3.10.0",
+        table_reconstruction_version="v1.1",
+    )
+    assert base_key != diff_det_key
+
+
+def test_raw_ocr_regions_preserved_in_layout_and_page() -> None:
+    """Raw OCR regions must never be dropped silently when table reconstruction is incomplete."""
+    from app.ai.rag.ocr.layout import reconstruct_page_layout
+
+    # OCR region inside table bounding box but not mapped to any cell
+    region = OCRRegion(
+        text="Thông tin học phần bị bỏ sót",
+        bbox=[60.0, 60.0, 180.0, 80.0],
+        confidence=0.88,
+        reading_order=0,
+        page_number=1,
+        document_id="doc_t",
+        document_sha256="sha",
+    )
+
+    # Empty table without cells
+    incomplete_table = TableBlock(
+        table_id="tbl_incomplete",
+        page_number=1,
+        bbox=[50.0, 50.0, 200.0, 200.0],
+        rows_count=0,
+        cols_count=0,
+        cells=[],
+        markdown="",
+        review_status=TableReviewStatus.NEEDS_TABLE_REVIEW,
+        warnings=["Failed to segment cells"],
+    )
+
+    blocks = reconstruct_page_layout(
+        ocr_regions=[region],
+        tables=[incomplete_table],
+        document_id="doc_t",
+        page_number=1,
+        page_height=1000.0,
+    )
+
+    # The region must be preserved as a paragraph block or table ref
+    assert any("Thông tin học phần bị bỏ sót" in b.text for b in blocks)
+
+    # CanonicalPage must retain region in raw_ocr_regions
+    page = CanonicalPage(
+        page_number=1,
+        classification=PageClassification.IMAGE_ONLY,
+        blocks=blocks,
+        tables=[incomplete_table],
+        raw_ocr_regions=[region],
+        raw_char_count=len(region.text),
+        ocr_regions_count=1,
+    )
+    assert len(page.raw_ocr_regions) == 1
+    assert page.raw_ocr_regions[0].text == "Thông tin học phần bị bỏ sót"
+
+
+def test_benchmark_cer_wer_and_accent_error_calculation() -> None:
+    """Verify objective CER, WER, and Vietnamese accent error metrics."""
+    from app.ai.rag.ocr.benchmark import (
+        calculate_cer,
+        calculate_wer,
+        count_vietnamese_accent_errors,
+        evaluate_ocr_sample_pair,
+        normalize_text_nfc,
+    )
+
+    ref = "Ngành Kiểm toán"
+    hyp_bad = "Ngành Kim toán"  # Missing 'ể'
+    hyp_good = "Ngành Kiểm toán"
+
+    # Perfect match
+    eval_good = evaluate_ocr_sample_pair(ref, hyp_good)
+    assert eval_good["cer"] == 0.0
+    assert eval_good["wer"] == 0.0
+    assert eval_good["accent_errors"] == 0
+    assert eval_good["exact_match"] is True
+
+    # Bad match
+    eval_bad = evaluate_ocr_sample_pair(ref, hyp_bad)
+    assert eval_bad["cer"] > 0.0
+    assert eval_bad["wer"] > 0.0
+    assert eval_bad["accent_errors"] == 1
+    assert eval_bad["exact_match"] is False
+
+    # Real example from audit: Trường Đại học Điện lực vs Trưòng Đi hc Đin lc
+    ref_epu = "Trường Đại học Điện lực"
+    hyp_epu_bad = "Trưòng Đi hc Đin lc"
+    cer_epu = calculate_cer(ref_epu, hyp_epu_bad)
+    wer_epu = calculate_wer(ref_epu, hyp_epu_bad)
+    accents_lost = count_vietnamese_accent_errors(ref_epu, hyp_epu_bad)
+    assert cer_epu > 0.20
+    assert wer_epu > 0.50
+    assert accents_lost >= 3
+
+    # Unicode NFC normalization
+    nfd_text = "T\u0072\u01b0\u01a1\u0300\u006e\u0067"  # Trường (NFD)
+    nfc_text = normalize_text_nfc(nfd_text)
+    assert nfc_text == "Trường"
+

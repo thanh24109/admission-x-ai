@@ -1,0 +1,1058 @@
+[
+  {
+    "table_id": "tbl_doc_f6203660a494_p3_1",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      141.0,
+      1488.0,
+      721.0
+    ],
+    "rows_count": 8,
+    "cols_count": 2,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLOS",
+        "bbox": [
+          226.0,
+          146.0,
+          350.0,
+          190.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Nội dung chuấn đầu ra",
+        "bbox": [
+          349.0,
+          142.0,
+          1488.0,
+          189.0
+        ],
+        "is_header": true,
+        "confidence": 0.9892
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO2",
+        "bbox": [
+          226.0,
+          189.0,
+          350.0,
+          350.0
+        ],
+        "is_header": false,
+        "confidence": 0.9944
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích và đánh giá được kiến thức cơ sở ngành, kiến thức ngành, kiến thức chuyên ngành, chuyên sâu và các công cụ hiện đại của tĩnh vực kế toán, kiểm toán, kiểm soát, quản trị doanh nghiệp để giải quyết các vấn đề kỹ thuật 1iên quan đến công việc của ngành kiểm toán:",
+        "bbox": [
+          349.0,
+          185.0,
+          1488.0,
+          350.0
+        ],
+        "is_header": false,
+        "confidence": 0.98575
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Kỹ năng",
+        "bbox": [
+          227.0,
+          347.0,
+          1487.0,
+          391.0
+        ],
+        "is_header": false,
+        "confidence": 0.9999
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO3",
+        "bbox": [
+          227.0,
+          391.0,
+          350.0,
+          472.0
+        ],
+        "is_header": false,
+        "confidence": 0.9979
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Thế hiện tư duy phản biện, tư duy hệ thống, đổi mới sáng tạo, tính thần khởi nghiệp, tổ chức và quản lý công tác kiểm toán trong tổ chức:",
+        "bbox": [
+          349.0,
+          388.0,
+          1486.0,
+          472.0
+        ],
+        "is_header": false,
+        "confidence": 0.9841
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO4",
+        "bbox": [
+          227.0,
+          471.0,
+          350.0,
+          515.0
+        ],
+        "is_header": false,
+        "confidence": 0.9945
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Tổ chức làm việc nhóm và sử dụng kỹ năng giao tiếp hiệu quải",
+        "bbox": [
+          349.0,
+          468.0,
+          1486.0,
+          514.0
+        ],
+        "is_header": false,
+        "confidence": 0.9828
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO5",
+        "bbox": [
+          227.0,
+          514.0,
+          350.0,
+          557.0
+        ],
+        "is_header": false,
+        "confidence": 0.9957
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng năng lực số, công nghệ thông tin trong công tác kiểm toán.",
+        "bbox": [
+          349.0,
+          510.0,
+          1486.0,
+          557.0
+        ],
+        "is_header": false,
+        "confidence": 0.9813
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Năng lực tự chủ và trách nhiệm",
+        "bbox": [
+          227.0,
+          554.0,
+          1486.0,
+          599.0
+        ],
+        "is_header": false,
+        "confidence": 0.9712
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PL06",
+        "bbox": [
+          227.0,
+          598.0,
+          350.0,
+          719.0
+        ],
+        "is_header": false,
+        "confidence": 0.9537
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Nhận thức và đưa ra nhận định, đánh giá chuyên môn trên cơ sở Xem xét đạo đức, trách nhiệm nghề nghiệp và bội cảnh toàn cầu, tôi trường, kinh tế và xã hội đương đại: có ý thức học tập suốt đời:",
+        "bbox": [
+          349.0,
+          595.0,
+          1486.0,
+          719.0
+        ],
+        "is_header": false,
+        "confidence": 0.9792666666666667
+      }
+    ],
+    "markdown": "| PLOS | Nội dung chuấn đầu ra |\n| --- | --- |\n| PLO2 | Phân tích và đánh giá được kiến thức cơ sở ngành, kiến thức ngành, kiến thức chuyên ngành, chuyên sâu và các công cụ hiện đại của tĩnh vực kế toán, kiểm toán, kiểm soát, quản trị doanh nghiệp để giải quyết các vấn đề kỹ thuật 1iên quan đến công việc của ngành kiểm toán: |\n| Kỹ năng |  |\n| PLO3 | Thế hiện tư duy phản biện, tư duy hệ thống, đổi mới sáng tạo, tính thần khởi nghiệp, tổ chức và quản lý công tác kiểm toán trong tổ chức: |\n| PLO4 | Tổ chức làm việc nhóm và sử dụng kỹ năng giao tiếp hiệu quải |\n| PLO5 | Vận dụng năng lực số, công nghệ thông tin trong công tác kiểm toán. |\n| Năng lực tự chủ và trách nhiệm |  |\n| PL06 | Nhận thức và đưa ra nhận định, đánh giá chuyên môn trên cơ sở Xem xét đạo đức, trách nhiệm nghề nghiệp và bội cảnh toàn cầu, tôi trường, kinh tế và xã hội đương đại: có ý thức học tập suốt đời: |",
+    "confidence": 0.9864,
+    "review_status": "UNREVIEWED",
+    "warnings": []
+  },
+  {
+    "table_id": "tbl_doc_f6203660a494_p3_2",
+    "page_number": 3,
+    "bbox": [
+      226.0,
+      791.0,
+      1500.0,
+      2125.0
+    ],
+    "rows_count": 14,
+    "cols_count": 4,
+    "cells": [
+      {
+        "row_idx": 0,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLOS",
+        "bbox": [
+          227.0,
+          795.0,
+          350.0,
+          879.0
+        ],
+        "is_header": true,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PIs",
+        "bbox": [
+          349.0,
+          795.0,
+          465.0,
+          878.0
+        ],
+        "is_header": true,
+        "confidence": 0.9789
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Nội dung chỉ báo",
+        "bbox": [
+          464.0,
+          792.0,
+          1328.0,
+          878.0
+        ],
+        "is_header": true,
+        "confidence": 0.9813
+      },
+      {
+        "row_idx": 0,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Trọng số &",
+        "bbox": [
+          1327.0,
+          791.0,
+          1496.0,
+          875.0
+        ],
+        "is_header": true,
+        "confidence": 0.86345
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI1.1",
+        "bbox": [
+          349.0,
+          878.0,
+          465.0,
+          959.0
+        ],
+        "is_header": false,
+        "confidence": 0.9054
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng kiến thức về khoa học cơ bản trong tĩnh vực kế toán - kiểm toán.",
+        "bbox": [
+          464.0,
+          875.0,
+          1328.0,
+          959.0
+        ],
+        "is_header": false,
+        "confidence": 0.9773000000000001
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1327.0,
+          875.0,
+          1496.0,
+          956.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 1,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI1.2",
+        "bbox": [
+          349.0,
+          958.0,
+          465.0,
+          1079.0
+        ],
+        "is_header": false,
+        "confidence": 0.9728
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng các kiến thức về khoa học xã hội, chính trị và Pháp 1uật để giải quyết tình huống trong công việc kiểm toán.",
+        "bbox": [
+          464.0,
+          955.0,
+          1328.0,
+          1079.0
+        ],
+        "is_header": false,
+        "confidence": 0.9848666666666667
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "60",
+        "bbox": [
+          1327.0,
+          955.0,
+          1496.0,
+          1076.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 2,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO2",
+        "bbox": [
+          227.0,
+          1079.0,
+          351.0,
+          1561.0
+        ],
+        "is_header": false,
+        "confidence": 0.9979
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.1",
+        "bbox": [
+          350.0,
+          1079.0,
+          465.0,
+          1159.0
+        ],
+        "is_header": false,
+        "confidence": 0.9779
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng được các quy định, nguyên tắc và các quy định của pháp 1uật trong công việc kế toán - kiểm toán:",
+        "bbox": [
+          464.0,
+          1075.0,
+          1328.0,
+          1159.0
+        ],
+        "is_header": false,
+        "confidence": 0.9834
+      },
+      {
+        "row_idx": 3,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "20",
+        "bbox": [
+          1327.0,
+          1075.0,
+          1496.0,
+          1156.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.2",
+        "bbox": [
+          350.0,
+          1159.0,
+          465.0,
+          1240.0
+        ],
+        "is_header": false,
+        "confidence": 0.9766
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng được các kiến thức cơ bản trong quản lý, điều hành, tổ chức công tác kiểm toán.",
+        "bbox": [
+          464.0,
+          1155.0,
+          1328.0,
+          1240.0
+        ],
+        "is_header": false,
+        "confidence": 0.97155
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1327.0,
+          1155.0,
+          1497.0,
+          1236.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 4,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.3",
+        "bbox": [
+          350.0,
+          1240.0,
+          466.0,
+          1321.0
+        ],
+        "is_header": false,
+        "confidence": 0.984
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Vận dụng được kiến thức để lập kế hoạch, tổ chức và giám Sái trong quá trình thực hiện công tác kiểm toán",
+        "bbox": [
+          465.0,
+          1236.0,
+          1329.0,
+          1321.0
+        ],
+        "is_header": false,
+        "confidence": 0.97875
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1328.0,
+          1236.0,
+          1497.0,
+          1318.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 5,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.4",
+        "bbox": [
+          350.0,
+          1321.0,
+          466.0,
+          1441.0
+        ],
+        "is_header": false,
+        "confidence": 0.9966
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Phân tích được các kiến thức về hoạch định chiến 1ược và 1ãnh đạo thực hiện công việc trong lĩnh vực kế toán - kiểm toán",
+        "bbox": [
+          465.0,
+          1317.0,
+          1328.0,
+          1441.0
+        ],
+        "is_header": false,
+        "confidence": 0.9865333333333334
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "15",
+        "bbox": [
+          1328.0,
+          1317.0,
+          1497.0,
+          1438.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 6,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI2.5",
+        "bbox": [
+          350.0,
+          1441.0,
+          466.0,
+          1561.0
+        ],
+        "is_header": false,
+        "confidence": 0.9721
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Đánh giá được các kiến thức và kỹ năng chuyên sâu trong Iĩnh vực kiểm toán để 1àm việc trong môi trường kinh doanh toàn cầu.",
+        "bbox": [
+          465.0,
+          1437.0,
+          1329.0,
+          1560.0
+        ],
+        "is_header": false,
+        "confidence": 0.9887333333333334
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "15",
+        "bbox": [
+          1328.0,
+          1437.0,
+          1497.0,
+          1557.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 7,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO3",
+        "bbox": [
+          228.0,
+          1561.0,
+          351.0,
+          1804.0
+        ],
+        "is_header": false,
+        "confidence": 0.9957
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI3.1",
+        "bbox": [
+          351.0,
+          1560.0,
+          466.0,
+          1642.0
+        ],
+        "is_header": false,
+        "confidence": 0.9524
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có kỹ năng phản biện, phê phán và đưa ta các biện pháp xử lý khác nhau trong tĩnh vực kế toán - kiểm toán:",
+        "bbox": [
+          465.0,
+          1557.0,
+          1329.0,
+          1642.0
+        ],
+        "is_header": false,
+        "confidence": 0.96785
+      },
+      {
+        "row_idx": 8,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "35",
+        "bbox": [
+          1328.0,
+          1556.0,
+          1497.0,
+          1638.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI3.2",
+        "bbox": [
+          350.0,
+          1641.0,
+          466.0,
+          1723.0
+        ],
+        "is_header": false,
+        "confidence": 0.9821
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có kỹ năng phát hiện, phân tích và giải quyết các vấn đề trong lĩnh vực kế toán - kiểm toán.",
+        "bbox": [
+          465.0,
+          1638.0,
+          1329.0,
+          1722.0
+        ],
+        "is_header": false,
+        "confidence": 0.9804999999999999
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1328.0,
+          1637.0,
+          1497.0,
+          1719.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 9,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "P13.3",
+        "bbox": [
+          351.0,
+          1722.0,
+          466.0,
+          1804.0
+        ],
+        "is_header": false,
+        "confidence": 0.8809
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có năng tực đổi mới, khởi nghiệp và tổ chức quản lý các hoạt động trong công việc kiểm toán",
+        "bbox": [
+          465.0,
+          1719.0,
+          1329.0,
+          1803.0
+        ],
+        "is_header": false,
+        "confidence": 0.97855
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "25",
+        "bbox": [
+          1328.0,
+          1718.0,
+          1497.0,
+          1800.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 10,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PLO4",
+        "bbox": [
+          228.0,
+          1803.0,
+          351.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9433
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.1",
+        "bbox": [
+          351.0,
+          1803.0,
+          466.0,
+          1923.0
+        ],
+        "is_header": false,
+        "confidence": 0.9586
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có kỹ năng tổ chức, hướng dẫn người khác thực hiện công Việc và đánh giá kết quả thực hiện công việc trong lĩnh vực kế toán - kiểm toán",
+        "bbox": [
+          465.0,
+          1800.0,
+          1329.0,
+          1923.0
+        ],
+        "is_header": false,
+        "confidence": 0.9902000000000001
+      },
+      {
+        "row_idx": 11,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "40",
+        "bbox": [
+          1328.0,
+          1799.0,
+          1498.0,
+          1919.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.2",
+        "bbox": [
+          351.0,
+          1922.0,
+          466.0,
+          2043.0
+        ],
+        "is_header": false,
+        "confidence": 0.9322
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Có khả năng trình bày, chuyển tải thông tin tới nhóm, 1ãnh đạo đơn vịị có khả năng phổ biến kiến thức, kỹ năng trong thực hiện công việc kiểm toán",
+        "bbox": [
+          466.0,
+          1919.0,
+          1330.0,
+          2043.0
+        ],
+        "is_header": false,
+        "confidence": 0.9901666666666666
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1329.0,
+          1918.0,
+          1498.0,
+          2040.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 12,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 0,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "PI4.3",
+        "bbox": [
+          351.0,
+          2043.0,
+          466.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9151
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 1,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "Sử dụng được tiếng Anh để giao tiếp và khai thác tài liệu trong công việc kiểm toán khi cần thiết",
+        "bbox": [
+          466.0,
+          2040.0,
+          1330.0,
+          2123.0
+        ],
+        "is_header": false,
+        "confidence": 0.9909
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 2,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "30",
+        "bbox": [
+          1329.0,
+          2039.0,
+          1499.0,
+          2120.0
+        ],
+        "is_header": false,
+        "confidence": 1.0
+      },
+      {
+        "row_idx": 13,
+        "col_idx": 3,
+        "row_span": 1,
+        "col_span": 1,
+        "text": "",
+        "bbox": null,
+        "is_header": false,
+        "confidence": null
+      }
+    ],
+    "markdown": "| PLOS | PIs | Nội dung chỉ báo | Trọng số & |\n| --- | --- | --- | --- |\n| PI1.1 | Vận dụng kiến thức về khoa học cơ bản trong tĩnh vực kế toán - kiểm toán. | 40 |  |\n| PI1.2 | Vận dụng các kiến thức về khoa học xã hội, chính trị và Pháp 1uật để giải quyết tình huống trong công việc kiểm toán. | 60 |  |\n| PLO2 | PI2.1 | Vận dụng được các quy định, nguyên tắc và các quy định của pháp 1uật trong công việc kế toán - kiểm toán: | 20 |\n| PI2.2 | Vận dụng được các kiến thức cơ bản trong quản lý, điều hành, tổ chức công tác kiểm toán. | 25 |  |\n| PI2.3 | Vận dụng được kiến thức để lập kế hoạch, tổ chức và giám Sái trong quá trình thực hiện công tác kiểm toán | 25 |  |\n| PI2.4 | Phân tích được các kiến thức về hoạch định chiến 1ược và 1ãnh đạo thực hiện công việc trong lĩnh vực kế toán - kiểm toán | 15 |  |\n| PI2.5 | Đánh giá được các kiến thức và kỹ năng chuyên sâu trong Iĩnh vực kiểm toán để 1àm việc trong môi trường kinh doanh toàn cầu. | 15 |  |\n| PLO3 | PI3.1 | Có kỹ năng phản biện, phê phán và đưa ta các biện pháp xử lý khác nhau trong tĩnh vực kế toán - kiểm toán: | 35 |\n| PI3.2 | Có kỹ năng phát hiện, phân tích và giải quyết các vấn đề trong lĩnh vực kế toán - kiểm toán. | 40 |  |\n| P13.3 | Có năng tực đổi mới, khởi nghiệp và tổ chức quản lý các hoạt động trong công việc kiểm toán | 25 |  |\n| PLO4 | PI4.1 | Có kỹ năng tổ chức, hướng dẫn người khác thực hiện công Việc và đánh giá kết quả thực hiện công việc trong lĩnh vực kế toán - kiểm toán | 40 |\n| PI4.2 | Có khả năng trình bày, chuyển tải thông tin tới nhóm, 1ãnh đạo đơn vịị có khả năng phổ biến kiến thức, kỹ năng trong thực hiện công việc kiểm toán | 30 |  |\n| PI4.3 | Sử dụng được tiếng Anh để giao tiếp và khai thác tài liệu trong công việc kiểm toán khi cần thiết | 30 |  |",
+    "confidence": 0.9769,
+    "review_status": "UNREVIEWED",
+    "warnings": []
+  }
+]

@@ -119,11 +119,27 @@ def export_canonical_document(
                 page_number=page.page_number,
                 bbox=block.bbox,
                 extraction_method=doc.ocr_version if block.confidence is not None else doc.parser_version,
-                ocr_model="PP-OCRv6_rec_small" if block.confidence is not None else None,
+                ocr_model=doc.ocr_version if block.confidence is not None else None,
                 confidence=block.confidence,
                 reading_order=block.reading_order,
             )
             provenance_list.append(rec.model_dump())
+
+        # Also preserve provenance for raw OCR regions not in blocks
+        block_bboxes = [b.bbox for b in page.blocks if b.bbox is not None]
+        for reg in page.raw_ocr_regions:
+            if reg.bbox not in block_bboxes:
+                reg_prov = ProvenanceRecord(
+                    block_id=f"raw_ocr_{doc.document_id}_p{page.page_number}_{reg.reading_order}",
+                    document_id=doc.document_id,
+                    page_number=page.page_number,
+                    bbox=reg.bbox,
+                    extraction_method=doc.ocr_version,
+                    ocr_model=reg.ocr_model_id,
+                    confidence=reg.confidence,
+                    reading_order=reg.reading_order,
+                )
+                provenance_list.append(reg_prov.model_dump())
 
     prov_path = doc_dir / "provenance.json"
     with open(prov_path, "w", encoding="utf-8") as f:

@@ -3,38 +3,21 @@
   "page_number": 2,
   "classification": "IMAGE_ONLY",
   "ocr_success": true,
-  "char_count": 1699,
-  "region_count": 51,
+  "execution_status": "OCR_TEXT_EXTRACTED",
+  "char_count": 1942,
+  "region_count": 53,
   "table_count": 1,
   "quality_warnings": [],
-  "suspicious_regions": [
-    {
-      "text": "BA  O   O O   OC",
-      "confidence": 0.5942,
-      "bbox": [
-        337.6455993652344,
-        163.14515686035156,
-        1389.1370849609375,
-        216.75
-      ]
-    },
-    {
-      "text": "20",
-      "confidence": 0.582,
-      "bbox": [
-        1625.1385498046875,
-        961.39111328125,
-        1643.8316650390625,
-        992.8547973632812
-      ]
-    }
-  ],
+  "suspicious_regions": [],
   "table_issues": [
     "Table contour detected, but cell segmentation was inconclusive or sparse."
   ],
   "review_requirements": [
     "Human verification of accented Vietnamese tone marks"
   ],
-  "ocr_runtime_ms": 5122.97,
-  "peak_rss_mb": null
+  "ocr_runtime_ms": 20472.29,
+  "peak_rss_mb": 238.53,
+  "ground_truth_cer": null,
+  "ground_truth_wer": null,
+  "unassigned_regions_count": 0
 }

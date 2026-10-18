@@ -37,6 +37,7 @@ Thumbs.db
 *.onnx
 *.pdparams
 *.pdiparams
+data/models/
 data/processed/ocr/cache/
 
 

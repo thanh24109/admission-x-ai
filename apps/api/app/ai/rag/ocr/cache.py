@@ -22,15 +22,29 @@ logger = logging.getLogger(__name__)
 def compute_page_cache_key(
     source_sha256: str,
     page_number: int,
-    render_dpi: int,
-    preprocessing_signature: str,
-    ocr_engine_version: str,
-    ocr_model_hash: str,
+    render_dpi: int = 200,
+    preprocessing_signature: str = "std_deskew_gray",
+    det_model_sha256: str = "",
+    rec_model_sha256: str = "",
+    recognition_dictionary_hash: str = "",
+    decoder_config_hash: str = "ctc_greedy",
+    ocr_engine_version: str = "rapidocr-3.10.0",
+    table_reconstruction_version: str = "v1.1",
+    ocr_model_hash: str | None = None,
 ) -> str:
-    """Compute deterministic SHA-256 cache key for a specific page processing profile."""
+    """Compute deterministic SHA-256 cache key including all model, dict, and engine fingerprints."""
+    if ocr_model_hash is not None and not rec_model_sha256:
+        rec_model_sha256 = ocr_model_hash
+
     content = (
-        f"{source_sha256}:p{page_number}:dpi{render_dpi}:"
-        f"prep_{preprocessing_signature}:eng_{ocr_engine_version}:mdl_{ocr_model_hash}"
+        f"src:{source_sha256}:p:{page_number}:dpi:{render_dpi}:"
+        f"prep:{preprocessing_signature}:"
+        f"det:{det_model_sha256}:"
+        f"rec:{rec_model_sha256}:"
+        f"dict:{recognition_dictionary_hash}:"
+        f"dec:{decoder_config_hash}:"
+        f"eng:{ocr_engine_version}:"
+        f"tbl:{table_reconstruction_version}"
     )
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 

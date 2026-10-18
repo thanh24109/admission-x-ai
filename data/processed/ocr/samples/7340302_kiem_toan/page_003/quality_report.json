@@ -3,7 +3,8 @@
   "page_number": 3,
   "classification": "IMAGE_ONLY",
   "ocr_success": true,
-  "char_count": 2148,
+  "execution_status": "OCR_TEXT_EXTRACTED",
+  "char_count": 2378,
   "region_count": 88,
   "table_count": 2,
   "quality_warnings": [],
@@ -12,6 +13,9 @@
   "review_requirements": [
     "Human verification of accented Vietnamese tone marks"
   ],
-  "ocr_runtime_ms": 5773.99,
-  "peak_rss_mb": null
+  "ocr_runtime_ms": 25796.0,
+  "peak_rss_mb": 274.37,
+  "ground_truth_cer": null,
+  "ground_truth_wer": null,
+  "unassigned_regions_count": 0
 }
