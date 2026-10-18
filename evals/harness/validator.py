@@ -56,6 +56,17 @@ APPROVED_BEHAVIORS: set[str] = {
     "handover_no_auto_ticket",
 }
 
+SUPPORTED_CONTRACT_SCENARIOS: dict[str, str] = {
+    "valid_envelope": "validate_response_envelope",
+    "malformed_envelope": "reject_malformed_envelope",
+    "forbidden_fallback_citations": "reject_forbidden_citations",
+    "unknown_document_id": "reject_unknown_document",
+    "mismatched_document_hash": "reject_mismatched_hash",
+    "invalid_source_tier": "reject_invalid_source_tier",
+    "legacy_response_mapping": "map_legacy_response",
+    "handover_no_auto_ticket": "handover_no_auto_ticket",
+}
+
 APPROVED_SOURCE_MODES: set[str] = {
     "official",
     "official_epu",
@@ -239,6 +250,19 @@ def validate_golden_cases(
             warnings.append(
                 f"Case '{case.id}': Admissions category '{case.category}' typically requires official evidence"
             )
+
+        # Contract scenario validation: exact scenario_type mapping and compatibility
+        if case.category == CaseCategory.CONTRACT.value or case.scenario_type is not None:
+            if not case.scenario_type or case.scenario_type not in SUPPORTED_CONTRACT_SCENARIOS:
+                errors.append(
+                    f"Case '{case.id}': Unsupported or unknown scenario_type '{case.scenario_type}'. "
+                    f"Must be one of {sorted(SUPPORTED_CONTRACT_SCENARIOS.keys())}"
+                )
+            elif case.expected_behavior != SUPPORTED_CONTRACT_SCENARIOS[case.scenario_type]:
+                errors.append(
+                    f"Case '{case.id}': Incompatible expected_behavior '{case.expected_behavior}' for scenario_type "
+                    f"'{case.scenario_type}'. Expected '{SUPPORTED_CONTRACT_SCENARIOS[case.scenario_type]}'."
+                )
 
     is_valid = len(errors) == 0
     return DatasetValidationReport(

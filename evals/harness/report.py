@@ -70,7 +70,7 @@ def generate_markdown_report(suite_result: EvaluationSuiteResult) -> str:
     # 3. Summary Metrics Table
     lines.append("## 3. Các Chỉ Số Đánh Giá (Evaluation Metrics)")
     lines.append("")
-    lines.append("| Metric | Value | Status | Denominator | Ghi chú |")
+    lines.append("| Metric | Value | Status | Numerator / Denominator | Ghi chú |")
     lines.append("| :--- | :---: | :---: | :---: | :--- |")
 
     for m_name, m_val in sr.metrics.items():

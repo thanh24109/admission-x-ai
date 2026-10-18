@@ -210,6 +210,7 @@ def test_sha256_hash_format_validation() -> None:
     case_valid_prefix = GoldenCase(
         id="good-hash-01",
         category="contract",
+        scenario_type="valid_envelope",
         question="Test Q",
         expected_behavior="validate_response_envelope",
         source_hash="sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -222,6 +223,7 @@ def test_sha256_hash_format_validation() -> None:
     case_valid_raw = GoldenCase(
         id="good-hash-02",
         category="contract",
+        scenario_type="valid_envelope",
         question="Test Q",
         expected_behavior="validate_response_envelope",
         source_hash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -229,6 +231,36 @@ def test_sha256_hash_format_validation() -> None:
     )
     report_raw = validate_golden_cases([case_valid_raw], check_v1_distribution=False)
     assert report_raw.is_valid
+
+
+def test_reject_unsupported_contract_scenario_type() -> None:
+    """Verify that unsupported or unknown contract scenario_type is rejected by validator."""
+    case = GoldenCase(
+        id="synth-bad-scenario",
+        category="contract",
+        scenario_type="nonexistent_scenario",
+        question="Test Q",
+        expected_behavior="validate_response_envelope",
+        fixture_type="synthetic",
+    )
+    report = validate_golden_cases([case], check_v1_distribution=False)
+    assert not report.is_valid
+    assert any("Unsupported or unknown scenario_type 'nonexistent_scenario'" in err for err in report.errors)
+
+
+def test_reject_incompatible_contract_expected_behavior() -> None:
+    """Verify that incompatible expected_behavior for scenario_type is rejected by validator."""
+    case = GoldenCase(
+        id="synth-mismatched-compat",
+        category="contract",
+        scenario_type="valid_envelope",
+        question="Test Q",
+        expected_behavior="reject_unknown_document",  # Incompatible!
+        fixture_type="synthetic",
+    )
+    report = validate_golden_cases([case], check_v1_distribution=False)
+    assert not report.is_valid
+    assert any("Incompatible expected_behavior" in err for err in report.errors)
 
 
 def test_legacy_dataset_compatibility() -> None:

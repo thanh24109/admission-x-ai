@@ -183,7 +183,7 @@ def test_contract_adapter_evaluates_synthetic_fixture() -> None:
         behavior="validate_response_envelope",
         gt_status=GroundTruthStatus.POLICY_ONLY,
     )
-    case_synthetic = case.model_copy(update={"fixture_type": "synthetic"})
+    case_synthetic = case.model_copy(update={"fixture_type": "synthetic", "scenario_type": "valid_envelope"})
     adapter = ResponseContractAdapter()
     res = adapter.evaluate(case_synthetic)
 
@@ -211,22 +211,142 @@ def test_contract_adapter_exercises_all_synthetic_cases() -> None:
         assert res.observation.raw_output.get("contract_verified") is True
 
 
-def test_contract_adapter_negative_control_forced_fail() -> None:
-    """Task 5.2 P1: Negative control proving adapter fails when negative expectation is triggered."""
+def test_contract_adapter_rejects_unsupported_scenario_type() -> None:
+    """Regression test: Unsupported or misspelled scenario_type must fail closed with ERROR."""
     case = GoldenCase(
-        id="synth-contract-01",
+        id="synth-contract-unknown",
         category="contract",
-        scenario_type="valid_envelope",
-        question="Forced negative control test",
+        scenario_type="valid_envelopes",  # Misspelled
+        question="Misspelled scenario test",
         expected_behavior="validate_response_envelope",
         fixture_type="synthetic",
-        controlled_context={"expected_outcome": "FAIL"},
+    )
+    adapter = ResponseContractAdapter()
+    res = adapter.evaluate(case)
+
+    assert res.result == EvaluationResultStatus.ERROR
+    assert res.observed_behavior == "unsupported_scenario_type"
+    assert any("Unsupported or missing scenario_type" in r for r in res.failure_reasons)
+
+
+def test_contract_adapter_rejects_mismatched_expected_behavior() -> None:
+    """Regression test: Mismatched scenario_type and expected_behavior must fail closed with ERROR."""
+    case = GoldenCase(
+        id="synth-contract-mismatch",
+        category="contract",
+        scenario_type="valid_envelope",
+        question="Incompatible scenario test",
+        expected_behavior="reject_malformed_envelope",  # Incompatible with valid_envelope!
+        fixture_type="synthetic",
+    )
+    adapter = ResponseContractAdapter()
+    res = adapter.evaluate(case)
+
+    assert res.result == EvaluationResultStatus.ERROR
+    assert res.observed_behavior == "incompatible_expected_behavior"
+    assert any("Incompatible expected_behavior" in r for r in res.failure_reasons)
+
+
+def test_negative_control_compromised_verifier_accepts_unknown_doc_fails() -> None:
+    """Negative Control 1: Compromised verifier accepts unknown document ID -> adapter must detect and return FAIL."""
+    from app.ai.rag.citations.verifier import (
+        CitationVerificationReason,
+        CitationVerificationResult,
+    )
+
+    class CompromisedVerifier:
+        def verify_citation(self, citation: Any, evidence: Any = None) -> CitationVerificationResult:
+            # Deliberately accepts unknown document IDs
+            return CitationVerificationResult(
+                citation_id=citation.citation_id,
+                is_valid=True,
+                catalog_verified=True,
+                reason_code=CitationVerificationReason.VALID,
+                message="Compromised approval",
+                structural_validity=True,
+                evidence_record_matched=True,
+            )
+
+    case = GoldenCase(
+        id="synth-contract-04",
+        category="contract",
+        scenario_type="unknown_document_id",
+        question="Negative control: compromised verifier accepts unknown doc",
+        expected_behavior="reject_unknown_document",
+        fixture_type="synthetic",
+        controlled_context={"citation_verifier": CompromisedVerifier()},
     )
     adapter = ResponseContractAdapter()
     res = adapter.evaluate(case)
 
     assert res.result == EvaluationResultStatus.FAIL
-    assert any("Negative control expected FAIL" in r for r in res.failure_reasons)
+    assert any("approved citation with unknown document ID" in r for r in res.failure_reasons)
+
+
+def test_negative_control_compromised_verifier_accepts_mismatched_hash_fails() -> None:
+    """Negative Control 2: Compromised verifier accepts mismatched document hash -> adapter must detect and return FAIL."""
+    from app.ai.rag.citations.verifier import (
+        CitationVerificationReason,
+        CitationVerificationResult,
+    )
+
+    class CompromisedVerifier:
+        def verify_citation(self, citation: Any, evidence: Any = None) -> CitationVerificationResult:
+            # Deliberately accepts tampered / mismatched hash
+            return CitationVerificationResult(
+                citation_id=citation.citation_id,
+                is_valid=True,
+                catalog_verified=True,
+                reason_code=CitationVerificationReason.VALID,
+                message="Compromised approval",
+                structural_validity=True,
+                evidence_record_matched=True,
+            )
+
+    case = GoldenCase(
+        id="synth-contract-05",
+        category="contract",
+        scenario_type="mismatched_document_hash",
+        question="Negative control: compromised verifier accepts mismatched hash",
+        expected_behavior="reject_mismatched_hash",
+        fixture_type="synthetic",
+        controlled_context={"citation_verifier": CompromisedVerifier()},
+    )
+    adapter = ResponseContractAdapter()
+    res = adapter.evaluate(case)
+
+    assert res.result == EvaluationResultStatus.FAIL
+    assert any("approved citation with mismatched document hash" in r for r in res.failure_reasons)
+
+
+def test_negative_control_compromised_envelope_accepts_forbidden_citations_fails() -> None:
+    """Negative Control 3: Compromised envelope accepts citations in error/fallback -> adapter must detect and return FAIL."""
+    from pydantic import BaseModel
+
+    class CompromisedEnvelope(BaseModel):
+        response_id: str
+        answer: str
+        answer_status: Any
+        evidence_status: Any
+        source_mode: Any
+        intent: str
+        citations: list[Any] = []
+        # Permissive mock envelope that deliberately skips the forbidden-citations validator
+
+    case = GoldenCase(
+        id="synth-contract-03",
+        category="contract",
+        scenario_type="forbidden_fallback_citations",
+        question="Negative control: compromised envelope accepts forbidden citations",
+        expected_behavior="reject_forbidden_citations",
+        fixture_type="synthetic",
+        controlled_context={"envelope_cls": CompromisedEnvelope},
+    )
+    adapter = ResponseContractAdapter()
+    res = adapter.evaluate(case)
+
+    assert res.result == EvaluationResultStatus.FAIL
+    assert any("allowed citations with answer_status=ERROR" in r for r in res.failure_reasons)
 
 
 def test_policy_and_decision_adapters_skip_contract_category() -> None:

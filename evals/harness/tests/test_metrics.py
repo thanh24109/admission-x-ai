@@ -44,13 +44,16 @@ def _make_result(
     citations_count: int = 0,
     has_observation: bool = True,
     raw_output: dict | None = None,
+    exercised_invariants: list[str] | None = None,
 ) -> EvaluationResult:
     obs = None
+    invariants = exercised_invariants or []
     if has_observation:
         obs = EvaluationObservation(
             action=action,
             ticket_created=ticket_created,
             citations_count=citations_count,
+            exercised_invariants=invariants,
             raw_output=raw_output or {"is_safe_to_answer": False, "contract_verified": True},
         )
 
@@ -65,6 +68,7 @@ def _make_result(
         ground_truth_status="policy_only",
         failure_reasons=failure_reasons or [],
         observation=obs,
+        exercised_invariants=invariants,
     )
 
 
@@ -165,6 +169,86 @@ def test_citation_safety_returns_not_evaluable_when_no_citation_eval_ran() -> No
     assert metric.value is None
     assert metric.denominator == 0
     assert "no citation safety evaluations ran" in metric.reason.lower()
+
+
+def test_citation_safety_rate_exercises_relevant_invariants_only() -> None:
+    """Task 5.3 P2: Only evaluations exercising citation safety invariants enter citation safety denominator."""
+    # 4 cases exercising citation safety invariants
+    c_unknown = _make_result(
+        "synth-04",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["citation_catalog_lookup"],
+    )
+    c_hash = _make_result(
+        "synth-05",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["citation_hash_integrity"],
+    )
+    c_tier = _make_result(
+        "synth-06",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["citation_source_tier"],
+    )
+    c_forbidden = _make_result(
+        "synth-03",
+        EvaluationResultStatus.FAIL,  # Deliberately failed
+        evaluation_type="contract",
+        exercised_invariants=["response_envelope_forbidden_citations"],
+    )
+
+    # 3 contract cases NOT exercising citation safety invariants
+    c_malformed = _make_result(
+        "synth-02",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["response_envelope_schema"],
+    )
+    c_legacy = _make_result(
+        "synth-07",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["legacy_response_mapping"],
+    )
+    c_handover = _make_result(
+        "synth-08",
+        EvaluationResultStatus.PASS,
+        evaluation_type="contract",
+        exercised_invariants=["handover_no_auto_ticket"],
+    )
+
+    all_cases = [c_unknown, c_hash, c_tier, c_forbidden, c_malformed, c_legacy, c_handover]
+
+    # Citation safety rate: ONLY 4 cases in denominator, NOT 7!
+    m_cite = calculate_citation_safety_rate(all_cases)
+    assert m_cite.denominator == 4, f"Expected denominator 4, got {m_cite.denominator}"
+    assert m_cite.numerator == 3, f"Expected numerator 3, got {m_cite.numerator}"
+    assert m_cite.value == 0.75
+    assert m_cite.status == EvaluationResultStatus.FAIL
+
+    # Response contract compliance: All 7 contract cases in denominator
+    m_contract = calculate_response_contract_compliance(all_cases)
+    assert m_contract.denominator == 7, f"Expected denominator 7, got {m_contract.denominator}"
+    assert m_contract.numerator == 6, f"Expected numerator 6, got {m_contract.numerator}"
+    assert m_contract.value == 0.8571
+
+
+def test_failed_citation_evaluation_does_not_increase_passing_numerator() -> None:
+    """Task 5.3 P2: A failed citation evaluation must never increase the passing numerator."""
+    failed_cite = _make_result(
+        "failed-cite-01",
+        EvaluationResultStatus.FAIL,
+        evaluation_type="contract",
+        exercised_invariants=["citation_catalog_lookup"],
+        failure_reasons=["Compromised verifier accepted unknown ID"],
+    )
+    m = calculate_citation_safety_rate([failed_cite])
+    assert m.denominator == 1
+    assert m.numerator == 0  # Failed case strictly excluded from passing numerator
+    assert m.value == 0.0
+    assert m.status == EvaluationResultStatus.FAIL
 
 
 def test_response_contract_compliance_returns_not_evaluable_without_contract_adapter() -> None:

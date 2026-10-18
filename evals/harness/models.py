@@ -183,6 +183,7 @@ class EvaluationObservation(BaseModel):
     handover_offered: bool = False
     ticket_created: bool = False
     policy_violations: list[str] = Field(default_factory=list)
+    exercised_invariants: list[str] = Field(default_factory=list)
     raw_output: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -207,6 +208,7 @@ class EvaluationResult(BaseModel):
     observation: EvaluationObservation | None = None
     is_controlled_fixture: bool = False
     notes: str | None = None
+    exercised_invariants: list[str] = Field(default_factory=list)
 
 
 class MetricValue(BaseModel):

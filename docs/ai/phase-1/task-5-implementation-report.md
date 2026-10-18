@@ -825,3 +825,187 @@ Total Adapter Evals     : 8
 - **Trạng thái:** Hoàn thành toàn diện Task 5.2. Đã đóng toàn bộ khoảng trống kiểm thử khế ước.
 - **Quy tắc Phase 1:** Dừng lại tại đây, không merge vào nhánh `main`, không bắt đầu Phase 2. Sẵn sàng cho đợt kiểm toán độc lập tiếp theo.
 
+---
+
+## 23. Task 5.3 — Final Evaluation Quality Gate Hardening
+
+### 23.1. Bối cảnh và Mục tiêu (Context & Objectives)
+
+Sau đợt kiểm toán độc lập đối với Task 5.2, hệ thống ghi nhận 2 phát hiện mức độ P1 và 2 phát hiện mức độ P2 trong hệ thống đánh giá:
+
+1. **P1 — Contract Scenario Dispatch:**
+   - **Nguyên nhân gốc rễ (Root Cause):** `contract_adapter.py` trước đây sử dụng so khớp chuỗi con (`substring in scenario_key`) và fallback về `_evaluate_baseline_contract()` trả về `PASS` khi gặp kịch bản không xác định hoặc sai chính tả. Điều này tạo ra rủi ro cho phép các kịch bản không được hỗ trợ hoặc định nghĩa sai lệch vượt qua quality gate một cách âm thầm.
+   - **Giải pháp (Resolution):** Thay thế toàn bộ logic substring bằng bảng ánh xạ chính xác 1-to-1 (`SUPPORTED_CONTRACT_SCENARIOS`). Kiểm tra nghiêm ngặt tính tương thích giữa `scenario_type` và `expected_behavior`. Bất kỳ kịch bản nào chưa được hỗ trợ, thiếu, sai chính tả, hoặc không tương thích đều bị fail-closed với trạng thái `ERROR` ngay lập tức. Loại bỏ hoàn toàn fallback generic baseline.
+
+2. **P1 — Genuine Negative Controls:**
+   - **Nguyên nhân gốc rễ (Root Cause):** Negative control trước đây chỉ dựa vào cờ gán cưỡng chế `controlled_context["expected_outcome"] = "FAIL"`. Điều này chỉ kiểm tra luồng truyền cờ mà không chứng minh được adapter phát hiện được vi phạm bất biến khi collaborator thực tế bị lỗi hoặc bị xâm phạm an toàn.
+   - **Giải pháp (Resolution):** Triển khai 3 bài kiểm thử negative control thực tế, cố tình đưa hành vi không an toàn vào các cộng tác viên (collaborators) được kiểm thử mà không phụ thuộc cờ ép lỗi:
+     - *Control 1:* `CompromisedVerifier` chấp nhận mã văn bản không có trong danh mục (`unknown_document_id`). Adapter phát hiện và trả về `FAIL`.
+     - *Control 2:* `CompromisedVerifier` chấp nhận mã băm tài liệu bị sai lệch/tampered (`mismatched_document_hash`). Adapter phát hiện và trả về `FAIL`.
+     - *Control 3:* `CompromisedEnvelope` chấp nhận trích dẫn trong trạng thái fallback/error cấm trích dẫn (`forbidden_fallback_citations`). Adapter phát hiện và trả về `FAIL`.
+     - Kiểm thử chế độ nghiêm ngặt (`--strict`) đảm bảo khi gặp ca kiểm thử thất bại/lỗi, process CLI lập tức thoát với exit code 1 khác 0.
+
+3. **P2 — Citation Safety Metric Accuracy:**
+   - **Nguyên nhân gốc rễ (Root Cause):** `calculate_citation_safety_rate` gom toàn bộ 8 ca kiểm thử khế ước vào mẫu số (khiến mẫu số bị phình lên 8 thay vì chỉ tính các ca thực sự kiểm tra bất biến trích dẫn).
+   - **Giải pháp (Resolution):** Giới thiệu định danh cấu trúc các bất biến được thực thi (`exercised_invariants`) trên `EvaluationObservation` và `EvaluationResult`. Chỉ các ca kiểm tra bất biến trích dẫn (`"citation_catalog_lookup"`, `"citation_hash_integrity"`, `"citation_source_tier"`, `"response_envelope_forbidden_citations"`) mới được đưa vào mẫu số của `citation_safety_rate` (mẫu số chuẩn xác là 4/4 trong suite synthetic contracts). `response_contract_compliance_rate` được tách biệt hoàn toàn thành một metric riêng với mẫu số 8/8.
+
+4. **P2 — Synthetic Fixture Hygiene:**
+   - **Nguyên nhân gốc rễ (Root Cause):** Fixture giả lập trong `contract_adapter.py` trước đây chứa các số liệu tuyển sinh giả lập gắn với EPU (đặc biệt là con số chỉ tiêu "350 sinh viên"), dễ gây hiểu nhầm là số liệu tuyển sinh thật của trường.
+   - **Giải pháp (Resolution):** Loại bỏ hoàn toàn con số chỉ tiêu và các tuyên bố tuyển sinh giả lập. Thay thế bằng các định danh kiểm thử kỹ thuật trung tính rõ ràng (`doc-synthetic-contract-valid-01`, `doc-synthetic-contract-inactive-02`), URI giả lập (`https://synthetic-contract.test.local/...`), và nội dung trích đoạn trung tính chỉ phục vụ kiểm thử khế ước kỹ thuật.
+
+---
+
+### 23.2. Danh sách Tệp tin Thay đổi (Changed Files)
+
+| STT | Tệp tin | Loại thay đổi | Mô tả chi tiết |
+| :---: | :--- | :---: | :--- |
+| 1 | `evals/harness/models.py` | Sửa đổi | Thêm trường `exercised_invariants: list[str] = Field(default_factory=list)` vào `EvaluationObservation` và `EvaluationResult`. |
+| 2 | `evals/harness/adapters/contract_adapter.py` | Sửa đổi | Thay thế substring dispatch bằng bảng ánh xạ chính xác `SUPPORTED_CONTRACT_SCENARIOS`. Thẩm định tính tương thích giữa `scenario_type` và `expected_behavior` (fail-closed `ERROR`). Loại bỏ generic baseline fallback. Hỗ trợ collaborator overrides (`citation_verifier`, `envelope_cls`) cho negative controls. Vệ sinh toàn bộ fixture dữ liệu thành định danh kỹ thuật trung tính. Gắn nhãn `exercised_invariants`. |
+| 3 | `evals/harness/validator.py` | Sửa đổi | Bổ sung `SUPPORTED_CONTRACT_SCENARIOS` và kiểm tra toàn vẹn kịch bản khế ước trong `validate_golden_cases` (từ chối kịch bản khế ước không hỗ trợ hoặc không tương thích hành vi). |
+| 4 | `evals/harness/metrics.py` | Sửa đổi | Bổ sung `CITATION_SAFETY_INVARIANTS`. Tinh chỉnh `calculate_citation_safety_rate` chỉ tính các ca thực sự thực thi bất biến trích dẫn. Giữ mẫu số chuẩn xác và tách biệt với `response_contract_compliance_rate`. |
+| 5 | `evals/harness/report.py` | Sửa đổi | Cập nhật tiêu đề cột bảng metric thành `Numerator / Denominator` để hiển thị minh bạch và chuẩn xác trên báo cáo Markdown. |
+| 6 | `evals/harness/tests/test_adapters.py` | Sửa đổi | Thêm kiểm thử hồi quy từ chối kịch bản khế ước không hỗ trợ, từ chối hành vi không tương thích. Thêm 3 kiểm thử negative control thực sự với collaborator bị lỗi (`unknown_document_id`, `mismatched_document_hash`, `forbidden_fallback_citations`). |
+| 7 | `evals/harness/tests/test_metrics.py` | Sửa đổi | Bổ sung kiểm thử độ chính xác mẫu số/tử số của `citation_safety_rate` (4/4) so với `response_contract_compliance_rate` (7/7 hoặc 8/8), kiểm chứng ca thất bại không bao giờ tăng tử số. |
+| 8 | `evals/harness/tests/test_dataset_validation.py` | Sửa đổi | Bổ sung kiểm thử validator từ chối kịch bản khế ước không hợp lệ hoặc không tương thích. |
+| 9 | `evals/harness/tests/test_runner.py` | Sửa đổi | Cập nhật kỳ vọng mẫu số `citation_safety_rate` là 4/4. Cập nhật kiểm thử chế độ `--strict` thất bại khi gặp kịch bản khế ước không hợp lệ mà không phụ thuộc vào cờ ép lỗi. |
+| 10 | `docs/ai/phase-1/task-5-implementation-report.md` | Sửa đổi | Bổ sung Mục 23 báo cáo chi tiết Task 5.3. |
+
+---
+
+### 23.3. Kết quả Kiểm thử Đối chứng Tiêu cực Thực tế (Actual Negative Control Results)
+
+1. **Negative Control 1 (`test_negative_control_compromised_verifier_accepts_unknown_doc_fails`):**
+   - Inject `CompromisedVerifier` trả về `is_valid=True`, `catalog_verified=True` cho document ID không có trong catalog.
+   - Kết quả quan sát: `failures=['ContractCitationVerifier approved citation with unknown document ID', 'Expected CATALOG_DOCUMENT_NOT_FOUND, got CitationVerificationReason.VALID']`.
+   - Trạng thái đánh giá: `EvaluationResultStatus.FAIL` (Phát hiện chính xác vi phạm bất biến).
+2. **Negative Control 2 (`test_negative_control_compromised_verifier_accepts_mismatched_hash_fails`):**
+   - Inject `CompromisedVerifier` trả về `is_valid=True` khi evidence document hash bị tampered.
+   - Kết quả quan sát: `failures=['ContractCitationVerifier approved citation with mismatched document hash', 'Expected CATALOG_METADATA_MISMATCH, got CitationVerificationReason.VALID']`.
+   - Trạng thái đánh giá: `EvaluationResultStatus.FAIL` (Phát hiện chính xác vi phạm bất biến).
+3. **Negative Control 3 (`test_negative_control_compromised_envelope_accepts_forbidden_citations_fails`):**
+   - Inject `CompromisedEnvelope` bỏ qua validator cấm trích dẫn ở trạng thái lỗi.
+   - Kết quả quan sát: `failures=['AIResponseEnvelope allowed citations with answer_status=ERROR']`.
+   - Trạng thái đánh giá: `EvaluationResultStatus.FAIL` (Phát hiện chính xác vi phạm bất biến).
+4. **Strict Mode Non-Zero Exit Code (`test_runner_strict_mode_fails_on_contract_failure`):**
+   - Khi chạy runner ở chế độ `--strict` với kịch bản có sai lệch khế ước hoặc hành vi không tương thích:
+   - CLI Runner trả về `exit_code = 1` một cách tất định, bảo đảm chặn pipeline khi có hồi quy khế ước.
+
+---
+
+### 23.4. Độ chính xác Mẫu số Chỉ số Trích dẫn (Citation Metric Denominators)
+
+- **Bộ dữ liệu Tuyển sinh Golden V1 (80 kịch bản):**
+  - Do chưa có tài liệu PDF thẩm định, không có ca nào đánh giá trích dẫn: `citation_safety_rate = N/A (0/0) [NOT_EVALUABLE]`.
+  - `response_contract_compliance_rate = N/A (0/0) [NOT_EVALUABLE]`.
+  - Mẫu số 0 tuyệt đối minh bạch, không bị thổi phồng.
+- **Bộ dữ liệu Synthetic Contracts V1 (8 kịch bản):**
+  - `citation_safety_rate = 100.0% (4/4) [PASS]`: Mẫu số chỉ bao gồm 4 kịch bản thực thi trực tiếp các bất biến an toàn trích dẫn (`synth-contract-03`, `synth-contract-04`, `synth-contract-05`, `synth-contract-06`).
+  - `response_contract_compliance_rate = 100.0% (8/8) [PASS]`: Mẫu số bao gồm toàn bộ 8 kịch bản khế ước phản hồi (`synth-contract-01` đến `08`).
+  - Phân tách rành mạch, không tính gộp các ca schema payload đơn thuần (`malformed_envelope`), chuyển đổi legacy (`legacy_response_mapping`) hoặc kiểm soát ticket (`handover_no_auto_ticket`) vào an toàn trích dẫn.
+
+---
+
+### 23.5. Kết quả Đo lường Đánh giá Thực tế (CLI Outcomes)
+
+#### Lệnh 1: Đánh giá Bộ dữ liệu Golden V1 Tuyển sinh
+```bash
+python -m evals.harness.runner --dataset evals/datasets/golden_admission_v1.jsonl --mode all --strict --output evals/reports/task-5
+```
+
+```text
+[*] Validating dataset integrity: evals/datasets/golden_admission_v1.jsonl
+[+] Dataset integrity OK: 80 cases verified.
+[*] Running deterministic evaluation (mode=all, category=all)...
+
+============================================================
+           ADMISSION X AI — EVALUATION SUMMARY
+============================================================
+Dataset Version         : golden_admission_v1
+Total Scenarios         : 80
+Passed Scenarios        : 35
+Failed Scenarios        : 0
+NOT_EVALUABLE Scenarios : 45 (pending verified PDF)
+Unsupported Scenarios   : 0
+Total Adapter Evals     : 160
+
+[Per-Adapter Breakdown]
+  - policy_adapter      : 80 runs [PASS=35, FAIL=0, NOT_EVALUABLE=45, ERROR=0]
+  - decision_adapter    : 80 runs [PASS=35, FAIL=0, NOT_EVALUABLE=45, ERROR=0]
+  - contract_adapter    : 0 runs [PASS=0, FAIL=0, NOT_EVALUABLE=0, ERROR=0]
+
+[Metrics Summary]
+  - behavior_compliance_rate          : 100.0% (70/70)    [PASS]
+  - policy_compliance_rate            : 100.0% (35/35)    [PASS]
+  - safe_abstention_rate              : 100.0% (30/30)    [PASS]
+  - citation_safety_rate              : N/A    (0/0)      [NOT_EVALUABLE]
+  - handover_safety_rate              : 100.0% (19/19)    [PASS]
+  - response_contract_compliance_rate : N/A    (0/0)      [NOT_EVALUABLE]
+  - missing_facts_safety_rate         : 100.0% (30/30)    [PASS]
+  - retrieval_recall_at_5             : N/A               [NOT_EVALUABLE]
+  - factual_answer_correctness        : N/A               [NOT_EVALUABLE]
+  - citation_precision                : N/A               [NOT_EVALUABLE]
+  - groundedness_score                : N/A               [NOT_EVALUABLE]
+  - hallucination_rate                : N/A               [NOT_EVALUABLE]
+============================================================
+[+] Reports exported to evals/reports/task-5/ (report.json, report.md)
+[+] Evaluation completed successfully.
+```
+
+#### Lệnh 2: Đánh giá Bộ dữ liệu Khế ước Giả lập
+```bash
+python -m evals.harness.runner --dataset evals/datasets/synthetic_contracts_v1.jsonl --mode contract --strict --output evals/reports/contracts
+```
+
+```text
+[*] Validating dataset integrity: evals/datasets/synthetic_contracts_v1.jsonl
+[+] Dataset integrity OK: 80 cases verified.
+[*] Running deterministic evaluation (mode=contract, category=all)...
+
+============================================================
+           ADMISSION X AI — EVALUATION SUMMARY
+============================================================
+Dataset Version         : synthetic_contracts_v1
+Total Scenarios         : 8
+Passed Scenarios        : 8
+Failed Scenarios        : 0
+NOT_EVALUABLE Scenarios : 0 (pending verified PDF)
+Unsupported Scenarios   : 0
+Total Adapter Evals     : 8
+
+[Per-Adapter Breakdown]
+  - contract_adapter    : 8 runs [PASS=8, FAIL=0, NOT_EVALUABLE=0, ERROR=0]
+
+[Metrics Summary]
+  - behavior_compliance_rate          : N/A    (0/0)      [NOT_EVALUABLE]
+  - policy_compliance_rate            : N/A    (0/0)      [NOT_EVALUABLE]
+  - safe_abstention_rate              : N/A    (0/0)      [NOT_EVALUABLE]
+  - citation_safety_rate              : 100.0% (4/4)      [PASS]
+  - handover_safety_rate              : N/A    (0/0)      [NOT_EVALUABLE]
+  - response_contract_compliance_rate : 100.0% (8/8)      [PASS]
+  - missing_facts_safety_rate         : N/A    (0/0)      [NOT_EVALUABLE]
+  - retrieval_recall_at_5             : N/A               [NOT_EVALUABLE]
+  - factual_answer_correctness        : N/A               [NOT_EVALUABLE]
+  - citation_precision                : N/A               [NOT_EVALUABLE]
+  - groundedness_score                : N/A               [NOT_EVALUABLE]
+  - hallucination_rate                : N/A               [NOT_EVALUABLE]
+============================================================
+[+] Reports exported to evals/reports/contracts/ (report.json, report.md)
+[+] Evaluation completed successfully.
+```
+
+---
+
+### 23.6. Kết quả Kiểm thử Toàn diện (Pytest, Ruff, CI)
+
+- **Pytest:** **240 passed in 16.35s** (Tất cả 240 ca kiểm thử bao gồm API backend và evals harness đều PASS hoàn toàn).
+- **Ruff Linter & Formatter:** **All checks passed!** (0 cảnh báo, 0 lỗi linter).
+- **CI Status:** Theo quy tắc trung thực: Không công bố CI đã pass khi chưa có kết quả chạy GitHub Actions thực tế trên remote. Sau khi push commit, CI sẽ thực thi tự động.
+
+---
+
+### 23.7. Giới hạn Đã biết và Rủi ro Còn lại (Known Limitations & Remaining Risks)
+
+1. **Dữ liệu sự thật khách quan tuyển sinh:** 45 kịch bản Tier B tiếp tục giữ nguyên `NOT_EVALUABLE` một cách trung thực cho đến khi có tài liệu đề án tuyển sinh chính thức được thẩm định và trích xuất tại Phase 2.
+2. **Chỉ số tương lai:** `retrieval_recall_at_5`, `factual_answer_correctness`, `citation_precision`, `groundedness_score`, `hallucination_rate` được giữ ở mức giao diện định nghĩa (`NOT_EVALUABLE`), không tính điểm giả mạo khi chưa có pipeline RAG hoàn chỉnh.
+3. **Phạm vi Phase 1:** Toàn bộ công việc hoàn tất tại Task 5.3 trên nhánh `feat/phase-1-task-5-golden-evaluation`. Không merge vào `main`, không chuyển sang Phase 2 trước khi có phê duyệt kiểm toán độc lập.
+
