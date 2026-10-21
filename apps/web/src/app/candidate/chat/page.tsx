@@ -1,18 +1,18 @@
 import React from "react";
 import type { Metadata } from "next";
 import { CandidateLayout } from "@/components/candidate/layout/CandidateLayout";
-import { CandidateChatWorkspace } from "@/components/chat/CandidateChatWorkspace";
+import { AcademicChatWorkspace } from "@/components/chat/AcademicChatWorkspace";
 
 export const metadata: Metadata = {
-  title: "Chat AI — Trợ lý Tuyển sinh | Trường Đại học Điện lực (EPU)",
+  title: "Chat AI Học vụ – Sinh viên | Trường Đại học Điện lực (EPU)",
   description:
-    "Trợ lý Tuyển sinh AI thông minh hỗ trợ giải đáp trực tiếp thông tin ngành đào tạo, phương thức xét tuyển, điểm chuẩn và học phí tại Trường Đại học Điện lực.",
+    "Trợ lý học vụ AI thông minh hỗ trợ giải đáp trực tiếp quy chế đào tạo, học phần, điểm chuẩn, học phí tại Trường Đại học Điện lực.",
 };
 
 export default function CandidateChatPage() {
   return (
-    <CandidateLayout>
-      <CandidateChatWorkspace />
+    <CandidateLayout variant="workspace">
+      <AcademicChatWorkspace />
     </CandidateLayout>
   );
 }

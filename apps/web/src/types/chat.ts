@@ -33,6 +33,14 @@ export interface ChatCitation {
    * Structured future integration boundary for backend-verified citation records.
    */
   provenance?: CitationProvenanceMetadata;
+  documentCategory?: string; // e.g. "Quy chế" | "Hướng dẫn" | "Biểu mẫu"
+  issuingOrg?: string; // e.g. "Trường Đại học Điện lực"
+  issuingYear?: string; // e.g. "Ban hành năm 2023"
+  effectivePeriod?: string; // e.g. "Hiệu lực: 2023–nay"
+  chapterSection?: string; // e.g. "Chương IV — Xét và công nhận tốt nghiệp • Trang 1-3"
+  relevanceScore?: number; // e.g. 79
+  chunkId?: string; // e.g. "#73"
+  excerpt?: string; // e.g. verbatim citation excerpt
 }
 
 export interface ChatMessage {
@@ -61,4 +69,13 @@ export interface RelatedDocumentItem {
   fileSize?: string;
   fileType?: "pdf" | "docx" | "url" | "web";
   downloadUrl?: string;
+}
+
+export interface AcademicConversation {
+  id: string;
+  title: string;
+  messageCount: number;
+  updatedAt: string;
+  messages: ChatMessage[];
+  selectedCitationId?: string;
 }

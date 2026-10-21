@@ -41,8 +41,7 @@ export function CandidateTopbar({
   const { isMock, user, logout } = useMockAuth();
 
   const displayName = isMock && user ? user.name : profile.name;
-  const displayRole = isMock && user ? user.role : profile.role;
-  const displayAvatar = isMock && user?.avatarUrl ? user.avatarUrl : profile.avatarUrl;
+  const displayRole = "Sinh viên";
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-7 bg-white dark:bg-[#0A1730] border-b border-[#E3ECF8] dark:border-[#1E3250] transition-colors">
@@ -66,8 +65,8 @@ export function CandidateTopbar({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm ngành học, thông tin tuyển sinh, học phí..."
-            className="w-full pl-10 pr-16 py-2 text-xs md:text-sm bg-[#F4F8FD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250] rounded-xl text-[#0B1D49] dark:text-white placeholder-[#94A3B8] focus:outline-none focus:border-[#0866D9] focus:bg-white dark:focus:bg-[#0F1E38] focus:ring-2 focus:ring-[#0866D9]/15 transition-all"
+            placeholder="Tìm kiếm tài liệu học vụ, quy chế, học phần, thủ tục..."
+            className="w-full pl-10 pr-16 py-2 text-xs md:text-sm bg-[#F4F8FD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250] rounded-xl text-[#0B1D49] dark:text-white placeholder-[#94A3B8] focus:outline-none focus:border-[#0866F5] focus:bg-white dark:focus:bg-[#0F1E38] focus:ring-2 focus:ring-[#0866F5]/15 transition-all"
           />
           <kbd className="absolute inset-y-2 right-2.5 flex items-center px-2 py-0.5 text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8] bg-white dark:bg-[#1C3660] border border-[#E3ECF8] dark:border-[#253B5B] rounded-md shadow-2xs pointer-events-none">
             Ctrl K
@@ -91,7 +90,7 @@ export function CandidateTopbar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="relative p-2 rounded-xl text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866D9] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors focus:outline-none"
+              className="relative p-2 rounded-xl text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866F5] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors focus:outline-none"
               aria-label="Thông báo"
             >
               <Bell className="w-5 h-5" />
@@ -108,12 +107,12 @@ export function CandidateTopbar({
           >
             <div className="flex items-center justify-between px-3 py-2 border-b border-[#E3ECF8] dark:border-[#1E3250]">
               <span className="font-semibold text-sm text-[#0B1D49] dark:text-white">
-                Thông báo mới
+                Thông báo học vụ
               </span>
               <button
                 type="button"
                 onClick={() => setHasUnread(false)}
-                className="text-xs text-[#0866D9] hover:underline"
+                className="text-xs text-[#0866F5] hover:underline"
               >
                 Đánh dấu đã đọc
               </button>
@@ -121,23 +120,23 @@ export function CandidateTopbar({
             <div className="py-1 divide-y divide-slate-100 dark:divide-slate-800">
               <div className="p-2.5 hover:bg-[#F4F8FD] dark:hover:bg-[#172D4D] rounded-lg transition-colors cursor-pointer">
                 <p className="text-xs font-semibold text-[#0B1D49] dark:text-white">
-                  Đã có thông báo tuyển sinh mới năm 2026
+                  Đã có lịch xét tốt nghiệp đợt 1 năm 2026
                 </p>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                  10 phút trước • Ban tuyển sinh EPU
+                  10 phút trước • Phòng Đào tạo EPU
                 </p>
               </div>
               <div className="p-2.5 hover:bg-[#F4F8FD] dark:hover:bg-[#172D4D] rounded-lg transition-colors cursor-pointer">
                 <p className="text-xs font-semibold text-[#0B1D49] dark:text-white">
-                  Yêu cầu tư vấn của bạn đã được phản hồi
+                  Nhắc nhở: Hạn nộp đơn phúc khảo học kỳ 1
                 </p>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
-                  2 giờ trước • Ban tư vấn
+                  2 giờ trước • Phòng Đào tạo
                 </p>
               </div>
               <div className="p-2.5 hover:bg-[#F4F8FD] dark:hover:bg-[#172D4D] rounded-lg transition-colors cursor-pointer">
                 <p className="text-xs font-semibold text-[#0B1D49] dark:text-white">
-                  Nhắc nhở: Mốc đăng ký xét tuyển đợt 1
+                  Thông báo đăng ký học phần bổ sung
                 </p>
                 <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
                   1 ngày trước
@@ -151,7 +150,7 @@ export function CandidateTopbar({
         <button
           type="button"
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="p-2 rounded-xl text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866D9] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors"
+          className="p-2 rounded-xl text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866F5] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors"
           aria-label="Chuyển chế độ sáng/tối"
         >
           <Sun className="w-5 h-5 hidden dark:block text-amber-400" />
@@ -163,16 +162,10 @@ export function CandidateTopbar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-3 pl-1.5 pr-2 py-1 rounded-xl hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors focus:outline-none"
+              className="flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-xl hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors focus:outline-none"
             >
-              <div className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#0866D9]/20 shadow-xs shrink-0">
-                <Image
-                  src={displayAvatar}
-                  alt={displayName}
-                  width={36}
-                  height={36}
-                  className="object-cover w-full h-full"
-                />
+              <div className="flex items-center justify-center w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#0866F5] text-white font-bold text-xs md:text-sm shrink-0 shadow-xs">
+                NA
               </div>
 
               <div className="hidden md:flex flex-col text-left">
@@ -183,6 +176,7 @@ export function CandidateTopbar({
                   {displayRole}
                 </span>
               </div>
+              <ChevronDown className="w-4 h-4 text-[#64748B] dark:text-[#94A3B8] hidden md:block" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent

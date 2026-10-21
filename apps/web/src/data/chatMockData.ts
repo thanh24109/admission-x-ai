@@ -1,4 +1,6 @@
 import type {
+  AcademicConversation,
+  ChatCitation,
   ChatMessage,
   QuestionSuggestion,
   RelatedDocumentItem,
@@ -78,6 +80,237 @@ export const suggestionSets: Record<SuggestionTabKey, QuestionSuggestion[][]> = 
     ],
   ],
 };
+
+/**
+ * Academic Citations matching EPU reference screenshot.
+ * Clearly labeled as structured reference data for document-grounded academic answers.
+ */
+export const academicReferenceCitations: ChatCitation[] = [
+  {
+    id: "cite-qc-2023",
+    title: "Quy chế đào tạo đại học (ban hành năm 2023)",
+    source: "Trường Đại học Điện lực",
+    chapterSection: "Chương IV — Xét và công nhận tốt nghiệp • Trang 1–3",
+    documentCategory: "Quy chế",
+    fileType: "pdf",
+    page: "Trang 1",
+    fileSize: "2.4 MB",
+    issuingOrg: "Trường Đại học Điện lực",
+    issuingYear: "Ban hành năm 2023",
+    effectivePeriod: "Hiệu lực: 2023–nay",
+    relevanceScore: 79,
+    chunkId: "Đoạn #73",
+    url: "/candidate/documents",
+    isAllowedDestination: true,
+    excerpt: `Điều 1. Điều kiện xét tốt nghiệp
+Sinh viên được xét và công nhận tốt nghiệp khi đã xứng đầy đủ các điều kiện sau:
+-a) Tích lũy đủ số tín chỉ và hoàn thành tất cả các học phần bắt buộc của chương trình đào tạo;
+-b) Không còn học phần nào bị điểm F;
+-c) Điểm trung bình tích lũy toàn khoá (CPA) đạt từ 2,00 trở lên;
+-d) Có chứng chỉ Giáo dục quốc phòng — an ninh và hoàn thành các học phần Giáo dục thể chất.`,
+  },
+  {
+    id: "cite-hd-2024",
+    title: "Hướng dẫn xét tốt nghiệp năm 2024",
+    source: "Trường Đại học Điện lực",
+    chapterSection: "Mục 2 — Thời điểm xét tốt nghiệp • Trang 4",
+    documentCategory: "Hướng dẫn",
+    fileType: "docx",
+    page: "Trang 4",
+    fileSize: "850 KB",
+    issuingOrg: "Trường Đại học Điện lực",
+    issuingYear: "Ban hành năm 2024",
+    effectivePeriod: "Hiệu lực: 2024–nay",
+    relevanceScore: 65,
+    chunkId: "Đoạn #112",
+    url: "/candidate/documents",
+    isAllowedDestination: true,
+    excerpt: `Mục 2. Thời điểm xét tốt nghiệp và cấp bằng
+Trường tổ chức xét tốt nghiệp 3 đợt mỗi năm vào tháng 3, tháng 7 và tháng 11. Sinh viên nộp đơn đề nghị xét tốt nghiệp (mẫu TN-01) kèm bản sao chứng chỉ ngoại ngữ, tin học về Phòng Đào tạo trước ngày 10 của tháng xét. Hội đồng xét tốt nghiệp họp trong tuần thứ ba của tháng xét.`,
+  },
+  {
+    id: "cite-bm-tn01",
+    title: "Biểu mẫu TN-01 – Đơn đề nghị xét tốt nghiệp",
+    source: "Phòng Đào tạo - EPU",
+    chapterSection: "Phụ lục 1 • Trang 1",
+    documentCategory: "Biểu mẫu",
+    fileType: "pdf",
+    page: "Trang 1",
+    fileSize: "420 KB",
+    issuingOrg: "Phòng Đào tạo EPU",
+    issuingYear: "Ban hành năm 2023",
+    effectivePeriod: "Hiệu lực: 2023–nay",
+    relevanceScore: 54,
+    chunkId: "Đoạn #15",
+    url: "/candidate/documents",
+    isAllowedDestination: true,
+    excerpt: `Mẫu đơn đề nghị xét tốt nghiệp (Mẫu TN-01) dành cho sinh viên hoàn thành chương trình đào tạo nộp về Phòng Đào tạo trước ngày 10 của tháng xét.`,
+  },
+];
+
+export const academicSuggestedQuestionSets: string[][] = [
+  [
+    "Điều kiện tốt nghiệp đại học là gì?",
+    "Cách tính điểm trung bình tích lũy?",
+    "Thời điểm xét tốt nghiệp trong năm?",
+    "Thủ tục xin xác nhận sinh viên?",
+    "Có được bảo lưu kết quả học tập không?",
+    "Quy định về học lại học phần?",
+  ],
+  [
+    "Hồ sơ xin chuyển ngành gồm những gì?",
+    "Thời gian tối đa hoàn thành khóa học?",
+    "Quy định miễn học phần Giáo dục thể chất?",
+    "Cách tra cứu điểm rèn luyện từng học kỳ?",
+    "Điều kiện nhận học bổng khuyến khích?",
+    "Thủ tục xin cấp lại thẻ sinh viên bị mất?",
+  ],
+];
+
+export const initialAcademicConversations: AcademicConversation[] = [
+  {
+    id: "conv-1",
+    title: "Điều kiện để được xét tốt nghiệp là gì?",
+    messageCount: 2,
+    updatedAt: "Vừa xong",
+    selectedCitationId: "cite-qc-2023",
+    messages: [
+      {
+        id: "msg-1-u",
+        role: "user",
+        content: "Điều kiện để được xét tốt nghiệp đại học hệ chính quy là gì?",
+        timestamp: "10:24",
+      },
+      {
+        id: "msg-1-a",
+        role: "assistant",
+        content: `1 Quy định xét và công nhận tốt nghiệp đại học hệ chính quy (trang 1)
+Điều kiện xét tốt nghiệp: Sinh viên được xét và công nhận tốt nghiệp khi đáp ứng đầy đủ các điều kiện sau:
+-a) Tích lũy đủ số tín chỉ và hoàn thành tất cả các học phần bắt buộc của chương trình đào tạo;
+-b) Không còn học phần nào bị điểm F;
+-c) Điểm trung bình tích lũy toàn khoá (CPA) đạt từ 2,00 trở lên theo thang điểm 4;
+-d) Có chứng chỉ Giáo dục quốc phòng – an ninh và hoàn thành các học phần Giáo dục thể chất;
+
+2 Thời điểm xét tốt nghiệp (trang 2)
+Thời điểm xét tốt nghiệp và cấp bằng: Trường tổ chức xét tốt nghiệp 3 đợt mỗi năm vào tháng 3, tháng 7 và tháng 11. Sinh viên nộp đơn đề nghị xét tốt nghiệp (mẫu TN-01) kèm bản sao chứng chỉ ngoại ngữ, tin học về Phòng Đào tạo trước ngày 10 của tháng xét. Hội đồng xét tốt nghiệp họp trong tuần thứ ba của tháng xét.
+
+3 Trường hợp chưa đủ điều kiện
+Sinh viên chưa đủ điều kiện tốt nghiệp sẽ được tiếp tục đăng ký học các học phần còn thiếu trong thời gian tối đa của khóa học và phải nộp học phí theo quy định.`,
+        timestamp: "10:24",
+        citations: academicReferenceCitations,
+        feedback: null,
+      },
+    ],
+  },
+  {
+    id: "conv-2",
+    title: "Cách đăng ký học phần học kỳ mới",
+    messageCount: 4,
+    updatedAt: "18 phút trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [
+      {
+        id: "msg-2-u",
+        role: "user",
+        content: "Cách đăng ký học phần học kỳ mới trên cổng sinh viên EPU?",
+        timestamp: "09:45",
+      },
+      {
+        id: "msg-2-a",
+        role: "assistant",
+        content: `1 Đăng nhập cổng sinh viên
+Sinh viên sử dụng tài khoản cá nhân đăng nhập hệ thống qldt.epu.edu.vn trong khung giờ quy định cho từng khóa học.
+
+2 Đăng ký theo kế hoạch đào tạo
+Chọn học phần theo lộ trình chương trình đào tạo hoặc đăng ký học lại/học cải thiện điểm theo thời khóa biểu công bố.`,
+        timestamp: "09:46",
+        citations: [academicReferenceCitations[0]],
+      },
+    ],
+  },
+  {
+    id: "conv-3",
+    title: "Thủ tục xin giấy xác nhận sinh viên",
+    messageCount: 6,
+    updatedAt: "1 giờ trước",
+    selectedCitationId: "cite-bm-tn01",
+    messages: [
+      {
+        id: "msg-3-u",
+        role: "user",
+        content: "Thủ tục xin giấy xác nhận sinh viên để vay vốn ngân hàng chính sách?",
+        timestamp: "09:00",
+      },
+      {
+        id: "msg-3-a",
+        role: "assistant",
+        content: `1 Nộp đơn trực tuyến
+Sinh viên nộp phiếu yêu cầu cấp giấy xác nhận qua cổng một cửa điện tử hoặc trực tiếp tại Phòng Công tác sinh viên.
+
+2 Thời gian nhận kết quả
+Thời gian xử lý từ 1 - 2 ngày làm việc kể từ thời điểm nhận đủ hồ sơ hợp lệ.`,
+        timestamp: "09:02",
+        citations: [academicReferenceCitations[2]],
+      },
+    ],
+  },
+  {
+    id: "conv-4",
+    title: "Hạn nộp học phí học kỳ 1",
+    messageCount: 3,
+    updatedAt: "2 giờ trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-5",
+    title: "Quy định về điểm trung bình tích lũy",
+    messageCount: 8,
+    updatedAt: "1 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-6",
+    title: "Chương trình đào tạo ngành Điện",
+    messageCount: 5,
+    updatedAt: "1 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-7",
+    title: "Điều kiện chuyển ngành",
+    messageCount: 4,
+    updatedAt: "2 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-8",
+    title: "Cách xin bảo lưu kết quả học tập",
+    messageCount: 6,
+    updatedAt: "3 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-9",
+    title: "Thủ tục nghỉ học tạm thời",
+    messageCount: 3,
+    updatedAt: "4 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+  {
+    id: "conv-10",
+    title: "Quy định rút học phần",
+    messageCount: 4,
+    updatedAt: "5 ngày trước",
+    selectedCitationId: "cite-qc-2023",
+    messages: [],
+  },
+];
 
 /**
  * Related documents for candidate chat session.

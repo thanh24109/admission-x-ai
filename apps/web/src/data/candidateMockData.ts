@@ -9,7 +9,7 @@ import {
 
 export const candidateProfile: CandidateProfile = {
   name: "Nguyễn Văn An",
-  role: "Thí sinh",
+  role: "Sinh viên",
   avatarUrl: "/asset/candidate-avatar.jpg",
   unreadCount: 3,
   activeCycle: "Năm 2026",

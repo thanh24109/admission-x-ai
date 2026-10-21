@@ -6,17 +6,19 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Bot,
+  MessageSquare,
   Clock,
-  User,
-  Boxes,
   FileText,
+  HelpCircle,
   Bell,
   Headphones,
-  ChevronRight,
+  Settings,
+  LogOut,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { candidateProfile } from "@/data/candidateMockData";
+import { useMockAuth } from "@/lib/mockAuth";
 
 interface CandidateSidebarProps {
   isOpenOnMobile?: boolean;
@@ -32,13 +34,13 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: "dashboard", title: "Tổng quan", href: "/candidate", icon: Home },
-  { id: "chat", title: "Chat AI", href: "/candidate/chat", icon: Bot },
+  { id: "dashboard", title: "Tổng quan", href: "/candidate/dashboard", icon: Home },
+  { id: "chat", title: "Chat AI học vụ", href: "/candidate", icon: MessageSquare },
   { id: "conversations", title: "Lịch sử hội thoại", href: "/candidate/conversations", icon: Clock },
-  { id: "profile", title: "Hồ sơ cá nhân", href: "/candidate/profile", icon: User },
-  { id: "interests", title: "Ngành quan tâm", href: "/candidate/interests", icon: Boxes },
-  { id: "support", title: "Yêu cầu tư vấn", href: "/candidate/support", icon: FileText },
-  { id: "notifications", title: "Thông báo", href: "/candidate/notifications", icon: Bell },
+  { id: "documents", title: "Thư viện tài liệu", href: "/candidate/documents", icon: FileText },
+  { id: "suggestions", title: "Câu hỏi gợi ý", href: "/candidate#suggestions", icon: HelpCircle },
+  { id: "news", title: "Tin tức học vụ", href: "/candidate/notifications", icon: Bell },
+  { id: "support", title: "Liên hệ hỗ trợ", href: "/candidate/support", icon: Headphones },
 ];
 
 export function CandidateSidebar({
@@ -47,10 +49,17 @@ export function CandidateSidebar({
   className,
 }: CandidateSidebarProps) {
   const pathname = usePathname();
+  const { isMock, user, logout } = useMockAuth();
 
-  const isItemActive = (href: string) => {
-    if (href === "/candidate") {
-      return pathname === "/candidate";
+  const displayName = isMock && user ? user.name : candidateProfile.name;
+  const displayRole = "Sinh viên";
+
+  const isItemActive = (id: string, href: string) => {
+    if (id === "chat") {
+      return pathname === "/candidate" || pathname === "/candidate/chat";
+    }
+    if (id === "dashboard") {
+      return pathname === "/candidate/dashboard";
     }
     return pathname.startsWith(href);
   };
@@ -120,7 +129,7 @@ export function CandidateSidebar({
         <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5 no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = isItemActive(item.href);
+            const active = isItemActive(item.id, item.href);
 
             return (
               <Link
@@ -130,21 +139,21 @@ export function CandidateSidebar({
                 className={cn(
                   "relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group",
                   active
-                    ? "bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866D9] dark:text-[#3B82F6] font-semibold shadow-xs"
+                    ? "bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866F5] dark:text-[#3B82F6] font-semibold shadow-xs"
                     : "text-[#5A6F96] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#112340]"
                 )}
               >
                 {/* Active Indicator Bar on Left */}
                 {active && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#0866D9] rounded-r-full" />
+                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#0866F5] rounded-r-full" />
                 )}
 
                 <Icon
                   className={cn(
                     "w-5 h-5 shrink-0 transition-colors",
                     active
-                      ? "text-[#0866D9] dark:text-[#3B82F6]"
-                      : "text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#0866D9] dark:group-hover:text-[#3B82F6]"
+                      ? "text-[#0866F5] dark:text-[#3B82F6]"
+                      : "text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#0866F5] dark:group-hover:text-[#3B82F6]"
                   )}
                 />
                 <span className="truncate">{item.title}</span>
@@ -153,27 +162,56 @@ export function CandidateSidebar({
           })}
         </div>
 
-        {/* 3. Bottom Support Card */}
-        <div className="p-3.5 border-t border-[#E3ECF8] dark:border-[#1E3250]">
-          <Link
-            href="/candidate/support"
-            className="flex items-center justify-between p-3 rounded-2xl bg-[#F4F8FD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250] hover:border-[#0866D9]/40 hover:bg-[#EBF3FE] dark:hover:bg-[#172D4D] transition-all group"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#EBF3FE] dark:bg-[#1C3660] text-[#0866D9] dark:text-[#3B82F6] shrink-0">
-                <Headphones className="w-4 h-4" />
+        {/* 3. Bottom User Profile & Settings/Logout Section */}
+        <div className="p-4 border-t border-[#E3ECF8] dark:border-[#1E3250] bg-white dark:bg-[#0A1730] space-y-3">
+          {/* User Info Row */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Blue Circular Avatar with NA */}
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#0866F5] text-white font-bold text-sm shrink-0 shadow-xs">
+                NA
               </div>
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-bold text-[#07164F] dark:text-white leading-tight">
-                  Cần hỗ trợ?
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-bold text-[#07164F] dark:text-white truncate">
+                  {displayName}
                 </span>
-                <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8] leading-tight">
-                  Liên hệ bộ phận tuyển sinh
+                <span className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
+                  {displayRole}
                 </span>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0866D9] transition-transform group-hover:translate-x-0.5" />
-          </Link>
+
+            {/* Settings button */}
+            <Link
+              href="/candidate/profile"
+              className="p-1.5 rounded-lg text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866F5] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors"
+              title="Cài đặt"
+            >
+              <Settings className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Logout Action */}
+          <div className="pt-1">
+            {isMock ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full text-left rounded-lg"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Đăng xuất</span>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full rounded-lg"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Đăng xuất</span>
+              </Link>
+            )}
+          </div>
         </div>
       </aside>
     </>
