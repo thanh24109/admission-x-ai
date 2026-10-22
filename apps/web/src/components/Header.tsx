@@ -91,7 +91,7 @@ export default function Header() {
                 href="/login"
                 className="text-amber-300 font-semibold text-xs hover:text-white transition-colors"
               >
-                Cổng tuyển sinh
+                Hỏi đáp học vụ
               </Link>
             </div>
 
@@ -318,6 +318,15 @@ export default function Header() {
                 >
                   <Home className="h-4 w-4 text-epu-orange" />
                   <span>Trang chủ</span>
+                </Link>
+
+                <Link
+                  href="/login"
+                  onClick={closeMobileMenu}
+                  className="py-2.5 font-bold text-amber-600 dark:text-amber-400 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-500" />
+                  <span>Hỏi đáp học vụ</span>
                 </Link>
 
                 {NAV_ITEMS.filter((item) => item.name !== "Trang chủ").map((item) => (
