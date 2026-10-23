@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { Search, X, UserCheck } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { Input } from "@/components/ui/input";
@@ -10,9 +9,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useAppStore } from "@/store/useAppStore";
 import { LECTURERS_DATA } from "@/data/lecturers";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function LecturersSection() {
   const { lecturerFilter, setLecturerFilter } = useAppStore();
+  const { t, locale } = useHomeI18n();
 
   const filteredLecturers = LECTURERS_DATA.filter((lec) => {
     const term = lecturerFilter.toLowerCase().trim();
@@ -31,14 +32,14 @@ export default function LecturersSection() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="default" className="text-xs uppercase font-bold tracking-wider">
-                ĐỘI NGŨ EPU
+                {t("Lecturers", "badge")}
               </Badge>
             </div>
             <h2 className="text-3xl md:text-4xl font-sans font-bold text-school-navy dark:text-slate-100 tracking-tight mb-2">
-              Giảng viên xuất sắc
+              {t("Lecturers", "title")}
             </h2>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl">
-              Tìm kiếm nhanh thông tin giảng viên, ban giám hiệu và lãnh đạo các đơn vị
+              {t("Lecturers", "description")}
             </p>
           </div>
 
@@ -47,7 +48,7 @@ export default function LecturersSection() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <Input
               type="text"
-              placeholder="Tìm theo tên, học vị, chức vụ..."
+              placeholder={t("Lecturers", "searchPlaceholder")}
               value={lecturerFilter}
               onChange={(e) => setLecturerFilter(e.target.value)}
               className="pl-10 pr-9 h-11 bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 rounded-full shadow-xs focus-visible:ring-school-navy dark:focus-visible:ring-epu-orange"
@@ -56,7 +57,7 @@ export default function LecturersSection() {
               <button
                 onClick={() => setLecturerFilter("")}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 p-1"
-                aria-label="Xóa bộ lọc"
+                aria-label={t("Lecturers", "clearAria")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -109,7 +110,11 @@ export default function LecturersSection() {
           </div>
         ) : (
           <div className="p-12 text-center bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 shadow-xs">
-            Không tìm thấy giảng viên phù hợp với từ khóa &ldquo;{lecturerFilter}&rdquo;.
+            {locale === "en" ? (
+              <>No lecturers found matching keyword &ldquo;{lecturerFilter}&rdquo;.</>
+            ) : (
+              <>Không tìm thấy giảng viên phù hợp với từ khóa &ldquo;{lecturerFilter}&rdquo;.</>
+            )}
           </div>
         )}
       </div>

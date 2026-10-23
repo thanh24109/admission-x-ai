@@ -6,9 +6,11 @@ import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FACULTIES_DATA } from "../data/faculties";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function FacultiesSection() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { t } = useHomeI18n();
 
   const scrollLeft = () => {
     if (trackRef.current) {
@@ -28,7 +30,7 @@ export default function FacultiesSection() {
         {/* Header with Title and Nav Arrows */}
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-3xl md:text-4xl font-sans font-bold text-school-navy dark:text-slate-100 tracking-tight">
-            Các khoa đào tạo
+            {t("Faculties", "title")}
           </h2>
           <div className="flex items-center gap-2">
             <Button
@@ -36,8 +38,8 @@ export default function FacultiesSection() {
               size="icon"
               onClick={scrollLeft}
               className="rounded-full h-10 w-10 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm"
-              aria-label="Khoa trước"
-              title="Khoa trước"
+              aria-label={t("Faculties", "prevAria")}
+              title={t("Faculties", "prevAria")}
             >
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -46,8 +48,8 @@ export default function FacultiesSection() {
               size="icon"
               onClick={scrollRight}
               className="rounded-full h-10 w-10 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm"
-              aria-label="Khoa tiếp theo"
-              title="Khoa tiếp theo"
+              aria-label={t("Faculties", "nextAria")}
+              title={t("Faculties", "nextAria")}
             >
               <ChevronRight className="h-5 w-5" />
             </Button>
@@ -90,7 +92,7 @@ export default function FacultiesSection() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-school-navy dark:text-amber-400 hover:text-epu-orange dark:hover:text-amber-300 uppercase tracking-wider transition-colors pt-2 border-t border-slate-100 dark:border-slate-800"
                 >
-                  <span>Khám phá khoa</span>
+                  <span>{t("Faculties", "explore")}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </CardContent>

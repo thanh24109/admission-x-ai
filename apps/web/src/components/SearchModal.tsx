@@ -12,9 +12,11 @@ import { SPOTLIGHT_NEWS } from "@/data/news";
 import { GENERAL_ANNOUNCEMENTS, ADMISSION_ANNOUNCEMENTS } from "@/data/announcements";
 import { FACULTIES_DATA } from "@/data/faculties";
 import { TRAINING_PROGRAMS } from "@/data/training";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function SearchModal() {
   const { isSearchOpen, closeSearch, searchQuery, setSearchQuery } = useAppStore();
+  const { t, locale } = useHomeI18n();
 
   const q = searchQuery.toLowerCase().trim();
 
@@ -53,9 +55,9 @@ export default function SearchModal() {
           <div className="flex items-center gap-3">
             <Search className="h-5 w-5 text-epu-orange shrink-0" />
             <DialogTitle className="text-base font-bold text-school-navy dark:text-slate-100 flex items-center gap-2">
-              <span>Tìm kiếm cổng thông tin EPU</span>
+              <span>{t("Search", "title")}</span>
               <Badge variant="secondary" className="text-[10px] uppercase font-bold py-0.5 px-2">
-                Live Search
+                {t("Search", "liveSearchBadge")}
               </Badge>
             </DialogTitle>
           </div>
@@ -67,13 +69,18 @@ export default function SearchModal() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500" />
             <Input
               type="text"
-              placeholder="Nhập từ khóa (vd: tuyển sinh, học phí, công nghệ thông tin, thông báo)..."
+              placeholder={t("Search", "placeholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 h-11 text-base bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:ring-school-navy dark:focus-visible:ring-epu-orange rounded-xl"
               autoFocus
             />
           </div>
+          {locale === "en" && (
+            <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2 italic px-1">
+              {t("Search", "contentHint")}
+            </div>
+          )}
         </div>
 
         {/* Results Container */}
@@ -84,12 +91,16 @@ export default function SearchModal() {
                 <Sparkles className="h-6 w-6 text-epu-orange" />
               </div>
               <p className="text-sm text-slate-500 dark:text-slate-400">
-                Nhập từ khóa như <strong>&ldquo;tuyển sinh&rdquo;</strong>, <strong>&ldquo;khoa&rdquo;</strong>, hoặc <strong>&ldquo;học phí&rdquo;</strong> để tra cứu nhanh thông tin EPU.
+                {t("Search", "initialHint")}
               </p>
             </div>
           ) : totalResults === 0 ? (
             <div className="text-center py-10 text-sm text-slate-500 dark:text-slate-400">
-              Không tìm thấy kết quả nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;.
+              {locale === "en" ? (
+                <>No results found matching keyword &ldquo;{searchQuery}&rdquo;.</>
+              ) : (
+                <>Không tìm thấy kết quả nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;.</>
+              )}
             </div>
           ) : (
             <AnimatePresence>
@@ -103,7 +114,7 @@ export default function SearchModal() {
                   >
                     <div className="flex items-center gap-2">
                       <Badge variant="default" className="text-[10px]">
-                        Khoa ({facultyResults.length})
+                        {t("Search", "facultiesBadge")} ({facultyResults.length})
                       </Badge>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -135,7 +146,7 @@ export default function SearchModal() {
                   >
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary" className="text-[10px]">
-                        Bậc đào tạo ({trainingResults.length})
+                        {t("Search", "trainingBadge")} ({trainingResults.length})
                       </Badge>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -165,7 +176,7 @@ export default function SearchModal() {
                   >
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-[10px]">
-                        Tin tức ({newsResults.length})
+                        {t("Search", "newsBadge")} ({newsResults.length})
                       </Badge>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">
@@ -193,7 +204,7 @@ export default function SearchModal() {
                   >
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-[10px]">
-                        Thông báo ({announcementResults.length})
+                        {t("Search", "announcementsBadge")} ({announcementResults.length})
                       </Badge>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5">

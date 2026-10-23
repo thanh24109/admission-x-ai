@@ -6,11 +6,12 @@ import { ArrowUpRight, Bell, GraduationCap, Layers } from "lucide-react";
 import { motion } from "motion/react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { GENERAL_ANNOUNCEMENTS, ADMISSION_ANNOUNCEMENTS } from "@/data/announcements";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function AnnouncementSection() {
   const [activeTab, setActiveTab] = useState("all");
+  const { t } = useHomeI18n();
 
   return (
     <section className="relative overflow-hidden py-16 md:py-24 bg-gradient-to-br from-school-navy via-[#002238] to-[#001726] text-white">
@@ -24,11 +25,11 @@ export default function AnnouncementSection() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary" className="text-xs uppercase font-bold tracking-wider">
-                BẢNG TIN EPU
+                {t("Announcements", "badge")}
               </Badge>
             </div>
             <h2 className="text-3xl md:text-4xl font-sans font-bold text-white tracking-tight">
-              Thông báo chính thức
+              {t("Announcements", "title")}
             </h2>
           </div>
 
@@ -40,21 +41,21 @@ export default function AnnouncementSection() {
                 className="data-[state=active]:bg-white data-[state=active]:text-school-navy flex items-center gap-1.5"
               >
                 <Layers className="h-3.5 w-3.5" />
-                <span>Tất cả</span>
+                <span>{t("Announcements", "tabAll")}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="general"
                 className="data-[state=active]:bg-white data-[state=active]:text-school-navy flex items-center gap-1.5"
               >
                 <Bell className="h-3.5 w-3.5" />
-                <span>Thông báo chung</span>
+                <span>{t("Announcements", "tabGeneral")}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="admissions"
                 className="data-[state=active]:bg-white data-[state=active]:text-school-navy flex items-center gap-1.5"
               >
                 <GraduationCap className="h-3.5 w-3.5" />
-                <span>Tuyển sinh</span>
+                <span>{t("Announcements", "tabAdmissions")}</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -74,7 +75,9 @@ export default function AnnouncementSection() {
                 href="/tintuc/thongbao"
                 className="flex items-center justify-between pb-4 mb-6 border-b border-white/15 text-xl font-bold text-white group"
               >
-                <span className="group-hover:text-amber-200 transition-colors">Thông báo mới</span>
+                <span className="group-hover:text-amber-200 transition-colors">
+                  {t("Announcements", "colGeneralTitle")}
+                </span>
                 <ArrowUpRight className="h-6 w-6 text-epu-orange group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </Link>
 
@@ -116,7 +119,9 @@ export default function AnnouncementSection() {
                 href="/tuyensinh/thongbaotuyensinh"
                 className="flex items-center justify-between pb-4 mb-6 border-b border-white/15 text-xl font-bold text-white group"
               >
-                <span className="group-hover:text-amber-200 transition-colors">Thông báo tuyển sinh</span>
+                <span className="group-hover:text-amber-200 transition-colors">
+                  {t("Announcements", "colAdmissionsTitle")}
+                </span>
                 <ArrowUpRight className="h-6 w-6 text-epu-orange group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </Link>
 

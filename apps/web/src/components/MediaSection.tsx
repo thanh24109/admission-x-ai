@@ -9,20 +9,22 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAppStore } from "@/store/useAppStore";
 import { MEDIA_DATA } from "@/data/media";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function MediaSection() {
   const { activeVideo, setActiveVideo } = useAppStore();
+  const { t } = useHomeI18n();
 
   return (
     <section className="py-16 md:py-24 bg-white dark:bg-slate-950 border-t border-slate-200/60 dark:border-slate-800 transition-colors duration-200">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 mb-2">
           <Badge variant="secondary" className="text-xs uppercase font-bold tracking-wider">
-            VIDEO NỔI BẬT
+            {t("Media", "badge")}
           </Badge>
         </div>
         <h2 className="text-3xl md:text-4xl font-sans font-bold text-school-navy dark:text-slate-100 tracking-tight mb-8 md:mb-10">
-          Media & Giới thiệu EPU
+          {t("Media", "title")}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -51,7 +53,7 @@ export default function MediaSection() {
                       whileHover={{ scale: 1.15 }}
                       whileTap={{ scale: 0.95 }}
                       className="w-14 h-14 rounded-full bg-epu-orange text-white flex items-center justify-center shadow-lg shadow-orange-500/40"
-                      aria-label="Phát video"
+                      aria-label={t("Media", "playAria")}
                     >
                       <Play className="h-6 w-6 fill-white ml-0.5" />
                     </motion.div>

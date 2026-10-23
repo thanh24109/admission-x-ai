@@ -1,23 +1,30 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, Home, ChevronDown, Menu, X, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { NAV_ITEMS, TOPBAR_LINKS } from "@/data/navigation";
+import { getLocalizedNavItems, getLocalizedTopbarLinks, NavItem } from "@/data/navigation";
 import { useAppStore } from "@/store/useAppStore";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { HomepageLanguageSwitcher } from "@/components/HomepageLanguageSwitcher";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 import { cn } from "@/lib/utils";
 
 export default function Header() {
   const { openSearch, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu } =
     useAppStore();
+  const { locale, t } = useHomeI18n();
+
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const navItems = useMemo(() => getLocalizedNavItems(locale), [locale]);
+  const topbarLinks = useMemo(() => getLocalizedTopbarLinks(locale), [locale]);
 
   useEffect(() => {
     let ticking = false;
@@ -40,8 +47,8 @@ export default function Header() {
     };
   }, []);
 
-  const toggleDropdown = (name: string) => {
-    setActiveDropdown(activeDropdown === name ? null : name);
+  const toggleDropdown = (id: string) => {
+    setActiveDropdown(activeDropdown === id ? null : id);
   };
 
   return (
@@ -69,16 +76,16 @@ export default function Header() {
               className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-900 to-amber-950 border border-amber-500/60 text-amber-300 font-bold text-[11px] px-2.5 py-1 rounded-full uppercase tracking-wider hover:shadow-lg hover:shadow-amber-500/20 transition-all cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-300 animate-pulse" />
-              <span>60 NĂM EPU</span>
+              <span>{t("Header", "badgeAnniversary")}</span>
             </motion.div>
           </Link>
 
           {/* Right: Portal Links + Search Trigger + Language + Theme */}
           <div className="flex items-center gap-2.5 sm:gap-3.5">
             <div className="hidden md:flex items-center gap-4">
-              {TOPBAR_LINKS.map((link) => (
+              {topbarLinks.map((link) => (
                 <a
-                  key={link.name}
+                  key={link.id || link.name}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -91,7 +98,7 @@ export default function Header() {
                 href="/login"
                 className="text-amber-300 font-semibold text-xs hover:text-white transition-colors"
               >
-                Hỏi đáp học vụ
+                {t("Header", "academicQa")}
               </Link>
             </div>
 
@@ -103,24 +110,15 @@ export default function Header() {
               size="sm"
               onClick={openSearch}
               className="h-8 px-2.5 text-white/90 hover:text-white hover:bg-white/10 gap-1.5 text-xs font-medium"
-              aria-label="Tìm kiếm nhanh"
-              title="Tìm kiếm toàn trang"
+              aria-label={t("Header", "quickSearchAria")}
+              title={t("Header", "quickSearchTitle")}
             >
               <Search className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Tìm kiếm</span>
+              <span className="hidden sm:inline">{t("Header", "quickSearch")}</span>
             </Button>
 
-            {/* Language Switcher */}
-            <div
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded hover:bg-white/10 transition-colors cursor-pointer text-xs font-semibold"
-              title="Ngôn ngữ: Tiếng Việt"
-            >
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-yellow-300 text-[10px] font-bold">
-                ★
-              </span>
-              <span>VI</span>
-              <ChevronDown className="h-3 w-3 opacity-70" />
-            </div>
+            {/* Language Switcher Dropdown */}
+            <HomepageLanguageSwitcher variant="topbar" />
 
             {/* Topbar Theme Toggle */}
             <ThemeToggle
@@ -176,10 +174,10 @@ export default function Header() {
               />
               <div className="flex flex-col">
                 <span className="font-extrabold text-sm sm:text-base md:text-lg text-school-navy dark:text-slate-100 tracking-tight leading-tight uppercase group-hover:text-school-navy-light dark:group-hover:text-amber-300 transition-colors">
-                  ĐẠI HỌC ĐIỆN LỰC
+                  {t("Header", "universityName")}
                 </span>
                 <span className="font-bold text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 tracking-wider uppercase leading-tight">
-                  ELECTRIC POWER UNIVERSITY
+                  {t("Header", "universitySubtitle")}
                 </span>
               </div>
             </motion.div>
@@ -195,65 +193,80 @@ export default function Header() {
                 asChild
                 className="rounded-full bg-school-navy dark:bg-slate-800 hover:bg-epu-orange text-white h-9 w-9 shadow-sm transition-transform duration-200 hover:scale-105"
               >
-                <Link href="/" aria-label="Trang chủ" title="Trang chủ">
+                <Link
+                  href="/"
+                  aria-label={t("Header", "homeAria")}
+                  title={t("Header", "homeAria")}
+                >
                   <Home className="h-4 w-4" />
                 </Link>
               </Button>
 
               <Separator orientation="vertical" className="h-5 mx-1 bg-slate-200 dark:bg-slate-800" />
 
-              {NAV_ITEMS.filter((item) => item.name !== "Trang chủ").map((item) => (
-                <div
-                  key={item.name}
-                  className="relative group"
-                  onMouseEnter={() => setActiveDropdown(item.name)}
-                  onMouseLeave={() => setActiveDropdown(null)}
-                >
-                  <Link
-                    href={item.href || item.slug || "#"}
-                    className="inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-school-navy dark:text-slate-200 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 rounded-lg transition-colors"
-                  >
-                    <span>{item.name}</span>
-                    {item.children && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
-                  </Link>
+              {navItems
+                .filter((item) => item.id !== "home" && item.name !== "Trang chủ")
+                .map((item) => {
+                  const itemKey = item.id || item.href || item.slug || item.name;
+                  return (
+                    <div
+                      key={itemKey}
+                      className="relative group"
+                      onMouseEnter={() => setActiveDropdown(itemKey)}
+                      onMouseLeave={() => setActiveDropdown(null)}
+                    >
+                      <Link
+                        href={item.href || item.slug || "#"}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-school-navy dark:text-slate-200 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 rounded-lg transition-colors"
+                      >
+                        <span>{item.name}</span>
+                        {item.children && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
+                      </Link>
 
-                  {/* Dropdown Menu with Tailwind & Shadcn elevation */}
-                  {item.children && (
-                    <div className="absolute top-full left-0 min-w-[260px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-800 py-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
-                      {item.children.map((subItem) => (
-                        <div key={subItem.name} className="relative group/sub">
-                          <Link
-                            href={subItem.href || "#"}
-                            className="flex justify-between items-center px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-                            target={subItem.href?.startsWith("http") ? "_blank" : undefined}
-                            rel={subItem.href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                          >
-                            <span>{subItem.name}</span>
-                            {subItem.children && (
-                              <ChevronDown className="h-3.5 w-3.5 -rotate-90 opacity-40" />
-                            )}
-                          </Link>
-
-                          {/* Nested Sub-dropdown */}
-                          {subItem.children && (
-                            <div className="absolute top-0 left-full min-w-[240px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-800 py-2 opacity-0 invisible translate-x-2 group-hover/sub:opacity-100 group-hover/sub:visible group-hover/sub:translate-x-0 transition-all duration-200 z-50">
-                              {subItem.children.map((nested) => (
+                      {/* Dropdown Menu with Tailwind & Shadcn elevation */}
+                      {item.children && (
+                        <div className="absolute top-full left-0 min-w-[260px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-800 py-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+                          {item.children.map((subItem) => {
+                            const subKey = subItem.id || subItem.href || subItem.slug || subItem.name;
+                            return (
+                              <div key={subKey} className="relative group/sub">
                                 <Link
-                                  key={nested.name}
-                                  href={nested.href || "#"}
-                                  className="block px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                  href={subItem.href || "#"}
+                                  className="flex justify-between items-center px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                  target={subItem.href?.startsWith("http") ? "_blank" : undefined}
+                                  rel={subItem.href?.startsWith("http") ? "noopener noreferrer" : undefined}
                                 >
-                                  {nested.name}
+                                  <span>{subItem.name}</span>
+                                  {subItem.children && (
+                                    <ChevronDown className="h-3.5 w-3.5 -rotate-90 opacity-40" />
+                                  )}
                                 </Link>
-                              ))}
-                            </div>
-                          )}
+
+                                {/* Nested Sub-dropdown */}
+                                {subItem.children && (
+                                  <div className="absolute top-0 left-full min-w-[240px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-100 dark:border-slate-800 py-2 opacity-0 invisible translate-x-2 group-hover/sub:opacity-100 group-hover/sub:visible group-hover/sub:translate-x-0 transition-all duration-200 z-50">
+                                    {subItem.children.map((nested) => {
+                                      const nestedKey = nested.id || nested.href || nested.slug || nested.name;
+                                      return (
+                                        <Link
+                                          key={nestedKey}
+                                          href={nested.href || "#"}
+                                          className="block px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-epu-orange dark:hover:text-amber-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                                        >
+                                          {nested.name}
+                                        </Link>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  );
+                })}
             </nav>
           </div>
 
@@ -268,7 +281,7 @@ export default function Header() {
               variant="ghost"
               size="icon"
               onClick={toggleMobileMenu}
-              aria-label="Menu di động"
+              aria-label={t("Header", "mobileMenuAria")}
               className="text-school-navy dark:text-slate-100"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -297,16 +310,21 @@ export default function Header() {
             >
               <div className="flex justify-between items-center mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <Badge variant="default" className="text-xs uppercase font-bold tracking-wider">
-                  MENU ĐIỀU HƯỚNG
+                  {t("Header", "mobileMenuTitle")}
                 </Badge>
                 <Button variant="ghost" size="icon" onClick={closeMobileMenu}>
                   <X className="h-5 w-5" />
                 </Button>
               </div>
 
+              {/* Language switcher inside mobile drawer */}
+              <div className="mb-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700">
+                <HomepageLanguageSwitcher variant="mobile" />
+              </div>
+
               {/* Theme switcher inside mobile drawer */}
-              <div className="flex items-center justify-between py-2.5 px-3 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                <span>Giao diện</span>
+              <div className="flex items-center justify-between py-2.5 px-3 mb-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <span>{t("Header", "appearance")}</span>
                 <ThemeToggle variant="outline" size="sm" showLabel className="h-8 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800" />
               </div>
 
@@ -317,7 +335,7 @@ export default function Header() {
                   className="py-2.5 font-bold text-school-navy dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2"
                 >
                   <Home className="h-4 w-4 text-epu-orange" />
-                  <span>Trang chủ</span>
+                  <span>{t("Navigation", "home")}</span>
                 </Link>
 
                 <Link
@@ -326,41 +344,49 @@ export default function Header() {
                   className="py-2.5 font-bold text-amber-600 dark:text-amber-400 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2"
                 >
                   <Sparkles className="h-4 w-4 text-amber-500" />
-                  <span>Hỏi đáp học vụ</span>
+                  <span>{t("Header", "academicQa")}</span>
                 </Link>
 
-                {NAV_ITEMS.filter((item) => item.name !== "Trang chủ").map((item) => (
-                  <div key={item.name} className="border-b border-slate-100 dark:border-slate-800">
-                    <div
-                      className="flex justify-between items-center py-2.5 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
-                      onClick={() => toggleDropdown(item.name)}
-                    >
-                      <span>{item.name}</span>
-                      {item.children && (
-                        <ChevronDown
-                          className={cn(
-                            "h-4 w-4 transition-transform duration-200",
-                            activeDropdown === item.name ? "rotate-180" : ""
+                {navItems
+                  .filter((item) => item.id !== "home" && item.name !== "Trang chủ")
+                  .map((item) => {
+                    const itemKey = item.id || item.href || item.slug || item.name;
+                    return (
+                      <div key={itemKey} className="border-b border-slate-100 dark:border-slate-800">
+                        <div
+                          className="flex justify-between items-center py-2.5 font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
+                          onClick={() => toggleDropdown(itemKey)}
+                        >
+                          <span>{item.name}</span>
+                          {item.children && (
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 transition-transform duration-200",
+                                activeDropdown === itemKey ? "rotate-180" : ""
+                              )}
+                            />
                           )}
-                        />
-                      )}
-                    </div>
-                    {item.children && activeDropdown === item.name && (
-                      <div className="pl-4 pb-2 space-y-1">
-                        {item.children.map((sub) => (
-                          <Link
-                            key={sub.name}
-                            href={sub.href || "#"}
-                            onClick={closeMobileMenu}
-                            className="block py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-epu-orange dark:hover:text-amber-400"
-                          >
-                            • {sub.name}
-                          </Link>
-                        ))}
+                        </div>
+                        {item.children && activeDropdown === itemKey && (
+                          <div className="pl-4 pb-2 space-y-1">
+                            {item.children.map((sub) => {
+                              const subKey = sub.id || sub.href || sub.slug || sub.name;
+                              return (
+                                <Link
+                                  key={subKey}
+                                  href={sub.href || "#"}
+                                  onClick={closeMobileMenu}
+                                  className="block py-1.5 text-sm text-slate-600 dark:text-slate-400 hover:text-epu-orange dark:hover:text-amber-400"
+                                >
+                                  • {sub.name}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                ))}
+                    );
+                  })}
               </div>
             </motion.div>
           </motion.div>
