@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   FileText,
   FileCode,
@@ -14,6 +15,8 @@ import {
   Trash2,
   AlertCircle,
   ExternalLink,
+  Activity,
+  Boxes,
 } from "lucide-react";
 import {
   KnowledgeDocument,
@@ -97,13 +100,17 @@ export function KnowledgeDocumentRow({
         <div className="flex items-start gap-3">
           {getFileIcon(document.fileType)}
           <div className="min-w-0 flex-1">
-            <p
-              className="font-bold text-sm text-[#07164F] dark:text-white truncate hover:text-[#0866F5] dark:hover:text-blue-400 transition-colors cursor-pointer"
-              onClick={() => onPreview(document)}
+            <Link
+              href={
+                document.status === "processing"
+                  ? `/admin/documents/${document.id}?tab=processing`
+                  : `/admin/documents/${document.id}`
+              }
+              className="font-bold text-sm text-[#07164F] dark:text-white truncate hover:text-[#0866F5] dark:hover:text-blue-400 transition-colors cursor-pointer block"
               title={document.filename}
             >
               {document.filename}
-            </p>
+            </Link>
             <p
               className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-1 mt-0.5"
               title={document.description}
@@ -141,7 +148,21 @@ export function KnowledgeDocumentRow({
 
       {/* 6. Trạng thái */}
       <td className="py-4 px-3 whitespace-nowrap">
-        <KnowledgeStatusBadge status={document.status} />
+        <Link
+          href={
+            document.status === "processing" || document.status === "failed"
+              ? `/admin/documents/${document.id}?tab=processing`
+              : `/admin/documents/${document.id}?tab=chunks`
+          }
+          className="inline-block hover:opacity-85 transition-opacity"
+          title={
+            document.status === "processing"
+              ? "Xem tiến trình xử lý"
+              : "Xem các chunk trích xuất"
+          }
+        >
+          <KnowledgeStatusBadge status={document.status} />
+        </Link>
       </td>
 
       {/* 7. Ngày tải lên */}
@@ -152,15 +173,14 @@ export function KnowledgeDocumentRow({
       {/* 8. Thao tác */}
       <td className="py-4 px-3 text-right whitespace-nowrap">
         <div className="relative inline-flex items-center justify-end gap-1">
-          {/* Quick Preview */}
-          <button
-            type="button"
-            onClick={() => onPreview(document)}
+          {/* Quick Preview -> opens Chunks Viewer */}
+          <Link
+            href={`/admin/documents/${document.id}?tab=chunks`}
             className="w-8 h-8 rounded-lg text-slate-500 hover:text-[#0866F5] hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors cursor-pointer"
-            title="Xem trước tài liệu"
+            title="Xem tài liệu & Trích dẫn"
           >
             <Eye className="w-4 h-4" />
-          </button>
+          </Link>
 
           {/* Quick Download */}
           <button
@@ -191,18 +211,35 @@ export function KnowledgeDocumentRow({
                   onClick={() => setDropdownOpen(false)}
                 />
 
-                <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A1730] shadow-xl z-50 py-1 text-left animate-in fade-in duration-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      onPreview(document);
-                    }}
+                <div className="absolute right-0 top-full mt-1 w-52 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A1730] shadow-xl z-50 py-1 text-left animate-in fade-in duration-100">
+                  <Link
+                    href={`/admin/documents/${document.id}`}
+                    onClick={() => setDropdownOpen(false)}
                     className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Xem chi tiết</span>
-                  </button>
+                    <span>Xem chi tiết tài liệu</span>
+                  </Link>
+
+                  <Link
+                    href={`/admin/documents/${document.id}?tab=processing`}
+                    onClick={() => setDropdownOpen(false)}
+                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                  >
+                    <Activity className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Xem tiến trình xử lý</span>
+                  </Link>
+
+                  <Link
+                    href={`/admin/documents/${document.id}?tab=chunks`}
+                    onClick={() => setDropdownOpen(false)}
+                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                  >
+                    <Boxes className="w-3.5 h-3.5 text-purple-500" />
+                    <span>Kiểm tra nội dung & Trích dẫn</span>
+                  </Link>
+
+                  <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
                   <button
                     type="button"
