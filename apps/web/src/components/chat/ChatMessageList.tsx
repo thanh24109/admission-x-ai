@@ -144,27 +144,54 @@ export function ChatMessageList({
           );
         }
 
-        // User message
+        // User message (Left-aligned chat stream layout)
         return (
-          <div key={message.id} className="flex items-start justify-end gap-3 max-w-2xl ml-auto">
-            <div className="flex flex-col items-end min-w-0">
-              <div className="p-3.5 sm:p-4 rounded-2xl rounded-tr-xs bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0B1D49] dark:text-white text-xs sm:text-sm font-medium shadow-2xs leading-relaxed max-w-xl">
-                {message.content}
-              </div>
-              <span className="text-[11px] text-[#94A3B8] mt-1 px-1">
-                {message.timestamp}
-              </span>
-            </div>
-
+          <div key={message.id} className="flex items-start gap-3 max-w-3xl group">
             {/* Candidate User Avatar */}
-            <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 ring-2 ring-[#0866D9]/20 shadow-2xs mt-1">
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-[#0866D9]/20 shadow-2xs mt-0.5">
               <Image
                 src={userAvatar}
                 alt={userName}
-                width={32}
-                height={32}
+                width={36}
+                height={36}
                 className="object-cover w-full h-full"
               />
+            </div>
+
+            {/* User Message Content Area */}
+            <div className="flex flex-col min-w-0 flex-1 space-y-1.5">
+              {/* Header label & time */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-bold text-[#0B1D49] dark:text-white">
+                  {userName}
+                </span>
+                <span className="text-[10px] font-semibold text-[#0866D9] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
+                  Sinh viên
+                </span>
+                <span className="text-[11px] text-[#94A3B8]">
+                  {message.timestamp}
+                </span>
+              </div>
+
+              {/* Message Bubble with Copy Icon at bottom-right corner */}
+              <div className="relative group/bubble p-3.5 sm:p-4 pr-11 rounded-2xl rounded-tl-sm bg-[#EBF3FE] dark:bg-[#122A4E] border border-[#D5E4FA] dark:border-[#1E3A66] text-[#0B1D49] dark:text-white text-xs sm:text-sm font-medium shadow-2xs leading-relaxed">
+                <div className="whitespace-pre-line leading-relaxed">
+                  {message.content}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopy(message)}
+                  className="absolute bottom-2.5 right-2.5 p-1 rounded-md text-slate-400 hover:text-[#0B1D49] dark:hover:text-white hover:bg-white/80 dark:hover:bg-[#1E3A66] transition-colors"
+                  title="Sao chép tin nhắn"
+                >
+                  {copiedId === message.id ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         );

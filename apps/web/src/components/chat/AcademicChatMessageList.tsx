@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { ChatCitation, ChatMessage } from "@/types/chat";
+import { useMockAuth } from "@/lib/mockAuth";
 
 interface AcademicChatMessageListProps {
   messages: ChatMessage[];
@@ -29,6 +30,17 @@ export function AcademicChatMessageList({
 }: AcademicChatMessageListProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { user } = useMockAuth();
+
+  const studentName = user?.name || "Bạn (Sinh viên)";
+  const studentInitials =
+    user?.name && !user.name.includes("Demo") && !user.name.includes("Candidate")
+      ? (() => {
+          const parts = user.name.trim().split(/\s+/).filter(Boolean);
+          if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        })()
+      : "NA";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -122,6 +134,9 @@ export function AcademicChatMessageList({
                 <div className="flex items-center gap-2">
                   <span className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">
                     Trợ lý học vụ
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#0866F5] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
+                    Ebot
                   </span>
                   <span className="text-[11px] text-[#94A3B8]">
                     {message.timestamp}
@@ -257,21 +272,49 @@ export function AcademicChatMessageList({
           );
         }
 
-        // Student Message
+        // Student Message (Left-aligned assistant thread layout)
         return (
-          <div key={message.id} className="flex items-start justify-end gap-3 max-w-2xl ml-auto">
-            <div className="flex flex-col items-end min-w-0">
-              <span className="text-[11px] text-[#94A3B8] mb-1 px-1">
-                {message.timestamp}
-              </span>
-              <div className="p-3.5 sm:p-4 rounded-2xl rounded-tr-xs bg-[#EBF3FE] dark:bg-[#122A4E] text-[#07164F] dark:text-white text-xs sm:text-sm font-medium shadow-2xs leading-relaxed max-w-xl">
-                {message.content}
-              </div>
+          <div key={message.id} className="flex items-start gap-3.5 max-w-3xl group">
+            {/* Student Avatar (Blue NA circle) */}
+            <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#0866F5] text-white font-bold text-xs shrink-0 shadow-2xs mt-0.5">
+              {studentInitials}
             </div>
 
-            {/* Student Avatar (Blue NA circle) */}
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#0866F5] text-white font-bold text-xs shrink-0 shadow-2xs mt-1">
-              NA
+            {/* Student Content Area */}
+            <div className="flex flex-col min-w-0 flex-1 space-y-2">
+              {/* Header label & time */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">
+                  {studentName}
+                </span>
+                <span className="text-[10px] font-semibold text-[#0866F5] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
+                  Sinh viên
+                </span>
+                <span className="text-[11px] text-[#94A3B8]">
+                  {message.timestamp}
+                </span>
+              </div>
+
+              {/* Message Bubble with Copy Icon at bottom-right corner */}
+              <div className="relative group/bubble p-3.5 sm:p-4 pr-11 rounded-2xl rounded-tl-sm bg-[#EBF3FE] dark:bg-[#122A4E] border border-[#D5E4FA] dark:border-[#1E3A66] text-[#07164F] dark:text-white text-xs sm:text-sm font-medium shadow-2xs leading-relaxed">
+                <div className="whitespace-pre-line leading-relaxed">
+                  {message.content}
+                </div>
+
+                {/* Copy button at the bottom-right of the chat bubble */}
+                <button
+                  type="button"
+                  onClick={() => handleCopy(message)}
+                  className="absolute bottom-2.5 right-2.5 p-1 rounded-md text-slate-400 hover:text-[#07164F] dark:hover:text-white hover:bg-white/80 dark:hover:bg-[#1E3A66] transition-colors"
+                  title="Sao chép câu hỏi"
+                >
+                  {copiedId === message.id ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         );
@@ -279,7 +322,7 @@ export function AcademicChatMessageList({
 
       {/* AI Generating Indicator */}
       {isGenerating && (
-        <div className="flex items-start gap-3.5 max-w-2xl animate-in fade-in duration-200">
+        <div className="flex items-start gap-3.5 max-w-3xl animate-in fade-in duration-200">
           <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866F5] dark:text-[#3B82F6] shrink-0 shadow-2xs">
             <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
