@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { AcademicChatHeader } from "./AcademicChatHeader";
 import { AcademicChatMessageList } from "./AcademicChatMessageList";
@@ -19,6 +20,10 @@ import {
 } from "@/lib/chatClient";
 
 export function AcademicChatWorkspace() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams?.get("q");
+  const queryHandledRef = useRef(false);
+
   const [conversations, setConversations] = useState<AcademicConversation[]>(
     initialAcademicConversations
   );
@@ -244,6 +249,13 @@ export function AcademicChatWorkspace() {
       }
     }
   };
+
+  useEffect(() => {
+    if (initialQuery && !queryHandledRef.current) {
+      queryHandledRef.current = true;
+      handleSendMessage(initialQuery);
+    }
+  }, [initialQuery]);
 
   const handleSelectCitation = (citation: ChatCitation) => {
     setSelectedCitation(citation);

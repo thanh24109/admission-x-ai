@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { CandidateLayout } from "@/components/candidate/layout/CandidateLayout";
 import { AcademicChatWorkspace } from "@/components/chat/AcademicChatWorkspace";
@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 export default function CandidateWorkspacePage() {
   return (
     <CandidateLayout variant="workspace">
-      <AcademicChatWorkspace />
+      <Suspense fallback={null}>
+        <AcademicChatWorkspace />
+      </Suspense>
     </CandidateLayout>
   );
 }
