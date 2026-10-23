@@ -125,7 +125,7 @@ export function RegisterForm() {
           Đăng ký tài khoản
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-          Tham gia Cổng thông tin tuyển sinh Trường Đại học Điện lực
+          Tham gia Cổng thông tin học vụ Trường Đại học Điện lực
         </p>
       </div>
 
@@ -135,9 +135,9 @@ export function RegisterForm() {
           i
         </div>
         <div className="leading-snug">
-          <span className="font-bold">Dành cho thí sinh/phụ huynh</span>
+          <span className="font-bold">Dành cho sinh viên</span>
           <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-            Cán bộ tuyển sinh và quản trị viên được cấp tài khoản bởi Nhà trường.
+            Cán bộ học vụ và quản trị viên được cấp tài khoản bởi Nhà trường.
           </p>
         </div>
       </div>

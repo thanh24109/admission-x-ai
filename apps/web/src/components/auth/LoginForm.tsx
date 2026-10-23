@@ -94,7 +94,7 @@ export function LoginForm() {
           Đăng nhập
         </h2>
         <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-2.5 max-w-[340px] mx-auto leading-relaxed font-normal">
-          Chào mừng bạn quay lại với Cổng thông tin tuyển sinh Trường Đại học Điện lực.
+          Chào mừng bạn quay lại với Cổng thông tin học vụ Trường Đại học Điện lực.
         </p>
       </div>
 

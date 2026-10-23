@@ -74,17 +74,17 @@ export function AuthBrandPanel({ mode = "login" }: AuthBrandPanelProps) {
 
       {/* 2. MIDDLE CONTENT: Badge + Headline + Description + Feature rows */}
       <div className="relative z-10 px-8 sm:p-10 lg:p-12 my-auto max-w-[540px]">
-        {/* Badge: "Cổng thông tin tuyển sinh chính thức" with small blue check icon */}
+        {/* Badge: "Cổng thông tin học vụ chính thức" with small blue check icon */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/90 dark:bg-blue-950/80 text-[#0866D9] dark:text-blue-300 text-xs font-semibold mb-4 shadow-2xs backdrop-blur-xs">
           <CheckCircle2 className="h-3.5 w-3.5 fill-[#0866D9] text-white dark:fill-blue-400" />
-          <span>Cổng thông tin tuyển sinh chính thức</span>
+          <span>Cổng thông tin học vụ chính thức</span>
         </div>
 
         {/* Big Bold Headline: 46px, Navy with Blue accent */}
         <div className="space-y-1 mb-3">
           <h1 className="text-[40px] sm:text-[46px] lg:text-[48px] font-extrabold text-[#0B1D49] dark:text-white tracking-tight leading-[1.08]">
-            Cổng thông tin <br />
-            <span className="text-[#0866D9] dark:text-blue-400">tuyển sinh</span>
+            Cổng thông tin<br />
+            <span className="text-[#0866D9] dark:text-blue-400">tra cứu, hỏi đáp tài liệu học vụ</span>
           </h1>
           <h2 className="text-lg sm:text-xl font-bold uppercase tracking-wider text-[#0866D9] dark:text-blue-400 pt-1">
             TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
@@ -93,7 +93,7 @@ export function AuthBrandPanel({ mode = "login" }: AuthBrandPanelProps) {
 
         {/* Short introduction paragraph */}
         <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 font-normal max-w-[460px]">
-          Đồng hành cùng thí sinh trên hành trình chinh phục tri thức và kiến tạo tương lai trong lĩnh vực năng lượng, điện – điện tử và công nghệ.
+          Đồng hành cùng sinh viên trên hành trình chinh phục tri thức và kiến tạo tương lai trong lĩnh vực năng lượng, điện – điện tử và công nghệ.
         </p>
 
         {/* 3 Benefits with circular blue icon badges matching the reference */}
@@ -108,7 +108,7 @@ export function AuthBrandPanel({ mode = "login" }: AuthBrandPanelProps) {
                 Thông tin chính xác
               </h3>
               <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Từ tài liệu tuyển sinh chính thức
+                Từ tài liệu học vụ chính thức
               </p>
             </div>
           </div>
@@ -135,10 +135,10 @@ export function AuthBrandPanel({ mode = "login" }: AuthBrandPanelProps) {
             </div>
             <div>
               <h3 className="font-bold text-[14px] text-[#0B1D49] dark:text-white leading-tight">
-                Đồng hành cùng thí sinh
+                Đồng hành cùng sinh viên
               </h3>
               <p className="text-[12px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Kết nối với cán bộ tuyển sinh khi cần
+                Kết nối với cán bộ học vụ khi cần
               </p>
             </div>
           </div>

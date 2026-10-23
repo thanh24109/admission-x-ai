@@ -96,7 +96,7 @@ export function AdminHeader({
                 <div className="w-2 h-2 mt-1.5 rounded-full bg-[#0866F5] shrink-0" />
                 <div className="text-xs">
                   <p className="font-medium text-[#07164F] dark:text-white">
-                    Có 1 yêu cầu tư vấn mới cần xử lý từ thí sinh
+                    Có 1 yêu cầu tư vấn mới cần xử lý từ sinh viên
                   </p>
                   <p className="text-[#667DAA] dark:text-[#9CB1D3] mt-0.5">5 phút trước</p>
                 </div>

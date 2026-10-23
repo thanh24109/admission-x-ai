@@ -690,8 +690,8 @@ export const ADMISSION_ARTICLES: AdmissionArticle[] = [
   },
   {
     "id": "adm-58",
-    "title": "Thông báo về hướng dẫn thí sinh trúng tuyển nhập học cho hệ Liên thông, VB2 năm 2021",
-    "slug": "thong-bao-ve-huong-dan-thi-sinh-trung-tuyen-nhap-hoc-cho-he-lien-thong-vb2-nam-2021",
+    "title": "Thông báo về hướng dẫn sinh viên trúng tuyển nhập học cho hệ Liên thông, VB2 năm 2021",
+    "slug": "thong-bao-ve-huong-dan-sinh-vien-trung-tuyen-nhap-hoc-cho-he-lien-thong-vb2-nam-2021",
     "date": "2021-11-10T00:00:00",
     "displayDate": "10/11/2021",
     "category": "Đào tạo thường xuyên",
@@ -702,8 +702,8 @@ export const ADMISSION_ARTICLES: AdmissionArticle[] = [
   },
   {
     "id": "adm-59",
-    "title": "Thông báo về hướng dẫn thí sinh trúng tuyển nhập học cho hệ Liên thông, VB2 năm 2021",
-    "slug": "thong-bao-ve-huong-dan-thi-sinh-trung-tuyen-nhap-hoc-cho-he-lien-thong-vb2-nam-2021",
+    "title": "Thông báo về hướng dẫn sinh viên trúng tuyển nhập học cho hệ Liên thông, VB2 năm 2021",
+    "slug": "thong-bao-ve-huong-dan-sinh-vien-trung-tuyen-nhap-hoc-cho-he-lien-thong-vb2-nam-2021",
     "date": "2021-11-10T00:00:00",
     "displayDate": "10/11/2021",
     "category": "Đào tạo thường xuyên",
@@ -726,8 +726,8 @@ export const ADMISSION_ARTICLES: AdmissionArticle[] = [
   },
   {
     "id": "adm-61",
-    "title": "Hướng dẫn thí sinh trúng tuyển nhập học trực tuyến",
-    "slug": "huong-dan-thi-sinh-trung-tuyen-nhap-hoc-truc-tuyen",
+    "title": "Hướng dẫn sinh viên trúng tuyển nhập học trực tuyến",
+    "slug": "huong-dan-sinh-vien-trung-tuyen-nhap-hoc-truc-tuyen",
     "date": "2021-09-15T00:00:00",
     "displayDate": "15/09/2021",
     "category": "Đại học",

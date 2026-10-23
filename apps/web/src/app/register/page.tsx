@@ -3,9 +3,9 @@ import { SplitAuthLayout } from "@/components/auth/AuthLayout";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const metadata: Metadata = {
-  title: "Đăng ký tài khoản | Cổng thông tin tuyển sinh Trường Đại học Điện lực",
+  title: "Đăng ký tài khoản | Cổng thông tin học vụ Trường Đại học Điện lực",
   description:
-    "Đăng ký tài khoản Thí sinh / Phụ huynh tại Cổng thông tin tuyển sinh Trường Đại học Điện lực (EPU).",
+    "Đăng ký tài khoản Sinh viên tại Cổng thông tin học vụ Trường Đại học Điện lực (EPU).",
 };
 
 export default function RegisterPage() {

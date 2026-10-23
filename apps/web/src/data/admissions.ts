@@ -5,7 +5,7 @@ export const ADMISSION_DATA = {
   year: "2026",
   yearTag: "TUYỂN SINH",
   tagline: "Cánh cửa mở vào những ngành học mũi nhọn của ngành năng lượng quốc gia.",
-  description: "Thí sinh có thể tra cứu chỉ tiêu, phương thức xét tuyển, học phí, học bổng và hướng dẫn nộp hồ sơ trực tuyến trên Cổng thông tin tuyển sinh chính thức của Trường.",
+  description: "Sinh viên có thể tra cứu chỉ tiêu, phương thức xét tuyển, học phí, học bổng và hướng dẫn nộp hồ sơ trực tuyến trên Cổng thông tin học vụ chính thức của Trường.",
   image: "/asset/epu.avif",
   levels: [
     { title: "Đại học chính quy", desc: "Hơn 30 chuyên ngành kỹ thuật & kinh tế năng lượng" },

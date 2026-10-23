@@ -17,7 +17,7 @@ export function DashboardKpis({ data }: DashboardKpisProps) {
       value: data.totalUsers.total.toLocaleString("vi-VN"),
       growth: data.totalUsers.growth,
       isPositive: true,
-      subtext: `Thí sinh: ${data.totalUsers.candidates.toLocaleString("vi-VN")}  •  Cán bộ: ${data.totalUsers.counselors}  •  Quản trị: ${data.totalUsers.admins}`,
+      subtext: `Sinh viên: ${data.totalUsers.candidates.toLocaleString("vi-VN")}  •  Cán bộ: ${data.totalUsers.counselors}  •  Quản trị: ${data.totalUsers.admins}`,
       icon: Users,
       iconBg: "bg-blue-50 text-[#0866F5] dark:bg-blue-950/60 dark:text-[#238BFF]",
     },

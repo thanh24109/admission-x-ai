@@ -3,9 +3,9 @@ import { SplitAuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Đăng nhập | Cổng thông tin tuyển sinh Trường Đại học Điện lực",
+  title: "Đăng nhập | Cổng thông tin học vụ Trường Đại học Điện lực",
   description:
-    "Đăng nhập Cổng thông tin tuyển sinh Trường Đại học Điện lực (EPU) để theo dõi hồ sơ, nhận tư vấn và thông báo tuyển sinh mới nhất.",
+    "Đăng nhập Cổng thông tin học vụ Trường Đại học Điện lực (EPU) để tra cứu tài liệu, nhận hỗ trợ và thông báo học vụ mới nhất.",
 };
 
 export default function LoginPage() {

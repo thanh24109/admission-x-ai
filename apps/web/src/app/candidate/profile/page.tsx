@@ -29,8 +29,8 @@ export default function CandidateProfilePage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#0B1D49] dark:text-white">{candidateProfile.name}</h1>
-            <p className="text-sm text-[#0866D9] font-medium mt-0.5">{candidateProfile.role} • Kỳ tuyển sinh {candidateProfile.activeCycle}</p>
-            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">Mã thí sinh: TS-2026-9812</p>
+            <p className="text-sm text-[#0866D9] font-medium mt-0.5">{candidateProfile.role} • Khóa học {candidateProfile.activeCycle}</p>
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-1">Mã sinh viên: SV-2026-9812</p>
           </div>
         </div>
 

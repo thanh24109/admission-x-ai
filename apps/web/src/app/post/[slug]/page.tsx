@@ -74,10 +74,10 @@ export default async function PostDetailPage({ params }: PageProps) {
           {/* Body Content / Notice */}
           <div className="prose dark:prose-invert max-w-none text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-2 space-y-4">
             <p>
-              Trường Đại học Điện lực (EPU) trân trọng thông báo đến toàn thể thí sinh, phụ huynh và học viên về nội dung: <strong>{article.title}</strong>.
+              Trường Đại học Điện lực (EPU) trân trọng thông báo đến toàn thể sinh viên, phụ huynh và học viên về nội dung: <strong>{article.title}</strong>.
             </p>
             <p>
-              Thí sinh vui lòng theo dõi kỹ các mốc thời gian, hồ sơ yêu cầu và quy trình thực hiện theo hướng dẫn trên Cổng tuyển sinh trực tuyến của Nhà trường.
+              Sinh viên vui lòng theo dõi kỹ các mốc thời gian, hồ sơ yêu cầu và quy trình thực hiện theo hướng dẫn trên Cổng thông tin học vụ trực tuyến của Nhà trường.
             </p>
 
             <div className="mt-8 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 space-y-2">

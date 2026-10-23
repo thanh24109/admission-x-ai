@@ -188,7 +188,7 @@ export const MOCK_RECENT_ACTIVITIES: RecentActivityItem[] = [
   {
     id: "act-2",
     title: "Thêm người dùng mới",
-    description: "Nguyễn Thị Mai (Thí sinh)",
+    description: "Nguyễn Thị Mai (Sinh viên)",
     timestamp: "12/10/2026 08:15",
     type: "user",
   },
