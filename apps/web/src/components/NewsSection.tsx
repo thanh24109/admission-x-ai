@@ -9,8 +9,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SPOTLIGHT_NEWS } from "@/data/news";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function NewsSection() {
+  const { t } = useHomeI18n();
+
   return (
     <section className="py-14 md:py-20 bg-white dark:bg-slate-950 transition-colors duration-200">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,11 +22,11 @@ export default function NewsSection() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary" className="text-xs uppercase font-bold tracking-wider">
-                TIN TỨC SỰ KIỆN
+                {t("News", "badge")}
               </Badge>
             </div>
             <h2 className="text-3xl md:text-4xl font-sans font-bold text-school-navy dark:text-slate-100 tracking-tight">
-              Tin nổi bật
+              {t("News", "title")}
             </h2>
           </div>
 
@@ -33,7 +36,7 @@ export default function NewsSection() {
             className="rounded-full gap-2 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 dark:text-slate-200"
           >
             <Link href="/tintuc/all">
-              <span className="text-xs uppercase font-bold tracking-wider">Xem tất cả</span>
+              <span className="text-xs uppercase font-bold tracking-wider">{t("News", "viewAll")}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>

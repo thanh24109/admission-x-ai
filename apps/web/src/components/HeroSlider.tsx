@@ -2,13 +2,16 @@
 
 import React from "react";
 import Image from "next/image";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function HeroSlider() {
+  const { t } = useHomeI18n();
+
   return (
     <div className="sticky top-[58px] lg:top-[70px] z-0 w-full h-[calc(100dvh-110px)] lg:h-[calc(100dvh-126px)] min-h-[520px] overflow-hidden select-none bg-slate-950">
       <Image
         src="/asset/banner-2.avif"
-        alt="Khuôn viên chính Trường Đại học Điện lực - Bộ Công Thương"
+        alt={t("Hero", "altText")}
         fill
         priority
         sizes="100vw"

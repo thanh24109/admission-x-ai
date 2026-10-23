@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,8 +8,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { STUDENT_ACTIVITIES } from "../data/activities";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function StudentActivities() {
+  const { t } = useHomeI18n();
+
   return (
     <section className="py-14 md:py-20 bg-slate-50/70 dark:bg-slate-900/50 border-t border-slate-200/60 dark:border-slate-800 transition-colors duration-200">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -15,14 +20,14 @@ export default function StudentActivities() {
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary" className="text-xs uppercase font-bold tracking-wider">
-                ĐỜI SỐNG HỌC ĐƯỜNG
+                {t("StudentActivities", "badge")}
               </Badge>
             </div>
             <h2 className="text-3xl md:text-4xl font-sans font-bold text-school-navy dark:text-slate-100 tracking-tight mb-2">
-              Hoạt động sinh viên
+              {t("StudentActivities", "title")}
             </h2>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl">
-              Sôi nổi các phong trào văn hóa, thể thao, tình nguyện và học thuật của sinh viên EPU
+              {t("StudentActivities", "description")}
             </p>
           </div>
           <Button
@@ -31,7 +36,9 @@ export default function StudentActivities() {
             className="rounded-full gap-2 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
           >
             <Link href="/sinhvien/hoatdongsinhvien">
-              <span className="text-xs uppercase font-bold tracking-wider">Xem tất cả</span>
+              <span className="text-xs uppercase font-bold tracking-wider">
+                {t("StudentActivities", "viewAll")}
+              </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>

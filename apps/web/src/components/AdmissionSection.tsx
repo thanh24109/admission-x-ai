@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
@@ -8,8 +8,30 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ADMISSION_DATA } from "@/data/admissions";
+import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 
 export default function AdmissionSection() {
+  const { t, locale } = useHomeI18n();
+
+  const localizedLevels = useMemo(() => [
+    {
+      title: t("Admissions", "undergraduateTitle"),
+      desc: t("Admissions", "undergraduateDesc"),
+    },
+    {
+      title: t("Admissions", "masterTitle"),
+      desc: t("Admissions", "masterDesc"),
+    },
+    {
+      title: t("Admissions", "doctorTitle"),
+      desc: t("Admissions", "doctorDesc"),
+    },
+    {
+      title: t("Admissions", "continuingTitle"),
+      desc: t("Admissions", "continuingDesc"),
+    },
+  ], [t]);
+
   return (
     <section className="bg-slate-50/80 dark:bg-slate-900/50 py-16 md:py-24 border-t border-slate-200/50 dark:border-slate-800 transition-colors duration-200">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +47,7 @@ export default function AdmissionSection() {
             >
               <Image
                 src={ADMISSION_DATA.image}
-                alt="Sinh viên Trường Đại học Điện lực"
+                alt={t("Admissions", "imageAlt")}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
@@ -46,13 +68,13 @@ export default function AdmissionSection() {
             >
               <Card className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md p-6 rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 max-w-[240px]">
                 <Badge variant="secondary" className="text-[10px] font-extrabold uppercase tracking-wider mb-1">
-                  {ADMISSION_DATA.yearTag}
+                  {t("Admissions", "badge")}
                 </Badge>
                 <div className="text-3xl sm:text-4xl font-extrabold text-school-navy dark:text-slate-100 leading-none my-1.5">
                   {ADMISSION_DATA.year}
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-                  {ADMISSION_DATA.tagline}
+                  {t("Admissions", "tagline")}
                 </div>
               </Card>
             </motion.div>
@@ -62,20 +84,20 @@ export default function AdmissionSection() {
           <div className="space-y-6 lg:pl-6">
             <div>
               <div className="text-xs font-bold text-epu-orange tracking-widest uppercase mb-2">
-                {ADMISSION_DATA.subTitle}
+                {t("Admissions", "subTitle")}
               </div>
               <h2 className="text-3xl md:text-5xl font-sans font-bold text-school-navy dark:text-slate-100 leading-tight">
-                {ADMISSION_DATA.title} <span className="text-epu-orange">{ADMISSION_DATA.highlight}</span>
+                {t("Admissions", "title")} <span className="text-epu-orange">{t("Admissions", "highlight")}</span>
               </h2>
             </div>
 
             <p className="text-slate-600 dark:text-slate-300 text-base md:text-lg leading-relaxed">
-              {ADMISSION_DATA.description}
+              {t("Admissions", "description")}
             </p>
 
             {/* Program Levels */}
             <div className="space-y-3 pt-2">
-              {ADMISSION_DATA.levels.map((level, idx) => (
+              {localizedLevels.map((level, idx) => (
                 <motion.div
                   key={level.title}
                   initial={{ opacity: 0, x: -10 }}
@@ -111,7 +133,7 @@ export default function AdmissionSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{ADMISSION_DATA.portalLabel}</span>
+                  <span>{t("Admissions", "portalLabel")}</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </Button>
