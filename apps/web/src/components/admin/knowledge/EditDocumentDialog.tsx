@@ -1,0 +1,222 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { X, Edit, Save } from "lucide-react";
+import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import { KNOWLEDGE_CATEGORIES } from "@/data/knowledgeDocumentsMock";
+
+interface EditDocumentDialogProps {
+  isOpen: boolean;
+  document: KnowledgeDocument | null;
+  onClose: () => void;
+  onSave: (
+    id: string,
+    updatedData: {
+      filename: string;
+      description: string;
+      categoryId: string;
+      keywords: string[];
+    }
+  ) => void;
+}
+
+export function EditDocumentDialog({
+  isOpen,
+  document,
+  onClose,
+  onSave,
+}: EditDocumentDialogProps) {
+  const [mounted, setMounted] = useState(false);
+  const [filename, setFilename] = useState("");
+  const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [keywordsStr, setKeywordsStr] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || !document) return;
+    setFilename(document.filename);
+    setDescription(document.description || "");
+    setCategoryId(document.categoryId);
+    setKeywordsStr(document.keywords?.join(", ") || "");
+    setError(null);
+  }, [isOpen, document]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = window.document.body.style.overflow;
+    window.document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !document || !mounted) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = filename.trim();
+    if (!trimmedName) {
+      setError("Tên tài liệu không được để trống.");
+      return;
+    }
+
+    const keywords = keywordsStr
+      .split(",")
+      .map((k) => k.trim())
+      .filter((k) => k.length > 0);
+
+    onSave(document.id, {
+      filename: trimmedName,
+      description: description.trim(),
+      categoryId,
+      keywords,
+    });
+    onClose();
+  };
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-dialog-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+    >
+      <div className="relative w-full max-w-lg bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl shadow-2xl p-6 text-left">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-[#E3ECF8] dark:border-[#1E3250]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-[#0866F5] dark:text-blue-400">
+              <Edit className="w-4 h-4" />
+            </div>
+            <div>
+              <h2
+                id="edit-dialog-title"
+                className="text-base font-bold text-[#07164F] dark:text-white"
+              >
+                Chỉnh sửa thông tin tài liệu
+              </h2>
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Cập nhật tiêu đề, mô tả và phân loại danh mục
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 text-xs font-medium">
+              {error}
+            </div>
+          )}
+
+          {/* Tên hiển thị */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Tên hiển thị <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={filename}
+              onChange={(e) => {
+                setFilename(e.target.value);
+                if (error) setError(null);
+              }}
+              className="w-full h-10 px-3.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all"
+              placeholder="Nhập tên tài liệu..."
+            />
+          </div>
+
+          {/* Danh mục */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Danh mục học vụ <span className="text-rose-500">*</span>
+            </label>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full h-10 px-3.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all cursor-pointer"
+            >
+              {KNOWLEDGE_CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Mô tả */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Mô tả tóm tắt
+            </label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all"
+              placeholder="Mô tả nội dung chính của tài liệu phục vụ truy xuất RAG..."
+            />
+          </div>
+
+          {/* Từ khóa */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Từ khóa (phân cách bằng dấu phẩy)
+            </label>
+            <input
+              type="text"
+              value={keywordsStr}
+              onChange={(e) => setKeywordsStr(e.target.value)}
+              className="w-full h-10 px-3.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all"
+              placeholder="Ví dụ: quy chế, tín chỉ, đăng ký môn..."
+            />
+          </div>
+
+          {/* Footer Actions */}
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E3ECF8] dark:border-[#1E3250]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>Lưu thay đổi</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>,
+    window.document.body
+  );
+}
