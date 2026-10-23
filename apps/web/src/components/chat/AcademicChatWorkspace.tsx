@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { ConversationSidebar } from "./ConversationSidebar";
 import { AcademicChatHeader } from "./AcademicChatHeader";
 import { AcademicChatMessageList } from "./AcademicChatMessageList";
@@ -20,6 +21,8 @@ import {
 } from "@/lib/chatClient";
 
 export function AcademicChatWorkspace() {
+  const pathname = usePathname();
+  const isAdminChat = pathname?.startsWith("/admin");
   const searchParams = useSearchParams();
   const initialQuery = searchParams?.get("q");
   const queryHandledRef = useRef(false);
@@ -304,6 +307,30 @@ export function AcademicChatWorkspace() {
           onToggleMobileCitations={() => setIsMobileCitationsOpen(true)}
           onClearMessages={handleClearMessages}
         />
+
+        {/* Thanh chuyển nhanh qua Kho tri thức RAG trong trang quản trị */}
+        {isAdminChat && (
+          <div className="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-blue-50/95 via-indigo-50/90 to-blue-50/95 dark:from-[#0E1E38] dark:via-[#13284A] dark:to-[#0E1E38] border-b border-blue-200/70 dark:border-blue-900/60 text-xs text-[#07164F] dark:text-blue-100 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#0866F5] dark:text-[#3B82F6] shrink-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Kiểm thử Chatbot AI học vụ:
+              </span>
+              <span className="text-slate-600 dark:text-slate-300 truncate hidden sm:inline">
+                Thử nghiệm hỏi đáp quy chế và trích dẫn văn bản học vụ EPU.
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5 shrink-0 ml-3">
+              <Link
+                href="/admin/documents"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0866F5] dark:text-[#3B82F6] hover:underline bg-white/80 dark:bg-slate-800 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800 shadow-2xs hover:bg-white transition-all"
+              >
+                <span>Kho tri thức RAG</span>
+                <span>→</span>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Message Stream */}
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#F5F8FD] dark:bg-[#071328]">

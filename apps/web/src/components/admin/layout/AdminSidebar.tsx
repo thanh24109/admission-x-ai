@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Home,
+  Bot,
   Database,
   BookOpen,
   Users,
@@ -110,6 +111,7 @@ export function AdminSidebar({
       title: "Kiểm thử & Đánh giá RAG",
       icon: FlaskConical,
       children: [
+        { title: "Chat AI học vụ (Kiểm thử)", href: "/admin/chat" },
         { title: "Kiểm thử truy vấn", href: "/admin/rag-eval/test" },
         { title: "Bộ câu hỏi benchmark", href: "/admin/rag-eval/benchmark" },
         { title: "Báo cáo độ chính xác", href: "/admin/rag-eval/reports" },
@@ -220,6 +222,37 @@ export function AdminSidebar({
           >
             <Home className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Tổng quan</span>}
+          </Link>
+        </div>
+
+        {/* Chat AI học vụ (Test Chatbot) */}
+        <div>
+          <Link
+            href="/admin/chat"
+            className={cn(
+              "flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+              pathname.startsWith("/admin/chat")
+                ? "bg-[#0866F5] text-white shadow-sm font-semibold"
+                : "text-[#667DAA] dark:text-[#9CB1D3] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F0F5FD] dark:hover:bg-[#142640]"
+            )}
+            title="Chat AI học vụ (Kiểm thử)"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <Bot className="w-4 h-4 shrink-0" />
+              {!collapsed && <span className="truncate">Chat AI học vụ</span>}
+            </div>
+            {!collapsed && (
+              <span
+                className={cn(
+                  "text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0",
+                  pathname.startsWith("/admin/chat")
+                    ? "bg-white/20 text-white"
+                    : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                )}
+              >
+                Test
+              </span>
+            )}
           </Link>
         </div>
 

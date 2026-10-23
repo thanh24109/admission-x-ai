@@ -165,9 +165,6 @@ export function ChatMessageList({
                 <span className="text-xs sm:text-sm font-bold text-[#0B1D49] dark:text-white">
                   {userName}
                 </span>
-                <span className="text-[10px] font-semibold text-[#0866D9] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
-                  Sinh viên
-                </span>
                 <span className="text-[11px] text-[#94A3B8]">
                   {message.timestamp}
                 </span>

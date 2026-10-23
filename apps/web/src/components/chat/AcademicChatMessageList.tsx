@@ -32,15 +32,14 @@ export function AcademicChatMessageList({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { user } = useMockAuth();
 
-  const studentName = user?.name || "Bạn (Sinh viên)";
-  const studentInitials =
-    user?.name && !user.name.includes("Demo") && !user.name.includes("Candidate")
-      ? (() => {
-          const parts = user.name.trim().split(/\s+/).filter(Boolean);
-          if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-          return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-        })()
-      : "NA";
+  const userName = user?.name || "Bạn";
+  const userInitials = user?.name
+    ? (() => {
+        const parts = user.name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      })()
+    : "NA";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -275,20 +274,17 @@ export function AcademicChatMessageList({
         // Student Message (Left-aligned assistant thread layout)
         return (
           <div key={message.id} className="flex items-start gap-3.5 max-w-3xl group">
-            {/* Student Avatar (Blue NA circle) */}
+            {/* User Avatar */}
             <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#0866F5] text-white font-bold text-xs shrink-0 shadow-2xs mt-0.5">
-              {studentInitials}
+              {userInitials}
             </div>
 
-            {/* Student Content Area */}
+            {/* User Content Area */}
             <div className="flex flex-col min-w-0 flex-1 space-y-2">
               {/* Header label & time */}
               <div className="flex items-center gap-2">
                 <span className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">
-                  {studentName}
-                </span>
-                <span className="text-[10px] font-semibold text-[#0866F5] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
-                  Sinh viên
+                  {userName}
                 </span>
                 <span className="text-[11px] text-[#94A3B8]">
                   {message.timestamp}
