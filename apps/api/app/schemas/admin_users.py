@@ -6,9 +6,10 @@ import uuid
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.roles import RoleCode
+from app.db.models import Gender
 
 SortField = Literal["created_at", "full_name", "email"]
 SortOrder = Literal["asc", "desc"]
@@ -60,3 +61,62 @@ class UserStatsOut(BaseModel):
     # Lock events recorded during the period.
     locked_in_period: int
 
+
+_EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+_PHONE_PATTERN = r"^\+?[0-9 .()-]{6,20}$"
+
+
+class _UserProfileFields(BaseModel):
+    """Profile fields shared by create and update. Blank strings are stored as NULL."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    code: str | None = Field(default=None, max_length=50)
+    phone: str | None = Field(default=None, max_length=20, pattern=_PHONE_PATTERN)
+    department: str | None = Field(default=None, max_length=200)
+    class_name: str | None = Field(default=None, max_length=50)
+    academic_year: str | None = Field(default=None, max_length=20)
+    date_of_birth: date | None = None
+    gender: Gender | None = None
+
+    @field_validator(
+        "code", "phone", "department", "class_name", "academic_year", "gender", mode="before"
+    )
+    @classmethod
+    def _blank_is_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def _plausible_birth_date(cls, value: date | None) -> date | None:
+        if value is not None and not (date(1900, 1, 1) <= value <= date.today()):
+            raise ValueError("Ngày sinh không hợp lệ.")
+        return value
+
+
+class AdminUserCreate(_UserProfileFields):
+    email: str = Field(max_length=320, pattern=_EMAIL_PATTERN)
+    full_name: str = Field(min_length=1, max_length=200)
+    role: RoleCode
+
+
+class AdminUserUpdate(_UserProfileFields):
+    """Partial update: only fields present in the request are changed."""
+
+    email: str | None = Field(default=None, max_length=320, pattern=_EMAIL_PATTERN)
+    full_name: str | None = Field(default=None, min_length=1, max_length=200)
+
+    @field_validator("email", "full_name")
+    @classmethod
+    def _not_null(cls, value):
+        if value is None:
+            raise ValueError("Trường này không được để trống.")
+        return value
+
+
+class AdminUserCreated(BaseModel):
+    user: AdminUserOut
+    # Shown once to the administrator so it can be handed over to the user.
+    temporary_password: str

@@ -7,17 +7,89 @@ transaction and record a user_activity_logs row in the same commit.
 from __future__ import annotations
 
 import math
+import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, settings
+from app.core.passwords import hash_password
 from app.core.roles import RoleCode
-from app.db.models import ActivityAction, Role, User, UserActivityLog, UserStatus
-from app.schemas.admin_users import CountStat, SortField, SortOrder, UserStatsOut
+from app.db.models import (
+    ActivityAction,
+    AuthSession,
+    Role,
+    SessionRevokeReason,
+    User,
+    UserActivityLog,
+    UserStatus,
+)
+from app.schemas.admin_users import (
+    AdminUserCreate,
+    AdminUserUpdate,
+    CountStat,
+    SortField,
+    SortOrder,
+    UserStatsOut,
+)
 
 STATS_PERIOD_DAYS = 30
+# Profile fields an administrator may edit with PATCH /admin/users/{id}.
+EDITABLE_FIELDS = (
+    "email",
+    "full_name",
+    "code",
+    "phone",
+    "department",
+    "class_name",
+    "academic_year",
+    "date_of_birth",
+    "gender",
+)
+
+
+class AdminUserError(Exception):
+    status_code = 400
+    code = "bad_request"
+    message = "Yêu cầu không hợp lệ."
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message or self.message)
+        self.message = message or self.message
+
+
+class UserNotFound(AdminUserError):
+    status_code = 404
+    code = "user_not_found"
+    message = "Không tìm thấy người dùng."
+
+
+class EmailTaken(AdminUserError):
+    status_code = 409
+    code = "email_taken"
+    message = "Email đã được sử dụng cho một tài khoản khác."
+
+
+class CodeTaken(AdminUserError):
+    status_code = 409
+    code = "code_taken"
+    message = "Mã định danh đã được sử dụng cho một tài khoản khác."
+
+
+class CannotModifySelf(AdminUserError):
+    status_code = 409
+    code = "cannot_modify_self"
+    message = "Bạn không thể thực hiện thao tác này trên chính tài khoản của mình."
+
+
+class LastAdmin(AdminUserError):
+    status_code = 409
+    code = "last_admin"
+    message = "Không thể thực hiện: đây là quản trị viên đang hoạt động cuối cùng."
 
 
 @dataclass(frozen=True)
@@ -153,3 +225,239 @@ async def list_departments(db: AsyncSession) -> list[str]:
     )
     return list(rows)
 
+
+# --- single user ---------------------------------------------------------------------------
+
+
+async def get_user(db: AsyncSession, user_id: uuid.UUID) -> User:
+    user = await db.scalar(select(User).where(User.id == user_id, User.deleted_at.is_(None)))
+    if user is None:
+        raise UserNotFound()
+    return user
+
+
+async def _role(db: AsyncSession, code: RoleCode) -> Role:
+    role = await db.scalar(select(Role).where(Role.code == code.value))
+    if role is None:  # seeded by 0001_auth; missing means a broken database
+        raise AdminUserError(f"Vai trò {code.value} chưa được khởi tạo.")
+    return role
+
+
+async def _ensure_unique(
+    db: AsyncSession, *, email: str | None, code: str | None, exclude: uuid.UUID | None = None
+) -> None:
+    # Soft-deleted rows keep their email/code: the unique indexes cover every row.
+    if email is not None:
+        stmt = select(User.id).where(func.lower(User.email) == email.lower())
+        if exclude is not None:
+            stmt = stmt.where(User.id != exclude)
+        if await db.scalar(stmt.limit(1)) is not None:
+            raise EmailTaken()
+    if code is not None:
+        stmt = select(User.id).where(User.code == code)
+        if exclude is not None:
+            stmt = stmt.where(User.id != exclude)
+        if await db.scalar(stmt.limit(1)) is not None:
+            raise CodeTaken()
+
+
+async def _commit(db: AsyncSession) -> None:
+    """Commit, translating a lost uniqueness race into the matching 409."""
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        message = str(exc.orig)
+        if "users_email_lower_key" in message:
+            raise EmailTaken() from exc
+        if "users_code_key" in message:
+            raise CodeTaken() from exc
+        raise
+
+
+def log_activity(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    action: ActivityAction,
+    *,
+    actor_id: uuid.UUID | None,
+    details: dict[str, Any] | None = None,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> UserActivityLog:
+    """Stage an activity row; it is written by the caller's commit."""
+    entry = UserActivityLog(
+        id=uuid.uuid4(),
+        user_id=user_id,
+        actor_id=actor_id,
+        action=action.value,
+        details=details or {},
+        ip_address=ip_address,
+        created_at=now or datetime.now(UTC),
+    )
+    db.add(entry)
+    return entry
+
+
+def _json_value(value: Any) -> Any:
+    return value.isoformat() if isinstance(value, date) else value
+
+
+async def _revoke_sessions(
+    db: AsyncSession, user: User, reason: SessionRevokeReason, now: datetime
+) -> None:
+    """Sign the user out everywhere; load_principal rejects their access tokens right away."""
+    await db.execute(
+        update(AuthSession)
+        .where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
+        .values(revoked_at=now, revoked_reason=reason.value)
+    )
+    user.token_version += 1
+
+
+async def _ensure_not_last_admin(db: AsyncSession, user: User) -> None:
+    """Refuse to remove the last active administrator (lock, delete or demote)."""
+    if user.role.code != RoleCode.ADMIN or user.status != UserStatus.ACTIVE:
+        return
+    others = await db.scalar(
+        select(func.count())
+        .select_from(User)
+        .join(Role, User.role_id == Role.id)
+        .where(
+            Role.code == RoleCode.ADMIN.value,
+            User.status == UserStatus.ACTIVE.value,
+            User.deleted_at.is_(None),
+            User.id != user.id,
+        )
+    )
+    if not others:
+        raise LastAdmin()
+
+
+async def create_user(
+    db: AsyncSession,
+    data: AdminUserCreate,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+    cfg: Settings = settings,
+) -> tuple[User, str]:
+    """Create an active account with the configured temporary password.
+
+    Returns the user and the temporary password to hand over. The account is flagged
+    must_change_password until the user changes it (POST /auth/change-password).
+    """
+    now = now or datetime.now(UTC)
+    await _ensure_unique(db, email=data.email, code=data.code)
+    role = await _role(db, data.role)
+    temporary_password = cfg.admin_temp_password.get_secret_value()
+    user = User(
+        id=uuid.uuid4(),
+        email=data.email,
+        full_name=data.full_name,
+        role_id=role.id,
+        code=data.code,
+        phone=data.phone,
+        department=data.department,
+        class_name=data.class_name,
+        academic_year=data.academic_year,
+        date_of_birth=data.date_of_birth,
+        gender=data.gender.value if data.gender else None,
+        status=UserStatus.ACTIVE.value,
+        password_hash=hash_password(temporary_password),
+        must_change_password=True,
+        created_by=actor.id,
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(user)
+    await db.flush()
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.USER_CREATED,
+        actor_id=actor.id,
+        details={"role": role.code, "email": user.email},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user, temporary_password
+
+
+async def update_user(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    data: AdminUserUpdate,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> User:
+    """Apply the fields present in `data`; unchanged values are not logged."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    new_values: dict[str, Any] = {}
+    for field in EDITABLE_FIELDS:
+        if field not in data.model_fields_set:
+            continue
+        new = getattr(data, field)
+        if field == "gender" and new is not None:
+            new = new.value
+        if new != getattr(user, field):
+            new_values[field] = new
+    if not new_values:
+        return user
+
+    await _ensure_unique(
+        db, email=new_values.get("email"), code=new_values.get("code"), exclude=user.id
+    )
+    changes = {
+        field: {"from": _json_value(getattr(user, field)), "to": _json_value(new)}
+        for field, new in new_values.items()
+    }
+    for field, new in new_values.items():
+        setattr(user, field, new)
+    user.updated_at = now
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.USER_UPDATED,
+        actor_id=actor.id,
+        details={"changes": changes},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user
+
+
+async def delete_user(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> None:
+    """Soft delete: hide the account, keep its history, sign it out everywhere."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    if user.id == actor.id:
+        raise CannotModifySelf()
+    await _ensure_not_last_admin(db, user)
+    user.deleted_at = now
+    await _revoke_sessions(db, user, SessionRevokeReason.ADMIN, now)
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.USER_DELETED,
+        actor_id=actor.id,
+        details={"email": user.email},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
