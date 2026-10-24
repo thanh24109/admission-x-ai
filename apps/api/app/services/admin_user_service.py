@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, settings
 from app.core.passwords import hash_password
+from app.core.permissions import ROLE_PERMISSIONS
 from app.core.roles import RoleCode
 from app.db.models import (
     ActivityAction,
@@ -32,10 +33,13 @@ from app.schemas.admin_users import (
     AdminUserCreate,
     AdminUserUpdate,
     CountStat,
+    PermissionOut,
+    RoleOut,
     SortField,
     SortOrder,
     UserStatsOut,
 )
+from app.services.activity_log import log_activity
 
 STATS_PERIOD_DAYS = 30
 # Profile fields an administrator may edit with PATCH /admin/users/{id}.
@@ -90,6 +94,18 @@ class LastAdmin(AdminUserError):
     status_code = 409
     code = "last_admin"
     message = "Không thể thực hiện: đây là quản trị viên đang hoạt động cuối cùng."
+
+
+class AlreadyLocked(AdminUserError):
+    status_code = 409
+    code = "already_locked"
+    message = "Tài khoản đang ở trạng thái khóa."
+
+
+class NotLocked(AdminUserError):
+    status_code = 409
+    code = "not_locked"
+    message = "Tài khoản không ở trạng thái khóa."
 
 
 @dataclass(frozen=True)
@@ -275,30 +291,6 @@ async def _commit(db: AsyncSession) -> None:
         raise
 
 
-def log_activity(
-    db: AsyncSession,
-    user_id: uuid.UUID,
-    action: ActivityAction,
-    *,
-    actor_id: uuid.UUID | None,
-    details: dict[str, Any] | None = None,
-    ip_address: str | None = None,
-    now: datetime | None = None,
-) -> UserActivityLog:
-    """Stage an activity row; it is written by the caller's commit."""
-    entry = UserActivityLog(
-        id=uuid.uuid4(),
-        user_id=user_id,
-        actor_id=actor_id,
-        action=action.value,
-        details=details or {},
-        ip_address=ip_address,
-        created_at=now or datetime.now(UTC),
-    )
-    db.add(entry)
-    return entry
-
-
 def _json_value(value: Any) -> Any:
     return value.isoformat() if isinstance(value, date) else value
 
@@ -461,3 +453,177 @@ async def delete_user(
         now=now,
     )
     await _commit(db)
+
+
+# --- role, lock / unlock, password ----------------------------------------------------------
+
+
+async def change_role(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    role: RoleCode,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> User:
+    """Assign another system role. Sessions are revoked: access tokens carry the old role."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    if user.role.code == role.value:
+        return user
+    if user.id == actor.id:
+        raise CannotModifySelf()
+    await _ensure_not_last_admin(db, user)
+    previous = user.role.code
+    new_role = await _role(db, role)
+    user.role_id = new_role.id
+    user.role = new_role
+    user.updated_at = now
+    await _revoke_sessions(db, user, SessionRevokeReason.ADMIN, now)
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.ROLE_CHANGED,
+        actor_id=actor.id,
+        details={"from": previous, "to": new_role.code},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user
+
+
+async def lock_user(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    reason: str | None,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> User:
+    """Lock the account and sign it out everywhere; login is refused until unlocked."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    if user.id == actor.id:
+        raise CannotModifySelf()
+    if user.status == UserStatus.LOCKED:
+        raise AlreadyLocked()
+    await _ensure_not_last_admin(db, user)
+    previous = user.status
+    user.status = UserStatus.LOCKED.value
+    user.updated_at = now
+    await _revoke_sessions(db, user, SessionRevokeReason.ACCOUNT_LOCKED, now)
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.USER_LOCKED,
+        actor_id=actor.id,
+        details={"reason": reason, "previous_status": previous},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user
+
+
+async def unlock_user(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+) -> User:
+    """Reactivate a locked or suspended account and clear the failed-login lockout."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    if user.status == UserStatus.ACTIVE:
+        raise NotLocked()
+    previous = user.status
+    user.status = UserStatus.ACTIVE.value
+    user.failed_login_count = 0
+    user.locked_until = None
+    user.updated_at = now
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.USER_UNLOCKED,
+        actor_id=actor.id,
+        details={"previous_status": previous},
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user
+
+
+async def reset_password(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    actor: User,
+    ip_address: str | None = None,
+    now: datetime | None = None,
+    cfg: Settings = settings,
+) -> tuple[User, str]:
+    """Set the temporary password again, require a change and sign the user out."""
+    now = now or datetime.now(UTC)
+    user = await get_user(db, user_id)
+    if user.id == actor.id:
+        raise CannotModifySelf("Hãy dùng chức năng đổi mật khẩu cho tài khoản của bạn.")
+    temporary_password = cfg.admin_temp_password.get_secret_value()
+    user.password_hash = hash_password(temporary_password)
+    user.must_change_password = True
+    user.failed_login_count = 0
+    user.locked_until = None
+    user.updated_at = now
+    await _revoke_sessions(db, user, SessionRevokeReason.PASSWORD_CHANGED, now)
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.PASSWORD_RESET,
+        actor_id=actor.id,
+        ip_address=ip_address,
+        now=now,
+    )
+    await _commit(db)
+    await db.refresh(user)
+    return user, temporary_password
+
+
+# --- roles ----------------------------------------------------------------------------------
+
+
+async def list_roles(db: AsyncSession) -> list[RoleOut]:
+    counts = dict(
+        (
+            await db.execute(
+                select(Role.code, func.count(User.id))
+                .outerjoin(User, (User.role_id == Role.id) & User.deleted_at.is_(None))
+                .group_by(Role.code)
+            )
+        ).all()
+    )
+    roles = await db.scalars(select(Role).order_by(Role.created_at, Role.code))
+    result = []
+    for role in roles:
+        try:
+            permissions = ROLE_PERMISSIONS[RoleCode(role.code)]
+        except ValueError:
+            permissions = ()
+        result.append(
+            RoleOut(
+                code=role.code,
+                name=role.name,
+                description=role.description,
+                is_system=role.is_system,
+                user_count=counts.get(role.code, 0),
+                permissions=[PermissionOut(code=p.code, label=p.label) for p in permissions],
+            )
+        )
+    return result

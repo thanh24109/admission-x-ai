@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -120,3 +120,52 @@ class AdminUserCreated(BaseModel):
     user: AdminUserOut
     # Shown once to the administrator so it can be handed over to the user.
     temporary_password: str
+
+
+class RoleChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: RoleCode
+
+
+class LockRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    reason: str | None = Field(default=None, max_length=500)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value):
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+
+class TemporaryPasswordOut(BaseModel):
+    user: AdminUserOut
+    temporary_password: str
+
+
+class ActivityOut(BaseModel):
+    id: uuid.UUID
+    action: str
+    actor_id: uuid.UUID | None = None
+    # None when the actor is the system or the actor account no longer exists.
+    actor_name: str | None = None
+    details: dict[str, Any]
+    ip_address: str | None = None
+    created_at: datetime
+
+
+class PermissionOut(BaseModel):
+    code: str
+    label: str
+
+
+class RoleOut(BaseModel):
+    code: str
+    name: str
+    description: str | None = None
+    is_system: bool
+    user_count: int
+    permissions: list[PermissionOut]

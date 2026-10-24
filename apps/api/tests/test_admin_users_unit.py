@@ -22,6 +22,13 @@ ENDPOINTS = [
     ("get", USER),
     ("patch", USER),
     ("delete", USER),
+    ("patch", f"{USER}/role"),
+    ("post", f"{USER}/lock"),
+    ("post", f"{USER}/unlock"),
+    ("post", f"{USER}/reset-password"),
+    ("get", f"{USER}/activities"),
+    ("get", "/api/v1/admin/roles"),
+    ("post", "/api/v1/auth/change-password"),
 ]
 
 

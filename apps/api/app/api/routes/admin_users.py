@@ -16,16 +16,21 @@ from app.api.deps import auth_error, get_auth_db, require_roles
 from app.core.roles import RoleCode
 from app.db.models import User, UserStatus
 from app.schemas.admin_users import (
+    ActivityOut,
     AdminUserCreate,
     AdminUserCreated,
     AdminUserOut,
     AdminUserPage,
     AdminUserUpdate,
+    LockRequest,
+    RoleChangeRequest,
+    RoleOut,
     SortField,
     SortOrder,
+    TemporaryPasswordOut,
     UserStatsOut,
 )
-from app.services import admin_user_service
+from app.services import activity_log, admin_user_service
 from app.services.admin_user_service import AdminUserError, UserListQuery
 from app.services.auth_service import ClientInfo
 
@@ -183,3 +188,109 @@ async def delete_user(
     except AdminUserError as exc:
         raise _http_error(exc) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.patch("/users/{user_id}/role", response_model=AdminUserOut)
+async def change_role(
+    user_id: uuid.UUID,
+    payload: RoleChangeRequest,
+    request: Request,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> AdminUserOut:
+    """Assign a system role; the user is signed out so new tokens carry the new role."""
+    try:
+        user = await admin_user_service.change_role(
+            db, user_id, payload.role, actor=admin, ip_address=_client_ip(request)
+        )
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+    return admin_user_out(user)
+
+
+@router.post("/users/{user_id}/lock", response_model=AdminUserOut)
+async def lock_user(
+    user_id: uuid.UUID,
+    request: Request,
+    payload: LockRequest | None = None,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> AdminUserOut:
+    """Lock the account (optional reason) and revoke its sessions immediately."""
+    try:
+        user = await admin_user_service.lock_user(
+            db,
+            user_id,
+            reason=payload.reason if payload else None,
+            actor=admin,
+            ip_address=_client_ip(request),
+        )
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+    return admin_user_out(user)
+
+
+@router.post("/users/{user_id}/unlock", response_model=AdminUserOut)
+async def unlock_user(
+    user_id: uuid.UUID,
+    request: Request,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> AdminUserOut:
+    try:
+        user = await admin_user_service.unlock_user(
+            db, user_id, actor=admin, ip_address=_client_ip(request)
+        )
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+    return admin_user_out(user)
+
+
+@router.post("/users/{user_id}/reset-password", response_model=TemporaryPasswordOut)
+async def reset_password(
+    user_id: uuid.UUID,
+    request: Request,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> TemporaryPasswordOut:
+    """Set the temporary password again (must_change_password) and sign the user out."""
+    try:
+        user, temporary_password = await admin_user_service.reset_password(
+            db, user_id, actor=admin, ip_address=_client_ip(request)
+        )
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+    return TemporaryPasswordOut(user=admin_user_out(user), temporary_password=temporary_password)
+
+
+@router.get("/users/{user_id}/activities", response_model=list[ActivityOut])
+async def user_activities(
+    user_id: uuid.UUID,
+    limit: int = Query(default=50, ge=1, le=200),
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> list[ActivityOut]:
+    """Newest first. Available for soft-deleted users too (their history is kept)."""
+    if await db.get(User, user_id) is None:
+        raise _http_error(admin_user_service.UserNotFound())
+    entries = await activity_log.list_activities(db, user_id, limit=limit)
+    return [
+        ActivityOut(
+            id=entry.id,
+            action=entry.action,
+            actor_id=entry.actor_id,
+            actor_name=(entry.actor.full_name or entry.actor.email) if entry.actor else None,
+            details=entry.details,
+            ip_address=str(entry.ip_address) if entry.ip_address is not None else None,
+            created_at=entry.created_at,
+        )
+        for entry in entries
+    ]
+
+
+@router.get("/roles", response_model=list[RoleOut])
+async def roles(
+    _admin: User = Depends(require_admin), db: AsyncSession = Depends(get_auth_db)
+) -> list[RoleOut]:
+    """System roles with their user counts and what each may do (read-only)."""
+    return await admin_user_service.list_roles(db)
