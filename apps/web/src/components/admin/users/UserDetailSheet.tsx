@@ -26,6 +26,7 @@ import {
   LogIn,
   Check,
   Repeat,
+  KeyRound,
 } from "lucide-react";
 import { AdminUser, RoleInfo } from "@/types/user";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ interface UserDetailSheetProps {
   onToggleLock: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
   onChangeRole: (user: AdminUser) => void;
+  onResetPassword: (user: AdminUser) => void;
 }
 
 const NOT_SET = "Chưa cập nhật";
@@ -60,6 +62,7 @@ export function UserDetailSheet({
   onToggleLock,
   onDelete,
   onChangeRole,
+  onResetPassword,
 }: UserDetailSheetProps) {
   const roleInfo = roles.find((r) => r.role === user.role);
 
@@ -352,6 +355,18 @@ export function UserDetailSheet({
                   </span>
                 </div>
               </div>
+              {!isSelf && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onResetPassword(user)}
+                  className="w-full mt-3 h-8 text-xs font-medium text-amber-700 border-amber-200 hover:bg-amber-50 dark:text-amber-300 dark:border-amber-900/50 dark:hover:bg-amber-950/30"
+                >
+                  <KeyRound className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Đặt lại mật khẩu tạm</span>
+                </Button>
+              )}
             </div>
           </div>
         )}

@@ -27,6 +27,7 @@ import { UserPagination } from "./UserPagination";
 import { UserCredentialsDialog } from "./UserCredentialsDialog";
 import { UserDeleteDialog } from "./UserDeleteDialog";
 import { UserRoleDialog } from "./UserRoleDialog";
+import { UserResetPasswordDialog } from "./UserResetPasswordDialog";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
@@ -91,6 +92,7 @@ export function UserManagementClient() {
   const [userToToggleStatus, setUserToToggleStatus] = useState<AdminUser | undefined>(undefined);
   const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
   const [userToChangeRole, setUserToChangeRole] = useState<AdminUser | undefined>(undefined);
+  const [userToReset, setUserToReset] = useState<AdminUser | undefined>(undefined);
   const [credentials, setCredentials] = useState<
     (TemporaryPasswordResult & { reason: "created" | "reset" }) | null
   >(null);
@@ -281,22 +283,29 @@ export function UserManagementClient() {
     await refreshAll();
   };
 
+  // Errors propagate to the dialog, which shows them.
   const handleConfirmStatusToggle = async (user: AdminUser, reason?: string) => {
-    try {
-      const updated =
-        user.status === "active"
-          ? await service.lockUser(user, reason)
-          : await service.unlockUser(user);
-      const actionText = updated.status === "active" ? "Mở khóa" : "Khóa";
-      showNotification("success", `${actionText} thành công tài khoản ${updated.name}`);
-      if (selectedUser?.id === updated.id) {
-        setSelectedUser(updated);
-      }
-      await refreshAll();
-    } catch (error) {
-      showNotification("error", errorMessage(error));
-      throw error;
+    const updated =
+      user.status === "active"
+        ? await service.lockUser(user, reason)
+        : await service.unlockUser(user);
+    showNotification(
+      "success",
+      updated.status === "active"
+        ? `Đã mở khóa tài khoản ${updated.name}`
+        : `Đã khóa tài khoản ${updated.name}; người dùng đã bị đăng xuất`
+    );
+    if (selectedUser?.id === updated.id) {
+      setSelectedUser(updated);
     }
+    await refreshAll();
+  };
+
+  const handleConfirmResetPassword = async (user: AdminUser) => {
+    const result = await service.resetPassword(user);
+    setCredentials({ ...result, reason: "reset" });
+    if (selectedUser?.id === user.id) setSelectedUser(result.user);
+    await fetchUsers();
   };
 
   const handleResetFilter = () => {
@@ -410,6 +419,7 @@ export function UserManagementClient() {
             onEditUser={handleOpenEditDialog}
             onToggleLockUser={handleOpenStatusDialog}
             onDeleteUser={setUserToDelete}
+            onResetPassword={setUserToReset}
             onOpenTab={handleOpenTab}
             currentUserId={currentUser?.id}
           />
@@ -428,6 +438,7 @@ export function UserManagementClient() {
             onToggleLock={handleOpenStatusDialog}
             onDelete={setUserToDelete}
             onChangeRole={setUserToChangeRole}
+            onResetPassword={setUserToReset}
           />
         )}
       </div>
@@ -461,6 +472,12 @@ export function UserManagementClient() {
         roles={roles}
         onOpenChange={(open) => !open && setUserToChangeRole(undefined)}
         onConfirm={handleConfirmRoleChange}
+      />
+
+      <UserResetPasswordDialog
+        user={userToReset}
+        onOpenChange={(open) => !open && setUserToReset(undefined)}
+        onConfirm={handleConfirmResetPassword}
       />
 
       <UserDeleteDialog

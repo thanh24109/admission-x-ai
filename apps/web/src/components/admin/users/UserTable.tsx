@@ -26,6 +26,7 @@ interface UserTableProps {
   onEditUser: (user: AdminUser) => void;
   onToggleLockUser: (user: AdminUser) => void;
   onDeleteUser: (user: AdminUser) => void;
+  onResetPassword: (user: AdminUser) => void;
   onOpenTab: (user: AdminUser, tab: DetailTab) => void;
   /** Id of the signed-in administrator (no lock/delete on their own row). */
   currentUserId?: string;
@@ -48,6 +49,7 @@ export function UserTable({
   onEditUser,
   onToggleLockUser,
   onDeleteUser,
+  onResetPassword,
   onOpenTab,
   currentUserId,
 }: UserTableProps) {
@@ -187,6 +189,7 @@ export function UserTable({
                   onEdit={onEditUser}
                   onToggleLock={onToggleLockUser}
                   onDelete={onDeleteUser}
+                  onResetPassword={onResetPassword}
                   onOpenTab={onOpenTab}
                 />
               ))

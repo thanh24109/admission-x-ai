@@ -12,6 +12,7 @@ import {
   Unlock,
   FileClock,
   Trash2,
+  KeyRound,
 } from "lucide-react";
 import { AdminUser } from "@/types/user";
 import type { DetailTab } from "./UserDetailSheet";
@@ -35,6 +36,7 @@ interface UserTableRowProps {
   onEdit: (user: AdminUser) => void;
   onToggleLock: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
+  onResetPassword: (user: AdminUser) => void;
   /** Opens the detail panel on a given tab. */
   onOpenTab: (user: AdminUser, tab: DetailTab) => void;
 }
@@ -49,6 +51,7 @@ export function UserTableRow({
   onEdit,
   onToggleLock,
   onDelete,
+  onResetPassword,
   onOpenTab,
 }: UserTableRowProps) {
   // Role badge renderer
@@ -301,6 +304,16 @@ export function UserTableRow({
                       <span>Khóa tài khoản</span>
                     </>
                   )}
+                </DropdownMenuItem>
+              )}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onResetPassword(user)}
+                  className="cursor-pointer flex items-center gap-2"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Đặt lại mật khẩu tạm</span>
                 </DropdownMenuItem>
               )}
 
