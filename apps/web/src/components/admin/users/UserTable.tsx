@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Users, AlertCircle, RotateCcw } from "
 import { AdminUser, UserSortField } from "@/types/user";
 import { Checkbox } from "@/components/ui/checkbox";
 import { UserTableRow } from "./UserTableRow";
+import type { DetailTab } from "./UserDetailSheet";
 
 interface UserTableProps {
   users: AdminUser[];
@@ -25,6 +26,7 @@ interface UserTableProps {
   onEditUser: (user: AdminUser) => void;
   onToggleLockUser: (user: AdminUser) => void;
   onDeleteUser: (user: AdminUser) => void;
+  onOpenTab: (user: AdminUser, tab: DetailTab) => void;
   /** Id of the signed-in administrator (no lock/delete on their own row). */
   currentUserId?: string;
 }
@@ -46,6 +48,7 @@ export function UserTable({
   onEditUser,
   onToggleLockUser,
   onDeleteUser,
+  onOpenTab,
   currentUserId,
 }: UserTableProps) {
   const allChecked =
@@ -184,6 +187,7 @@ export function UserTable({
                   onEdit={onEditUser}
                   onToggleLock={onToggleLockUser}
                   onDelete={onDeleteUser}
+                  onOpenTab={onOpenTab}
                 />
               ))
             )}

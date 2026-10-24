@@ -42,8 +42,7 @@ export interface AdminUser {
   lastLogin?: string;
   /** Still using the temporary password handed over by an administrator. */
   mustChangePassword: boolean;
-  /** @deprecated mock-era fields, removed once the detail drawer reads the API. */
-  permissionsCount?: number;
+  /** @deprecated mock-era field, removed once the activity tab reads the API. */
   activities?: UserActivity[];
 }
 

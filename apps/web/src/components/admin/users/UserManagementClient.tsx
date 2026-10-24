@@ -8,7 +8,9 @@ import {
   UserStats,
   UserFilterCriteria,
   UserSortField,
+  UserRoleType,
   CreateUserInput,
+  RoleInfo,
   TemporaryPasswordResult,
 } from "@/types/user";
 import { useAuth } from "@/lib/authContext";
@@ -18,12 +20,13 @@ import { Button } from "@/components/ui/button";
 import { UserStatsCards } from "./UserStatsCards";
 import { UserFiltersToolbar } from "./UserFiltersToolbar";
 import { UserTable } from "./UserTable";
-import { UserDetailSheet } from "./UserDetailSheet";
+import { UserDetailSheet, type DetailTab } from "./UserDetailSheet";
 import { UserFormDialog } from "./UserFormDialog";
 import { UserStatusDialog } from "./UserStatusDialog";
 import { UserPagination } from "./UserPagination";
 import { UserCredentialsDialog } from "./UserCredentialsDialog";
 import { UserDeleteDialog } from "./UserDeleteDialog";
+import { UserRoleDialog } from "./UserRoleDialog";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
@@ -53,6 +56,7 @@ export function UserManagementClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [departments, setDepartments] = useState<string[]>(DEPARTMENTS);
+  const [roles, setRoles] = useState<RoleInfo[]>([]);
 
   // Sorting
   const [sortBy, setSortBy] = useState<UserSortField>("createdAt");
@@ -60,6 +64,7 @@ export function UserManagementClient() {
 
   // Selection
   const [selectedUser, setSelectedUser] = useState<AdminUser | undefined>(undefined);
+  const [detailTab, setDetailTab] = useState<DetailTab>("info");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   // Filters: `filter` follows the inputs, `appliedFilter` drives the request (search debounced).
@@ -85,6 +90,7 @@ export function UserManagementClient() {
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [userToToggleStatus, setUserToToggleStatus] = useState<AdminUser | undefined>(undefined);
   const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
+  const [userToChangeRole, setUserToChangeRole] = useState<AdminUser | undefined>(undefined);
   const [credentials, setCredentials] = useState<
     (TemporaryPasswordResult & { reason: "created" | "reset" }) | null
   >(null);
@@ -116,6 +122,18 @@ export function UserManagementClient() {
   useEffect(() => {
     loadStats();
   }, [loadStats]);
+
+  const loadRoles = useCallback(async () => {
+    try {
+      setRoles(await service.getRoles());
+    } catch {
+      setRoles([]); // the roles tab says the list could not be loaded
+    }
+  }, [service]);
+
+  useEffect(() => {
+    loadRoles();
+  }, [loadRoles]);
 
   // Units already stored on accounts complete the built-in list.
   useEffect(() => {
@@ -234,6 +252,26 @@ export function UserManagementClient() {
       setSelectedUser(created.user);
     }
     await refreshAll();
+  };
+
+  const handleSelectUser = (user: AdminUser) => {
+    if (user.id !== selectedUser?.id) setDetailTab("info");
+    setSelectedUser(user);
+  };
+
+  const handleOpenTab = (user: AdminUser, tab: DetailTab) => {
+    setSelectedUser(user);
+    setDetailTab(tab);
+  };
+
+  const handleConfirmRoleChange = async (user: AdminUser, role: UserRoleType) => {
+    const updated = await service.changeRole(user, role);
+    showNotification(
+      "success",
+      `Đã đổi vai trò của ${updated.name} thành ${updated.roleLabel}. Người dùng cần đăng nhập lại.`
+    );
+    if (selectedUser?.id === updated.id) setSelectedUser(updated);
+    await Promise.all([refreshAll(), loadRoles()]);
   };
 
   const handleConfirmDelete = async (user: AdminUser) => {
@@ -366,12 +404,13 @@ export function UserManagementClient() {
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSortChange={handleSortChange}
-            onSelectUser={(u) => setSelectedUser(u)}
+            onSelectUser={handleSelectUser}
             onToggleSelectAll={handleToggleSelectAll}
             onToggleCheckUser={handleToggleCheckUser}
             onEditUser={handleOpenEditDialog}
             onToggleLockUser={handleOpenStatusDialog}
             onDeleteUser={setUserToDelete}
+            onOpenTab={handleOpenTab}
             currentUserId={currentUser?.id}
           />
         </div>
@@ -380,11 +419,15 @@ export function UserManagementClient() {
         {selectedUser && (
           <UserDetailSheet
             user={selectedUser}
+            tab={detailTab}
+            onTabChange={setDetailTab}
+            roles={roles}
             isSelf={selectedUser.id === currentUser?.id}
             onClose={() => setSelectedUser(undefined)}
             onEdit={handleOpenEditDialog}
             onToggleLock={handleOpenStatusDialog}
             onDelete={setUserToDelete}
+            onChangeRole={setUserToChangeRole}
           />
         )}
       </div>
@@ -412,6 +455,13 @@ export function UserManagementClient() {
       />
 
       <UserCredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
+
+      <UserRoleDialog
+        user={userToChangeRole}
+        roles={roles}
+        onOpenChange={(open) => !open && setUserToChangeRole(undefined)}
+        onConfirm={handleConfirmRoleChange}
+      />
 
       <UserDeleteDialog
         user={userToDelete}

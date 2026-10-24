@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   Eye,
   Pencil,
@@ -15,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AdminUser } from "@/types/user";
+import type { DetailTab } from "./UserDetailSheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +35,8 @@ interface UserTableRowProps {
   onEdit: (user: AdminUser) => void;
   onToggleLock: (user: AdminUser) => void;
   onDelete: (user: AdminUser) => void;
+  /** Opens the detail panel on a given tab. */
+  onOpenTab: (user: AdminUser, tab: DetailTab) => void;
 }
 
 export function UserTableRow({
@@ -47,6 +49,7 @@ export function UserTableRow({
   onEdit,
   onToggleLock,
   onDelete,
+  onOpenTab,
 }: UserTableRowProps) {
   // Role badge renderer
   const renderRoleBadge = () => {
@@ -260,20 +263,16 @@ export function UserTableRow({
                 <span>Chỉnh sửa thông tin</span>
               </DropdownMenuItem>
 
-              {user.role !== "student" && (
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/admin/users/roles"
-                    className="cursor-pointer flex items-center gap-2 w-full"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
-                    <span>Phân quyền vai trò</span>
-                  </Link>
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem
+                onClick={() => onOpenTab(user, "roles")}
+                className="cursor-pointer flex items-center gap-2"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
+                <span>Vai trò &amp; phân quyền</span>
+              </DropdownMenuItem>
 
               <DropdownMenuItem
-                onClick={() => onSelect(user)}
+                onClick={() => onOpenTab(user, "activity")}
                 className="cursor-pointer flex items-center gap-2"
               >
                 <FileClock className="w-3.5 h-3.5 text-slate-500" />
