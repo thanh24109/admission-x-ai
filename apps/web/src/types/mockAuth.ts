@@ -1,4 +1,4 @@
-export type MockRole = "ADMIN" | "CANDIDATE";
+export type MockRole = "ADMIN" | "CANDIDATE" | "ACADEMIC_STAFF";
 
 export interface MockUser {
   id: string;
@@ -19,6 +19,7 @@ export interface MockAuthState {
 export interface MockAuthContextType extends MockAuthState {
   loginAsAdmin: () => void;
   loginAsCandidate: () => void;
+  loginAsStaff: () => void;
   logout: () => void;
   isMockEnabled: boolean;
 }
@@ -38,3 +39,12 @@ export const MOCK_CANDIDATE_USER: MockUser = {
   role: "CANDIDATE",
   avatarUrl: "/asset/candidate-avatar.jpg",
 };
+
+export const MOCK_STAFF_USER: MockUser = {
+  id: "mock-staff-001",
+  name: "Nguyễn Văn A",
+  email: "staff@epu.edu.vn",
+  role: "ACADEMIC_STAFF",
+  avatarUrl: "/asset/logo-dark.svg",
+};
+
