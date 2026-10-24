@@ -15,6 +15,8 @@ export interface AppUser {
   email: string;
   role: AppRole;
   avatarUrl?: string;
+  /** Signed in with a temporary password that must be changed first. */
+  mustChangePassword?: boolean;
 }
 
 export interface AuthContextType {
@@ -30,6 +32,8 @@ export interface AuthContextType {
   logout: () => Promise<void>;
   /** Revoke every session of the current user (all devices). */
   logoutAll: () => Promise<void>;
+  /** Replace the password (clears mustChangePassword); rejects with ApiError. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** fetch() against the API with the access token attached and automatic refresh. */
   authFetch: (path: string, init?: RequestInit) => Promise<Response>;
 }
