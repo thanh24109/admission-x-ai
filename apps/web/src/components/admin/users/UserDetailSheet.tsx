@@ -28,8 +28,9 @@ import {
   Repeat,
   KeyRound,
 } from "lucide-react";
-import { AdminUser, RoleInfo } from "@/types/user";
+import { AdminUser, RoleInfo, UserActivity } from "@/types/user";
 import { Button } from "@/components/ui/button";
+import { UserActivityTimeline } from "./UserActivityTimeline";
 
 export type DetailTab = "info" | "roles" | "activity";
 
@@ -47,6 +48,7 @@ interface UserDetailSheetProps {
   onDelete: (user: AdminUser) => void;
   onChangeRole: (user: AdminUser) => void;
   onResetPassword: (user: AdminUser) => void;
+  loadActivities: (userId: string) => Promise<UserActivity[]>;
 }
 
 const NOT_SET = "Chưa cập nhật";
@@ -63,6 +65,7 @@ export function UserDetailSheet({
   onDelete,
   onChangeRole,
   onResetPassword,
+  loadActivities,
 }: UserDetailSheetProps) {
   const roleInfo = roles.find((r) => r.role === user.role);
 
@@ -451,34 +454,12 @@ export function UserDetailSheet({
 
         {/* Tab 3: Nhật ký hoạt động */}
         {activeTab === "activity" && (
-          <div className="py-4 space-y-3 text-xs max-h-[380px] overflow-y-auto pr-1">
-            {(!user.activities || user.activities.length === 0) ? (
-              <div className="py-8 text-center text-slate-400">
-                <Clock className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                <span>Chưa có nhật ký ghi nhận</span>
-              </div>
-            ) : (
-              <div className="relative pl-4 space-y-3.5 before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E3ECF8] dark:before:bg-[#1E3048]">
-                {user.activities.map((act) => (
-                  <div key={act.id} className="relative">
-                    <span className="absolute -left-4 top-1 w-2.5 h-2.5 rounded-full bg-[#0866F5] ring-4 ring-white dark:ring-[#0B1930]" />
-                    <div className="font-medium text-[#07164F] dark:text-white leading-snug">
-                      {act.action}
-                    </div>
-                    <div className="text-[10px] text-[#667DAA] dark:text-[#9CB1D3] mt-0.5 flex items-center gap-1.5">
-                      <span>{act.timestamp}</span>
-                      <span>•</span>
-                      <span>{act.actor}</span>
-                    </div>
-                    {act.details && (
-                      <div className="mt-1 text-[11px] text-slate-500 bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded border border-slate-200/60 dark:border-slate-800">
-                        {act.details}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="py-4 text-xs max-h-[380px] overflow-y-auto pr-1">
+            <UserActivityTimeline
+              userId={user.id}
+              refreshKey={user.updatedAtIso}
+              loadActivities={loadActivities}
+            />
           </div>
         )}
       </div>

@@ -200,6 +200,7 @@ export function toAdminUser(api: ApiAdminUser, orderNumber: number): AdminUser {
     statusLabel: STATUS_LABELS[status],
     createdAt: formatDate(api.created_at),
     createdTime: formatTime(api.created_at),
+    updatedAtIso: api.updated_at,
     phone: api.phone ?? undefined,
     dob: api.date_of_birth ? formatIsoDate(api.date_of_birth) : undefined,
     dobIso: api.date_of_birth ?? undefined,

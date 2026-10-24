@@ -256,6 +256,8 @@ export function UserManagementClient() {
     await refreshAll();
   };
 
+  const loadActivities = useCallback((id: string) => service.getActivities(id), [service]);
+
   const handleSelectUser = (user: AdminUser) => {
     if (user.id !== selectedUser?.id) setDetailTab("info");
     setSelectedUser(user);
@@ -439,6 +441,7 @@ export function UserManagementClient() {
             onDelete={setUserToDelete}
             onChangeRole={setUserToChangeRole}
             onResetPassword={setUserToReset}
+            loadActivities={loadActivities}
           />
         )}
       </div>

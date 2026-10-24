@@ -32,6 +32,8 @@ export interface AdminUser {
   statusLabel: string; // "Đang hoạt động" | "Tạm khóa" | "Đã khóa"
   createdAt: string; // "12/09/2023"
   createdTime: string; // "08:24"
+  /** Last change of the account (ISO); changes after every admin action or login. */
+  updatedAtIso: string;
   phone?: string;
   dob?: string; // "12/05/2003"
   /** ISO date (yyyy-mm-dd) for <input type="date">. */
@@ -42,8 +44,6 @@ export interface AdminUser {
   lastLogin?: string;
   /** Still using the temporary password handed over by an administrator. */
   mustChangePassword: boolean;
-  /** @deprecated mock-era field, removed once the activity tab reads the API. */
-  activities?: UserActivity[];
 }
 
 export interface UserStats {
