@@ -155,21 +155,32 @@ export function UserTableRow({
             <div className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] leading-tight mt-0.5">
               {user.email}
             </div>
+            {user.mustChangePassword && (
+              <span
+                title="Người dùng chưa đổi mật khẩu tạm được cấp"
+                className="inline-flex mt-1 px-1.5 py-px rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/50"
+              >
+                Mật khẩu tạm
+              </span>
+            )}
           </div>
         </div>
       </td>
 
       {/* 4. Mã định danh */}
       <td className="py-3 px-3 text-xs font-medium text-[#07164F] dark:text-slate-200">
-        {user.code}
+        {user.code || <span className="text-[#667DAA] dark:text-[#9CB1D3]">—</span>}
       </td>
 
       {/* 5. Vai trò */}
       <td className="py-3 px-3 whitespace-nowrap">{renderRoleBadge()}</td>
 
       {/* 6. Đơn vị */}
-      <td className="py-3 px-3 text-xs text-[#07164F] dark:text-slate-200 max-w-[160px] truncate">
-        {user.department}
+      <td
+        className="py-3 px-3 text-xs text-[#07164F] dark:text-slate-200 max-w-[160px] truncate"
+        title={user.department || undefined}
+      >
+        {user.department || <span className="text-[#667DAA] dark:text-[#9CB1D3]">—</span>}
       </td>
 
       {/* 7. Trạng thái */}

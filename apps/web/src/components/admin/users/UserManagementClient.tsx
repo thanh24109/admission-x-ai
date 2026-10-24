@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import { UserPlus, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/types/user";
 import { useAuth } from "@/lib/authContext";
 import { createAdminUserService } from "@/services/adminUserService";
+import { DEPARTMENTS, mergeDepartments } from "@/data/departments";
 import { Button } from "@/components/ui/button";
 import { UserStatsCards } from "./UserStatsCards";
 import { UserFiltersToolbar } from "./UserFiltersToolbar";
@@ -23,6 +24,17 @@ import { UserPagination } from "./UserPagination";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
+
+const EMPTY_FILTER: UserFilterCriteria = {
+  query: "",
+  role: "all",
+  status: "all",
+  department: "all",
+  createdRange: "all",
+};
+
+/** Delay before a search keystroke reloads the list. */
+const SEARCH_DEBOUNCE_MS = 300;
 
 export function UserManagementClient() {
   const { authFetch } = useAuth();
@@ -36,6 +48,8 @@ export function UserManagementClient() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+  const [departments, setDepartments] = useState<string[]>(DEPARTMENTS);
 
   // Sorting
   const [sortBy, setSortBy] = useState<UserSortField>("createdAt");
@@ -45,14 +59,22 @@ export function UserManagementClient() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | undefined>(undefined);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Filters
-  const [filter, setFilter] = useState<UserFilterCriteria>({
-    query: "",
-    role: "all",
-    status: "all",
-    department: "all",
-    createdRange: "all",
-  });
+  // Filters: `filter` follows the inputs, `appliedFilter` drives the request (search debounced).
+  const [filter, setFilter] = useState<UserFilterCriteria>(EMPTY_FILTER);
+  const [appliedFilter, setAppliedFilter] = useState<UserFilterCriteria>(EMPTY_FILTER);
+
+  useEffect(() => {
+    const delay = filter.query === appliedFilter.query ? 0 : SEARCH_DEBOUNCE_MS;
+    const timer = setTimeout(() => setAppliedFilter(filter), delay);
+    return () => clearTimeout(timer);
+  }, [filter, appliedFilter.query]);
+
+  const isFiltered =
+    Boolean(appliedFilter.query.trim()) ||
+    appliedFilter.role !== "all" ||
+    appliedFilter.status !== "all" ||
+    appliedFilter.department !== "all" ||
+    appliedFilter.createdRange !== "all";
 
   // Dialogs state
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
@@ -88,11 +110,34 @@ export function UserManagementClient() {
     loadStats();
   }, [loadStats]);
 
-  // Fetch users with current criteria
+  // Units already stored on accounts complete the built-in list.
+  useEffect(() => {
+    service
+      .getDepartments()
+      .then((fromApi) => setDepartments(mergeDepartments(fromApi)))
+      .catch(() => setDepartments(DEPARTMENTS));
+  }, [service]);
+
+  // Fetch users with current criteria; a response that arrives after a newer request is ignored.
+  const latestRequest = useRef(0);
   const fetchUsers = useCallback(async () => {
+    const requestId = ++latestRequest.current;
     setIsLoading(true);
+    setListError(null);
     try {
-      const res = await service.listUsers({ filter, page: currentPage, pageSize, sortBy, sortOrder });
+      const res = await service.listUsers({
+        filter: appliedFilter,
+        page: currentPage,
+        pageSize,
+        sortBy,
+        sortOrder,
+      });
+      if (requestId !== latestRequest.current) return;
+      if (res.users.length === 0 && currentPage > res.totalPages) {
+        // The last page emptied (e.g. after a deletion): go back one page.
+        setCurrentPage(res.totalPages);
+        return;
+      }
       setUsers(res.users);
       setTotalItems(res.total);
       setTotalPages(res.totalPages);
@@ -101,14 +146,20 @@ export function UserManagementClient() {
         current ? res.users.find((u) => u.id === current.id) ?? current : current
       );
     } catch (error) {
+      if (requestId !== latestRequest.current) return;
       setUsers([]);
       setTotalItems(0);
       setTotalPages(1);
-      showNotification("error", errorMessage(error));
+      setListError(errorMessage(error));
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequest.current) setIsLoading(false);
     }
-  }, [service, filter, currentPage, pageSize, sortBy, sortOrder, showNotification]);
+  }, [service, appliedFilter, currentPage, pageSize, sortBy, sortOrder]);
+
+  // Row selection only applies to the rows on screen.
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [appliedFilter, currentPage, pageSize, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchUsers();
@@ -204,13 +255,7 @@ export function UserManagementClient() {
   };
 
   const handleResetFilter = () => {
-    setFilter({
-      query: "",
-      role: "all",
-      status: "all",
-      department: "all",
-      createdRange: "all",
-    });
+    setFilter(EMPTY_FILTER);
     setCurrentPage(1);
   };
 
@@ -275,6 +320,7 @@ export function UserManagementClient() {
       {/* 5. Filter Toolbar */}
       <UserFiltersToolbar
         filter={filter}
+        departments={departments}
         onFilterChange={(newFilter) => {
           setFilter(newFilter);
           setCurrentPage(1);
@@ -307,6 +353,9 @@ export function UserManagementClient() {
             selectedUser={selectedUser}
             selectedIds={selectedIds}
             isLoading={isLoading}
+            error={listError}
+            onRetry={fetchUsers}
+            isFiltered={isFiltered}
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSortChange={handleSortChange}

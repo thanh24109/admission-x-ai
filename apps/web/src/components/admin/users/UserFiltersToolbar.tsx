@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { Search, ChevronDown, Calendar, SlidersHorizontal, RotateCcw, Check } from "lucide-react";
-import { UserFilterCriteria, UserRoleType, UserStatusType } from "@/types/user";
-import { DEPARTMENTS } from "@/data/departments";
+import React from "react";
+import { Search, ChevronDown, Calendar, RotateCcw, Check } from "lucide-react";
+import { CreatedRange, UserFilterCriteria, UserRoleType, UserStatusType } from "@/types/user";
+import { CREATED_RANGE_LABELS } from "@/lib/adminUsers";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,45 +16,42 @@ import { Button } from "@/components/ui/button";
 
 interface UserFiltersToolbarProps {
   filter: UserFilterCriteria;
+  departments: string[];
   onFilterChange: (newFilter: UserFilterCriteria) => void;
   onResetFilter: () => void;
 }
 
+const roleOptions: { value: string; label: string }[] = [
+  { value: "all", label: "Tất cả vai trò" },
+  { value: "student", label: "Sinh viên" },
+  { value: "officer", label: "Cán bộ" },
+  { value: "admin", label: "Quản trị viên" },
+];
+
+const statusOptions: { value: string; label: string }[] = [
+  { value: "all", label: "Tất cả trạng thái" },
+  { value: "active", label: "Đang hoạt động" },
+  { value: "suspended", label: "Tạm khóa" },
+  { value: "locked", label: "Đã khóa" },
+];
+
+const createdRangeOptions = Object.entries(CREATED_RANGE_LABELS) as [CreatedRange, string][];
+
+const triggerClass =
+  "h-9 px-3 text-xs font-normal border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5";
+
 export function UserFiltersToolbar({
   filter,
+  departments,
   onFilterChange,
   onResetFilter,
 }: UserFiltersToolbarProps) {
-  const [dateLabel, setDateLabel] = useState<string>("Thời gian tạo");
-
-  const roleOptions: { value: string; label: string }[] = [
-    { value: "all", label: "Tất cả vai trò" },
-    { value: "student", label: "Sinh viên" },
-    { value: "officer", label: "Cán bộ" },
-    { value: "admin", label: "Quản trị viên" },
-  ];
-
-  const statusOptions: { value: string; label: string }[] = [
-    { value: "all", label: "Tất cả trạng thái" },
-    { value: "active", label: "Đang hoạt động" },
-    { value: "suspended", label: "Tạm khóa" },
-    { value: "locked", label: "Đã khóa" },
-  ];
-
-  const dateOptions: { label: string; from?: string; to?: string }[] = [
-    { label: "Thời gian tạo (Tất cả)" },
-    { label: "7 ngày qua" },
-    { label: "30 ngày qua" },
-    { label: "Học kỳ này (2025-2026)" },
-    { label: "Năm học 2023 - 2024" },
-  ];
-
   const isFiltered =
     Boolean(filter.query) ||
     filter.role !== "all" ||
     filter.status !== "all" ||
     filter.department !== "all" ||
-    dateLabel !== "Thời gian tạo";
+    filter.createdRange !== "all";
 
   const currentRoleLabel =
     roleOptions.find((r) => r.value === filter.role)?.label || "Tất cả vai trò";
@@ -75,6 +72,8 @@ export function UserFiltersToolbar({
             value={filter.query}
             onChange={(e) => onFilterChange({ ...filter, query: e.target.value })}
             placeholder="Tìm kiếm theo tên, mã sinh viên/cán bộ, email, phòng ban..."
+            aria-label="Tìm kiếm người dùng"
+            maxLength={200}
             className="pl-9 h-9 text-xs bg-[#F8FAFC] dark:bg-[#071326] border-[#E3ECF8] dark:border-[#253B5B] rounded-lg text-[#07164F] dark:text-white placeholder:text-[#667DAA] dark:placeholder:text-[#9CB1D3] focus-visible:ring-1 focus-visible:ring-[#0866F5]"
           />
         </div>
@@ -82,11 +81,7 @@ export function UserFiltersToolbar({
         {/* Filter 1: Vai trò */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 text-xs font-normal border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
-            >
+            <Button variant="outline" size="sm" className={triggerClass}>
               <span>{currentRoleLabel}</span>
               <ChevronDown className="w-3.5 h-3.5 text-[#667DAA] dark:text-[#9CB1D3]" />
             </Button>
@@ -108,11 +103,7 @@ export function UserFiltersToolbar({
         {/* Filter 2: Trạng thái */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 text-xs font-normal border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
-            >
+            <Button variant="outline" size="sm" className={triggerClass}>
               <span>{currentStatusLabel}</span>
               <ChevronDown className="w-3.5 h-3.5 text-[#667DAA] dark:text-[#9CB1D3]" />
             </Button>
@@ -136,11 +127,7 @@ export function UserFiltersToolbar({
         {/* Filter 3: Đơn vị */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 text-xs font-normal border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5 max-w-[200px]"
-            >
+            <Button variant="outline" size="sm" className={`${triggerClass} max-w-[200px]`}>
               <span className="truncate">{currentDeptLabel}</span>
               <ChevronDown className="w-3.5 h-3.5 text-[#667DAA] dark:text-[#9CB1D3] shrink-0" />
             </Button>
@@ -154,7 +141,7 @@ export function UserFiltersToolbar({
               {filter.department === "all" && <Check className="w-3.5 h-3.5 text-[#0866F5]" />}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {DEPARTMENTS.map((dept) => (
+            {departments.map((dept) => (
               <DropdownMenuItem
                 key={dept}
                 onClick={() => onFilterChange({ ...filter, department: dept })}
@@ -170,54 +157,40 @@ export function UserFiltersToolbar({
         {/* Filter 4: Thời gian tạo */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 px-3 text-xs font-normal border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
-            >
+            <Button variant="outline" size="sm" className={triggerClass}>
               <Calendar className="w-3.5 h-3.5 text-[#667DAA] dark:text-[#9CB1D3]" />
-              <span>{dateLabel}</span>
+              <span>{CREATED_RANGE_LABELS[filter.createdRange]}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#667DAA] dark:text-[#9CB1D3]" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-48 text-xs">
-            {dateOptions.map((opt, i) => (
+            {createdRangeOptions.map(([value, label]) => (
               <DropdownMenuItem
-                key={i}
-                onClick={() => setDateLabel(opt.label.replace(" (Tất cả)", ""))}
-                className="cursor-pointer"
+                key={value}
+                onClick={() => onFilterChange({ ...filter, createdRange: value })}
+                className="flex items-center justify-between cursor-pointer"
               >
-                {opt.label}
+                <span>{value === "all" ? "Mọi thời điểm" : label}</span>
+                {filter.createdRange === value && <Check className="w-3.5 h-3.5 text-[#0866F5]" />}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Filter 5: Bộ lọc nâng cao / Reset */}
-        <div className="ml-auto flex items-center gap-2">
-          {isFiltered && (
+        {/* Reset */}
+        {isFiltered && (
+          <div className="ml-auto flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
-                setDateLabel("Thời gian tạo");
-                onResetFilter();
-              }}
+              onClick={onResetFilter}
               className="h-9 px-2.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Đặt lại</span>
             </Button>
-          )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 px-3 text-xs font-medium border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] text-[#07164F] dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#0866F5]" />
-            <span>Bộ lọc nâng cao</span>
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

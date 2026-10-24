@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowUpDown, Users, AlertCircle } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Users, AlertCircle, RotateCcw } from "lucide-react";
 import { AdminUser, UserSortField } from "@/types/user";
 import { Checkbox } from "@/components/ui/checkbox";
 import { UserTableRow } from "./UserTableRow";
@@ -11,6 +11,11 @@ interface UserTableProps {
   selectedUser?: AdminUser;
   selectedIds: string[];
   isLoading?: boolean;
+  /** Message of the last failed load; shown instead of the rows. */
+  error?: string | null;
+  onRetry?: () => void;
+  /** Whether filters are active (changes the empty-state hint). */
+  isFiltered?: boolean;
   sortBy: UserSortField;
   sortOrder: "asc" | "desc";
   onSortChange: (sortBy: UserSortField) => void;
@@ -26,6 +31,9 @@ export function UserTable({
   selectedUser,
   selectedIds,
   isLoading = false,
+  error = null,
+  onRetry,
+  isFiltered = false,
   sortBy,
   sortOrder,
   onSortChange,
@@ -37,8 +45,16 @@ export function UserTable({
 }: UserTableProps) {
   const allChecked =
     users.length > 0 && users.every((u) => selectedIds.includes(u.id));
-  const someChecked =
-    users.some((u) => selectedIds.includes(u.id)) && !allChecked;
+  const sortIcon = (column: UserSortField) => {
+    if (sortBy !== column) return <ArrowUpDown className="w-3 h-3 text-[#667DAA]" />;
+    return sortOrder === "asc" ? (
+      <ArrowUp className="w-3 h-3 text-[#0866F5]" />
+    ) : (
+      <ArrowDown className="w-3 h-3 text-[#0866F5]" />
+    );
+  };
+  const ariaSort = (column: UserSortField) =>
+    sortBy === column ? (sortOrder === "asc" ? "ascending" : "descending") : "none";
 
   return (
     <div className="bg-white dark:bg-[#0B1930] border border-[#E3ECF8] dark:border-[#253B5B] rounded-xl overflow-hidden shadow-xs">
@@ -60,14 +76,14 @@ export function UserTable({
               <th className="py-3 px-2 w-8">#</th>
 
               {/* Người dùng */}
-              <th className="py-3 px-3 min-w-[200px]">
+              <th className="py-3 px-3 min-w-[200px]" aria-sort={ariaSort("name")}>
                 <button
                   type="button"
                   onClick={() => onSortChange("name")}
                   className="flex items-center gap-1.5 hover:text-[#07164F] dark:hover:text-white transition-colors"
                 >
                   <span>Người dùng</span>
-                  <ArrowUpDown className="w-3 h-3 text-[#667DAA]" />
+                  {sortIcon("name")}
                 </button>
               </th>
 
@@ -84,14 +100,14 @@ export function UserTable({
               <th className="py-3 px-3 min-w-[130px]">Trạng thái</th>
 
               {/* Ngày tạo */}
-              <th className="py-3 px-3 min-w-[110px]">
+              <th className="py-3 px-3 min-w-[110px]" aria-sort={ariaSort("createdAt")}>
                 <button
                   type="button"
                   onClick={() => onSortChange("createdAt")}
                   className="flex items-center gap-1.5 hover:text-[#07164F] dark:hover:text-white transition-colors"
                 >
                   <span>Ngày tạo</span>
-                  <ArrowUpDown className="w-3 h-3 text-[#667DAA]" />
+                  {sortIcon("createdAt")}
                 </button>
               </th>
 
@@ -110,16 +126,42 @@ export function UserTable({
                   </div>
                 </td>
               </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={9} className="py-16 text-center">
+                  <div className="flex flex-col items-center justify-center gap-2" role="alert">
+                    <AlertCircle className="w-10 h-10 text-rose-400/70" />
+                    <span className="text-sm font-semibold text-[#07164F] dark:text-white">
+                      Không tải được danh sách người dùng
+                    </span>
+                    <span className="text-xs text-[#667DAA] dark:text-[#9CB1D3] max-w-sm">
+                      {error}
+                    </span>
+                    {onRetry && (
+                      <button
+                        type="button"
+                        onClick={onRetry}
+                        className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0866F5] hover:underline"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Thử lại
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-16 text-center text-slate-400">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Users className="w-10 h-10 text-[#667DAA]/40 dark:text-[#9CB1D3]/40" />
                     <span className="text-sm font-semibold text-[#07164F] dark:text-white">
-                      Không tìm thấy người dùng phù hợp
+                      {isFiltered ? "Không tìm thấy người dùng phù hợp" : "Chưa có người dùng nào"}
                     </span>
                     <span className="text-xs text-[#667DAA] dark:text-[#9CB1D3] max-w-sm">
-                      Thử điều chỉnh lại từ khóa tìm kiếm hoặc đặt lại các bộ lọc vai trò, đơn vị, trạng thái.
+                      {isFiltered
+                        ? "Thử điều chỉnh lại từ khóa tìm kiếm hoặc đặt lại các bộ lọc vai trò, đơn vị, trạng thái, thời gian tạo."
+                        : "Dùng nút “Thêm người dùng” để tạo tài khoản đầu tiên."}
                     </span>
                   </div>
                 </td>
