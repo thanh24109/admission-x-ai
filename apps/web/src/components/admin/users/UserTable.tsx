@@ -24,6 +24,9 @@ interface UserTableProps {
   onToggleCheckUser: (userId: string, checked: boolean) => void;
   onEditUser: (user: AdminUser) => void;
   onToggleLockUser: (user: AdminUser) => void;
+  onDeleteUser: (user: AdminUser) => void;
+  /** Id of the signed-in administrator (no lock/delete on their own row). */
+  currentUserId?: string;
 }
 
 export function UserTable({
@@ -42,6 +45,8 @@ export function UserTable({
   onToggleCheckUser,
   onEditUser,
   onToggleLockUser,
+  onDeleteUser,
+  currentUserId,
 }: UserTableProps) {
   const allChecked =
     users.length > 0 && users.every((u) => selectedIds.includes(u.id));
@@ -175,8 +180,10 @@ export function UserTable({
                   isChecked={selectedIds.includes(user.id)}
                   onSelect={onSelectUser}
                   onToggleCheck={(checked) => onToggleCheckUser(user.id, checked)}
+                  isSelf={user.id === currentUserId}
                   onEdit={onEditUser}
                   onToggleLock={onToggleLockUser}
+                  onDelete={onDeleteUser}
                 />
               ))
             )}

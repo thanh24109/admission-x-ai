@@ -9,6 +9,7 @@ import {
   UserFilterCriteria,
   UserSortField,
   CreateUserInput,
+  TemporaryPasswordResult,
 } from "@/types/user";
 import { useAuth } from "@/lib/authContext";
 import { createAdminUserService } from "@/services/adminUserService";
@@ -21,6 +22,8 @@ import { UserDetailSheet } from "./UserDetailSheet";
 import { UserFormDialog } from "./UserFormDialog";
 import { UserStatusDialog } from "./UserStatusDialog";
 import { UserPagination } from "./UserPagination";
+import { UserCredentialsDialog } from "./UserCredentialsDialog";
+import { UserDeleteDialog } from "./UserDeleteDialog";
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
@@ -37,7 +40,7 @@ const EMPTY_FILTER: UserFilterCriteria = {
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function UserManagementClient() {
-  const { authFetch } = useAuth();
+  const { authFetch, user: currentUser } = useAuth();
   const service = useMemo(() => createAdminUserService(authFetch), [authFetch]);
 
   const [stats, setStats] = useState<UserStats | null>(null);
@@ -81,6 +84,10 @@ export function UserManagementClient() {
   const [userToEdit, setUserToEdit] = useState<AdminUser | undefined>(undefined);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [userToToggleStatus, setUserToToggleStatus] = useState<AdminUser | undefined>(undefined);
+  const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
+  const [credentials, setCredentials] = useState<
+    (TemporaryPasswordResult & { reason: "created" | "reset" }) | null
+  >(null);
 
   // Toast notification
   const [notification, setNotification] = useState<{
@@ -213,27 +220,27 @@ export function UserManagementClient() {
     setIsStatusDialogOpen(true);
   };
 
+  // Errors propagate to the form, which shows them next to the fields.
   const handleFormSubmit = async (data: CreateUserInput, editId?: string) => {
-    try {
-      if (editId && userToEdit) {
-        const updated = await service.updateUser(userToEdit, data);
-        showNotification("success", `Cập nhật thành công thông tin ${updated.name}`);
-        if (selectedUser?.id === editId) {
-          setSelectedUser(updated);
-        }
-      } else {
-        const { user: created, temporaryPassword } = await service.createUser(data);
-        showNotification(
-          "success",
-          `Đã tạo tài khoản ${created.email}. Mật khẩu tạm: ${temporaryPassword}`
-        );
-        setSelectedUser(created);
+    if (editId && userToEdit) {
+      const updated = await service.updateUser(userToEdit, data);
+      showNotification("success", `Cập nhật thành công thông tin ${updated.name}`);
+      if (selectedUser?.id === editId) {
+        setSelectedUser(updated);
       }
-      await refreshAll();
-    } catch (error) {
-      showNotification("error", errorMessage(error));
-      throw error;
+    } else {
+      const created = await service.createUser(data);
+      setCredentials({ ...created, reason: "created" });
+      setSelectedUser(created.user);
     }
+    await refreshAll();
+  };
+
+  const handleConfirmDelete = async (user: AdminUser) => {
+    await service.deleteUser(user.id);
+    showNotification("success", `Đã xóa tài khoản ${user.name}`);
+    if (selectedUser?.id === user.id) setSelectedUser(undefined);
+    await refreshAll();
   };
 
   const handleConfirmStatusToggle = async (user: AdminUser, reason?: string) => {
@@ -364,6 +371,8 @@ export function UserManagementClient() {
             onToggleCheckUser={handleToggleCheckUser}
             onEditUser={handleOpenEditDialog}
             onToggleLockUser={handleOpenStatusDialog}
+            onDeleteUser={setUserToDelete}
+            currentUserId={currentUser?.id}
           />
         </div>
 
@@ -371,9 +380,11 @@ export function UserManagementClient() {
         {selectedUser && (
           <UserDetailSheet
             user={selectedUser}
+            isSelf={selectedUser.id === currentUser?.id}
             onClose={() => setSelectedUser(undefined)}
             onEdit={handleOpenEditDialog}
             onToggleLock={handleOpenStatusDialog}
+            onDelete={setUserToDelete}
           />
         )}
       </div>
@@ -396,7 +407,16 @@ export function UserManagementClient() {
         open={isFormDialogOpen}
         onOpenChange={setIsFormDialogOpen}
         userToEdit={userToEdit}
+        departments={departments}
         onSubmit={handleFormSubmit}
+      />
+
+      <UserCredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
+
+      <UserDeleteDialog
+        user={userToDelete}
+        onOpenChange={(open) => !open && setUserToDelete(undefined)}
+        onConfirm={handleConfirmDelete}
       />
 
       <UserStatusDialog

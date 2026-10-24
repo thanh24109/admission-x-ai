@@ -12,7 +12,7 @@ import {
   Lock,
   Unlock,
   FileClock,
-  ShieldAlert,
+  Trash2,
 } from "lucide-react";
 import { AdminUser } from "@/types/user";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,20 +29,24 @@ interface UserTableRowProps {
   user: AdminUser;
   isSelected: boolean;
   isChecked: boolean;
+  isSelf?: boolean;
   onSelect: (user: AdminUser) => void;
   onToggleCheck: (checked: boolean) => void;
   onEdit: (user: AdminUser) => void;
   onToggleLock: (user: AdminUser) => void;
+  onDelete: (user: AdminUser) => void;
 }
 
 export function UserTableRow({
   user,
   isSelected,
   isChecked,
+  isSelf = false,
   onSelect,
   onToggleCheck,
   onEdit,
   onToggleLock,
+  onDelete,
 }: UserTableRowProps) {
   // Role badge renderer
   const renderRoleBadge = () => {
@@ -268,29 +272,6 @@ export function UserTableRow({
                 </DropdownMenuItem>
               )}
 
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem
-                onClick={() => onToggleLock(user)}
-                className={`cursor-pointer flex items-center gap-2 ${
-                  user.status === "locked"
-                    ? "text-emerald-600 focus:text-emerald-600"
-                    : "text-rose-600 focus:text-rose-600"
-                }`}
-              >
-                {user.status === "locked" ? (
-                  <>
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Mở khóa tài khoản</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Khóa tài khoản</span>
-                  </>
-                )}
-              </DropdownMenuItem>
-
               <DropdownMenuItem
                 onClick={() => onSelect(user)}
                 className="cursor-pointer flex items-center gap-2"
@@ -298,6 +279,41 @@ export function UserTableRow({
                 <FileClock className="w-3.5 h-3.5 text-slate-500" />
                 <span>Xem nhật ký hoạt động</span>
               </DropdownMenuItem>
+
+              {!isSelf && <DropdownMenuSeparator />}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onToggleLock(user)}
+                  className={`cursor-pointer flex items-center gap-2 ${
+                    user.status !== "active"
+                      ? "text-emerald-600 focus:text-emerald-600"
+                      : "text-rose-600 focus:text-rose-600"
+                  }`}
+                >
+                  {user.status !== "active" ? (
+                    <>
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Mở khóa tài khoản</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Khóa tài khoản</span>
+                    </>
+                  )}
+                </DropdownMenuItem>
+              )}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onDelete(user)}
+                  className="cursor-pointer flex items-center gap-2 text-rose-600 focus:text-rose-600"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Xóa tài khoản</span>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
