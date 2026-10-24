@@ -187,11 +187,26 @@ def test_protected_endpoints_require_a_token(client: TestClient, method: str, pa
     assert response.json()["detail"]["code"] == "not_authenticated"
 
 
-def test_garbage_token_rejected_even_on_optional_auth(client: TestClient) -> None:
+def test_garbage_token_rejected_even_on_optional_auth(client: TestClient, monkeypatch) -> None:
+    from app.core.config import settings
+
+    # Hermetic: CI has no .env, and without JWT_SECRET the API answers 503 instead.
+    monkeypatch.setattr(settings, "jwt_secret", SecretStr(SECRET))
     response = client.post(
         "/api/v1/chat", json={"message": "xin chào"}, headers={"Authorization": "Bearer abc"}
     )
     assert response.status_code == 401
+
+
+def test_bearer_token_without_jwt_secret_reports_auth_unavailable(
+    client: TestClient, monkeypatch
+) -> None:
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "jwt_secret", None)
+    response = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer abc"})
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "auth_unavailable"
 
 
 def test_chat_stays_open_to_guests(client: TestClient) -> None:
@@ -291,6 +306,11 @@ def test_demo_accounts_listed_when_active(client: TestClient, monkeypatch) -> No
         {"role": "ACADEMIC_STAFF", "email": "cb@dev.epu.local"},
         {"role": "STUDENT", "email": settings.dev_student_email},
     ]
+    # Hermetic: without a database the DB dependency would answer 503 before body validation.
+    async def fake_db():
+        yield None
+
+    app.dependency_overrides[deps.get_auth_db] = fake_db
     invalid = client.post("/api/v1/auth/demo-login", json={"role": "SUPERUSER"})
     assert invalid.status_code == 422
 
