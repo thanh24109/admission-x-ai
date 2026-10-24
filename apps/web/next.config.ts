@@ -35,10 +35,6 @@ if (fs.existsSync(rootEnvPath)) {
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, "../../"),
   env: {
-    NEXT_PUBLIC_ENABLE_MOCK_AUTH:
-      process.env.NEXT_PUBLIC_ENABLE_MOCK_AUTH ??
-      rootEnvVars.NEXT_PUBLIC_ENABLE_MOCK_AUTH ??
-      "false",
     NEXT_PUBLIC_API_URL:
       process.env.NEXT_PUBLIC_API_URL ??
       rootEnvVars.NEXT_PUBLIC_API_URL ??

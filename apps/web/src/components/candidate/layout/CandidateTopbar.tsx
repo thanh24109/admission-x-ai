@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { CandidateProfile } from "@/types/candidate";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 
 interface CandidateTopbarProps {
   profile: CandidateProfile;
@@ -38,9 +38,9 @@ export function CandidateTopbar({
   const { theme, setTheme } = useTheme();
   const [hasUnread, setHasUnread] = useState(profile.unreadCount > 0);
   const [searchQuery, setSearchQuery] = useState("");
-  const { isMock, user, logout } = useMockAuth();
+  const { user, logout } = useAuth();
 
-  const displayName = isMock && user ? user.name : profile.name;
+  const displayName = user ? user.name : profile.name;
   const displayRole = "Sinh viên";
 
   return (
@@ -209,26 +209,11 @@ export function CandidateTopbar({
             </div>
             <DropdownMenuSeparator className="bg-[#E3ECF8] dark:bg-[#1E3250]" />
             <DropdownMenuItem
-              onClick={isMock ? logout : undefined}
-              asChild={!isMock}
+              onClick={logout}
+              className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-lg cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/30 focus:bg-rose-50 dark:focus:bg-rose-950/30"
             >
-              {isMock ? (
-                <button
-                  type="button"
-                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-lg cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/30 w-full text-left"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Đăng xuất
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 rounded-lg cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Đăng xuất
-                </Link>
-              )}
+              <LogOut className="w-4 h-4" />
+              Đăng xuất
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

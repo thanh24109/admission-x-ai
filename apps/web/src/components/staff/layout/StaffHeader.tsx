@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Search, Bell, Menu, ChevronDown, Check, User, Shield, LogOut } from "lucide-react";
 import { AdminThemeToggle } from "@/components/admin/layout/AdminThemeToggle";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,11 +24,11 @@ export function StaffHeader({
   userRole = "Cán bộ học vụ",
 }: StaffHeaderProps) {
   const [unreadCount, setUnreadCount] = useState(2);
-  const { isMock, user, logout } = useMockAuth();
+  const { user, logout } = useAuth();
 
-  const displayName = isMock && user ? user.name : userName;
+  const displayName = user ? user.name : userName;
   const displayRole = userRole;
-  const displayEmail = isMock && user ? user.email : "staff@epu.edu.vn";
+  const displayEmail = user ? user.email : "staff@epu.edu.vn";
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between h-[68px] px-6 bg-[#F8FBFF] dark:bg-[#0A1730] border-b border-[#E3ECF8] dark:border-[#253B5B] transition-colors duration-200">

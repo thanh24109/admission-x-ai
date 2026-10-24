@@ -1,11 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import {
-  MOCK_ADMIN_USER,
-  MOCK_CANDIDATE_USER,
-  MOCK_STAFF_USER,
-  type MockRole,
-} from "../src/types/mockAuth.ts";
+import type { AppRole } from "../src/types/auth.ts";
+import { getRedirectPathForRole, toClientRole, toClientUser } from "../src/lib/authRoles.ts";
 import {
   STAFF_STATS,
   CATEGORY_DONUT_DATA,
@@ -18,21 +14,31 @@ import {
 
 
 describe("Academic Staff Role & Dashboard Unit Tests", () => {
-  it("1. MockRole supports ACADEMIC_STAFF alongside ADMIN and CANDIDATE", () => {
-    const roles: MockRole[] = ["ADMIN", "CANDIDATE", "ACADEMIC_STAFF"];
+  const staffApiUser = {
+    id: "u-staff",
+    email: "staff@dev.epu.local",
+    full_name: "Cán bộ học vụ",
+    role: "ACADEMIC_STAFF",
+    status: "active",
+  };
+
+  it("1. AppRole supports ACADEMIC_STAFF alongside ADMIN and CANDIDATE", () => {
+    const roles: AppRole[] = ["ADMIN", "CANDIDATE", "ACADEMIC_STAFF"];
     assert.equal(roles.length, 3);
-    assert.equal(MOCK_STAFF_USER.role, "ACADEMIC_STAFF");
-    assert.equal(MOCK_STAFF_USER.email, "staff@epu.edu.vn");
+    const staff = toClientUser(staffApiUser);
+    assert.equal(staff?.role, "ACADEMIC_STAFF");
+    assert.equal(staff?.email, "staff@dev.epu.local");
+    assert.equal(getRedirectPathForRole("ACADEMIC_STAFF"), "/staff/dashboard");
   });
 
   it("2. Academic Staff is distinct from Admin and cannot claim Admin role", () => {
-    assert.notEqual(MOCK_STAFF_USER.role, MOCK_ADMIN_USER.role);
-    assert.notEqual(MOCK_STAFF_USER.id, MOCK_ADMIN_USER.id);
+    assert.notEqual(toClientRole("ACADEMIC_STAFF"), toClientRole("ADMIN"));
+    assert.notEqual(getRedirectPathForRole("ACADEMIC_STAFF"), getRedirectPathForRole("ADMIN"));
   });
 
   it("3. Academic Staff is distinct from Student/Candidate", () => {
-    assert.notEqual(MOCK_STAFF_USER.role, MOCK_CANDIDATE_USER.role);
-    assert.notEqual(MOCK_STAFF_USER.id, MOCK_CANDIDATE_USER.id);
+    assert.notEqual(toClientRole("ACADEMIC_STAFF"), toClientRole("STUDENT"));
+    assert.equal(toClientRole("STUDENT"), "CANDIDATE");
   });
 
   it("4. Dashboard KPI math consistency: Total documents matches subcategory breakdown", () => {

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Search, Bell, Menu, ChevronDown, Check, User, Shield, LogOut } from "lucide-react";
 import { AdminThemeToggle } from "./AdminThemeToggle";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,11 +24,11 @@ export function AdminHeader({
   userRole = "Quản trị viên",
 }: AdminHeaderProps) {
   const [hasUnread, setHasUnread] = useState(true);
-  const { isMock, user, logout } = useMockAuth();
+  const { user, logout } = useAuth();
 
-  const displayName = isMock && user ? user.name : userName;
-  const displayRole = isMock && user ? `Quản trị viên (${user.role})` : userRole;
-  const displayEmail = isMock && user ? user.email : "admin@epu.edu.vn";
+  const displayName = user ? user.name : userName;
+  const displayRole = userRole;
+  const displayEmail = user ? user.email : "admin@epu.edu.vn";
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between h-[68px] px-6 bg-[#F8FBFF] dark:bg-[#0A1730] border-b border-[#E3ECF8] dark:border-[#253B5B] transition-colors duration-200">
@@ -152,7 +152,7 @@ export function AdminHeader({
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-[#E3ECF8] dark:bg-[#253B5B]" />
             <DropdownMenuItem
-              onClick={isMock ? logout : undefined}
+              onClick={logout}
               className="text-xs flex items-center gap-2 cursor-pointer text-[#F43F5E] dark:text-[#FF5577] hover:bg-rose-50 dark:hover:bg-rose-950/30"
             >
               <LogOut className="w-3.5 h-3.5" />

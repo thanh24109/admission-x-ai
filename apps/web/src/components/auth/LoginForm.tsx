@@ -15,11 +15,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PasswordField } from "@/components/auth/PasswordField";
-import { DevelopmentQuickLogin } from "@/components/auth/DevelopmentQuickLogin";
-import { authService, getRedirectPathForRole } from "@/lib/auth";
+import { DemoQuickLogin } from "@/components/auth/DemoQuickLogin";
+import { getRedirectPathForRole, NETWORK_ERROR_MESSAGE, safeNextPath } from "@/lib/auth";
+import { useAuth } from "@/lib/authContext";
 
 export function LoginForm() {
   const router = useRouter();
+  const { login } = useAuth();
 
   // Form states
   const [email, setEmail] = useState("");
@@ -66,20 +68,17 @@ export function LoginForm() {
     setError(null);
 
     try {
-      const response = await authService.login({
-        email: email.trim(),
-        password,
-        rememberMe,
-      });
+      const user = await login(email.trim(), password, rememberMe);
 
-      // Redirect strictly based on the server-authenticated role
-      const redirectPath = getRedirectPathForRole(response.user.role);
-      router.push(redirectPath);
+      // Redirect strictly based on the server-authenticated role; ?next= is only honoured
+      // for safe same-origin paths (RouteGuard re-checks the role there).
+      const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+      router.push(next ?? getRedirectPathForRole(user.role));
     } catch (err: unknown) {
       const message =
-        err instanceof Error
+        err instanceof Error && err.message
           ? err.message
-          : "Đăng nhập không thành công. Vui lòng kiểm tra lại thông tin.";
+          : NETWORK_ERROR_MESSAGE;
       setError(message);
     } finally {
       setIsLoading(false);
@@ -197,7 +196,7 @@ export function LoginForm() {
       </form>
 
       {/* Development Quick Login Section (Mock Auth - Development Only) */}
-      <DevelopmentQuickLogin />
+      <DemoQuickLogin />
 
       {/* Social login divider: "hoặc đăng nhập với" */}
       <div className="relative my-6 text-center">

@@ -1,52 +1,41 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { useMockAuth } from "@/lib/mockAuth";
-import { MockRole } from "@/types/mockAuth";
 import { Loader2 } from "lucide-react";
+import { getRedirectPathForRole, useAuth } from "@/lib/authContext";
+import type { AppRole } from "@/types/auth";
 
-interface MockRouteGuardProps {
-  requiredRole?: MockRole;
+interface RouteGuardProps {
+  requiredRole?: AppRole;
   children: React.ReactNode;
 }
 
-export function MockRouteGuard({
-  requiredRole,
-  children,
-}: MockRouteGuardProps) {
+/**
+ * Client-side route protection based on the backend session (AuthProvider).
+ * This is a UX guard: the API enforces the same rules on every request (app/api/deps.py).
+ */
+export function RouteGuard({ requiredRole, children }: RouteGuardProps) {
   const router = useRouter();
-  const { role, isAuthenticated, isLoading, isMockEnabled } = useMockAuth();
+  const pathname = usePathname();
+  const { role, isAuthenticated, isLoading } = useAuth();
+
+  const allowed = isAuthenticated && (!requiredRole || role === requiredRole);
 
   useEffect(() => {
-    if (!isMockEnabled || isLoading) return;
-
+    if (isLoading) return;
     if (!isAuthenticated) {
-      router.replace("/login");
+      router.replace(`/login?next=${encodeURIComponent(pathname || "/")}`);
       return;
     }
-
-    if (requiredRole && role !== requiredRole) {
-      if (role === "ADMIN") {
-        router.replace("/admin");
-      } else if (role === "ACADEMIC_STAFF") {
-        router.replace("/staff/dashboard");
-      } else if (role === "CANDIDATE") {
-        router.replace("/candidate");
-      } else {
-        router.replace("/login");
-      }
+    if (requiredRole && role !== requiredRole && role) {
+      router.replace(getRedirectPathForRole(role));
     }
-  }, [isMockEnabled, isLoading, isAuthenticated, role, requiredRole, router]);
-
-  // When Mock Auth is disabled, completely bypass guard
-  if (!isMockEnabled) {
-    return <>{children}</>;
-  }
+  }, [isLoading, isAuthenticated, role, requiredRole, router, pathname]);
 
   // Prevent hydration flash or content leak while restoring session or redirecting
-  if (isLoading || !isAuthenticated || (requiredRole && role !== requiredRole)) {
+  if (isLoading || !allowed) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
         <div className="relative w-12 h-12 mb-4 animate-pulse">
