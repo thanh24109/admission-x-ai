@@ -30,6 +30,8 @@ export function MockRouteGuard({
     if (requiredRole && role !== requiredRole) {
       if (role === "ADMIN") {
         router.replace("/admin");
+      } else if (role === "ACADEMIC_STAFF") {
+        router.replace("/staff/dashboard");
       } else if (role === "CANDIDATE") {
         router.replace("/candidate");
       } else {

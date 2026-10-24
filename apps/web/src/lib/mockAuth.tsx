@@ -15,6 +15,7 @@ import {
   MockAuthContextType,
   MOCK_ADMIN_USER,
   MOCK_CANDIDATE_USER,
+  MOCK_STAFF_USER,
 } from "@/types/mockAuth";
 
 const STORAGE_KEY = "epu_mock_auth_session";
@@ -40,6 +41,7 @@ const MockAuthContext = createContext<MockAuthContextType>({
   isMockEnabled: false,
   loginAsAdmin: () => {},
   loginAsCandidate: () => {},
+  loginAsStaff: () => {},
   logout: () => {},
 });
 
@@ -70,7 +72,12 @@ export function MockAuthProvider({ children }: { children: React.ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed: MockUser = JSON.parse(stored);
-        if (parsed && (parsed.role === "ADMIN" || parsed.role === "CANDIDATE")) {
+        if (
+          parsed &&
+          (parsed.role === "ADMIN" ||
+            parsed.role === "CANDIDATE" ||
+            parsed.role === "ACADEMIC_STAFF")
+        ) {
           setUser(parsed);
           setRole(parsed.role);
           setIsAuthenticated(true);
@@ -119,6 +126,20 @@ export function MockAuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/candidate");
   }, [mockEnabled, router]);
 
+  const loginAsStaff = useCallback(() => {
+    if (!mockEnabled) return;
+    setUser(MOCK_STAFF_USER);
+    setRole("ACADEMIC_STAFF");
+    setIsAuthenticated(true);
+    setIsMock(true);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_STAFF_USER));
+    } catch (e) {
+      console.warn("LocalStorage save error:", e);
+    }
+    router.push("/staff/dashboard");
+  }, [mockEnabled, router]);
+
   const logout = useCallback(() => {
     setUser(null);
     setRole(null);
@@ -142,6 +163,7 @@ export function MockAuthProvider({ children }: { children: React.ReactNode }) {
       isMockEnabled: mockEnabled,
       loginAsAdmin,
       loginAsCandidate,
+      loginAsStaff,
       logout,
     }),
     [
@@ -153,9 +175,11 @@ export function MockAuthProvider({ children }: { children: React.ReactNode }) {
       mockEnabled,
       loginAsAdmin,
       loginAsCandidate,
+      loginAsStaff,
       logout,
     ]
   );
+
 
   return (
     <MockAuthContext.Provider value={contextValue}>

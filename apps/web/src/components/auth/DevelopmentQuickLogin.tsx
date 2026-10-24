@@ -1,7 +1,14 @@
 "use client";
 
 import React from "react";
-import { ShieldCheck, GraduationCap, Terminal, ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  ShieldCheck,
+  GraduationCap,
+  BookOpen,
+  Terminal,
+  ArrowRight,
+  CheckCircle2,
+} from "lucide-react";
 import { useMockAuth } from "@/lib/mockAuth";
 
 export function DevelopmentQuickLogin() {
@@ -9,6 +16,7 @@ export function DevelopmentQuickLogin() {
     isMockEnabled,
     loginAsAdmin,
     loginAsCandidate,
+    loginAsStaff,
     user,
     role,
     isAuthenticated,
@@ -42,7 +50,7 @@ export function DevelopmentQuickLogin() {
       </p>
 
       {/* Quick Login Buttons */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {/* Login as Admin */}
         <button
           type="button"
@@ -64,7 +72,7 @@ export function DevelopmentQuickLogin() {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-xs font-bold truncate">Login as Admin</span>
+              <span className="text-xs font-bold truncate">Admin</span>
               <span
                 className={`text-[10px] truncate ${
                   isAuthenticated && isMock && role === "ADMIN"
@@ -79,6 +87,46 @@ export function DevelopmentQuickLogin() {
           <ArrowRight
             className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
               isAuthenticated && isMock && role === "ADMIN" ? "text-white" : "text-slate-400"
+            }`}
+          />
+        </button>
+
+        {/* Login as Academic Staff */}
+        <button
+          type="button"
+          onClick={loginAsStaff}
+          className={`flex items-center justify-between p-3 rounded-xl border transition-all text-left group cursor-pointer ${
+            isAuthenticated && isMock && role === "ACADEMIC_STAFF"
+              ? "bg-[#0866D9] text-white border-[#0866D9] shadow-sm ring-2 ring-blue-400/40"
+              : "bg-white dark:bg-[#122442] hover:bg-slate-50 dark:hover:bg-[#172D52] border-slate-200 dark:border-slate-700 text-[#0B1D49] dark:text-white shadow-2xs hover:border-[#0866D9]/50"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                isAuthenticated && isMock && role === "ACADEMIC_STAFF"
+                  ? "bg-white/20 text-white"
+                  : "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400"
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold truncate">Cán bộ học vụ</span>
+              <span
+                className={`text-[10px] truncate ${
+                  isAuthenticated && isMock && role === "ACADEMIC_STAFF"
+                    ? "text-blue-200"
+                    : "text-slate-500 dark:text-slate-400"
+                }`}
+              >
+                staff@epu.edu.vn
+              </span>
+            </div>
+          </div>
+          <ArrowRight
+            className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+              isAuthenticated && isMock && role === "ACADEMIC_STAFF" ? "text-white" : "text-slate-400"
             }`}
           />
         </button>
@@ -104,7 +152,7 @@ export function DevelopmentQuickLogin() {
               <GraduationCap className="w-4 h-4" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-xs font-bold truncate">Login as Candidate</span>
+              <span className="text-xs font-bold truncate">Sinh viên</span>
               <span
                 className={`text-[10px] truncate ${
                   isAuthenticated && isMock && role === "CANDIDATE"
@@ -135,7 +183,11 @@ export function DevelopmentQuickLogin() {
           </div>
           <button
             type="button"
-            onClick={() => (role === "ADMIN" ? loginAsAdmin() : loginAsCandidate())}
+            onClick={() => {
+              if (role === "ADMIN") loginAsAdmin();
+              else if (role === "ACADEMIC_STAFF") loginAsStaff();
+              else loginAsCandidate();
+            }}
             className="text-[#0866D9] dark:text-[#388BFD] font-semibold hover:underline"
           >
             Vào bảng điều khiển →
@@ -145,3 +197,4 @@ export function DevelopmentQuickLogin() {
     </div>
   );
 }
+
