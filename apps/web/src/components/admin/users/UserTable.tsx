@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowUpDown, Users, AlertCircle } from "lucide-react";
-import { AdminUser } from "@/types/user";
+import { AdminUser, UserSortField } from "@/types/user";
 import { Checkbox } from "@/components/ui/checkbox";
 import { UserTableRow } from "./UserTableRow";
 
@@ -11,9 +11,9 @@ interface UserTableProps {
   selectedUser?: AdminUser;
   selectedIds: string[];
   isLoading?: boolean;
-  sortBy: "orderNumber" | "name" | "createdAt";
+  sortBy: UserSortField;
   sortOrder: "asc" | "desc";
-  onSortChange: (sortBy: "orderNumber" | "name" | "createdAt") => void;
+  onSortChange: (sortBy: UserSortField) => void;
   onSelectUser: (user: AdminUser) => void;
   onToggleSelectAll: (checked: boolean) => void;
   onToggleCheckUser: (userId: string, checked: boolean) => void;

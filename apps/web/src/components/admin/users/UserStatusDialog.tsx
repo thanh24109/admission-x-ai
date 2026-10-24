@@ -41,6 +41,8 @@ export function UserStatusDialog({
       await onConfirm(user, reason.trim() || undefined);
       setReason("");
       onOpenChange(false);
+    } catch {
+      // The page shows the API error.
     } finally {
       setIsSubmitting(false);
     }

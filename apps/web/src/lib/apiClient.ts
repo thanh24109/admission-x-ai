@@ -78,7 +78,7 @@ export interface AuthClient {
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
 }
 
-async function readError(response: Response): Promise<ApiError> {
+export async function readError(response: Response): Promise<ApiError> {
   let code = "http_error";
   let message = `Yêu cầu thất bại (${response.status}).`;
   try {

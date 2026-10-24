@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Search, ChevronDown, Calendar, SlidersHorizontal, RotateCcw, Check } from "lucide-react";
 import { UserFilterCriteria, UserRoleType, UserStatusType } from "@/types/user";
-import { MOCK_DEPARTMENTS } from "@/data/userMockData";
+import { DEPARTMENTS } from "@/data/departments";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -154,7 +154,7 @@ export function UserFiltersToolbar({
               {filter.department === "all" && <Check className="w-3.5 h-3.5 text-[#0866F5]" />}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {MOCK_DEPARTMENTS.map((dept) => (
+            {DEPARTMENTS.map((dept) => (
               <DropdownMenuItem
                 key={dept}
                 onClick={() => onFilterChange({ ...filter, department: dept })}

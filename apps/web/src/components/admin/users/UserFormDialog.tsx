@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { AdminUser, CreateUserInput, UserRoleType, UserStatusType } from "@/types/user";
-import { MOCK_DEPARTMENTS } from "@/data/userMockData";
+import { AdminUser, CreateUserInput, UserGender, UserRoleType, UserStatusType } from "@/types/user";
+import { DEPARTMENTS } from "@/data/departments";
 import {
   Dialog,
   DialogContent,
@@ -34,10 +34,10 @@ export function UserFormDialog({
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [role, setRole] = useState<UserRoleType>("student");
-  const [department, setDepartment] = useState(MOCK_DEPARTMENTS[0]);
+  const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [phone, setPhone] = useState("");
   const [dob, setDob] = useState("");
-  const [gender, setGender] = useState<"Nam" | "Nữ">("Nam");
+  const [gender, setGender] = useState<UserGender>("Nam");
   const [className, setClassName] = useState("");
   const [academicYear, setAcademicYear] = useState("2023 - 2027");
   const [status, setStatus] = useState<UserStatusType>("active");
@@ -52,7 +52,7 @@ export function UserFormDialog({
       setRole(userToEdit.role);
       setDepartment(userToEdit.department);
       setPhone(userToEdit.phone || "");
-      setDob(userToEdit.dob || "");
+      setDob(userToEdit.dobIso || "");
       setGender(userToEdit.gender || "Nam");
       setClassName(userToEdit.className || "");
       setAcademicYear(userToEdit.academicYear || "2023 - 2027");
@@ -62,7 +62,7 @@ export function UserFormDialog({
       setEmail("");
       setCode("");
       setRole("student");
-      setDepartment(MOCK_DEPARTMENTS[0]);
+      setDepartment(DEPARTMENTS[0]);
       setPhone("");
       setDob("");
       setGender("Nam");
@@ -111,6 +111,8 @@ export function UserFormDialog({
         userToEdit?.id
       );
       onOpenChange(false);
+    } catch {
+      // The page shows the API error; keep the form open so the input is not lost.
     } finally {
       setIsSubmitting(false);
     }
@@ -223,7 +225,7 @@ export function UserFormDialog({
                 onChange={(e) => setDepartment(e.target.value)}
                 className="w-full h-9 px-3 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-[#0866F5]"
               >
-                {MOCK_DEPARTMENTS.map((dept) => (
+                {DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
                     {dept}
                   </option>

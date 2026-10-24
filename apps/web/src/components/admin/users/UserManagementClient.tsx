@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { UserPlus, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
 import {
   AdminUser,
   UserStats,
   UserFilterCriteria,
+  UserSortField,
   CreateUserInput,
 } from "@/types/user";
-import { userService } from "@/services/userService";
+import { useAuth } from "@/lib/authContext";
+import { createAdminUserService } from "@/services/adminUserService";
 import { Button } from "@/components/ui/button";
 import { UserStatsCards } from "./UserStatsCards";
 import { UserFiltersToolbar } from "./UserFiltersToolbar";
@@ -19,18 +21,25 @@ import { UserFormDialog } from "./UserFormDialog";
 import { UserStatusDialog } from "./UserStatusDialog";
 import { UserPagination } from "./UserPagination";
 
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
+
 export function UserManagementClient() {
+  const { authFetch } = useAuth();
+  const service = useMemo(() => createAdminUserService(authFetch), [authFetch]);
+
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [totalItems, setTotalItems] = useState(1248);
-  const [totalPages, setTotalPages] = useState(125);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
 
   // Sorting
-  const [sortBy, setSortBy] = useState<"orderNumber" | "name" | "createdAt">("orderNumber");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [sortBy, setSortBy] = useState<UserSortField>("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   // Selection
   const [selectedUser, setSelectedUser] = useState<AdminUser | undefined>(undefined);
@@ -42,6 +51,7 @@ export function UserManagementClient() {
     role: "all",
     status: "all",
     department: "all",
+    createdRange: "all",
   });
 
   // Dialogs state
@@ -56,60 +66,67 @@ export function UserManagementClient() {
     message: string;
   } | null>(null);
 
-  const showNotification = (type: "success" | "error", message: string) => {
+  const showNotification = useCallback((type: "success" | "error", message: string) => {
     setNotification({ type, message });
     setTimeout(() => {
       setNotification(null);
     }, 4000);
-  };
-
-  // Load stats
-  useEffect(() => {
-    userService.getStats().then(setStats);
   }, []);
+
+  const loadStats = useCallback(async () => {
+    setIsStatsLoading(true);
+    try {
+      setStats(await service.getStats());
+    } catch (error) {
+      showNotification("error", errorMessage(error));
+    } finally {
+      setIsStatsLoading(false);
+    }
+  }, [service, showNotification]);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
 
   // Fetch users with current criteria
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await userService.getUsers(
-        filter,
-        currentPage,
-        pageSize,
-        sortBy,
-        sortOrder
-      );
+      const res = await service.listUsers({ filter, page: currentPage, pageSize, sortBy, sortOrder });
       setUsers(res.users);
       setTotalItems(res.total);
       setTotalPages(res.totalPages);
-
-      // Default select the first user on initial load if none selected
-      if (!selectedUser && res.users.length > 0 && currentPage === 1) {
-        setSelectedUser(res.users[0]);
-      } else if (selectedUser) {
-        // Refresh selected user reference if still in list
-        const updatedSelected = res.users.find((u) => u.id === selectedUser.id);
-        if (updatedSelected) {
-          setSelectedUser(updatedSelected);
-        }
-      }
+      // Keep the open detail panel in sync with the refreshed row.
+      setSelectedUser((current) =>
+        current ? res.users.find((u) => u.id === current.id) ?? current : current
+      );
+    } catch (error) {
+      setUsers([]);
+      setTotalItems(0);
+      setTotalPages(1);
+      showNotification("error", errorMessage(error));
     } finally {
       setIsLoading(false);
     }
-  }, [filter, currentPage, pageSize, sortBy, sortOrder, selectedUser]);
+  }, [service, filter, currentPage, pageSize, sortBy, sortOrder, showNotification]);
 
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
 
+  const refreshAll = useCallback(async () => {
+    await Promise.all([fetchUsers(), loadStats()]);
+  }, [fetchUsers, loadStats]);
+
   // Handle Sort Change
-  const handleSortChange = (column: "orderNumber" | "name" | "createdAt") => {
+  const handleSortChange = (column: UserSortField) => {
     if (sortBy === column) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
     } else {
       setSortBy(column);
-      setSortOrder("asc");
+      setSortOrder(column === "name" ? "asc" : "desc");
     }
+    setCurrentPage(1);
   };
 
   // Handle Selection
@@ -146,32 +163,44 @@ export function UserManagementClient() {
   };
 
   const handleFormSubmit = async (data: CreateUserInput, editId?: string) => {
-    if (editId) {
-      const updated = await userService.updateUser({ ...data, id: editId });
-      showNotification("success", `Cập nhật thành công thông tin ${updated.name}`);
-      if (selectedUser?.id === editId) {
-        setSelectedUser(updated);
+    try {
+      if (editId && userToEdit) {
+        const updated = await service.updateUser(userToEdit, data);
+        showNotification("success", `Cập nhật thành công thông tin ${updated.name}`);
+        if (selectedUser?.id === editId) {
+          setSelectedUser(updated);
+        }
+      } else {
+        const { user: created, temporaryPassword } = await service.createUser(data);
+        showNotification(
+          "success",
+          `Đã tạo tài khoản ${created.email}. Mật khẩu tạm: ${temporaryPassword}`
+        );
+        setSelectedUser(created);
       }
-    } else {
-      const created = await userService.createUser(data);
-      showNotification("success", `Thêm thành công người dùng mới: ${created.name}`);
-      setSelectedUser(created);
+      await refreshAll();
+    } catch (error) {
+      showNotification("error", errorMessage(error));
+      throw error;
     }
-    const updatedStats = await userService.getStats();
-    setStats(updatedStats);
-    fetchUsers();
   };
 
   const handleConfirmStatusToggle = async (user: AdminUser, reason?: string) => {
-    const updated = await userService.toggleLock(user.id, reason);
-    const actionText = updated.status === "locked" ? "Khóa" : "Mở khóa";
-    showNotification("success", `${actionText} thành công tài khoản ${updated.name}`);
-    if (selectedUser?.id === updated.id) {
-      setSelectedUser(updated);
+    try {
+      const updated =
+        user.status === "active"
+          ? await service.lockUser(user, reason)
+          : await service.unlockUser(user);
+      const actionText = updated.status === "active" ? "Mở khóa" : "Khóa";
+      showNotification("success", `${actionText} thành công tài khoản ${updated.name}`);
+      if (selectedUser?.id === updated.id) {
+        setSelectedUser(updated);
+      }
+      await refreshAll();
+    } catch (error) {
+      showNotification("error", errorMessage(error));
+      throw error;
     }
-    const updatedStats = await userService.getStats();
-    setStats(updatedStats);
-    fetchUsers();
   };
 
   const handleResetFilter = () => {
@@ -180,6 +209,7 @@ export function UserManagementClient() {
       role: "all",
       status: "all",
       department: "all",
+      createdRange: "all",
     });
     setCurrentPage(1);
   };
@@ -223,6 +253,7 @@ export function UserManagementClient() {
       {/* 3. Notification Toast Feedback */}
       {notification && (
         <div
+          role={notification.type === "error" ? "alert" : "status"}
           className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium animate-in fade-in slide-in-from-top-2 duration-200 border ${
             notification.type === "success"
               ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50"
@@ -239,7 +270,7 @@ export function UserManagementClient() {
       )}
 
       {/* 4. KPI Statistics Cards */}
-      {stats && <UserStatsCards stats={stats} />}
+      <UserStatsCards stats={stats} isLoading={isStatsLoading} />
 
       {/* 5. Filter Toolbar */}
       <UserFiltersToolbar
