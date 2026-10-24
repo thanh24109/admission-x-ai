@@ -44,16 +44,16 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   // State for expanded menu groups
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
     rag: true,
     cms: false,
-    users: false,
+    users: pathname?.startsWith("/admin/users") ?? false,
     consultation: false,
     rag_eval: false,
     analytics: false,
     ai_config: false,
     system_log: false,
-  });
+  }));
 
   const toggleGroup = (id: string) => {
     setOpenGroups((prev) => ({
