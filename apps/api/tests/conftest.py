@@ -69,3 +69,54 @@ async def pg_schema():
         await engine.dispose()
         await conn.execute(f"drop schema {name} cascade")
         await conn.close()
+
+
+# --- HTTP client against the real app on a migrated throwaway schema -------------------------
+
+PASSWORDS = {
+    "ADMIN": "admin-pass-123",
+    "ACADEMIC_STAFF": "staff-pass-123",
+    "STUDENT": "student-pass-123",
+}
+EMAILS = {
+    "ADMIN": "admin@test.epu.local",
+    "ACADEMIC_STAFF": "staff@test.epu.local",
+    "STUDENT": "student@test.epu.local",
+}
+
+
+@pytest.fixture
+async def api(pg_schema, monkeypatch):
+    """(httpx client, PgSchema): migrated schema with the three accounts above seeded."""
+    import httpx
+    from alembic import command
+    from pydantic import SecretStr
+    from scripts.seed_dev_accounts import DevAccount, seed_accounts
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.api import deps
+    from app.core.config import settings
+    from app.core.roles import RoleCode
+    from app.main import app
+
+    monkeypatch.setattr(settings, "jwt_secret", SecretStr("flow-test-secret-" + "z" * 32))
+    monkeypatch.setattr(settings, "refresh_cookie_secure", False)
+
+    await pg_schema.alembic(command.upgrade, "head")
+    # Guard against writing to a real schema: the tables must live in the throwaway one.
+    assert await pg_schema.conn.fetchval("select to_regclass($1)", f"{pg_schema.name}.users")
+    factory = async_sessionmaker(pg_schema.engine, expire_on_commit=False)
+    accounts = [
+        DevAccount(EMAILS[role], SecretStr(PASSWORDS[role]), role.value, role) for role in RoleCode
+    ]
+    async with factory() as session, session.begin():
+        await seed_accounts(session, accounts)
+
+    async def test_factory():
+        return factory
+
+    app.dependency_overrides[deps.get_session_factory] = test_factory
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+        yield client, pg_schema
+    app.dependency_overrides.clear()

@@ -5,58 +5,15 @@ the ORM dev seed; only the session factory is pointed at the throwaway schema.
 """
 
 import pytest
-from alembic import command
-from conftest import requires_test_db
-from pydantic import SecretStr
+from conftest import EMAILS, PASSWORDS, requires_test_db
 
-from app.api import deps
 from app.core.config import settings
 from app.core.roles import RoleCode
 from app.db.models import hash_refresh_token
-from app.main import app
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
-PASSWORDS = {
-    RoleCode.ADMIN: "admin-pass-123",
-    RoleCode.ACADEMIC_STAFF: "staff-pass-123",
-    RoleCode.STUDENT: "student-pass-123",
-}
-EMAILS = {
-    RoleCode.ADMIN: "admin@test.epu.local",
-    RoleCode.ACADEMIC_STAFF: "staff@test.epu.local",
-    RoleCode.STUDENT: "student@test.epu.local",
-}
 COOKIE = settings.refresh_cookie_name
-
-
-@pytest.fixture
-async def api(pg_schema, monkeypatch):
-    import httpx
-    from scripts.seed_dev_accounts import DevAccount, seed_accounts
-    from sqlalchemy.ext.asyncio import async_sessionmaker
-
-    monkeypatch.setattr(settings, "jwt_secret", SecretStr("flow-test-secret-" + "z" * 32))
-    monkeypatch.setattr(settings, "refresh_cookie_secure", False)
-
-    await pg_schema.alembic(command.upgrade, "head")
-    # Guard against writing to a real schema: the tables must live in the throwaway one.
-    assert await pg_schema.conn.fetchval("select to_regclass($1)", f"{pg_schema.name}.users")
-    factory = async_sessionmaker(pg_schema.engine, expire_on_commit=False)
-    accounts = [
-        DevAccount(EMAILS[role], SecretStr(PASSWORDS[role]), role.value, role) for role in RoleCode
-    ]
-    async with factory() as session, session.begin():
-        await seed_accounts(session, accounts)
-
-    async def test_factory():
-        return factory
-
-    app.dependency_overrides[deps.get_session_factory] = test_factory
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
-        yield client, pg_schema
-    app.dependency_overrides.clear()
 
 
 async def _login(client, role: RoleCode, *, remember_me: bool = True, password: str | None = None):
