@@ -1,0 +1,112 @@
+"""Alembic wiring checks that run without a database (offline SQL generation)."""
+
+import io
+import re
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
+from app.db.base import Base
+from app.db.models import AuthSession, Role, User
+from app.db.sql_script import split_sql_statements
+
+API_DIR = Path(__file__).resolve().parents[1]
+ALEMBIC_INI = API_DIR / "alembic.ini"
+UPGRADE_SQL = API_DIR / "migrations" / "sql" / "0001_auth_users_roles_sessions.sql"
+
+
+def _config(stdout: io.StringIO | None = None) -> Config:
+    cfg = Config(str(ALEMBIC_INI), stdout=stdout or io.StringIO())
+    cfg.attributes["configure_logger"] = False
+    return cfg
+
+
+def test_single_linear_head() -> None:
+    script = ScriptDirectory.from_config(_config())
+    assert script.get_heads() == ["0001_auth"]
+    base = script.get_revision("0001_auth")
+    assert base.down_revision is None
+
+
+def test_offline_upgrade_emits_auth_ddl_and_version_stamp(capsys) -> None:
+    command.upgrade(_config(), "head", sql=True)
+    out = capsys.readouterr().out
+    for fragment in (
+        "create table if not exists roles",
+        "create table if not exists users",
+        "create table if not exists auth_sessions",
+        "enable row level security",
+        "INSERT INTO alembic_version (version_num) VALUES ('0001_auth')",
+    ):
+        assert fragment in out, fragment
+    # numeric_dollar/named paramstyles must not escape '%' in RAISE messages.
+    assert "%%" not in out
+
+
+def test_downgrade_requires_explicit_confirmation(monkeypatch) -> None:
+    monkeypatch.delenv("ALEMBIC_ALLOW_DESTRUCTIVE_DOWNGRADE", raising=False)
+    with pytest.raises(RuntimeError, match="ALEMBIC_ALLOW_DESTRUCTIVE_DOWNGRADE"):
+        command.downgrade(_config(), "0001_auth:base", sql=True)
+
+
+def test_metadata_contains_only_auth_tables() -> None:
+    # env.py ignores reflected tables without an ORM model (0001_init.sql tables).
+    assert set(Base.metadata.tables) == {"roles", "users", "auth_sessions"}
+
+
+def test_model_index_names_exist_in_migration() -> None:
+    sql = UPGRADE_SQL.read_text(encoding="utf-8").lower()
+    for model in (Role, User, AuthSession):
+        for index in model.__table__.indexes:
+            assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
+                index.name
+            )
+            unique_in_sql = f"create unique index if not exists {index.name}" in sql
+            assert unique_in_sql == bool(index.unique), index.name
+
+
+def test_upgrade_sql_has_no_bind_like_tokens() -> None:
+    """Alembic wraps statements in text(); a stray ':name' would become a bind parameter."""
+    for statement in split_sql_statements(UPGRADE_SQL.read_text(encoding="utf-8")):
+        assert not re.search(r"(?<![:\w]):[A-Za-z_]\w*", statement), statement[:80]
+
+
+# --- split_sql_statements -----------------------------------------------------------
+
+
+def test_split_handles_comments_and_dollar_blocks() -> None:
+    sql = """
+    -- leading comment
+    create table a (id int); -- trailing comment
+    do $$
+    begin
+      raise notice 'semi; inside';
+    end $$;
+
+    insert into a values (1);
+    """
+    statements = split_sql_statements(sql)
+    assert len(statements) == 3
+    assert statements[0] == "create table a (id int)"
+    assert statements[1].startswith("do $$") and statements[1].endswith("end $$")
+    assert statements[2] == "insert into a values (1)"
+
+
+def test_split_keeps_double_dash_inside_string_literal() -> None:
+    assert split_sql_statements("select '--not a comment';") == ["select '--not a comment'"]
+
+
+@pytest.mark.parametrize("sql", ["select 1", "do $$ begin\nselect 1;\n"])
+def test_split_rejects_unterminated_scripts(sql: str) -> None:
+    with pytest.raises(ValueError):
+        split_sql_statements(sql)
+
+
+def test_upgrade_sql_splits_into_expected_statement_kinds() -> None:
+    statements = split_sql_statements(UPGRADE_SQL.read_text(encoding="utf-8"))
+    assert len(statements) > 40
+    assert all(not s.endswith(";") for s in statements)
+    assert sum(s.lower().startswith("create table if not exists") for s in statements) == 3

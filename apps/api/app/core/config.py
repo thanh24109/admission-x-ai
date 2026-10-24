@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
+from typing import Literal
 
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -28,6 +30,28 @@ class Settings(BaseSettings):
     db_pool_recycle: int = 1800  # 30 minutes
     db_connect_timeout: int = 10
 
+    # Auth (docs/auth/03-auth-implementation.md). JWT_SECRET is required for /auth endpoints.
+    jwt_secret: SecretStr | None = None
+    jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "admission-x-api"
+    jwt_audience: str = "admission-x-web"
+    access_token_ttl_seconds: int = 15 * 60
+    refresh_token_ttl_seconds: int = 7 * 24 * 60 * 60
+    refresh_cookie_name: str = "epu_refresh_token"
+    refresh_cookie_path: str = "/api/v1/auth"
+    refresh_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    # None = Secure everywhere except APP_ENV=development (plain http://localhost).
+    refresh_cookie_secure: bool | None = None
+    login_max_failed_attempts: int = 5
+    login_lockout_seconds: int = 15 * 60
+
+    # Demo quick login (POST /api/v1/auth/demo-login): signs in the seeded dev accounts
+    # without a password. Only active when APP_ENV=development AND DEMO_LOGIN_ENABLED=true.
+    demo_login_enabled: bool = False
+    dev_admin_email: str = "admin@dev.epu.local"
+    dev_staff_email: str = "staff@dev.epu.local"
+    dev_student_email: str = "student@dev.epu.local"
+
     model_config = SettingsConfigDict(
         env_file=(".env", str(_REPO_ROOT / ".env")),
         extra="ignore",
@@ -36,6 +60,26 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+
+    @field_validator("refresh_cookie_secure", mode="before")
+    @classmethod
+    def _blank_means_default(cls, value: object) -> object:
+        # "REFRESH_COOKIE_SECURE=" in .env means "use the default", not an invalid boolean.
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def demo_login_active(self) -> bool:
+        return self.is_development and self.demo_login_enabled
+
+    @property
+    def is_development(self) -> bool:
+        return self.app_env.strip().lower() == "development"
+
+    @property
+    def effective_refresh_cookie_secure(self) -> bool:
+        if self.refresh_cookie_secure is not None:
+            return self.refresh_cookie_secure
+        return not self.is_development
 
     @property
     def effective_publishable_key(self) -> str | None:

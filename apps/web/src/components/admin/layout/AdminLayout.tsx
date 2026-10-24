@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
-import { MockRouteGuard } from "@/components/auth/MockRouteGuard";
+import { RouteGuard } from "@/components/auth/RouteGuard";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -16,7 +16,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const isWorkspace = pathname?.startsWith("/admin/chat");
 
   return (
-    <MockRouteGuard requiredRole="ADMIN">
+    <RouteGuard requiredRole="ADMIN">
       <div
         className={`bg-[#F4F9FF] dark:bg-[#071326] text-[#07164F] dark:text-[#F1F6FF] flex flex-row transition-colors duration-200 ${
           isWorkspace ? "h-screen overflow-hidden" : "min-h-screen"
@@ -53,6 +53,6 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           )}
         </div>
       </div>
-    </MockRouteGuard>
+    </RouteGuard>
   );
 }

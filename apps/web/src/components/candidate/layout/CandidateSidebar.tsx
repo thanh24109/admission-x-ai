@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { candidateProfile } from "@/data/candidateMockData";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 
 interface CandidateSidebarProps {
   isOpenOnMobile?: boolean;
@@ -49,9 +49,9 @@ export function CandidateSidebar({
   className,
 }: CandidateSidebarProps) {
   const pathname = usePathname();
-  const { isMock, user, logout } = useMockAuth();
+  const { user, logout } = useAuth();
 
-  const displayName = isMock && user ? user.name : candidateProfile.name;
+  const displayName = user ? user.name : candidateProfile.name;
   const displayRole = "Sinh viên";
 
   const isItemActive = (id: string, href: string) => {
@@ -193,24 +193,14 @@ export function CandidateSidebar({
 
           {/* Logout Action */}
           <div className="pt-1">
-            {isMock ? (
-              <button
-                type="button"
-                onClick={logout}
-                className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full text-left rounded-lg"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Đăng xuất</span>
-              </button>
-            ) : (
-              <Link
-                href="/login"
-                className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full rounded-lg"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Đăng xuất</span>
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={logout}
+              className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full text-left rounded-lg"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Đăng xuất</span>
+            </button>
           </div>
         </div>
       </aside>

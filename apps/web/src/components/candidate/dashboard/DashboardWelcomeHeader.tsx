@@ -3,7 +3,7 @@
 import React from "react";
 import { Calendar, Sparkles } from "lucide-react";
 import { studentProfileMock } from "@/data/academicDashboardMock";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 
 interface DashboardWelcomeHeaderProps {
   studentName?: string;
@@ -14,7 +14,7 @@ export function DashboardWelcomeHeader({
   studentName,
   semester = studentProfileMock.currentSemester,
 }: DashboardWelcomeHeaderProps) {
-  const { user } = useMockAuth();
+  const { user } = useAuth();
   const displayName = studentName || user?.name || studentProfileMock.name;
 
   return (

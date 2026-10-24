@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { StaffSidebar } from "./StaffSidebar";
 import { StaffHeader } from "./StaffHeader";
-import { MockRouteGuard } from "@/components/auth/MockRouteGuard";
+import { RouteGuard } from "@/components/auth/RouteGuard";
 
 interface StaffLayoutProps {
   children: React.ReactNode;
@@ -13,7 +13,7 @@ export function StaffLayout({ children }: StaffLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
-    <MockRouteGuard requiredRole="ACADEMIC_STAFF">
+    <RouteGuard requiredRole="ACADEMIC_STAFF">
       <div className="bg-[#F4F9FF] dark:bg-[#071326] text-[#07164F] dark:text-[#F1F6FF] flex flex-row min-h-screen transition-colors duration-200">
         {/* Sidebar */}
         <StaffSidebar
@@ -34,6 +34,6 @@ export function StaffLayout({ children }: StaffLayoutProps) {
           </main>
         </div>
       </div>
-    </MockRouteGuard>
+    </RouteGuard>
   );
 }

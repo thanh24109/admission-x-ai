@@ -13,7 +13,7 @@ import {
   initialAcademicConversations,
   academicReferenceCitations,
 } from "@/data/chatMockData";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 import { RotateCw, X } from "lucide-react";
 import {
   createSafeErrorAssistantMessage,
@@ -43,7 +43,7 @@ export function AcademicChatWorkspace() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const conversationResetIdRef = useRef<number>(0);
-  const { user } = useMockAuth();
+  const { authFetch } = useAuth();
 
   const activeConversation =
     conversations.find((c) => c.id === activeConversationId) || conversations[0];
@@ -162,18 +162,11 @@ export function AcademicChatWorkspace() {
     }, 15000);
 
     try {
-      const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-      const payload: { message: string; candidate_id?: string } = {
-        message: trimmed,
-      };
-      if (user?.id) {
-        payload.candidate_id = user.id;
-      }
-
-      const response = await fetch(`${api}/api/v1/chat`, {
+      // Identity travels only in the access token (authFetch); the API ignores client IDs.
+      const response = await authFetch("/api/v1/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ message: trimmed }),
         signal: controller.signal,
       });
 

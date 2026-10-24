@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Calendar, ChevronDown, Check } from "lucide-react";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,8 +17,8 @@ interface StaffWelcomeHeaderProps {
 export function StaffWelcomeHeader({
   userName = "Nguyễn Văn A",
 }: StaffWelcomeHeaderProps) {
-  const { isMock, user } = useMockAuth();
-  const displayName = isMock && user ? user.name : userName;
+  const { user } = useAuth();
+  const displayName = user ? user.name : userName;
   const [selectedSemester, setSelectedSemester] = useState(
     "Học kỳ 2 - Năm học 2025-2026"
   );

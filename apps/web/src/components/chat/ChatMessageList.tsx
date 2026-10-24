@@ -14,7 +14,7 @@ import {
 import { ChatMessage } from "@/types/chat";
 import { ChatCitationCard } from "./ChatCitationCard";
 import { candidateProfile } from "@/data/candidateMockData";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
@@ -31,10 +31,10 @@ export function ChatMessageList({
 }: ChatMessageListProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { isMock, user } = useMockAuth();
+  const { user } = useAuth();
 
-  const userAvatar = isMock && user?.avatarUrl ? user.avatarUrl : candidateProfile.avatarUrl;
-  const userName = isMock && user?.name ? user.name : candidateProfile.name;
+  const userAvatar = user?.avatarUrl ?? candidateProfile.avatarUrl;
+  const userName = user?.name ?? candidateProfile.name;
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

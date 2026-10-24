@@ -4,7 +4,7 @@ from typing import Any
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import chat, conversations, handovers, metrics
+from app.api.routes import auth, chat, conversations, handovers, metrics
 from app.core.config import settings
 from app.db.session import check_db_connection, close_db, init_db
 
@@ -42,6 +42,7 @@ async def health_db(response: Response) -> dict[str, Any]:
     return result
 
 
+app.include_router(auth.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1", tags=["chat"])
 app.include_router(conversations.router, prefix="/api/v1", tags=["conversations"])
 app.include_router(handovers.router, prefix="/api/v1", tags=["handovers"])

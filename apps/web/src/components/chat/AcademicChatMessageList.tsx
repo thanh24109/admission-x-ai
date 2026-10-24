@@ -13,7 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { ChatCitation, ChatMessage } from "@/types/chat";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 
 interface AcademicChatMessageListProps {
   messages: ChatMessage[];
@@ -30,7 +30,7 @@ export function AcademicChatMessageList({
 }: AcademicChatMessageListProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { user } = useMockAuth();
+  const { user } = useAuth();
 
   const userName = user?.name || "Bạn";
   const userInitials = user?.name

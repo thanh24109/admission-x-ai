@@ -8,6 +8,8 @@ class Citation(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
+    # Deprecated: accepted for backward compatibility but ignored; identity comes from the
+    # access token.
     candidate_id: str | None = None
 
 

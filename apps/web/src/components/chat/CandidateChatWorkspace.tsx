@@ -7,7 +7,7 @@ import { ChatComposer } from "./ChatComposer";
 import { ChatContextSidebar } from "./ChatContextSidebar";
 import { ChatMessage } from "@/types/chat";
 import { initialChatMessages } from "@/data/chatMockData";
-import { useMockAuth } from "@/lib/mockAuth";
+import { useAuth } from "@/lib/authContext";
 import { Sparkles, X, RotateCw } from "lucide-react";
 import {
   createSafeErrorAssistantMessage,
@@ -23,7 +23,7 @@ export function CandidateChatWorkspace() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const conversationResetIdRef = useRef<number>(0);
-  const { user } = useMockAuth();
+  const { authFetch } = useAuth();
 
   const handleNewConversation = () => {
     // Invalidate and abort any in-flight request
@@ -78,19 +78,11 @@ export function CandidateChatWorkspace() {
     }, 15000);
 
     try {
-      const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-      const payload: { message: string; candidate_id?: string } = {
-        message: trimmed,
-      };
-      // Truthful candidate identity: Never silently substitute a fake ID
-      if (user?.id) {
-        payload.candidate_id = user.id;
-      }
-
-      const response = await fetch(`${api}/api/v1/chat`, {
+      // Identity travels only in the access token (authFetch); the API ignores client IDs.
+      const response = await authFetch("/api/v1/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ message: trimmed }),
         signal: controller.signal,
       });
 

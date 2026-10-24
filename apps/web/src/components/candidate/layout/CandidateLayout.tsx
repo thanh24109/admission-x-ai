@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { CandidateSidebar } from "./CandidateSidebar";
 import { CandidateTopbar } from "./CandidateTopbar";
-import { MockRouteGuard } from "@/components/auth/MockRouteGuard";
+import { RouteGuard } from "@/components/auth/RouteGuard";
 import { candidateProfile } from "@/data/candidateMockData";
 
 interface CandidateLayoutProps {
@@ -19,7 +19,7 @@ export function CandidateLayout({
   const isWorkspace = variant === "workspace";
 
   return (
-    <MockRouteGuard requiredRole="CANDIDATE">
+    <RouteGuard requiredRole="CANDIDATE">
       <div
         className={`bg-[#F5F8FD] dark:bg-[#071328] text-[#10203D] dark:text-[#E2E8F0] antialiased ${
           isWorkspace ? "h-screen overflow-hidden" : "min-h-screen"
@@ -55,6 +55,6 @@ export function CandidateLayout({
           )}
         </div>
       </div>
-    </MockRouteGuard>
+    </RouteGuard>
   );
 }
