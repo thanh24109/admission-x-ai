@@ -16,7 +16,7 @@ pytestmark = [pytest.mark.anyio, requires_test_db]
 async def test_upgrade_creates_schema_and_is_rerunnable(pg_schema) -> None:
     await pg_schema.alembic(command.upgrade, "head")
     conn = pg_schema.conn
-    assert await conn.fetchval("select version_num from alembic_version") == "0002_user_admin"
+    assert await conn.fetchval("select version_num from alembic_version") == "0003_document_categories"
 
     # Re-executing the revision SQL on existing tables must be a no-op.
     await pg_schema.alembic(command.stamp, "base")
