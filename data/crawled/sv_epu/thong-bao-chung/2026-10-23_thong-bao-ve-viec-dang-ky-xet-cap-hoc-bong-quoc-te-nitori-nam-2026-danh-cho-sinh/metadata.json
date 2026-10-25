@@ -1,0 +1,38 @@
+{
+  "category": "thong-bao-chung",
+  "category_name": "Thông báo chung",
+  "group": null,
+  "portal_category_id": "19",
+  "title": "Thông báo Về việc đăng ký xét, cấp “Học bổng quốc tế NITORI năm 2026\" dành cho sinh viên Trường Đại học Điện lực",
+  "slug": "thong-bao-ve-viec-dang-ky-xet-cap-hoc-bong-quoc-te-nitori-nam-2026-danh-cho-sinh-vien-truong-dai-hoc-dien-luc",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/thong-bao-ve-viec-dang-ky-xet-cap-hoc-bong-quoc-te-nitori-nam-2026-danh-cho-sinh-vien-truong-dai-hoc-dien-luc.html?pIDDanhMuc=19",
+  "published": "2026-10-23",
+  "views": 171,
+  "folder": "thong-bao-chung/2026-10-23_thong-bao-ve-viec-dang-ky-xet-cap-hoc-bong-quoc-te-nitori-nam-2026-danh-cho-sinh",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "3862-tb-dang-ky-xet-cap-hoc-bong-nitorri-2026-0001-20261022063601-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202610/Documents/3862-tb-dang-ky-xet-cap-hoc-bong-nitorri-2026-0001-20261022063601-e-20261023013730-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "thong-bao-chung/2026-10-23_thong-bao-ve-viec-dang-ky-xet-cap-hoc-bong-quoc-te-nitori-nam-2026-danh-cho-sinh/files/3862-tb-dang-ky-xet-cap-hoc-bong-nitorri-2026-0001-20261022063601-e.pdf",
+      "size_bytes": 2171585,
+      "sha256": "9b8f5e11a87b0e48f4a7ea7df0ca7e6004a91ba3fca9426f236f2e500d60ec9e"
+    },
+    {
+      "file_name": "Đơn xin cấp học bổng NITORI.docx",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202610/Documents/don-xin-cap-hoc-bong-nitori-20261023030147-e.docx",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "status": "downloaded",
+      "local_path": "thong-bao-chung/2026-10-23_thong-bao-ve-viec-dang-ky-xet-cap-hoc-bong-quoc-te-nitori-nam-2026-danh-cho-sinh/files/Đơn_xin_cấp_học_bổng_NITORI.docx",
+      "size_bytes": 18962,
+      "sha256": "a1e42c75f2da7fb8bde0c5e565e76b3189308198f21199ae1e97023ee9657b55"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:18.561623+00:00"
+}

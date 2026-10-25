@@ -1,0 +1,27 @@
+{
+  "category": "thong-bao-chung",
+  "category_name": "Thông báo chung",
+  "group": null,
+  "portal_category_id": "19",
+  "title": "Thông báo về các hành vi lừa đảo về chương trình trao đổi tân sinh viên tại Trường Đại học Deakin (Australia)",
+  "slug": "thong-bao-ve-cac-hanh-vi-lua-dao-ve-chuong-trinh-trao-doi-tan-sinh-vien-tai-truong-dai-hoc-deakin-australia",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/thong-bao-ve-cac-hanh-vi-lua-dao-ve-chuong-trinh-trao-doi-tan-sinh-vien-tai-truong-dai-hoc-deakin-australia.html?pIDDanhMuc=19",
+  "published": "2026-10-22",
+  "views": 12,
+  "folder": "thong-bao-chung/2026-10-22_thong-bao-ve-cac-hanh-vi-lua-dao-ve-chuong-trinh-trao-doi-tan-sinh-vien-tai-truo",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "hinh-anh-chuong-trinh-lua-dao-20261022114940-e.png",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202610/Images/hinh-anh-chuong-trinh-lua-dao-20261022114940-e.png",
+      "kind": "image",
+      "source": "inline_image",
+      "content_type": "image/png",
+      "status": "downloaded",
+      "local_path": "thong-bao-chung/2026-10-22_thong-bao-ve-cac-hanh-vi-lua-dao-ve-chuong-trinh-trao-doi-tan-sinh-vien-tai-truo/files/hinh-anh-chuong-trinh-lua-dao-20261022114940-e.png",
+      "size_bytes": 2747613,
+      "sha256": "06b0d5db4a783494fa079f40f093fc4e595efdf287eb660e04c9b88d580590e2"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:24.198475+00:00"
+}

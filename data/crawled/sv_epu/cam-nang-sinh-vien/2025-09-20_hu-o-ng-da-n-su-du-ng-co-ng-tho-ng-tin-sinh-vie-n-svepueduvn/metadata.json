@@ -1,0 +1,38 @@
+{
+  "category": "cam-nang-sinh-vien",
+  "category_name": "Cẩm nang sinh viên",
+  "group": "Hướng dẫn sử dụng App OneUni và Cổng thông tin sinh viên (sv.epu.edu.vn)",
+  "portal_category_id": "15",
+  "title": "Hướng dẫn sử dụng Cổng thông tin sinh viên (sv.epu.edu.vn)",
+  "slug": "hu-o-ng-da-n-su-du-ng-co-ng-tho-ng-tin-sinh-vie-n-svepueduvn",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/hu-o-ng-da-n-su-du-ng-co-ng-tho-ng-tin-sinh-vie-n-svepueduvn.html?pIDDanhMuc=15",
+  "published": "2025-09-20",
+  "views": 2533,
+  "folder": "cam-nang-sinh-vien/2025-09-20_hu-o-ng-da-n-su-du-ng-co-ng-tho-ng-tin-sinh-vie-n-svepueduvn",
+  "content_chars": 43,
+  "attachments": [
+    {
+      "file_name": "huong-dan-su-dung-cong-thong-tin-sinh-vien-v3-1-20250920085514-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202509/Documents/huong-dan-su-dung-cong-thong-tin-sinh-vien-v3-1-20250920085514-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "cam-nang-sinh-vien/2025-09-20_hu-o-ng-da-n-su-du-ng-co-ng-tho-ng-tin-sinh-vie-n-svepueduvn/files/huong-dan-su-dung-cong-thong-tin-sinh-vien-v3-1-20250920085514-e.pdf",
+      "size_bytes": 6302895,
+      "sha256": "f56272a25046895727cd17ecfa6eb1c6f29326063735715888c8d5c01d6a5fdf"
+    },
+    {
+      "file_name": "Hướng dẫn sử dụng Cổng thông tin sinh viên v3 (1).pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202509/Documents/huong-dan-su-dung-cong-thong-tin-sinh-vien-v3-1-20250920085504-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "cam-nang-sinh-vien/2025-09-20_hu-o-ng-da-n-su-du-ng-co-ng-tho-ng-tin-sinh-vie-n-svepueduvn/files/Hướng_dẫn_sử_dụng_Cổng_thông_tin_sinh_viên_v3_(1).pdf",
+      "size_bytes": 6302895,
+      "sha256": "f56272a25046895727cd17ecfa6eb1c6f29326063735715888c8d5c01d6a5fdf"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:35.413056+00:00"
+}

@@ -22,6 +22,7 @@ npm test                 # pytest apps/api/tests + evals/harness/tests
 npm run test:api
 npm run test:evals
 npm run test:crawler     # tests/test_crawler (root-level tests dir)
+npm run crawler:student-portal   # crawl sv.epu.edu.vn news (see Notes)
 uv run pytest apps/api/tests/test_decision_engine.py::test_name -q   # single test
 
 npm run lint:api         # ruff check apps/api evals workers scripts (line-length 100, py311)
@@ -97,4 +98,4 @@ Next.js 15 App Router + React 19, Tailwind 3, shadcn-style Radix components (`co
 ## Notes
 
 - Implementation history and acceptance criteria per task are in `docs/ai/phase-1/`, `docs/ai/phase-2/`, `docs/academic-staff/`, and `docs/frontend/`.
-- README lists `crawler:crawl/report/retry` npm scripts that don't exist. The admissions crawler lives in `scripts/crawler/` (`cli.py`, `sources.yaml`); the only wired script is `npm run crawler:programs`.
+- Crawler: `npm run crawler:student-portal` (`scripts/crawler/crawl_epu_student_portal.py`, parsers in `parsers/epu_student_portal.py`, shared `downloader.py`/`storage.py`) crawls the student portal news of sv.epu.edu.vn (Bản tin xu hướng, Thông báo chung, Cẩm nang sinh viên, Quy định - Quy chế), 10 newest articles per category by default (`--max-articles 0` for all), into `data/crawled/sv_epu/<category>/<date>_<slug>/` with the page, body text, `metadata.json` and attached files (PDF/DOCX/images from media.epu.edu.vn); complete articles are skipped on re-runs (`--refresh` to redo). The old admissions crawler (programs, tuyensinh pages) and its data in `data/crawled` / `data/processed` were removed; `apps/api/app/ai/rag/audit` and `rag/extraction` (Phase 2 tools) still expect that old layout.

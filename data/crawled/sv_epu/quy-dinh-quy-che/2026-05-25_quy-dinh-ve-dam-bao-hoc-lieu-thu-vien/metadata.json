@@ -1,0 +1,27 @@
+{
+  "category": "quy-dinh-quy-che",
+  "category_name": "Quy định - Quy chế",
+  "group": null,
+  "portal_category_id": "3",
+  "title": "Quy định về đảm bảo học liệu thư viện",
+  "slug": "quy-dinh-ve-dam-bao-hoc-lieu-thu-vien",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/quy-dinh-ve-dam-bao-hoc-lieu-thu-vien.html?pIDDanhMuc=3",
+  "published": "2026-05-25",
+  "views": 300,
+  "folder": "quy-dinh-quy-che/2026-05-25_quy-dinh-ve-dam-bao-hoc-lieu-thu-vien",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "1237-qd-ban-hanh-quy-dinh-bao-dam-hoc-lieu-thu-vien-dhdl-0001-20260525084232-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202605/Documents/1237-qd-ban-hanh-quy-dinh-bao-dam-hoc-lieu-thu-vien-dhdl-0001-20260525084232-e-20260525092859-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "quy-dinh-quy-che/2026-05-25_quy-dinh-ve-dam-bao-hoc-lieu-thu-vien/files/1237-qd-ban-hanh-quy-dinh-bao-dam-hoc-lieu-thu-vien-dhdl-0001-20260525084232-e.pdf",
+      "size_bytes": 2679502,
+      "sha256": "6c7e5759eaf32ea20861ed6cd763615ab3c3f8b957c097529b9f3b47c1b7bc50"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:52.037243+00:00"
+}

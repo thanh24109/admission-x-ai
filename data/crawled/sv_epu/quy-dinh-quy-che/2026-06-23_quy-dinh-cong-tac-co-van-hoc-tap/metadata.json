@@ -1,0 +1,27 @@
+{
+  "category": "quy-dinh-quy-che",
+  "category_name": "Quy định - Quy chế",
+  "group": null,
+  "portal_category_id": "3",
+  "title": "Quy định công tác cố vấn học tập",
+  "slug": "quy-dinh-cong-tac-co-van-hoc-tap",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/quy-dinh-cong-tac-co-van-hoc-tap.html?pIDDanhMuc=3",
+  "published": "2026-06-23",
+  "views": 795,
+  "folder": "quy-dinh-quy-che/2026-06-23_quy-dinh-cong-tac-co-van-hoc-tap",
+  "content_chars": 94,
+  "attachments": [
+    {
+      "file_name": "1628-qd-ban-hanh-quy-dinh-cong-tac-co-van-hoc-tap-0001-20260622035906-e-20260623090221-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202606/Documents/1628-qd-ban-hanh-quy-dinh-cong-tac-co-van-hoc-tap-0001-20260622035906-e-20260623090221-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "quy-dinh-quy-che/2026-06-23_quy-dinh-cong-tac-co-van-hoc-tap/files/1628-qd-ban-hanh-quy-dinh-cong-tac-co-van-hoc-tap-0001-20260622035906-e-20260623.pdf",
+      "size_bytes": 6312082,
+      "sha256": "d6890d6e21202bc52939ab11c0944b7077a69afbeaecffb261a500c6b030c343"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:49.978839+00:00"
+}

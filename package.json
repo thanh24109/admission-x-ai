@@ -15,7 +15,7 @@
     "test": "uv run pytest apps/api/tests evals/harness/tests -q",
     "lint:api": "uv run ruff check apps/api evals workers scripts",
     "format:api": "uv run ruff format apps/api evals workers scripts",
-    "crawler:programs": "uv run python scripts/crawler/crawl_epu_programs.py",
+    "crawler:student-portal": "uv run python scripts/crawler/crawl_epu_student_portal.py",
     "test:crawler": "uv run pytest tests/test_crawler -q",
     "db:migrate": "uv run alembic -c apps/api/alembic.ini upgrade head",
     "db:migrate:sql": "uv run alembic -c apps/api/alembic.ini upgrade head --sql",

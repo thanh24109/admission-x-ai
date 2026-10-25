@@ -1,0 +1,27 @@
+{
+  "category": "cam-nang-sinh-vien",
+  "category_name": "Cẩm nang sinh viên",
+  "group": "Hướng dẫn về đánh giá kết quả rèn luyện",
+  "portal_category_id": "20",
+  "title": "Hướng dẫn đăng ký cấp giấy xác nhận kết quả rèn luyện",
+  "slug": "huong-dan-dang-ky-cap-giay-xac-nhan-ket-qua-ren-luyen",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/huong-dan-dang-ky-cap-giay-xac-nhan-ket-qua-ren-luyen.html?pIDDanhMuc=20",
+  "published": "2026-05-06",
+  "views": 987,
+  "folder": "cam-nang-sinh-vien/2026-05-06_huong-dan-dang-ky-cap-giay-xac-nhan-ket-qua-ren-luyen",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "hd-dang-ky-cap-giay-xn-kqrl-20260506044154-e.jpg",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202605/Images/hd-dang-ky-cap-giay-xn-kqrl-20260506044154-e.jpg",
+      "kind": "image",
+      "source": "inline_image",
+      "content_type": "image/jpeg",
+      "status": "downloaded",
+      "local_path": "cam-nang-sinh-vien/2026-05-06_huong-dan-dang-ky-cap-giay-xac-nhan-ket-qua-ren-luyen/files/hd-dang-ky-cap-giay-xn-kqrl-20260506044154-e.jpg",
+      "size_bytes": 584463,
+      "sha256": "1004e6200de9ee729cddb15b87351316d21b63956c675757673f2d2c184a1795"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:38.882227+00:00"
+}

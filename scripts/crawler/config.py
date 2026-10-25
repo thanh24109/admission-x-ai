@@ -1,11 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
-
-import yaml
-
-from scripts.crawler.models import CrawlPriority, CrawlSourceConfig
 
 # Root paths
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -73,30 +68,3 @@ class CrawlerConfig:
         ]:
             directory.mkdir(parents=True, exist_ok=True)
 
-
-def load_sources_registry(yaml_path: Path | None = None) -> list[CrawlSourceConfig]:
-    """Load sources from sources.yaml file."""
-    path = yaml_path or (Path(__file__).parent / "sources.yaml")
-    if not path.exists():
-        raise FileNotFoundError(f"Sources registry not found at {path}")
-
-    with open(path, "r", encoding="utf-8") as f:
-        data: dict[str, Any] = yaml.safe_load(f)
-
-    sources_raw = data.get("sources", [])
-    configs: list[CrawlSourceConfig] = []
-    for item in sources_raw:
-        configs.append(
-            CrawlSourceConfig(
-                id=item["id"],
-                name=item["name"],
-                url=item["url"],
-                priority=CrawlPriority(item.get("priority", "P0")),
-                source_type=item.get("source_type", "admissions"),
-                max_pages=item.get("max_pages", 50),
-                description=item.get("description", ""),
-                discover_attachments=item.get("discover_attachments", True),
-                discover_links=item.get("discover_links", True),
-            )
-        )
-    return configs

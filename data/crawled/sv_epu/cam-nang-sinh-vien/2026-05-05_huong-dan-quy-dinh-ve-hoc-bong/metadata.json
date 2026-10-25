@@ -1,0 +1,27 @@
+{
+  "category": "cam-nang-sinh-vien",
+  "category_name": "Cẩm nang sinh viên",
+  "group": "Hướng dẫn về học bổng",
+  "portal_category_id": "21",
+  "title": "Hướng dẫn quy định về học bổng",
+  "slug": "huong-dan-quy-dinh-ve-hoc-bong",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/huong-dan-quy-dinh-ve-hoc-bong.html?pIDDanhMuc=21",
+  "published": "2026-05-05",
+  "views": 1743,
+  "folder": "cam-nang-sinh-vien/2026-05-05_huong-dan-quy-dinh-ve-hoc-bong",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "1-20260505045449-e.png",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202605/Images/1-20260505045449-e.png",
+      "kind": "image",
+      "source": "inline_image",
+      "content_type": "image/png",
+      "status": "downloaded",
+      "local_path": "cam-nang-sinh-vien/2026-05-05_huong-dan-quy-dinh-ve-hoc-bong/files/1-20260505045449-e.png",
+      "size_bytes": 968296,
+      "sha256": "a18ab9b9d2a92fb4f9a4e8ce8017d89b9e48d8e6ef981caf5b32a8ea72b6ffa5"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:41.980325+00:00"
+}

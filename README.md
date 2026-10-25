@@ -248,34 +248,31 @@ npm run format:api
 npm run lint:web
 ```
 
-### 8.4. Pipeline crawler hiện có — dữ liệu tuyển sinh (legacy)
+### 8.4. Crawler tài liệu học vụ — Cổng thông tin sinh viên
 
-Codebase có crawler thu thập dữ liệu tuyển sinh EPU (trang HTML, PDF, chương trình đào tạo và chuyển đổi tài liệu Word):
+Crawler thu thập tin tức học vụ từ cổng thông tin sinh viên [sv.epu.edu.vn](https://sv.epu.edu.vn/sinh-vien-dang-nhap.html) cho 4 danh mục: Bản tin xu hướng mới nhất, Thông báo chung, Cẩm nang sinh viên, Quy định - Quy chế. Mỗi bài viết được lưu kèm các tệp đính kèm (PDF, DOCX, hình ảnh).
 
 ```bash
-npm run crawler:crawl
-npm run crawler:report
-npm run crawler:retry
+npm run crawler:student-portal                 # 10 bài mới nhất mỗi danh mục
+npm run crawler:student-portal -- --max-articles 0   # toàn bộ bài viết
 npm run test:crawler
 ```
 
-**Lưu ý quan trọng:** Đây là crawler **tuyển sinh**, không phải crawler tài liệu học vụ. Không sử dụng dữ liệu đã crawl làm kho tri thức học vụ nếu chưa phân loại, kiểm chứng phạm vi và hiệu lực văn bản.
-
-Cấu trúc đầu ra crawler gốc:
+Cấu trúc đầu ra:
 
 ```text
-data/crawled/
-├── raw/
-│   ├── docx/
-│   ├── pdf/
-│   ├── html/
-│   └── images/
-├── metadata/
-├── manifests/
-└── reports/
+data/crawled/sv_epu/
+├── <danh-mục>/<yyyy-mm-dd>_<slug>/
+│   ├── page.html        # trang gốc
+│   ├── content.html     # nội dung bài viết
+│   ├── content.txt
+│   ├── metadata.json    # tiêu đề, ngày, URL, tệp đính kèm (sha256, kích thước)
+│   └── files/           # PDF, DOCX, hình ảnh
+├── articles.jsonl
+└── manifest.json
 ```
 
-Đối với đề tài mới, cần xây dựng hoặc cấu hình lại pipeline thu thập tài liệu học vụ, kiểm duyệt và nạp dữ liệu.
+Crawler tuyển sinh cũ (chương trình đào tạo, tin tuyển sinh) và dữ liệu của nó đã được gỡ bỏ.
 
 ---
 

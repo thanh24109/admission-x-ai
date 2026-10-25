@@ -1,0 +1,27 @@
+{
+  "category": "ban-tin-xu-huong",
+  "category_name": "Bản tin xu hướng mới nhất",
+  "group": null,
+  "portal_category_id": "26",
+  "title": "Bản tin 01 xu hướng nghề nghiệp và việc làm",
+  "slug": "ban-tin-01-xu-huong-nghe-nghiep-va-viec-lam",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/ban-tin-01-xu-huong-nghe-nghiep-va-viec-lam.html?pIDDanhMuc=26",
+  "published": "2026-09-21",
+  "views": 377,
+  "folder": "ban-tin-xu-huong/2026-09-21_ban-tin-01-xu-huong-nghe-nghiep-va-viec-lam",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "Ban_tin_xu_huong_nghe_nghiep_va_viec_lam_EPU_20260920.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202609/Documents/ban-tin-xu-huong-nghe-nghiep-va-viec-lam-epu-20260920-20260921072659-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "ban-tin-xu-huong/2026-09-21_ban-tin-01-xu-huong-nghe-nghiep-va-viec-lam/files/Ban_tin_xu_huong_nghe_nghiep_va_viec_lam_EPU_20260920.pdf",
+      "size_bytes": 132963,
+      "sha256": "91cac41d3d7c4fd3f919956d83ff8105aa175bf9157d82eab24028db64ffff75"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:16.603455+00:00"
+}

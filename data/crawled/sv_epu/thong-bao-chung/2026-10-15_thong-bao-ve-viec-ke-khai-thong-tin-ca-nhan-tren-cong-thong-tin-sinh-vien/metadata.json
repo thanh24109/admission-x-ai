@@ -1,0 +1,27 @@
+{
+  "category": "thong-bao-chung",
+  "category_name": "Thông báo chung",
+  "group": null,
+  "portal_category_id": "19",
+  "title": "Thông báo về việc kê khai thông tin cá nhân trên Cổng thông tin sinh viên",
+  "slug": "thong-bao-ve-viec-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/thong-bao-ve-viec-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien.html?pIDDanhMuc=19",
+  "published": "2026-10-15",
+  "views": 172,
+  "folder": "thong-bao-chung/2026-10-15_thong-bao-ve-viec-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "3770-tb-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien-0001-20261015050633-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202610/Documents/3770-tb-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien-0001-20261015050633-e-20261015052231-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "thong-bao-chung/2026-10-15_thong-bao-ve-viec-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien/files/3770-tb-ke-khai-thong-tin-ca-nhan-tren-cong-thong-tin-sinh-vien-0001-20261015050.pdf",
+      "size_bytes": 582292,
+      "sha256": "eb4790070c4670d52cb67506cf4441f4625dc9f77b4ddaffc1dab3ca0f1db730"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:25.607942+00:00"
+}

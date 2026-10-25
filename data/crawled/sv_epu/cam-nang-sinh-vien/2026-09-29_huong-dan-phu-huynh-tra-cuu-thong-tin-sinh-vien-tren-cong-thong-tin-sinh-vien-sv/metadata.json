@@ -1,0 +1,27 @@
+{
+  "category": "cam-nang-sinh-vien",
+  "category_name": "Cẩm nang sinh viên",
+  "group": "Hướng dẫn sử dụng App OneUni và Cổng thông tin sinh viên (sv.epu.edu.vn)",
+  "portal_category_id": "15",
+  "title": "Hướng dẫn tra cứu thông tin sinh viên trên cổng thông tin sinh viên (sv.epu.edu.vn)",
+  "slug": "huong-dan-phu-huynh-tra-cuu-thong-tin-sinh-vien-tren-cong-thong-tin-sinh-vien-svepueduvn-091842",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/huong-dan-phu-huynh-tra-cuu-thong-tin-sinh-vien-tren-cong-thong-tin-sinh-vien-svepueduvn-091842.html?pIDDanhMuc=15",
+  "published": "2026-09-29",
+  "views": 186,
+  "folder": "cam-nang-sinh-vien/2026-09-29_huong-dan-phu-huynh-tra-cuu-thong-tin-sinh-vien-tren-cong-thong-tin-sinh-vien-sv",
+  "content_chars": 0,
+  "attachments": [
+    {
+      "file_name": "Hướng dẫn tra cứu thông tin sinh viên.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202609/Documents/huong-dan-tra-cuu-thong-tin-sinh-vien-20260930110118-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "cam-nang-sinh-vien/2026-09-29_huong-dan-phu-huynh-tra-cuu-thong-tin-sinh-vien-tren-cong-thong-tin-sinh-vien-sv/files/Hướng_dẫn_tra_cứu_thông_tin_sinh_viên.pdf",
+      "size_bytes": 2233340,
+      "sha256": "eda493e7a649c67d4193d75442e1110e0775ace2e224b8618613eee4da72e2c4"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:32:30.828400+00:00"
+}

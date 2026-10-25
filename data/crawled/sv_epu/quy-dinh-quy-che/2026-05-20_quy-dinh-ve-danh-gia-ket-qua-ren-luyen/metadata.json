@@ -1,0 +1,49 @@
+{
+  "category": "quy-dinh-quy-che",
+  "category_name": "Quy định - Quy chế",
+  "group": null,
+  "portal_category_id": "3",
+  "title": "Quy định về đánh giá kết quả rèn luyện",
+  "slug": "quy-dinh-ve-danh-gia-ket-qua-ren-luyen",
+  "url": "https://sv.epu.edu.vn/sinh-vien/tin-tuc/quy-dinh-ve-danh-gia-ket-qua-ren-luyen.html?pIDDanhMuc=3",
+  "published": "2026-05-20",
+  "views": 638,
+  "folder": "quy-dinh-quy-che/2026-05-20_quy-dinh-ve-danh-gia-ket-qua-ren-luyen",
+  "content_chars": 513,
+  "attachments": [
+    {
+      "file_name": "331-qd-ban-hanh-quy-dinh-danh-gia-kqrl-cua-sinh-vien-dhdl-0001-20260520093321-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202605/Documents/331-qd-ban-hanh-quy-dinh-danh-gia-kqrl-cua-sinh-vien-dhdl-0001-20260520093321-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "quy-dinh-quy-che/2026-05-20_quy-dinh-ve-danh-gia-ket-qua-ren-luyen/files/331-qd-ban-hanh-quy-dinh-danh-gia-kqrl-cua-sinh-vien-dhdl-0001-20260520093321-e.pdf",
+      "size_bytes": 6783823,
+      "sha256": "fe671309597ce2c5b3af9d14a9c24fdbfb73c2cf6d79e9c50f74af3869b6f35d"
+    },
+    {
+      "file_name": "543-qd-dieu-chinh-bo-sung-cac-tieu-chi-danh-gia-kqrl-sinh-vien-0001-20260312045927-e-20260520093351-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202605/Documents/543-qd-dieu-chinh-bo-sung-cac-tieu-chi-danh-gia-kqrl-sinh-vien-0001-20260312045927-e-20260520093351-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "quy-dinh-quy-che/2026-05-20_quy-dinh-ve-danh-gia-ket-qua-ren-luyen/files/543-qd-dieu-chinh-bo-sung-cac-tieu-chi-danh-gia-kqrl-sinh-vien-0001-202603120459.pdf",
+      "size_bytes": 6587325,
+      "sha256": "f0d9815c2ca6f12aa014e8431ff93705f7c4c046ba57b1116b44aef132f6e22c"
+    },
+    {
+      "file_name": "3312-qd-quy-dinh-danh-gia-ket-qua-ren-luyen-sinh-vien-trinh-do-dai-hoc-chinh-quy-0001-20261007103212-e.pdf",
+      "url": "https://media.epu.edu.vn/Media/2_SINHVIEN/FolderFunc/202610/Documents/3312-qd-quy-dinh-danh-gia-ket-qua-ren-luyen-sinh-vien-trinh-do-dai-hoc-chinh-quy-0001-20261007103212-e.pdf",
+      "kind": "document",
+      "source": "attachment",
+      "content_type": "application/pdf",
+      "status": "downloaded",
+      "local_path": "quy-dinh-quy-che/2026-05-20_quy-dinh-ve-danh-gia-ket-qua-ren-luyen/files/3312-qd-quy-dinh-danh-gia-ket-qua-ren-luyen-sinh-vien-trinh-do-dai-hoc-chinh-quy.pdf",
+      "size_bytes": 14138773,
+      "sha256": "deaac28ac6fb94e446cea916a23220408a1165f124e8e575c619c7be1fa90f36"
+    }
+  ],
+  "crawled_at": "2026-10-25T08:33:07.485366+00:00"
+}
