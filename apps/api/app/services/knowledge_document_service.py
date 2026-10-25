@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import PureWindowsPath
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
@@ -26,7 +26,12 @@ from app.db.models import (
     ProcessingStatus,
     User,
 )
-from app.schemas.knowledge_documents import TITLE_MAX_LENGTH, DocumentSort, clean_title
+from app.schemas.knowledge_documents import (
+    TITLE_MAX_LENGTH,
+    DocumentSort,
+    KnowledgeDocumentUpdate,
+    clean_title,
+)
 from app.services.document_category_service import search_key
 from app.services.storage import (
     MAX_FILE_BYTES,
@@ -371,3 +376,129 @@ async def _remove_objects(storage: SupabaseStorage, keys: list[str]) -> None:
         await storage.remove(keys)
     except StorageError as exc:
         logger.error("Could not remove %d object(s) from storage: %s (%s)", len(keys), keys, exc)
+
+
+# --- actions ----------------------------------------------------------------------------------
+
+
+class DocumentBusy(DocumentError):
+    status_code = 409
+    code = "document_busy"
+    message = "Tài liệu đang chờ hoặc đang được xử lý."
+
+
+class FileMissing(DocumentError):
+    status_code = 404
+    code = "file_missing"
+    message = "Tài liệu này không có tệp gốc trong kho lưu trữ."
+
+
+async def _get_for_update(db: AsyncSession, document_id: uuid.UUID) -> KnowledgeDocument:
+    document = await db.scalar(
+        select(KnowledgeDocument).where(KnowledgeDocument.id == document_id).with_for_update()
+    )
+    if document is None:
+        raise DocumentNotFound()
+    return document
+
+
+async def update_document(
+    db: AsyncSession, document_id: uuid.UUID, data: KnowledgeDocumentUpdate
+) -> DocumentRow:
+    """Change title, description, keywords and/or category (only fields sent)."""
+    document = await _get_for_update(db, document_id)
+    fields = data.model_fields_set
+    if "category_id" in fields and data.category_id != document.category_id:
+        await _ensure_category(db, data.category_id)
+        document.category_id = data.category_id
+    if "title" in fields:
+        document.title = data.title
+    if "description" in fields:
+        document.description = data.description
+    if "keywords" in fields:
+        document.keywords = data.keywords
+    if fields:
+        refresh_search_fields(document)
+        document.updated_at = datetime.now(UTC)
+        await db.commit()
+    return await get_document(db, document_id)
+
+
+async def bulk_change_category(
+    db: AsyncSession, ids: list[uuid.UUID], category_id: uuid.UUID
+) -> int:
+    """Move the given documents to `category_id`; returns how many existed."""
+    await _ensure_category(db, category_id)
+    result = await db.execute(
+        update(KnowledgeDocument)
+        .where(KnowledgeDocument.id.in_(set(ids)))
+        .values(category_id=category_id, updated_at=datetime.now(UTC))
+    )
+    await db.commit()
+    return result.rowcount or 0
+
+
+async def reprocess_document(db: AsyncSession, document_id: uuid.UUID) -> DocumentRow:
+    """Queue an indexed or failed document for indexing again (back to `pending`)."""
+    document = await _get_for_update(db, document_id)
+    if document.processing_status in (
+        ProcessingStatus.PENDING.value,
+        ProcessingStatus.PROCESSING.value,
+    ):
+        raise DocumentBusy()
+    document.processing_status = ProcessingStatus.PENDING.value
+    document.processing_error = None
+    document.updated_at = datetime.now(UTC)
+    await db.commit()
+    return await get_document(db, document_id)
+
+
+@dataclass(frozen=True)
+class DownloadLink:
+    url: str
+    expires_in: int
+    file_name: str
+
+
+async def download_link(
+    db: AsyncSession,
+    storage: SupabaseStorage,
+    document_id: uuid.UUID,
+    *,
+    expires_in: int,
+    inline: bool = False,
+) -> DownloadLink:
+    """Short-lived signed URL; downloads keep the original file name, `inline` opens in place."""
+    document = (await get_document(db, document_id)).document
+    if not document.storage_key:
+        raise FileMissing()
+    name = document.original_filename or document.storage_key.rsplit("/", 1)[-1]
+    try:
+        url = await storage.create_signed_url(
+            document.storage_key, expires_in, download_name=None if inline else name
+        )
+    except StorageError as exc:
+        if exc.status_code in (400, 404):
+            raise FileMissing() from exc
+        raise StorageFailure("Không thể tạo liên kết tải tệp. Vui lòng thử lại sau.") from exc
+    return DownloadLink(url, expires_in, name)
+
+
+async def delete_documents(db: AsyncSession, storage: SupabaseStorage, ids: list[uuid.UUID]) -> int:
+    """Delete rows first (source of truth), then their files; returns how many rows existed."""
+    keys = list(
+        await db.scalars(
+            select(KnowledgeDocument.storage_key).where(KnowledgeDocument.id.in_(set(ids)))
+        )
+    )
+    result = await db.execute(delete(KnowledgeDocument).where(KnowledgeDocument.id.in_(set(ids))))
+    await db.commit()
+    await _remove_objects(storage, [key for key in keys if key])
+    return result.rowcount or 0
+
+
+async def delete_document(
+    db: AsyncSession, storage: SupabaseStorage, document_id: uuid.UUID
+) -> None:
+    if not await delete_documents(db, storage, [document_id]):
+        raise DocumentNotFound()

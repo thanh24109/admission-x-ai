@@ -57,6 +57,13 @@ def test_update_validation() -> None:
         ("get", BASE),
         ("get", f"{BASE}/stats"),
         ("get", f"{BASE}/{uuid.uuid4()}"),
+        ("post", BASE),
+        ("patch", f"{BASE}/{uuid.uuid4()}"),
+        ("post", f"{BASE}/bulk/category"),
+        ("post", f"{BASE}/{uuid.uuid4()}/reprocess"),
+        ("get", f"{BASE}/{uuid.uuid4()}/download"),
+        ("delete", f"{BASE}/{uuid.uuid4()}"),
+        ("post", f"{BASE}/bulk/delete"),
     ],
 )
 def test_requires_a_token(method: str, path: str) -> None:
