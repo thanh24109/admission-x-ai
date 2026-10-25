@@ -160,3 +160,67 @@ async def test_empty_category_is_deleted(api) -> None:
     assert (await client.delete(f"{BASE}/{category_id}", headers=admin)).status_code == 204
     assert (await client.delete(f"{BASE}/{category_id}", headers=admin)).status_code == 404
     assert len((await client.get(BASE, headers=admin)).json()) == 6
+
+
+async def test_slug_collisions_get_a_suffix_and_preview_matches(api) -> None:
+    client, _ = api
+    admin = await _token(client)
+    preview = await client.get(
+        f"{BASE}/slug-preview", params={"name": "Học phí học bổng"}, headers=admin
+    )
+    assert preview.status_code == 200
+    assert preview.json()["slug"] == "hoc-phi-hoc-bong-2"  # seeded "Học phí & học bổng"
+
+    first = await client.post(BASE, json={"name": "Học phí học bổng"}, headers=admin)
+    assert first.status_code == 201 and first.json()["slug"] == "hoc-phi-hoc-bong-2"
+    second = await client.post(BASE, json={"name": "Học phí - học bổng"}, headers=admin)
+    assert second.json()["slug"] == "hoc-phi-hoc-bong-3"
+
+    # Renaming a category to a name whose slug it already owns keeps that slug.
+    own = await client.get(
+        f"{BASE}/slug-preview",
+        params={"name": "Học Phí Học Bổng", "exclude": first.json()["id"]},
+        headers=admin,
+    )
+    assert own.json()["slug"] == "hoc-phi-hoc-bong-2"
+    bad = await client.get(f"{BASE}/slug-preview", params={"name": "???"}, headers=admin)
+    assert bad.status_code == 422 and bad.json()["detail"]["code"] == "invalid_name"
+    student = await _token(client, RoleCode.STUDENT)
+    assert (
+        await client.get(f"{BASE}/slug-preview", params={"name": "x"}, headers=student)
+    ).status_code == 403
+
+
+async def test_search_counts_and_order(api) -> None:
+    client, db = api
+    admin = await _token(client)
+    await _add_documents(db, await _category_id(db, "quy-che-dao-tao"), 3)
+    await _add_documents(db, await _category_id(db, "hoc-phi-hoc-bong"), 1)
+
+    listing = (await client.get(BASE, headers=admin)).json()
+    counts = {item["slug"]: item["document_count"] for item in listing}
+    assert counts["quy-che-dao-tao"] == 3 and counts["hoc-phi-hoc-bong"] == 1
+    assert counts["khac"] == 0
+    names = [item["name"] for item in listing]
+    # Sorted by letters, ignoring accents ("Học" before "Khác" before "Lịch").
+    assert names == [
+        "Học phí & học bổng",
+        "Khác",
+        "Lịch học & thi",
+        "Quy chế đào tạo",
+        "Rèn luyện & khen thưởng",
+        "Thủ tục hành chính",
+        "Tốt nghiệp",
+    ]
+
+    async def slugs(q: str) -> list[str]:
+        response = await client.get(BASE, params={"q": q}, headers=admin)
+        assert response.status_code == 200
+        return [item["slug"] for item in response.json()]
+
+    assert await slugs("hoc phi") == ["hoc-phi-hoc-bong"]
+    assert await slugs("TỐT NGHIỆP") == ["tot-nghiep"]
+    assert await slugs("phuc khao") == ["lich-hoc-thi"]  # description
+    assert await slugs("thu-tuc") == ["thu-tuc-hanh-chinh"]  # slug
+    assert await slugs("không có") == []
+    assert len(await slugs("")) == 7

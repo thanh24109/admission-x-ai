@@ -15,7 +15,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.slug import slugify
+from app.core.slug import SLUG_MAX_LENGTH, remove_accents, slugify
 from app.db.models import DocumentCategory, KnowledgeDocument
 from app.schemas.document_categories import DocumentCategoryCreate, DocumentCategoryUpdate
 
@@ -44,9 +44,11 @@ class NameTaken(CategoryError):
 
 
 class SlugTaken(CategoryError):
+    """Only raised when two requests race for the same slug; normally a suffix is added."""
+
     status_code = 409
     code = "slug_taken"
-    message = "Mã slug sinh từ tên này đã được dùng cho danh mục khác."
+    message = "Mã slug vừa được dùng cho danh mục khác. Vui lòng thử lại."
 
 
 class InvalidName(CategoryError):
@@ -100,14 +102,35 @@ async def _with_count(db: AsyncSession, category: DocumentCategory) -> CategoryW
     return CategoryWithCount(category, await document_count(db, category.id))
 
 
-async def list_categories(db: AsyncSession) -> list[CategoryWithCount]:
+def search_key(value: str) -> str:
+    """Accent- and case-insensitive form used for searching and sorting."""
+    return " ".join(remove_accents(value).lower().split())
+
+
+def matches(category: DocumentCategory, query: str) -> bool:
+    """`query` matches name, slug or description, ignoring accents, case and extra spaces."""
+    needle = search_key(query)
+    if not needle:
+        return True
+    haystacks = (category.name, category.description, category.slug.replace("-", " "))
+    return any(needle in search_key(h) for h in haystacks) or needle in category.slug
+
+
+async def list_categories(db: AsyncSession, *, q: str | None = None) -> list[CategoryWithCount]:
+    """All categories with their document counts, sorted by name as Vietnamese readers expect.
+
+    Filtering happens here rather than in SQL: there are only a few dozen categories and
+    PostgreSQL has no accent-insensitive comparison without the unaccent extension.
+    """
     rows = await db.execute(
         select(DocumentCategory, func.count(KnowledgeDocument.id))
         .outerjoin(KnowledgeDocument, KnowledgeDocument.category_id == DocumentCategory.id)
         .group_by(DocumentCategory.id)
-        .order_by(DocumentCategory.name)
     )
-    return [CategoryWithCount(category, count) for category, count in rows]
+    items = [CategoryWithCount(category, count) for category, count in rows]
+    if q:
+        items = [item for item in items if matches(item.category, q)]
+    return sorted(items, key=lambda item: (search_key(item.category.name), item.category.name))
 
 
 async def get_category(db: AsyncSession, category_id: uuid.UUID) -> CategoryWithCount:
@@ -124,16 +147,30 @@ async def _ensure_name_free(
         raise NameTaken()
 
 
-async def _slug_for(db: AsyncSession, name: str, *, exclude: uuid.UUID | None = None) -> str:
-    slug = slugify(name)
-    if not slug:
+async def unique_slug(db: AsyncSession, name: str, *, exclude: uuid.UUID | None = None) -> str:
+    """Slug of `name`, suffixed -2, -3, ... when another category already uses it.
+
+    Two names can share a slug ("Học phí & học bổng" / "Học phí học bổng"); names themselves
+    are unique, so the suffix only tells such categories apart.
+    """
+    base = slugify(name)
+    if not base:
         raise InvalidName()
-    stmt = select(DocumentCategory.id).where(DocumentCategory.slug == slug)
+    stmt = select(DocumentCategory.slug).where(
+        (DocumentCategory.slug == base) | DocumentCategory.slug.like(f"{base}-%")
+    )
     if exclude is not None:
         stmt = stmt.where(DocumentCategory.id != exclude)
-    if await db.scalar(stmt.limit(1)) is not None:
-        raise SlugTaken()
-    return slug
+    taken = set(await db.scalars(stmt))
+    if base not in taken:
+        return base
+    n = 2
+    while True:
+        suffix = f"-{n}"
+        candidate = base[: SLUG_MAX_LENGTH - len(suffix)].rstrip("-") + suffix
+        if candidate not in taken:
+            return candidate
+        n += 1
 
 
 async def _commit(db: AsyncSession) -> None:
@@ -155,7 +192,7 @@ async def create_category(db: AsyncSession, data: DocumentCategoryCreate) -> Cat
     category = DocumentCategory(
         id=uuid.uuid4(),
         name=data.name,
-        slug=await _slug_for(db, data.name),
+        slug=await unique_slug(db, data.name),
         description=data.description,
     )
     db.add(category)
@@ -171,7 +208,7 @@ async def update_category(
     changed = False
     if "name" in data.model_fields_set and data.name != category.name:
         await _ensure_name_free(db, data.name, exclude=category.id)
-        category.slug = await _slug_for(db, data.name, exclude=category.id)
+        category.slug = await unique_slug(db, data.name, exclude=category.id)
         category.name = data.name
         changed = True
     if "description" in data.model_fields_set and data.description != category.description:

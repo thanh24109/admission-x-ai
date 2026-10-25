@@ -15,9 +15,11 @@ from app.api.deps import auth_error, get_auth_db, get_current_user, require_role
 from app.core.roles import RoleCode
 from app.db.models import User
 from app.schemas.document_categories import (
+    NAME_MAX_LENGTH,
     DocumentCategoryCreate,
     DocumentCategoryOut,
     DocumentCategoryUpdate,
+    SlugPreviewOut,
 )
 from app.services import document_category_service as service
 from app.services.document_category_service import CategoryError, CategoryWithCount
@@ -48,10 +50,32 @@ def _http_error(exc: CategoryError) -> HTTPException:
 
 @router.get("", response_model=list[DocumentCategoryOut])
 async def list_categories(
+    q: str | None = Query(
+        default=None,
+        max_length=200,
+        description="Search name, slug and description (accents and case ignored).",
+    ),
     _user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_auth_db),
 ) -> list[DocumentCategoryOut]:
-    return [_out(item) for item in await service.list_categories(db)]
+    """Categories sorted by name, each with the number of documents that reference it."""
+    return [_out(item) for item in await service.list_categories(db, q=q)]
+
+
+@router.get("/slug-preview", response_model=SlugPreviewOut)
+async def slug_preview(
+    name: str = Query(min_length=1, max_length=NAME_MAX_LENGTH),
+    exclude: uuid.UUID | None = Query(
+        default=None, description="Category being renamed (its own slug is not a conflict)."
+    ),
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> SlugPreviewOut:
+    """The slug the server would assign to `name` right now (shown read-only in the form)."""
+    try:
+        return SlugPreviewOut(slug=await service.unique_slug(db, name, exclude=exclude))
+    except CategoryError as exc:
+        raise _http_error(exc) from exc
 
 
 @router.get("/{category_id}", response_model=DocumentCategoryOut)
