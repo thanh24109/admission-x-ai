@@ -8,13 +8,16 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import auth_error, get_auth_db, require_roles
+from app.api.deps import auth_error, get_auth_db, get_storage, require_roles
 from app.core.roles import RoleCode
 from app.db.models import DocumentFileType, ProcessingStatus, User
 from app.schemas.knowledge_documents import (
+    DESCRIPTION_MAX_LENGTH,
+    KEYWORD_MAX_LENGTH,
+    MAX_KEYWORDS,
     PAGE_SIZE_MAX,
     CategoryRef,
     DocumentSort,
@@ -22,9 +25,11 @@ from app.schemas.knowledge_documents import (
     KnowledgeDocumentPage,
     KnowledgeDocumentStats,
     UserRef,
+    clean_keywords,
 )
 from app.services import knowledge_document_service as service
 from app.services.knowledge_document_service import DocumentError, DocumentRow
+from app.services.storage import MAX_FILE_BYTES, SupabaseStorage
 
 router = APIRouter(prefix="/knowledge-documents", tags=["knowledge-documents"])
 
@@ -115,3 +120,49 @@ async def get_document(
         return _out(await service.get_document(db, document_id))
     except DocumentError as exc:
         raise _http_error(exc) from exc
+
+
+def _parse_keywords(raw: str) -> list[str]:
+    keywords = clean_keywords(raw.split(","))
+    if len(keywords) > MAX_KEYWORDS or any(len(k) > KEYWORD_MAX_LENGTH for k in keywords):
+        raise auth_error(
+            422,
+            "invalid_keywords",
+            f"Tối đa {MAX_KEYWORDS} từ khóa, mỗi từ khóa tối đa {KEYWORD_MAX_LENGTH} ký tự.",
+        )
+    return keywords
+
+
+@router.post("", response_model=KnowledgeDocumentOut, status_code=status.HTTP_201_CREATED)
+async def upload_document(
+    file: UploadFile = File(description="PDF, DOC, DOCX, PPTX, XLSX, JPG or PNG, at most 50MB."),
+    title: str = Form(max_length=1000),
+    category_id: uuid.UUID = Form(),
+    description: str = Form(default="", max_length=DESCRIPTION_MAX_LENGTH),
+    keywords: str = Form(default="", description="Comma-separated."),
+    user: User = Depends(require_document_managers),
+    db: AsyncSession = Depends(get_auth_db),
+    storage: SupabaseStorage = Depends(get_storage),
+) -> KnowledgeDocumentOut:
+    """Upload a file with its title and category; it waits in `pending` for indexing.
+
+    The type is checked on the extension and the content (magic bytes); an identical file
+    (same SHA-256) already in the knowledge base is refused with 409 duplicate_file.
+    """
+    # Read one byte past the limit so an oversized file is detected without keeping it all.
+    data = await file.read(MAX_FILE_BYTES + 1)
+    try:
+        row = await service.upload_document(
+            db,
+            storage,
+            file_name=file.filename,
+            data=data,
+            title=title,
+            category_id=category_id,
+            description=description,
+            keywords=_parse_keywords(keywords),
+            uploader_id=user.id,
+        )
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    return _out(row)

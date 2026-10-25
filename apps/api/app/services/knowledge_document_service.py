@@ -7,9 +7,14 @@ the private Supabase Storage bucket under `storage_key`. Search ignores accents 
 
 from __future__ import annotations
 
+import hashlib
+import io
+import logging
 import uuid
+import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import PureWindowsPath
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,8 +26,18 @@ from app.db.models import (
     ProcessingStatus,
     User,
 )
-from app.schemas.knowledge_documents import DocumentSort
+from app.schemas.knowledge_documents import TITLE_MAX_LENGTH, DocumentSort, clean_title
 from app.services.document_category_service import search_key
+from app.services.storage import (
+    MAX_FILE_BYTES,
+    StorageError,
+    SupabaseStorage,
+    content_type_for,
+    document_object_key,
+    file_extension,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class DocumentError(Exception):
@@ -46,6 +61,48 @@ class InvalidCategory(DocumentError):
     status_code = 422
     code = "invalid_category"
     message = "Danh mục tài liệu không tồn tại."
+
+
+class InvalidTitle(DocumentError):
+    status_code = 422
+    code = "invalid_title"
+    message = f"Tiêu đề không được để trống và tối đa {TITLE_MAX_LENGTH} ký tự."
+
+
+class EmptyFile(DocumentError):
+    status_code = 422
+    code = "empty_file"
+    message = "Tệp tải lên đang rỗng."
+
+
+class FileTooLarge(DocumentError):
+    status_code = 413
+    code = "file_too_large"
+    message = "Dung lượng tệp vượt quá giới hạn 50MB."
+
+
+class UnsupportedFileType(DocumentError):
+    status_code = 415
+    code = "unsupported_file_type"
+    message = "Định dạng không được hỗ trợ. Chỉ nhận PDF, DOC, DOCX, PPTX, XLSX, JPG, PNG."
+
+
+class FileContentMismatch(DocumentError):
+    status_code = 415
+    code = "file_content_mismatch"
+    message = "Nội dung tệp không khớp với định dạng của tên tệp."
+
+
+class DuplicateFile(DocumentError):
+    status_code = 409
+    code = "duplicate_file"
+    message = "Tệp này đã có trong kho tri thức."
+
+
+class StorageFailure(DocumentError):
+    status_code = 502
+    code = "storage_error"
+    message = "Không thể lưu tệp lên kho lưu trữ. Vui lòng thử lại sau."
 
 
 @dataclass(frozen=True)
@@ -174,3 +231,143 @@ async def get_document(db: AsyncSession, document_id: uuid.UUID) -> DocumentRow:
     if row is None:
         raise DocumentNotFound()
     return DocumentRow(*row)
+
+
+# --- upload -----------------------------------------------------------------------------------
+
+_OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+# Office Open XML packages are zip files; the folder tells Word, PowerPoint and Excel apart.
+_OOXML_FOLDER = {"docx": "word/", "pptx": "ppt/", "xlsx": "xl/"}
+
+
+def normalized_file_type(file_name: str) -> str:
+    ext = file_extension(file_name)
+    return "jpg" if ext == "jpeg" else ext
+
+
+def content_matches(file_type: str, data: bytes) -> bool:
+    """Magic-byte check: the content must really be the type its extension claims."""
+    if file_type == "pdf":
+        return data.startswith(b"%PDF-")
+    if file_type == "doc":
+        return data.startswith(_OLE_MAGIC)
+    if file_type == "jpg":
+        return data.startswith(b"\xff\xd8\xff")
+    if file_type == "png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if file_type in _OOXML_FOLDER:
+        if not data.startswith(b"PK\x03\x04"):
+            return False
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as package:
+                names = package.namelist()
+        except zipfile.BadZipFile:
+            return False
+        folder = _OOXML_FOLDER[file_type]
+        return "[Content_Types].xml" in names and any(n.startswith(folder) for n in names)
+    return False
+
+
+def clean_file_name(raw: str | None, file_type: str) -> str:
+    """Base name only (no client path), whitespace collapsed, at most 255 characters."""
+    name = " ".join(PureWindowsPath(raw or "").name.split())
+    if not name or name.startswith("."):
+        return f"tai-lieu.{file_type}"
+    if len(name) > 255:
+        suffix = PureWindowsPath(name).suffix[:20]
+        name = name[: 255 - len(suffix)] + suffix
+    return name
+
+
+async def _ensure_category(db: AsyncSession, category_id: uuid.UUID) -> None:
+    exists = await db.scalar(select(DocumentCategory.id).where(DocumentCategory.id == category_id))
+    if exists is None:
+        raise InvalidCategory()
+
+
+async def upload_document(
+    db: AsyncSession,
+    storage: SupabaseStorage,
+    *,
+    file_name: str | None,
+    data: bytes,
+    title: str,
+    category_id: uuid.UUID,
+    description: str = "",
+    keywords: list[str] | None = None,
+    uploader_id: uuid.UUID | None = None,
+) -> DocumentRow:
+    """Validate, store the file, then insert the row (removing the file if the insert fails)."""
+    title = clean_title(title)
+    if not title or len(title) > TITLE_MAX_LENGTH:
+        raise InvalidTitle()
+    mime_type = content_type_for(file_name or "")
+    if mime_type is None:
+        raise UnsupportedFileType()
+    file_type = normalized_file_type(file_name or "")
+    if not data:
+        raise EmptyFile()
+    if len(data) > MAX_FILE_BYTES:
+        raise FileTooLarge()
+    if not content_matches(file_type, data):
+        raise FileContentMismatch()
+    await _ensure_category(db, category_id)
+
+    sha256 = hashlib.sha256(data).hexdigest()
+    existing = (
+        await db.execute(
+            select(KnowledgeDocument.id, KnowledgeDocument.title)
+            .where(KnowledgeDocument.sha256 == sha256)
+            .limit(1)
+        )
+    ).first()
+    if existing is not None:
+        raise DuplicateFile(
+            f'Tệp này đã có trong kho tri thức với tiêu đề "{existing.title}".',
+            document_id=str(existing.id),
+        )
+
+    document_id = uuid.uuid4()
+    name = clean_file_name(file_name, file_type)
+    key = document_object_key(document_id, name)
+    try:
+        await storage.upload(key, data, mime_type)
+    except StorageError as exc:
+        logger.warning("Upload of %s to storage failed: %s", key, exc)
+        raise StorageFailure() from exc
+
+    document = KnowledgeDocument(
+        id=document_id,
+        title=title,
+        category_id=category_id,
+        description=description.strip(),
+        keywords=list(keywords or []),
+        original_filename=name,
+        file_type=file_type,
+        mime_type=mime_type,
+        size_bytes=len(data),
+        sha256=sha256,
+        storage_key=key,
+        processing_status=ProcessingStatus.PENDING.value,
+        uploaded_by=uploader_id,
+    )
+    refresh_search_fields(document)
+    db.add(document)
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        await _remove_objects(storage, [key])
+        raise
+    return await get_document(db, document_id)
+
+
+async def _remove_objects(storage: SupabaseStorage, keys: list[str]) -> None:
+    """Best effort: the database row is the source of truth, an orphan file is only logged."""
+    keys = [key for key in keys if key]
+    if not keys:
+        return
+    try:
+        await storage.remove(keys)
+    except StorageError as exc:
+        logger.error("Could not remove %d object(s) from storage: %s (%s)", len(keys), keys, exc)

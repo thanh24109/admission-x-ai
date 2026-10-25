@@ -14,6 +14,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.config import settings
 from app.core.roles import RoleCode
 from app.core.security import (
     AccessTokenClaims,
@@ -24,6 +25,7 @@ from app.core.security import (
 from app.db import session as db_session
 from app.db.models import User
 from app.services import auth_service
+from app.services.storage import StorageNotConfigured, SupabaseStorage
 
 bearer_scheme = HTTPBearer(auto_error=False, description="Access token (JWT, 15 minutes)")
 
@@ -66,6 +68,20 @@ async def get_auth_db(
         raise _service_unavailable("Hệ thống xác thực chưa được cấu hình cơ sở dữ liệu.")
     async with factory() as session:
         yield session
+
+
+async def get_storage() -> AsyncGenerator[SupabaseStorage, None]:
+    """Supabase Storage client for uploaded documents (docs/storage/01-supabase-storage.md)."""
+    try:
+        storage = SupabaseStorage.from_settings(settings)
+    except StorageNotConfigured as exc:
+        raise auth_error(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "storage_unavailable",
+            "Kho lưu trữ tệp chưa được cấu hình.",
+        ) from exc
+    async with storage:
+        yield storage
 
 
 def _decode(credentials: HTTPAuthorizationCredentials) -> AccessTokenClaims:
