@@ -52,9 +52,16 @@ def _added_columns(table: str) -> set[str]:
     return added - {"if"}
 
 
+# users columns added later by 0002_user_admin (checked in test_user_admin_schema.py).
+USERS_COLUMNS_FROM_0002 = {"date_of_birth", "gender", "must_change_password", "created_by"}
+
+
 @pytest.mark.parametrize("model", [Role, User, AuthSession])
 def test_model_columns_match_migration(model) -> None:
-    assert set(model.__table__.columns.keys()) == _create_table_columns(model.__tablename__)
+    columns = set(model.__table__.columns.keys())
+    if model is User:
+        columns -= USERS_COLUMNS_FROM_0002
+    assert columns == _create_table_columns(model.__tablename__)
 
 
 @pytest.mark.parametrize("table", ["roles", "users"])

@@ -18,6 +18,8 @@ export interface ApiUser {
   status: string;
   code?: string | null;
   department?: string | null;
+  /** True while the account still uses a temporary password set by an administrator. */
+  must_change_password?: boolean;
 }
 
 export interface TokenResponse {
@@ -76,9 +78,11 @@ export interface AuthClient {
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
+  /** Change the password, then refresh so the session carries the updated user. */
+  changePassword(currentPassword: string, newPassword: string): Promise<AuthSession | null>;
 }
 
-async function readError(response: Response): Promise<ApiError> {
+export async function readError(response: Response): Promise<ApiError> {
   let code = "http_error";
   let message = `Yêu cầu thất bại (${response.status}).`;
   try {
@@ -237,6 +241,24 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
     }
   }
 
+  async function changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Promise<AuthSession | null> {
+    let response: Response;
+    try {
+      response = await fetchWithAuth("/api/v1/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      });
+    } catch {
+      throw new ApiError(0, "network_error", NETWORK_ERROR_MESSAGE);
+    }
+    if (!response.ok) throw await readError(response);
+    return refresh();
+  }
+
   return {
     getSession: () => session,
     subscribe(listener) {
@@ -250,5 +272,6 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
     logout,
     logoutAll,
     fetchWithAuth,
+    changePassword,
   };
 }

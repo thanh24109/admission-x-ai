@@ -260,6 +260,45 @@ describe("auth client", () => {
     assert.equal(authHeader(calls[1]), "Bearer t");
     assert.equal(client.getSession(), null);
   });
+
+  it("changePassword posts both passwords, then refreshes the user", async () => {
+    const temporary = tokenBody("t");
+    const { impl, calls } = fakeFetch({
+      "/api/v1/auth/login": () =>
+        json(200, { ...temporary, user: { ...temporary.user, must_change_password: true } }),
+      "/api/v1/auth/change-password": () => new Response(null, { status: 204 }),
+      "/api/v1/auth/refresh": () => json(200, tokenBody("t2")),
+    });
+    const client = createAuthClient({ baseUrl: BASE, fetchImpl: impl });
+    await client.login("a@b.vn", "123456789", true);
+    assert.equal(client.getSession()?.user.must_change_password, true);
+
+    const session = await client.changePassword("123456789", "my-own-pass");
+    assert.equal(authHeader(calls[1]), "Bearer t");
+    assert.deepEqual(JSON.parse(String(calls[1].init.body)), {
+      current_password: "123456789",
+      new_password: "my-own-pass",
+    });
+    assert.equal(session?.accessToken, "t2");
+    assert.equal(session?.user.must_change_password, undefined);
+  });
+
+  it("changePassword surfaces the backend error and keeps the session", async () => {
+    const { impl } = fakeFetch({
+      "/api/v1/auth/login": () => json(200, tokenBody("t")),
+      "/api/v1/auth/change-password": () =>
+        json(400, {
+          detail: { code: "invalid_current_password", message: "Mật khẩu hiện tại không đúng." },
+        }),
+    });
+    const client = createAuthClient({ baseUrl: BASE, fetchImpl: impl });
+    await client.login("a@b.vn", "x", true);
+    await assert.rejects(
+      client.changePassword("wrong", "my-own-pass"),
+      (err: unknown) => err instanceof ApiError && err.code === "invalid_current_password"
+    );
+    assert.equal(client.getSession()?.accessToken, "t");
+  });
 });
 
 describe("auth roles", () => {
@@ -277,6 +316,9 @@ describe("auth roles", () => {
     const user = toClientUser(tokenBody("t", "ACADEMIC_STAFF").user);
     assert.equal(user?.role, "ACADEMIC_STAFF");
     assert.equal(user?.name, "Sinh viên");
+    assert.equal(user?.mustChangePassword, false);
+    const temporary = toClientUser({ ...tokenBody("t").user, must_change_password: true });
+    assert.equal(temporary?.mustChangePassword, true);
     assert.equal(toClientUser({ ...tokenBody("t").user, role: "GUEST" }), null);
   });
 

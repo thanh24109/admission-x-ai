@@ -50,6 +50,7 @@ export function toClientUser(apiUser: ApiUser): AppUser | null {
     email: apiUser.email,
     role,
     avatarUrl: AVATARS[role],
+    mustChangePassword: Boolean(apiUser.must_change_password),
   };
 }
 

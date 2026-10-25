@@ -24,7 +24,15 @@ from app.core.security import (
     create_access_token,
     generate_refresh_token,
 )
-from app.db.models import AuthSession, SessionRevokeReason, User, UserStatus, hash_refresh_token
+from app.db.models import (
+    ActivityAction,
+    AuthSession,
+    SessionRevokeReason,
+    User,
+    UserStatus,
+    hash_refresh_token,
+)
+from app.services.activity_log import log_activity
 
 # A rotated token presented again within this window is treated as a concurrent refresh
 # (e.g. two tabs) rather than theft: the caller is told to retry with the newer cookie.
@@ -78,6 +86,18 @@ class RefreshRace(AuthError):
 
 class InvalidPrincipal(AuthError):
     code = "invalid_token"
+
+
+class InvalidCurrentPassword(AuthError):
+    status_code = 400
+    code = "invalid_current_password"
+    message = "Mật khẩu hiện tại không đúng."
+
+
+class PasswordNotChanged(AuthError):
+    status_code = 422
+    code = "password_not_changed"
+    message = "Mật khẩu mới phải khác mật khẩu hiện tại và mật khẩu tạm được cấp."
 
 
 class DemoAccountUnavailable(AuthError):
@@ -219,6 +239,7 @@ async def _start_login(
     client: ClientInfo,
     now: datetime,
     cfg: Settings,
+    method: str = "password",
 ) -> IssuedTokens:
     """Open a new login (session family) for an already-verified, active user."""
     user.failed_login_count = 0
@@ -233,6 +254,15 @@ async def _start_login(
         now=now,
     )
     db.add(auth_session)
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.LOGIN,
+        actor_id=user.id,
+        details={"method": method},
+        ip_address=client.ip_address,
+        now=now,
+    )
     await db.commit()
     return _issue(user, auth_session, refresh_token, now, cfg)
 
@@ -271,7 +301,9 @@ async def authenticate_demo(
         raise DemoAccountUnavailable()
     if user.status != UserStatus.ACTIVE:
         raise AccountDisabled()
-    return await _start_login(db, user, remember_me=remember_me, client=client, now=now, cfg=cfg)
+    return await _start_login(
+        db, user, remember_me=remember_me, client=client, now=now, cfg=cfg, method="demo"
+    )
 
 
 async def _revoke_family(
@@ -406,3 +438,44 @@ async def load_principal(
         if not family_alive:
             raise InvalidPrincipal()
     return user
+
+
+async def change_password(
+    db: AsyncSession,
+    user: User,
+    *,
+    current_password: str,
+    new_password: str,
+    session_id: uuid.UUID,
+    client: ClientInfo,
+    now: datetime | None = None,
+    cfg: Settings = settings,
+) -> None:
+    """Set a new password, clear must_change_password, sign out every other login."""
+    now = now or datetime.now(UTC)
+    if not user.password_hash or not verify_password(user.password_hash, current_password):
+        raise InvalidCurrentPassword()
+    if new_password in (current_password, cfg.admin_temp_password.get_secret_value()):
+        raise PasswordNotChanged()
+
+    current = await db.get(AuthSession, session_id)
+    revoke = update(AuthSession).where(
+        AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None)
+    )
+    if current is not None:
+        revoke = revoke.where(AuthSession.family_id != current.family_id)
+    await db.execute(
+        revoke.values(revoked_at=now, revoked_reason=SessionRevokeReason.PASSWORD_CHANGED.value)
+    )
+    user.password_hash = hash_password(new_password)
+    user.must_change_password = False
+    user.password_changed_at = now
+    log_activity(
+        db,
+        user.id,
+        ActivityAction.PASSWORD_CHANGED,
+        actor_id=user.id,
+        ip_address=client.ip_address,
+        now=now,
+    )
+    await db.commit()

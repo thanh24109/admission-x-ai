@@ -14,12 +14,13 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import auth_error, get_auth_db, get_current_user
+from app.api.deps import auth_error, get_access_claims, get_auth_db, get_current_user
 from app.core.config import settings
 from app.core.roles import RoleCode
-from app.core.security import TokenConfigError, require_token_config
+from app.core.security import AccessTokenClaims, TokenConfigError, require_token_config
 from app.db.models import User
 from app.schemas.auth import (
+    ChangePasswordRequest,
     DemoAccount,
     DemoLoginRequest,
     LoginRequest,
@@ -41,6 +42,7 @@ def user_public(user: User) -> UserPublic:
         status=user.status,
         code=user.code,
         department=user.department,
+        must_change_password=user.must_change_password,
     )
 
 
@@ -231,3 +233,29 @@ async def demo_login(
 @router.get("/me", response_model=UserPublic)
 async def me(user: User = Depends(get_current_user)) -> UserPublic:
     return user_public(user)
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(
+    payload: ChangePasswordRequest,
+    request: Request,
+    claims: AccessTokenClaims = Depends(get_access_claims),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_auth_db),
+) -> Response:
+    """Replace the password (e.g. the temporary one handed over by an administrator).
+
+    Clears must_change_password and signs out every other login; this one stays valid.
+    """
+    try:
+        await auth_service.change_password(
+            db,
+            user,
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+            session_id=claims.session_id,
+            client=_client(request),
+        )
+    except AuthError as exc:
+        raise auth_error(exc.status_code, exc.code, exc.message) from exc
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,8 +1,9 @@
 """ORM models for roles, users and auth_sessions.
 
-Mirrors Alembic revision 0001_auth (migrations/sql/0001_auth_users_roles_sessions.sql). The
-migration is the source of truth; tests/test_auth_schema.py checks that both declare the same
-columns and indexes, so `alembic revision --autogenerate` stays quiet for these tables.
+Mirrors Alembic revisions 0001_auth (migrations/sql/0001_auth_users_roles_sessions.sql) and
+0002_user_admin (users profile columns). The migrations are the source of truth;
+tests/test_auth_schema.py checks that both declare the same columns and indexes, so
+`alembic revision --autogenerate` stays quiet for these tables.
 CHECK constraints, triggers and RLS live only in the migration.
 """
 
@@ -10,10 +11,10 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, Text, func, text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, Text, func, text
 from sqlalchemy.dialects.postgresql import INET, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,6 +25,12 @@ class UserStatus(StrEnum):
     ACTIVE = "active"
     SUSPENDED = "suspended"
     LOCKED = "locked"
+
+
+class Gender(StrEnum):
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
 
 
 class SessionRevokeReason(StrEnum):
@@ -74,6 +81,7 @@ class User(Base):
         Index("users_email_lower_key", func.lower(text("email")), unique=True),
         Index("users_code_key", "code", unique=True, postgresql_where=text("code is not null")),
         Index("users_role_id_idx", "role_id"),
+        Index("users_created_at_idx", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -102,6 +110,15 @@ class User(Base):
     created_at: Mapped[datetime] = _timestamp(nullable=False, default_now=True)
     updated_at: Mapped[datetime] = _timestamp(nullable=False, default_now=True)
     deleted_at: Mapped[datetime | None] = _timestamp()
+    # 0002_user_admin
+    date_of_birth: Mapped[date | None] = mapped_column(Date)
+    gender: Mapped[str | None] = mapped_column(Text)
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
 
     role: Mapped[Role] = relationship(lazy="joined")
 

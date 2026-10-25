@@ -1,54 +1,101 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import { UserPlus, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
 import {
   AdminUser,
   UserStats,
   UserFilterCriteria,
+  UserSortField,
+  UserRoleType,
   CreateUserInput,
+  RoleInfo,
+  TemporaryPasswordResult,
 } from "@/types/user";
-import { userService } from "@/services/userService";
+import { useAuth } from "@/lib/authContext";
+import { createAdminUserService } from "@/services/adminUserService";
+import { DEPARTMENTS, mergeDepartments } from "@/data/departments";
 import { Button } from "@/components/ui/button";
 import { UserStatsCards } from "./UserStatsCards";
 import { UserFiltersToolbar } from "./UserFiltersToolbar";
 import { UserTable } from "./UserTable";
-import { UserDetailSheet } from "./UserDetailSheet";
+import { UserDetailSheet, type DetailTab } from "./UserDetailSheet";
 import { UserFormDialog } from "./UserFormDialog";
 import { UserStatusDialog } from "./UserStatusDialog";
 import { UserPagination } from "./UserPagination";
+import { UserCredentialsDialog } from "./UserCredentialsDialog";
+import { UserDeleteDialog } from "./UserDeleteDialog";
+import { UserRoleDialog } from "./UserRoleDialog";
+import { UserResetPasswordDialog } from "./UserResetPasswordDialog";
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
+
+const EMPTY_FILTER: UserFilterCriteria = {
+  query: "",
+  role: "all",
+  status: "all",
+  department: "all",
+  createdRange: "all",
+};
+
+/** Delay before a search keystroke reloads the list. */
+const SEARCH_DEBOUNCE_MS = 300;
 
 export function UserManagementClient() {
+  const { authFetch, user: currentUser } = useAuth();
+  const service = useMemo(() => createAdminUserService(authFetch), [authFetch]);
+
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [isStatsLoading, setIsStatsLoading] = useState(true);
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [totalItems, setTotalItems] = useState(1248);
-  const [totalPages, setTotalPages] = useState(125);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+  const [departments, setDepartments] = useState<string[]>(DEPARTMENTS);
+  const [roles, setRoles] = useState<RoleInfo[]>([]);
 
   // Sorting
-  const [sortBy, setSortBy] = useState<"orderNumber" | "name" | "createdAt">("orderNumber");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [sortBy, setSortBy] = useState<UserSortField>("createdAt");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   // Selection
   const [selectedUser, setSelectedUser] = useState<AdminUser | undefined>(undefined);
+  const [detailTab, setDetailTab] = useState<DetailTab>("info");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Filters
-  const [filter, setFilter] = useState<UserFilterCriteria>({
-    query: "",
-    role: "all",
-    status: "all",
-    department: "all",
-  });
+  // Filters: `filter` follows the inputs, `appliedFilter` drives the request (search debounced).
+  const [filter, setFilter] = useState<UserFilterCriteria>(EMPTY_FILTER);
+  const [appliedFilter, setAppliedFilter] = useState<UserFilterCriteria>(EMPTY_FILTER);
+
+  useEffect(() => {
+    const delay = filter.query === appliedFilter.query ? 0 : SEARCH_DEBOUNCE_MS;
+    const timer = setTimeout(() => setAppliedFilter(filter), delay);
+    return () => clearTimeout(timer);
+  }, [filter, appliedFilter.query]);
+
+  const isFiltered =
+    Boolean(appliedFilter.query.trim()) ||
+    appliedFilter.role !== "all" ||
+    appliedFilter.status !== "all" ||
+    appliedFilter.department !== "all" ||
+    appliedFilter.createdRange !== "all";
 
   // Dialogs state
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<AdminUser | undefined>(undefined);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [userToToggleStatus, setUserToToggleStatus] = useState<AdminUser | undefined>(undefined);
+  const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
+  const [userToChangeRole, setUserToChangeRole] = useState<AdminUser | undefined>(undefined);
+  const [userToReset, setUserToReset] = useState<AdminUser | undefined>(undefined);
+  const [credentials, setCredentials] = useState<
+    (TemporaryPasswordResult & { reason: "created" | "reset" }) | null
+  >(null);
 
   // Toast notification
   const [notification, setNotification] = useState<{
@@ -56,60 +103,108 @@ export function UserManagementClient() {
     message: string;
   } | null>(null);
 
-  const showNotification = (type: "success" | "error", message: string) => {
+  const showNotification = useCallback((type: "success" | "error", message: string) => {
     setNotification({ type, message });
     setTimeout(() => {
       setNotification(null);
     }, 4000);
-  };
-
-  // Load stats
-  useEffect(() => {
-    userService.getStats().then(setStats);
   }, []);
 
-  // Fetch users with current criteria
-  const fetchUsers = useCallback(async () => {
-    setIsLoading(true);
+  const loadStats = useCallback(async () => {
+    setIsStatsLoading(true);
     try {
-      const res = await userService.getUsers(
-        filter,
-        currentPage,
+      setStats(await service.getStats());
+    } catch (error) {
+      showNotification("error", errorMessage(error));
+    } finally {
+      setIsStatsLoading(false);
+    }
+  }, [service, showNotification]);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  const loadRoles = useCallback(async () => {
+    try {
+      setRoles(await service.getRoles());
+    } catch {
+      setRoles([]); // the roles tab says the list could not be loaded
+    }
+  }, [service]);
+
+  useEffect(() => {
+    loadRoles();
+  }, [loadRoles]);
+
+  // Units already stored on accounts complete the built-in list.
+  useEffect(() => {
+    service
+      .getDepartments()
+      .then((fromApi) => setDepartments(mergeDepartments(fromApi)))
+      .catch(() => setDepartments(DEPARTMENTS));
+  }, [service]);
+
+  // Fetch users with current criteria; a response that arrives after a newer request is ignored.
+  const latestRequest = useRef(0);
+  const fetchUsers = useCallback(async () => {
+    const requestId = ++latestRequest.current;
+    setIsLoading(true);
+    setListError(null);
+    try {
+      const res = await service.listUsers({
+        filter: appliedFilter,
+        page: currentPage,
         pageSize,
         sortBy,
-        sortOrder
-      );
+        sortOrder,
+      });
+      if (requestId !== latestRequest.current) return;
+      if (res.users.length === 0 && currentPage > res.totalPages) {
+        // The last page emptied (e.g. after a deletion): go back one page.
+        setCurrentPage(res.totalPages);
+        return;
+      }
       setUsers(res.users);
       setTotalItems(res.total);
       setTotalPages(res.totalPages);
-
-      // Default select the first user on initial load if none selected
-      if (!selectedUser && res.users.length > 0 && currentPage === 1) {
-        setSelectedUser(res.users[0]);
-      } else if (selectedUser) {
-        // Refresh selected user reference if still in list
-        const updatedSelected = res.users.find((u) => u.id === selectedUser.id);
-        if (updatedSelected) {
-          setSelectedUser(updatedSelected);
-        }
-      }
+      // Keep the open detail panel in sync with the refreshed row.
+      setSelectedUser((current) =>
+        current ? res.users.find((u) => u.id === current.id) ?? current : current
+      );
+    } catch (error) {
+      if (requestId !== latestRequest.current) return;
+      setUsers([]);
+      setTotalItems(0);
+      setTotalPages(1);
+      setListError(errorMessage(error));
     } finally {
-      setIsLoading(false);
+      if (requestId === latestRequest.current) setIsLoading(false);
     }
-  }, [filter, currentPage, pageSize, sortBy, sortOrder, selectedUser]);
+  }, [service, appliedFilter, currentPage, pageSize, sortBy, sortOrder]);
+
+  // Row selection only applies to the rows on screen.
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [appliedFilter, currentPage, pageSize, sortBy, sortOrder]);
 
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
 
+  const refreshAll = useCallback(async () => {
+    await Promise.all([fetchUsers(), loadStats()]);
+  }, [fetchUsers, loadStats]);
+
   // Handle Sort Change
-  const handleSortChange = (column: "orderNumber" | "name" | "createdAt") => {
+  const handleSortChange = (column: UserSortField) => {
     if (sortBy === column) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
     } else {
       setSortBy(column);
-      setSortOrder("asc");
+      setSortOrder(column === "name" ? "asc" : "desc");
     }
+    setCurrentPage(1);
   };
 
   // Handle Selection
@@ -145,42 +240,78 @@ export function UserManagementClient() {
     setIsStatusDialogOpen(true);
   };
 
+  // Errors propagate to the form, which shows them next to the fields.
   const handleFormSubmit = async (data: CreateUserInput, editId?: string) => {
-    if (editId) {
-      const updated = await userService.updateUser({ ...data, id: editId });
+    if (editId && userToEdit) {
+      const updated = await service.updateUser(userToEdit, data);
       showNotification("success", `Cập nhật thành công thông tin ${updated.name}`);
       if (selectedUser?.id === editId) {
         setSelectedUser(updated);
       }
     } else {
-      const created = await userService.createUser(data);
-      showNotification("success", `Thêm thành công người dùng mới: ${created.name}`);
-      setSelectedUser(created);
+      const created = await service.createUser(data);
+      setCredentials({ ...created, reason: "created" });
+      setSelectedUser(created.user);
     }
-    const updatedStats = await userService.getStats();
-    setStats(updatedStats);
-    fetchUsers();
+    await refreshAll();
   };
 
+  const loadActivities = useCallback((id: string) => service.getActivities(id), [service]);
+
+  const handleSelectUser = (user: AdminUser) => {
+    if (user.id !== selectedUser?.id) setDetailTab("info");
+    setSelectedUser(user);
+  };
+
+  const handleOpenTab = (user: AdminUser, tab: DetailTab) => {
+    setSelectedUser(user);
+    setDetailTab(tab);
+  };
+
+  const handleConfirmRoleChange = async (user: AdminUser, role: UserRoleType) => {
+    const updated = await service.changeRole(user, role);
+    showNotification(
+      "success",
+      `Đã đổi vai trò của ${updated.name} thành ${updated.roleLabel}. Người dùng cần đăng nhập lại.`
+    );
+    if (selectedUser?.id === updated.id) setSelectedUser(updated);
+    await Promise.all([refreshAll(), loadRoles()]);
+  };
+
+  const handleConfirmDelete = async (user: AdminUser) => {
+    await service.deleteUser(user.id);
+    showNotification("success", `Đã xóa tài khoản ${user.name}`);
+    if (selectedUser?.id === user.id) setSelectedUser(undefined);
+    await refreshAll();
+  };
+
+  // Errors propagate to the dialog, which shows them.
   const handleConfirmStatusToggle = async (user: AdminUser, reason?: string) => {
-    const updated = await userService.toggleLock(user.id, reason);
-    const actionText = updated.status === "locked" ? "Khóa" : "Mở khóa";
-    showNotification("success", `${actionText} thành công tài khoản ${updated.name}`);
+    const updated =
+      user.status === "active"
+        ? await service.lockUser(user, reason)
+        : await service.unlockUser(user);
+    showNotification(
+      "success",
+      updated.status === "active"
+        ? `Đã mở khóa tài khoản ${updated.name}`
+        : `Đã khóa tài khoản ${updated.name}; người dùng đã bị đăng xuất`
+    );
     if (selectedUser?.id === updated.id) {
       setSelectedUser(updated);
     }
-    const updatedStats = await userService.getStats();
-    setStats(updatedStats);
-    fetchUsers();
+    await refreshAll();
+  };
+
+  const handleConfirmResetPassword = async (user: AdminUser) => {
+    const result = await service.resetPassword(user);
+    setCredentials({ ...result, reason: "reset" });
+    if (selectedUser?.id === user.id) setSelectedUser(result.user);
+    await fetchUsers();
   };
 
   const handleResetFilter = () => {
-    setFilter({
-      query: "",
-      role: "all",
-      status: "all",
-      department: "all",
-    });
+    setFilter(EMPTY_FILTER);
     setCurrentPage(1);
   };
 
@@ -223,6 +354,7 @@ export function UserManagementClient() {
       {/* 3. Notification Toast Feedback */}
       {notification && (
         <div
+          role={notification.type === "error" ? "alert" : "status"}
           className={`flex items-center gap-2.5 px-4 py-3 rounded-lg text-xs font-medium animate-in fade-in slide-in-from-top-2 duration-200 border ${
             notification.type === "success"
               ? "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50"
@@ -239,11 +371,12 @@ export function UserManagementClient() {
       )}
 
       {/* 4. KPI Statistics Cards */}
-      {stats && <UserStatsCards stats={stats} />}
+      <UserStatsCards stats={stats} isLoading={isStatsLoading} />
 
       {/* 5. Filter Toolbar */}
       <UserFiltersToolbar
         filter={filter}
+        departments={departments}
         onFilterChange={(newFilter) => {
           setFilter(newFilter);
           setCurrentPage(1);
@@ -276,14 +409,21 @@ export function UserManagementClient() {
             selectedUser={selectedUser}
             selectedIds={selectedIds}
             isLoading={isLoading}
+            error={listError}
+            onRetry={fetchUsers}
+            isFiltered={isFiltered}
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSortChange={handleSortChange}
-            onSelectUser={(u) => setSelectedUser(u)}
+            onSelectUser={handleSelectUser}
             onToggleSelectAll={handleToggleSelectAll}
             onToggleCheckUser={handleToggleCheckUser}
             onEditUser={handleOpenEditDialog}
             onToggleLockUser={handleOpenStatusDialog}
+            onDeleteUser={setUserToDelete}
+            onResetPassword={setUserToReset}
+            onOpenTab={handleOpenTab}
+            currentUserId={currentUser?.id}
           />
         </div>
 
@@ -291,9 +431,17 @@ export function UserManagementClient() {
         {selectedUser && (
           <UserDetailSheet
             user={selectedUser}
+            tab={detailTab}
+            onTabChange={setDetailTab}
+            roles={roles}
+            isSelf={selectedUser.id === currentUser?.id}
             onClose={() => setSelectedUser(undefined)}
             onEdit={handleOpenEditDialog}
             onToggleLock={handleOpenStatusDialog}
+            onDelete={setUserToDelete}
+            onChangeRole={setUserToChangeRole}
+            onResetPassword={setUserToReset}
+            loadActivities={loadActivities}
           />
         )}
       </div>
@@ -316,7 +464,29 @@ export function UserManagementClient() {
         open={isFormDialogOpen}
         onOpenChange={setIsFormDialogOpen}
         userToEdit={userToEdit}
+        departments={departments}
         onSubmit={handleFormSubmit}
+      />
+
+      <UserCredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
+
+      <UserRoleDialog
+        user={userToChangeRole}
+        roles={roles}
+        onOpenChange={(open) => !open && setUserToChangeRole(undefined)}
+        onConfirm={handleConfirmRoleChange}
+      />
+
+      <UserResetPasswordDialog
+        user={userToReset}
+        onOpenChange={(open) => !open && setUserToReset(undefined)}
+        onConfirm={handleConfirmResetPassword}
+      />
+
+      <UserDeleteDialog
+        user={userToDelete}
+        onOpenChange={(open) => !open && setUserToDelete(undefined)}
+        onConfirm={handleConfirmDelete}
       />
 
       <UserStatusDialog

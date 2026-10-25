@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     dev_staff_email: str = "staff@dev.epu.local"
     dev_student_email: str = "student@dev.epu.local"
 
+    # Admin user management (docs/admin-users): password given to accounts created or reset by
+    # an administrator. Users must change it after signing in (must_change_password).
+    admin_temp_password: SecretStr = SecretStr("123456789")
+
     model_config = SettingsConfigDict(
         env_file=(".env", str(_REPO_ROOT / ".env")),
         extra="ignore",

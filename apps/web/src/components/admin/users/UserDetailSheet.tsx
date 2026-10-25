@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   X,
@@ -22,26 +22,52 @@ import {
   Clock,
   Activity,
   AlertCircle,
+  Trash2,
+  LogIn,
+  Check,
+  Repeat,
+  KeyRound,
 } from "lucide-react";
-import { AdminUser } from "@/types/user";
+import { AdminUser, RoleInfo, UserActivity } from "@/types/user";
 import { Button } from "@/components/ui/button";
+import { UserActivityTimeline } from "./UserActivityTimeline";
+
+export type DetailTab = "info" | "roles" | "activity";
 
 interface UserDetailSheetProps {
   user: AdminUser;
+  tab: DetailTab;
+  onTabChange: (tab: DetailTab) => void;
+  /** System roles from GET /admin/roles (empty while loading). */
+  roles: RoleInfo[];
+  /** The signed-in administrator: lock and delete are hidden (the API refuses them too). */
+  isSelf?: boolean;
   onClose: () => void;
   onEdit: (user: AdminUser) => void;
   onToggleLock: (user: AdminUser) => void;
+  onDelete: (user: AdminUser) => void;
+  onChangeRole: (user: AdminUser) => void;
+  onResetPassword: (user: AdminUser) => void;
+  loadActivities: (userId: string) => Promise<UserActivity[]>;
 }
 
-type TabType = "info" | "roles" | "activity";
+const NOT_SET = "Chưa cập nhật";
 
 export function UserDetailSheet({
   user,
+  tab: activeTab,
+  onTabChange: setActiveTab,
+  roles,
+  isSelf = false,
   onClose,
   onEdit,
   onToggleLock,
+  onDelete,
+  onChangeRole,
+  onResetPassword,
+  loadActivities,
 }: UserDetailSheetProps) {
-  const [activeTab, setActiveTab] = useState<TabType>("info");
+  const roleInfo = roles.find((r) => r.role === user.role);
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");
@@ -204,7 +230,7 @@ export function UserDetailSheet({
                     <span>Số điện thoại</span>
                   </div>
                   <span className="font-medium text-[#07164F] dark:text-white">
-                    {user.phone || "0987 654 321"}
+                    {user.phone || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                   </span>
                 </div>
 
@@ -214,7 +240,7 @@ export function UserDetailSheet({
                     <span>Mã định danh</span>
                   </div>
                   <span className="font-semibold text-[#07164F] dark:text-white">
-                    {user.code}
+                    {user.code || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                   </span>
                 </div>
 
@@ -224,7 +250,7 @@ export function UserDetailSheet({
                     <span>Ngày sinh</span>
                   </div>
                   <span className="font-medium text-[#07164F] dark:text-white">
-                    {user.dob || "12/05/2003"}
+                    {user.dob || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                   </span>
                 </div>
 
@@ -234,7 +260,7 @@ export function UserDetailSheet({
                     <span>Giới tính</span>
                   </div>
                   <span className="font-medium text-[#07164F] dark:text-white">
-                    {user.gender || "Nam"}
+                    {user.gender || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                   </span>
                 </div>
               </div>
@@ -259,8 +285,11 @@ export function UserDetailSheet({
                     <Building2 className="w-3.5 h-3.5" />
                     <span>Đơn vị</span>
                   </div>
-                  <span className="font-medium text-[#07164F] dark:text-white text-right max-w-[210px] truncate">
-                    {user.department}
+                  <span
+                    className="font-medium text-[#07164F] dark:text-white text-right max-w-[210px] truncate"
+                    title={user.department || undefined}
+                  >
+                    {user.department || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                   </span>
                 </div>
 
@@ -272,7 +301,7 @@ export function UserDetailSheet({
                         <span>Lớp</span>
                       </div>
                       <span className="font-semibold text-[#07164F] dark:text-white">
-                        {user.className || "DCTT16A"}
+                        {user.className || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                       </span>
                     </div>
 
@@ -282,7 +311,7 @@ export function UserDetailSheet({
                         <span>Niên khóa</span>
                       </div>
                       <span className="font-medium text-[#07164F] dark:text-white">
-                        {user.academicYear || "2023 - 2027"}
+                        {user.academicYear || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">{NOT_SET}</span>}
                       </span>
                     </div>
                   </>
@@ -296,6 +325,51 @@ export function UserDetailSheet({
                   <div>{renderStatusBadge()}</div>
                 </div>
               </div>
+            </div>
+
+            {/* Section C: Tài khoản */}
+            <div className="pt-2 border-t border-[#E3ECF8] dark:border-[#1E3048]">
+              <div className="font-bold text-[#07164F] dark:text-white mb-2.5">Tài khoản</div>
+              {user.mustChangePassword && (
+                <div className="flex gap-2 p-2.5 mb-2.5 rounded-lg border border-amber-200 bg-amber-50/70 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" />
+                  <span className="text-[11px] leading-relaxed">
+                    Người dùng chưa đổi mật khẩu tạm được cấp.
+                  </span>
+                </div>
+              )}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#667DAA] dark:text-[#9CB1D3]">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Ngày tạo</span>
+                  </div>
+                  <span className="font-medium text-[#07164F] dark:text-white">
+                    {user.createdAt} {user.createdTime}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-[#667DAA] dark:text-[#9CB1D3]">
+                    <LogIn className="w-3.5 h-3.5" />
+                    <span>Đăng nhập gần nhất</span>
+                  </div>
+                  <span className="font-medium text-[#07164F] dark:text-white">
+                    {user.lastLogin || <span className="font-normal text-[#667DAA] dark:text-[#9CB1D3]">Chưa đăng nhập</span>}
+                  </span>
+                </div>
+              </div>
+              {!isSelf && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onResetPassword(user)}
+                  className="w-full mt-3 h-8 text-xs font-medium text-amber-700 border-amber-200 hover:bg-amber-50 dark:text-amber-300 dark:border-amber-900/50 dark:hover:bg-amber-950/30"
+                >
+                  <KeyRound className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Đặt lại mật khẩu tạm</span>
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -311,142 +385,139 @@ export function UserDetailSheet({
                 {renderRoleBadge()}
               </div>
               <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3]">
-                {user.role === "admin"
-                  ? "Toàn quyền quản trị hệ thống, tài liệu học vụ và phân quyền người dùng."
-                  : user.role === "officer"
-                  ? "Quản lý và kiểm duyệt tài liệu học vụ, giải đáp câu hỏi sinh viên theo phân công."
-                  : "Tra cứu tài liệu học vụ công bố, hỏi đáp cùng trợ lý AI EPU."}
+                {roleInfo?.description}
+              </p>
+              {roleInfo && (
+                <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] mt-1">
+                  {roleInfo.userCount.toLocaleString("vi-VN")} tài khoản đang có vai trò này.
+                </p>
+              )}
+            </div>
+
+            <div className="p-3 rounded-lg border border-[#E3ECF8] dark:border-[#253B5B]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-semibold text-[#07164F] dark:text-white">
+                  Quyền trong hệ thống
+                </span>
+                {roleInfo && (
+                  <span className="font-bold text-[#0866F5]">
+                    {roleInfo.permissions.length} quyền
+                  </span>
+                )}
+              </div>
+              {roleInfo ? (
+                <ul className="space-y-1.5">
+                  {roleInfo.permissions.map((permission) => (
+                    <li key={permission.code} className="flex items-start gap-2">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-px" />
+                      <span className="text-[#07164F] dark:text-slate-200">{permission.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3]">
+                  Không tải được danh sách quyền.
+                </p>
+              )}
+              <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] leading-relaxed pt-2 mt-2 border-t border-[#E3ECF8] dark:border-[#1E3048]">
+                Quyền được gắn theo vai trò hệ thống và áp dụng ở máy chủ cho mọi yêu cầu.
               </p>
             </div>
 
-            {user.role === "student" ? (
-              <div className="p-3.5 rounded-lg border border-[#E3ECF8] dark:border-[#253B5B] bg-[#F8FAFC] dark:bg-[#071326] space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667DAA] dark:text-[#9CB1D3]">
-                    Phân quyền chức năng
-                  </span>
-                  <span className="font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-[11px]">
-                    Không có phân quyền
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667DAA] dark:text-[#9CB1D3]">
-                    Phạm vi truy cập
-                  </span>
-                  <span className="font-medium text-[#07164F] dark:text-white">
-                    Chỉ tra cứu tài liệu công khai
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] leading-relaxed pt-2 border-t border-[#E3ECF8] dark:border-[#1E3048]">
-                  Tài khoản Sinh viên là người dùng cuối, không được cấp quyền hạn quản trị hay phân quyền trong hệ thống.
-                </p>
-              </div>
+            {isSelf ? (
+              <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] text-center">
+                Bạn không thể tự đổi vai trò của chính mình.
+              </p>
             ) : (
-              <>
-                <div className="p-3 rounded-lg border border-[#E3ECF8] dark:border-[#253B5B] space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#667DAA] dark:text-[#9CB1D3]">
-                      Số quyền hạn chức năng
-                    </span>
-                    <span className="font-bold text-[#0866F5]">
-                      {user.permissionsCount || 0} / 36 quyền
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#667DAA] dark:text-[#9CB1D3]">
-                      Phạm vi truy cập
-                    </span>
-                    <span className="font-medium text-[#07164F] dark:text-white">
-                      {user.department}
-                    </span>
-                  </div>
-                </div>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs font-semibold text-[#0866F5] border-[#0866F5]/30 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-                >
-                  <Link href="/admin/users/roles">
-                    <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
-                    <span>Quản lý ma trận phân quyền</span>
-                    <ExternalLink className="w-3 h-3 ml-auto text-slate-400" />
-                  </Link>
-                </Button>
-              </>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onChangeRole(user)}
+                className="w-full text-xs font-semibold text-[#0866F5] border-[#0866F5]/30 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+              >
+                <Repeat className="w-3.5 h-3.5 mr-1.5" />
+                <span>Đổi vai trò</span>
+              </Button>
             )}
+
+            <Link
+              href="/admin/users/roles"
+              className="flex items-center justify-center gap-1.5 text-[11px] text-[#667DAA] dark:text-[#9CB1D3] hover:text-[#0866F5]"
+            >
+              <ShieldCheck className="w-3 h-3" />
+              <span>Xem trang Vai trò &amp; Phân quyền</span>
+              <ExternalLink className="w-3 h-3" />
+            </Link>
           </div>
         )}
 
         {/* Tab 3: Nhật ký hoạt động */}
         {activeTab === "activity" && (
-          <div className="py-4 space-y-3 text-xs max-h-[380px] overflow-y-auto pr-1">
-            {(!user.activities || user.activities.length === 0) ? (
-              <div className="py-8 text-center text-slate-400">
-                <Clock className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                <span>Chưa có nhật ký ghi nhận</span>
-              </div>
-            ) : (
-              <div className="relative pl-4 space-y-3.5 before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E3ECF8] dark:before:bg-[#1E3048]">
-                {user.activities.map((act) => (
-                  <div key={act.id} className="relative">
-                    <span className="absolute -left-4 top-1 w-2.5 h-2.5 rounded-full bg-[#0866F5] ring-4 ring-white dark:ring-[#0B1930]" />
-                    <div className="font-medium text-[#07164F] dark:text-white leading-snug">
-                      {act.action}
-                    </div>
-                    <div className="text-[10px] text-[#667DAA] dark:text-[#9CB1D3] mt-0.5 flex items-center gap-1.5">
-                      <span>{act.timestamp}</span>
-                      <span>•</span>
-                      <span>{act.actor}</span>
-                    </div>
-                    {act.details && (
-                      <div className="mt-1 text-[11px] text-slate-500 bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded border border-slate-200/60 dark:border-slate-800">
-                        {act.details}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="py-4 text-xs max-h-[380px] overflow-y-auto pr-1">
+            <UserActivityTimeline
+              userId={user.id}
+              refreshKey={user.updatedAtIso}
+              loadActivities={loadActivities}
+            />
           </div>
         )}
       </div>
 
-      {/* Footer action buttons: Chỉnh sửa & Khóa tài khoản */}
-      <div className="grid grid-cols-2 gap-2.5 pt-4 border-t border-[#E3ECF8] dark:border-[#1E3048] mt-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onEdit(user)}
-          className="h-9 text-xs font-semibold border-[#E3ECF8] dark:border-[#253B5B] text-[#07164F] dark:text-white hover:bg-[#F0F5FD] dark:hover:bg-[#142640] rounded-lg flex items-center justify-center gap-1.5"
-        >
-          <Pencil className="w-3.5 h-3.5 text-[#0866F5]" />
-          <span>Chỉnh sửa</span>
-        </Button>
+      {/* Footer action buttons: Chỉnh sửa, Khóa / Mở khóa, Xóa */}
+      <div className="pt-4 border-t border-[#E3ECF8] dark:border-[#1E3048] mt-3 space-y-2">
+        {isSelf && (
+          <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] text-center">
+            Đây là tài khoản của bạn: không thể tự khóa hoặc tự xóa.
+          </p>
+        )}
+        <div className={`grid gap-2.5 ${isSelf ? "grid-cols-1" : "grid-cols-2"}`}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onEdit(user)}
+            className="h-9 text-xs font-semibold border-[#E3ECF8] dark:border-[#253B5B] text-[#07164F] dark:text-white hover:bg-[#F0F5FD] dark:hover:bg-[#142640] rounded-lg flex items-center justify-center gap-1.5"
+          >
+            <Pencil className="w-3.5 h-3.5 text-[#0866F5]" />
+            <span>Chỉnh sửa</span>
+          </Button>
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onToggleLock(user)}
-          className={`h-9 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 ${
-            user.status === "locked"
-              ? "text-emerald-600 border-emerald-200 dark:border-emerald-900/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-              : "text-rose-600 border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-          }`}
-        >
-          {user.status === "locked" ? (
-            <>
-              <Unlock className="w-3.5 h-3.5" />
-              <span>Mở khóa</span>
-            </>
-          ) : (
-            <>
-              <Lock className="w-3.5 h-3.5" />
-              <span>Khóa tài khoản</span>
-            </>
+          {!isSelf && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onToggleLock(user)}
+              className={`h-9 text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 ${
+                user.status !== "active"
+                  ? "text-emerald-600 border-emerald-200 dark:border-emerald-900/50 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                  : "text-rose-600 border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+              }`}
+            >
+              {user.status !== "active" ? (
+                <>
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Mở khóa</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Khóa tài khoản</span>
+                </>
+              )}
+            </Button>
           )}
-        </Button>
+        </div>
+        {!isSelf && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => onDelete(user)}
+            className="w-full h-8 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg flex items-center justify-center gap-1.5"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Xóa tài khoản</span>
+          </Button>
+        )}
       </div>
     </div>
   );

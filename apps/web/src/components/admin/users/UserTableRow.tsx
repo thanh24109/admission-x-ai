@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
   Eye,
   Pencil,
@@ -12,9 +11,11 @@ import {
   Lock,
   Unlock,
   FileClock,
-  ShieldAlert,
+  Trash2,
+  KeyRound,
 } from "lucide-react";
 import { AdminUser } from "@/types/user";
+import type { DetailTab } from "./UserDetailSheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,20 +30,29 @@ interface UserTableRowProps {
   user: AdminUser;
   isSelected: boolean;
   isChecked: boolean;
+  isSelf?: boolean;
   onSelect: (user: AdminUser) => void;
   onToggleCheck: (checked: boolean) => void;
   onEdit: (user: AdminUser) => void;
   onToggleLock: (user: AdminUser) => void;
+  onDelete: (user: AdminUser) => void;
+  onResetPassword: (user: AdminUser) => void;
+  /** Opens the detail panel on a given tab. */
+  onOpenTab: (user: AdminUser, tab: DetailTab) => void;
 }
 
 export function UserTableRow({
   user,
   isSelected,
   isChecked,
+  isSelf = false,
   onSelect,
   onToggleCheck,
   onEdit,
   onToggleLock,
+  onDelete,
+  onResetPassword,
+  onOpenTab,
 }: UserTableRowProps) {
   // Role badge renderer
   const renderRoleBadge = () => {
@@ -155,21 +165,32 @@ export function UserTableRow({
             <div className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3] leading-tight mt-0.5">
               {user.email}
             </div>
+            {user.mustChangePassword && (
+              <span
+                title="Người dùng chưa đổi mật khẩu tạm được cấp"
+                className="inline-flex mt-1 px-1.5 py-px rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/50"
+              >
+                Mật khẩu tạm
+              </span>
+            )}
           </div>
         </div>
       </td>
 
       {/* 4. Mã định danh */}
       <td className="py-3 px-3 text-xs font-medium text-[#07164F] dark:text-slate-200">
-        {user.code}
+        {user.code || <span className="text-[#667DAA] dark:text-[#9CB1D3]">—</span>}
       </td>
 
       {/* 5. Vai trò */}
       <td className="py-3 px-3 whitespace-nowrap">{renderRoleBadge()}</td>
 
       {/* 6. Đơn vị */}
-      <td className="py-3 px-3 text-xs text-[#07164F] dark:text-slate-200 max-w-[160px] truncate">
-        {user.department}
+      <td
+        className="py-3 px-3 text-xs text-[#07164F] dark:text-slate-200 max-w-[160px] truncate"
+        title={user.department || undefined}
+      >
+        {user.department || <span className="text-[#667DAA] dark:text-[#9CB1D3]">—</span>}
       </td>
 
       {/* 7. Trạng thái */}
@@ -245,48 +266,66 @@ export function UserTableRow({
                 <span>Chỉnh sửa thông tin</span>
               </DropdownMenuItem>
 
-              {user.role !== "student" && (
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/admin/users/roles"
-                    className="cursor-pointer flex items-center gap-2 w-full"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
-                    <span>Phân quyền vai trò</span>
-                  </Link>
-                </DropdownMenuItem>
-              )}
-
-              <DropdownMenuSeparator />
-
               <DropdownMenuItem
-                onClick={() => onToggleLock(user)}
-                className={`cursor-pointer flex items-center gap-2 ${
-                  user.status === "locked"
-                    ? "text-emerald-600 focus:text-emerald-600"
-                    : "text-rose-600 focus:text-rose-600"
-                }`}
+                onClick={() => onOpenTab(user, "roles")}
+                className="cursor-pointer flex items-center gap-2"
               >
-                {user.status === "locked" ? (
-                  <>
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Mở khóa tài khoản</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Khóa tài khoản</span>
-                  </>
-                )}
+                <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
+                <span>Vai trò &amp; phân quyền</span>
               </DropdownMenuItem>
 
               <DropdownMenuItem
-                onClick={() => onSelect(user)}
+                onClick={() => onOpenTab(user, "activity")}
                 className="cursor-pointer flex items-center gap-2"
               >
                 <FileClock className="w-3.5 h-3.5 text-slate-500" />
                 <span>Xem nhật ký hoạt động</span>
               </DropdownMenuItem>
+
+              {!isSelf && <DropdownMenuSeparator />}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onToggleLock(user)}
+                  className={`cursor-pointer flex items-center gap-2 ${
+                    user.status !== "active"
+                      ? "text-emerald-600 focus:text-emerald-600"
+                      : "text-rose-600 focus:text-rose-600"
+                  }`}
+                >
+                  {user.status !== "active" ? (
+                    <>
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Mở khóa tài khoản</span>
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>Khóa tài khoản</span>
+                    </>
+                  )}
+                </DropdownMenuItem>
+              )}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onResetPassword(user)}
+                  className="cursor-pointer flex items-center gap-2"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Đặt lại mật khẩu tạm</span>
+                </DropdownMenuItem>
+              )}
+
+              {!isSelf && (
+                <DropdownMenuItem
+                  onClick={() => onDelete(user)}
+                  className="cursor-pointer flex items-center gap-2 text-rose-600 focus:text-rose-600"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Xóa tài khoản</span>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

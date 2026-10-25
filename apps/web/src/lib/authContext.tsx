@@ -40,6 +40,7 @@ const AuthContext = createContext<AuthContextType>({
   loginAsDemo: missingProvider,
   logout: async () => {},
   logoutAll: async () => {},
+  changePassword: missingProvider,
   authFetch: (path, init) => authClient.fetchWithAuth(path, init),
 });
 
@@ -130,6 +131,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      applySession(await authClient.changePassword(currentPassword, newPassword));
+    },
+    [applySession]
+  );
+
   const authFetch = useCallback(
     (path: string, init?: RequestInit) => authClient.fetchWithAuth(path, init),
     []
@@ -145,9 +153,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loginAsDemo,
       logout,
       logoutAll,
+      changePassword,
       authFetch,
     }),
-    [user, isLoading, login, loginAsDemo, logout, logoutAll, authFetch]
+    [user, isLoading, login, loginAsDemo, logout, logoutAll, changePassword, authFetch]
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
