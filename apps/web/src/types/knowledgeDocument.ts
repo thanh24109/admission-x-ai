@@ -16,13 +16,22 @@ export interface KnowledgeDocument {
   description: string;
   categoryId: string;
   categoryName: string;
-  fileType: KnowledgeDocumentFileType;
+  /** null for a document without an uploaded file. */
+  fileType: KnowledgeDocumentFileType | null;
   fileSizeBytes: number;
   status: KnowledgeDocumentStatus;
   uploadedAt: string;
   fileUrl?: string;
   errorMessage?: string;
   keywords?: string[];
+  /** Full name of the account that uploaded the file. */
+  uploadedBy?: string;
+}
+
+/** A document category as offered in the selects of /admin/documents. */
+export interface CategoryOption {
+  id: string;
+  name: string;
 }
 
 export type UploadValidationStatus = "valid" | "duplicate" | "oversized" | "unsupported";
@@ -57,11 +66,14 @@ export interface KnowledgeFilterState {
 
 export interface KnowledgeStatsData {
   total: number;
-  totalTrend: string;
+  /** Documents uploaded in the last 7 days. */
+  addedLast7Days: number;
   indexed: number;
+  /** e.g. "95,2%" of all documents. */
   indexedPercent: string;
+  /** Waiting or being processed. */
   pending: number;
-  pendingTrend: string;
+  /** Of `pending`, those being processed right now. */
+  processing: number;
   failed: number;
-  failedTrend: string;
 }

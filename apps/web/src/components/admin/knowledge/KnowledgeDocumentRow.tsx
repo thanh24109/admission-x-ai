@@ -49,7 +49,7 @@ export function KnowledgeDocumentRow({
 }: KnowledgeDocumentRowProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const getFileIcon = (type: KnowledgeDocumentFileType) => {
+  const getFileIcon = (type: KnowledgeDocumentFileType | null) => {
     switch (type) {
       case "pdf":
         return (
@@ -81,6 +81,12 @@ export function KnowledgeDocumentRow({
         return (
           <div className="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-100 dark:border-violet-900/30 flex items-center justify-center shrink-0 text-violet-500">
             <ImageIcon className="w-5 h-5" />
+          </div>
+        );
+      default:
+        return (
+          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-400">
+            <FileText className="w-5 h-5" />
           </div>
         );
     }
@@ -127,12 +133,14 @@ export function KnowledgeDocumentRow({
                 {document.filename}
               </p>
             )}
-            <p
-              className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-1 mt-0.5"
-              title={document.description}
-            >
-              {document.description}
-            </p>
+            {document.description && (
+              <p
+                className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-1 mt-0.5"
+                title={document.description}
+              >
+                {document.description}
+              </p>
+            )}
             {document.status === "failed" && document.errorMessage && (
               <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1 font-medium">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />

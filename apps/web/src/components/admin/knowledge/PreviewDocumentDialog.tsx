@@ -61,7 +61,7 @@ export function PreviewDocumentDialog({
 
   if (!isOpen || !document || !mounted) return null;
 
-  const getFileIcon = (type: KnowledgeDocumentFileType) => {
+  const getFileIcon = (type: KnowledgeDocumentFileType | null) => {
     switch (type) {
       case "pdf":
         return <FileText className="w-6 h-6 text-rose-500" />;
@@ -75,6 +75,8 @@ export function PreviewDocumentDialog({
       case "jpg":
       case "png":
         return <ImageIcon className="w-6 h-6 text-violet-500" />;
+      default:
+        return <FileText className="w-6 h-6 text-slate-400" />;
     }
   };
 

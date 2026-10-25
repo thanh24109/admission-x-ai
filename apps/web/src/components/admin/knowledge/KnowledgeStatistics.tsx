@@ -22,10 +22,16 @@ export function KnowledgeStatistics({ stats }: KnowledgeStatisticsProps) {
               {stats.total.toLocaleString("vi-VN")}
             </span>
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>{stats.totalTrend}</span>
-          </div>
+          {stats.addedLast7Days > 0 ? (
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>+{stats.addedLast7Days.toLocaleString("vi-VN")} trong 7 ngày qua</span>
+            </div>
+          ) : (
+            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              Chưa có tài liệu mới trong 7 ngày
+            </p>
+          )}
         </div>
         <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center shrink-0 text-[#0866F5] dark:text-blue-400">
           <FileText className="w-6 h-6" />
@@ -66,10 +72,11 @@ export function KnowledgeStatistics({ stats }: KnowledgeStatisticsProps) {
               {stats.pending.toLocaleString("vi-VN")}
             </span>
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>{stats.pendingTrend}</span>
-          </div>
+          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            {stats.processing > 0
+              ? `${stats.processing.toLocaleString("vi-VN")} tài liệu đang xử lý`
+              : "Đang chờ đưa vào index"}
+          </p>
         </div>
         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
           <Clock3 className="w-6 h-6" />
@@ -87,10 +94,15 @@ export function KnowledgeStatistics({ stats }: KnowledgeStatisticsProps) {
               {stats.failed.toLocaleString("vi-VN")}
             </span>
           </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>{stats.failedTrend}</span>
-          </div>
+          <p
+            className={`text-[11px] ${
+              stats.failed > 0
+                ? "font-semibold text-rose-600 dark:text-rose-400"
+                : "text-[#64748B] dark:text-[#94A3B8]"
+            }`}
+          >
+            {stats.failed > 0 ? "Cần kiểm tra và xử lý lại" : "Không có tài liệu lỗi"}
+          </p>
         </div>
         <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center shrink-0 text-rose-600 dark:text-rose-400">
           <AlertTriangle className="w-6 h-6" />

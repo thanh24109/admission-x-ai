@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { CheckCircle2, AlertTriangle, AlertCircle, X } from "lucide-react";
 import {
+  CategoryOption,
   KnowledgeDocument,
   KnowledgeFilterState,
+  KnowledgeStatsData,
   UploadQueueItem,
 } from "@/types/knowledgeDocument";
-import {
-  INITIAL_KNOWLEDGE_DOCUMENTS,
-  KNOWLEDGE_CATEGORIES,
-  getDocumentTitle,
-} from "@/data/knowledgeDocumentsMock";
-import { removeVietnameseAccents } from "@/lib/vietnameseText";
+import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { ApiError } from "@/lib/apiClient";
+import { useAuth } from "@/lib/authContext";
+import { EMPTY_STATS, totalPages } from "@/lib/knowledgeDocuments";
+import { createDocumentCategoryService } from "@/services/documentCategoryService";
+import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
@@ -26,6 +28,19 @@ import { BulkDeleteDialog } from "./BulkDeleteDialog";
 import { PreviewDocumentDialog } from "./PreviewDocumentDialog";
 
 const PAGE_SIZE = 5;
+const SEARCH_DEBOUNCE_MS = 300;
+
+const DEFAULT_FILTERS: KnowledgeFilterState = {
+  search: "",
+  category: "all",
+  fileType: "all",
+  status: "all",
+  sortBy: "newest",
+};
+
+function errorMessage(error: unknown, fallback = "Không tải được danh sách tài liệu."): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
 
 interface ToastNotification {
   id: string;
@@ -34,22 +49,39 @@ interface ToastNotification {
 }
 
 export function KnowledgeSourcesContent() {
-  // Main documents state
-  const [documents, setDocuments] = useState<KnowledgeDocument[]>(
-    INITIAL_KNOWLEDGE_DOCUMENTS
+  const { authFetch, user } = useAuth();
+  const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
+  const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
+  const isAdmin = user?.role === "ADMIN";
+
+  // Toast notification
+  const [toast, setToast] = useState<ToastNotification | null>(null);
+
+  const showToast = useCallback(
+    (message: string, type: "success" | "error" | "warning" = "success") => {
+      const id = String(Date.now());
+      setToast({ id, message, type });
+      setTimeout(() => {
+        setToast((current) => (current?.id === id ? null : current));
+      }, 4000);
+    },
+    []
   );
 
-  // Selection state
+  // Current page of documents, as returned by the API
+  const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [stats, setStats] = useState<KnowledgeStatsData>(EMPTY_STATS);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+
+  // Selection state (ids may span several pages)
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Filter state
-  const [filters, setFilters] = useState<KnowledgeFilterState>({
-    search: "",
-    category: "all",
-    fileType: "all",
-    status: "all",
-    sortBy: "newest",
-  });
+  // Filter state; the search box is applied after a short pause
+  const [filters, setFilters] = useState<KnowledgeFilterState>(DEFAULT_FILTERS);
+  const [appliedSearch, setAppliedSearch] = useState("");
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -70,71 +102,65 @@ export function KnowledgeSourcesContent() {
   const [isBulkCategoryOpen, setIsBulkCategoryOpen] = useState(false);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
 
-  // Toast notification
-  const [toast, setToast] = useState<ToastNotification | null>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedSearch(filters.search.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [filters.search]);
 
-  const showToast = useCallback(
-    (message: string, type: "success" | "error" | "warning" = "success") => {
-      const id = String(Date.now());
-      setToast({ id, message, type });
-      setTimeout(() => {
-        setToast((current) => (current?.id === id ? null : current));
-      }, 4000);
-    },
-    []
+  const queryFilters = useMemo(
+    () => ({ ...filters, search: appliedSearch }),
+    [filters, appliedSearch]
   );
 
-  // Derived Statistics based on mock base (248 total, 236 indexed, 8 pending, 4 failed)
-  const initialIndexed = useMemo(
-    () => INITIAL_KNOWLEDGE_DOCUMENTS.filter((d) => d.status === "indexed").length,
-    []
-  );
-  const initialPending = useMemo(
-    () =>
-      INITIAL_KNOWLEDGE_DOCUMENTS.filter(
-        (d) => d.status === "pending" || d.status === "processing"
-      ).length,
-    []
-  );
-  const initialFailed = useMemo(
-    () => INITIAL_KNOWLEDGE_DOCUMENTS.filter((d) => d.status === "failed").length,
-    []
-  );
+  // Filtering, sorting and paging run on the server; a late response for an older query is dropped.
+  const latestRequest = useRef(0);
+  const loadDocuments = useCallback(async () => {
+    const requestId = ++latestRequest.current;
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const page = await service.list(queryFilters, currentPage, PAGE_SIZE);
+      if (requestId !== latestRequest.current) return;
+      const lastPage = totalPages(page.total, PAGE_SIZE);
+      if (currentPage > lastPage) {
+        // The page emptied (e.g. after deleting its last rows): show the last one instead.
+        setCurrentPage(lastPage);
+        return;
+      }
+      setDocuments(page.items);
+      setTotalItems(page.total);
+    } catch (error) {
+      if (requestId !== latestRequest.current) return;
+      setDocuments([]);
+      setTotalItems(0);
+      setLoadError(errorMessage(error));
+    } finally {
+      if (requestId === latestRequest.current) setIsLoading(false);
+    }
+  }, [service, queryFilters, currentPage]);
 
-  const stats = useMemo(() => {
-    const deltaTotal = documents.length - INITIAL_KNOWLEDGE_DOCUMENTS.length;
-    const currentTotal = Math.max(0, 248 + deltaTotal);
+  const loadStats = useCallback(async () => {
+    try {
+      setStats(await service.stats());
+    } catch {
+      // The table shows the load error; the cards keep their last values.
+    }
+  }, [service]);
 
-    const currentIndexedCount = documents.filter((d) => d.status === "indexed").length;
-    const deltaIndexed = currentIndexedCount - initialIndexed;
-    const currentIndexed = Math.max(0, 236 + deltaIndexed);
+  useEffect(() => {
+    loadDocuments();
+  }, [loadDocuments]);
 
-    const currentPendingCount = documents.filter(
-      (d) => d.status === "pending" || d.status === "processing"
-    ).length;
-    const deltaPending = currentPendingCount - initialPending;
-    const currentPending = Math.max(0, 8 + deltaPending);
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
 
-    const currentFailedCount = documents.filter((d) => d.status === "failed").length;
-    const deltaFailed = currentFailedCount - initialFailed;
-    const currentFailed = Math.max(0, 4 + deltaFailed);
-
-    const indexedPercent =
-      currentTotal > 0
-        ? `${((currentIndexed / currentTotal) * 100).toFixed(1).replace(".", ",")}%`
-        : "0%";
-
-    return {
-      total: currentTotal,
-      totalTrend: "+12,5%",
-      indexed: currentIndexed,
-      indexedPercent,
-      pending: currentPending,
-      pendingTrend: "+3,2%",
-      failed: currentFailed,
-      failedTrend: "+1,6%",
-    };
-  }, [documents, initialIndexed, initialPending, initialFailed]);
+  useEffect(() => {
+    categoryService
+      .list()
+      .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
+      .catch((error) => showToast(errorMessage(error, "Không tải được danh mục tài liệu."), "error"));
+  }, [categoryService, showToast]);
 
   // Handle Filter Change and reset to page 1
   const handleFilterChange = (newFilters: Partial<KnowledgeFilterState>) => {
@@ -143,13 +169,8 @@ export function KnowledgeSourcesContent() {
   };
 
   const handleResetFilters = () => {
-    setFilters({
-      search: "",
-      category: "all",
-      fileType: "all",
-      status: "all",
-      sortBy: "newest",
-    });
+    setFilters(DEFAULT_FILTERS);
+    setAppliedSearch("");
     setCurrentPage(1);
   };
 
@@ -163,74 +184,7 @@ export function KnowledgeSourcesContent() {
     );
   }, [filters]);
 
-  // Filtered & Sorted Documents
-  const filteredDocuments = useMemo(() => {
-    let result = [...documents];
-
-    // 1. Search Query (Accent-insensitive & case-insensitive)
-    const query = filters.search.trim();
-    if (query) {
-      const normalizedQuery = removeVietnameseAccents(query).toLowerCase();
-      result = result.filter((doc) => {
-        const nameMatch = removeVietnameseAccents(`${doc.title ?? ""} ${doc.filename}`)
-          .toLowerCase()
-          .includes(normalizedQuery);
-        const descMatch = removeVietnameseAccents(doc.description || "")
-          .toLowerCase()
-          .includes(normalizedQuery);
-        const catMatch = removeVietnameseAccents(doc.categoryName)
-          .toLowerCase()
-          .includes(normalizedQuery);
-        const kwMatch = doc.keywords?.some((k) =>
-          removeVietnameseAccents(k).toLowerCase().includes(normalizedQuery)
-        );
-        return nameMatch || descMatch || catMatch || kwMatch;
-      });
-    }
-
-    // 2. Category Filter
-    if (filters.category !== "all") {
-      result = result.filter((doc) => doc.categoryId === filters.category);
-    }
-
-    // 3. File Type Filter
-    if (filters.fileType !== "all") {
-      result = result.filter((doc) => doc.fileType === filters.fileType);
-    }
-
-    // 4. Status Filter
-    if (filters.status !== "all") {
-      result = result.filter((doc) => doc.status === filters.status);
-    }
-
-    // 5. Sorting
-    result.sort((a, b) => {
-      switch (filters.sortBy) {
-        case "newest":
-          return b.uploadedAt.localeCompare(a.uploadedAt);
-        case "oldest":
-          return a.uploadedAt.localeCompare(b.uploadedAt);
-        case "name_asc":
-          return getDocumentTitle(a).localeCompare(getDocumentTitle(b), "vi");
-        case "name_desc":
-          return getDocumentTitle(b).localeCompare(getDocumentTitle(a), "vi");
-        case "size_asc":
-          return a.fileSizeBytes - b.fileSizeBytes;
-        case "size_desc":
-          return b.fileSizeBytes - a.fileSizeBytes;
-        default:
-          return 0;
-      }
-    });
-
-    return result;
-  }, [documents, filters]);
-
-  // Paginated records
-  const paginatedDocuments = useMemo(() => {
-    const startIndex = (currentPage - 1) * PAGE_SIZE;
-    return filteredDocuments.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [filteredDocuments, currentPage]);
+  const paginatedDocuments = documents;
 
   // Selection handlers
   const handleSelectRow = (id: string, selected: boolean) => {
@@ -431,6 +385,7 @@ export function KnowledgeSourcesContent() {
       {/* 3. Document Filters Toolbar */}
       <KnowledgeFilters
         filters={filters}
+        categories={categories}
         onFilterChange={handleFilterChange}
         onResetFilters={handleResetFilters}
         isFiltered={isFiltered}
@@ -453,11 +408,15 @@ export function KnowledgeSourcesContent() {
           onDelete={handleOpenDelete}
           onResetFilters={handleResetFilters}
           isFiltered={isFiltered}
+          canDelete={isAdmin}
+          isLoading={isLoading}
+          error={loadError}
+          onRetry={loadDocuments}
         />
 
         <KnowledgePagination
           currentPage={currentPage}
-          totalItems={filteredDocuments.length}
+          totalItems={totalItems}
           pageSize={PAGE_SIZE}
           onPageChange={(page) => setCurrentPage(page)}
         />

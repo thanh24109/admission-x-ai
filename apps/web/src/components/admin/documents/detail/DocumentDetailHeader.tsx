@@ -47,7 +47,7 @@ export function DocumentDetailHeader({
 }: DocumentDetailHeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const getFileIcon = (type: KnowledgeDocumentFileType) => {
+  const getFileIcon = (type: KnowledgeDocumentFileType | null) => {
     switch (type) {
       case "pdf":
         return (
