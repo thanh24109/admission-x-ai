@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Trash2, X } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 
 interface DeleteDocumentDialogProps {
   isOpen: boolean;
@@ -83,7 +84,7 @@ export function DeleteDocumentDialog({
         {/* Selected Document Info */}
         <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-[#071328] border border-slate-200/80 dark:border-slate-800 text-xs">
           <p className="font-semibold text-slate-800 dark:text-slate-200 break-all">
-            {document.filename}
+            {getDocumentTitle(document)}
           </p>
           <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
             Danh mục: {document.categoryName}

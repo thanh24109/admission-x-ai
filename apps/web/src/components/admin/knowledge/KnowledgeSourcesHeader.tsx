@@ -2,8 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
+import { Upload } from "lucide-react";
 
-export function KnowledgeSourcesHeader() {
+interface KnowledgeSourcesHeaderProps {
+  onUploadClick: () => void;
+}
+
+export function KnowledgeSourcesHeader({ onUploadClick }: KnowledgeSourcesHeaderProps) {
   return (
     <div className="space-y-3">
       {/* 1. Breadcrumb */}
@@ -33,14 +38,24 @@ export function KnowledgeSourcesHeader() {
         </span>
       </nav>
 
-      {/* 2. Heading & Description */}
-      <div>
-        <h1 className="text-2xl sm:text-[28px] lg:text-[30px] font-bold text-[#07164F] dark:text-white tracking-tight leading-tight">
-          Nguồn tri thức
-        </h1>
-        <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">
-          Quản lý các tài liệu học vụ dùng để xây dựng kho tri thức cho hệ thống RAG.
-        </p>
+      {/* 2. Heading, Description & Upload action */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-[28px] lg:text-[30px] font-bold text-[#07164F] dark:text-white tracking-tight leading-tight">
+            Nguồn tri thức
+          </h1>
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">
+            Quản lý các tài liệu học vụ dùng để xây dựng kho tri thức cho hệ thống RAG.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onUploadClick}
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0"
+        >
+          <Upload className="w-4 h-4" />
+          <span>Tải tài liệu lên</span>
+        </button>
       </div>
     </div>
   );

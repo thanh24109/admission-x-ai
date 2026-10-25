@@ -7,6 +7,7 @@ import {
   FileCode,
   FileSpreadsheet,
   Presentation,
+  ImageIcon,
   Download,
   X,
   Calendar,
@@ -20,7 +21,7 @@ import {
   KnowledgeDocument,
   KnowledgeDocumentFileType,
 } from "@/types/knowledgeDocument";
-import { formatFileSize } from "@/data/knowledgeDocumentsMock";
+import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { KnowledgeStatusBadge } from "./KnowledgeStatusBadge";
 
 interface PreviewDocumentDialogProps {
@@ -71,6 +72,9 @@ export function PreviewDocumentDialog({
         return <FileSpreadsheet className="w-6 h-6 text-emerald-500" />;
       case "pptx":
         return <Presentation className="w-6 h-6 text-orange-500" />;
+      case "jpg":
+      case "png":
+        return <ImageIcon className="w-6 h-6 text-violet-500" />;
     }
   };
 
@@ -100,8 +104,13 @@ export function PreviewDocumentDialog({
           </div>
           <div>
             <h2 className="text-base font-bold text-[#07164F] dark:text-white break-all">
-              {document.filename}
+              {getDocumentTitle(document)}
             </h2>
+            {document.title && (
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5 break-all">
+                {document.filename}
+              </p>
+            )}
             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
               <KnowledgeStatusBadge status={document.status} />
               <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">

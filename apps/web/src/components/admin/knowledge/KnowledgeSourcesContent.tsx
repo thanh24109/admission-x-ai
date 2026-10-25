@@ -10,11 +10,12 @@ import {
 import {
   INITIAL_KNOWLEDGE_DOCUMENTS,
   KNOWLEDGE_CATEGORIES,
+  getDocumentTitle,
 } from "@/data/knowledgeDocumentsMock";
 import { removeVietnameseAccents } from "@/lib/vietnameseText";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
-import { KnowledgeUploadZone } from "./KnowledgeUploadZone";
+import { UploadDocumentDialog } from "./UploadDocumentDialog";
 import { KnowledgeFilters } from "./KnowledgeFilters";
 import { KnowledgeDocumentsTable } from "./KnowledgeDocumentsTable";
 import { KnowledgePagination } from "./KnowledgePagination";
@@ -62,6 +63,9 @@ export function KnowledgeSourcesContent() {
 
   const [previewingDoc, setPreviewingDoc] = useState<KnowledgeDocument | null>(null);
   const [isPreviewDialogOpen, setIsPreviewDialogOpen] = useState(false);
+
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+  const closeUploadDialog = useCallback(() => setIsUploadDialogOpen(false), []);
 
   const [isBulkCategoryOpen, setIsBulkCategoryOpen] = useState(false);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
@@ -168,7 +172,7 @@ export function KnowledgeSourcesContent() {
     if (query) {
       const normalizedQuery = removeVietnameseAccents(query).toLowerCase();
       result = result.filter((doc) => {
-        const nameMatch = removeVietnameseAccents(doc.filename)
+        const nameMatch = removeVietnameseAccents(`${doc.title ?? ""} ${doc.filename}`)
           .toLowerCase()
           .includes(normalizedQuery);
         const descMatch = removeVietnameseAccents(doc.description || "")
@@ -207,9 +211,9 @@ export function KnowledgeSourcesContent() {
         case "oldest":
           return a.uploadedAt.localeCompare(b.uploadedAt);
         case "name_asc":
-          return a.filename.localeCompare(b.filename, "vi");
+          return getDocumentTitle(a).localeCompare(getDocumentTitle(b), "vi");
         case "name_desc":
-          return b.filename.localeCompare(a.filename, "vi");
+          return getDocumentTitle(b).localeCompare(getDocumentTitle(a), "vi");
         case "size_asc":
           return a.fileSizeBytes - b.fileSizeBytes;
         case "size_desc":
@@ -260,6 +264,7 @@ export function KnowledgeSourcesContent() {
 
       return {
         id: `kdoc-${Date.now()}-${index}`,
+        title: item.title,
         filename: item.name,
         description: `Tài liệu vừa tải lên thuộc danh mục ${categoryObj.name}. Đang chờ quy trình vector indexing.`,
         categoryId: categoryObj.id,
@@ -287,7 +292,7 @@ export function KnowledgeSourcesContent() {
   const handleSaveEdit = (
     id: string,
     updatedData: {
-      filename: string;
+      title: string;
       description: string;
       categoryId: string;
       keywords: string[];
@@ -302,7 +307,7 @@ export function KnowledgeSourcesContent() {
         doc.id === id
           ? {
               ...doc,
-              filename: updatedData.filename,
+              title: updatedData.title,
               description: updatedData.description,
               categoryId: categoryObj.id,
               categoryName: categoryObj.name,
@@ -311,7 +316,7 @@ export function KnowledgeSourcesContent() {
           : doc
       )
     );
-    showToast(`Đã cập nhật thông tin tài liệu "${updatedData.filename}" thành công!`);
+    showToast(`Đã cập nhật thông tin tài liệu "${updatedData.title}" thành công!`);
   };
 
   const handleOpenDelete = (doc: KnowledgeDocument) => {
@@ -324,7 +329,7 @@ export function KnowledgeSourcesContent() {
     setDocuments((prev) => prev.filter((doc) => doc.id !== id));
     setSelectedIds((prev) => prev.filter((item) => item !== id));
     showToast(
-      `Đã xóa tài liệu "${target?.filename || ""}" khỏi danh sách tri thức!`,
+      `Đã xóa tài liệu "${target ? getDocumentTitle(target) : ""}" khỏi danh sách tri thức!`,
       "success"
     );
   };
@@ -418,18 +423,12 @@ export function KnowledgeSourcesContent() {
       )}
 
       {/* 1. Page Header (Breadcrumb, Title, Description) */}
-      <KnowledgeSourcesHeader />
+      <KnowledgeSourcesHeader onUploadClick={() => setIsUploadDialogOpen(true)} />
 
       {/* 2. Statistics Cards (4 Compact KPI Cards) */}
       <KnowledgeStatistics stats={stats} />
 
-      {/* 3. Document Upload Section (Drag & Drop + Queue) */}
-      <KnowledgeUploadZone
-        onFilesSubmitted={handleFilesSubmitted}
-        showToast={showToast}
-      />
-
-      {/* 4. Document Filters Toolbar */}
+      {/* 3. Document Filters Toolbar */}
       <KnowledgeFilters
         filters={filters}
         onFilterChange={handleFilterChange}
@@ -437,7 +436,7 @@ export function KnowledgeSourcesContent() {
         isFiltered={isFiltered}
       />
 
-      {/* 5. Documents Management Table & Pagination */}
+      {/* 4. Documents Management Table & Pagination */}
       <div className="space-y-0">
         <KnowledgeDocumentsTable
           documents={paginatedDocuments}
@@ -465,6 +464,12 @@ export function KnowledgeSourcesContent() {
       </div>
 
       {/* Dialogs */}
+      <UploadDocumentDialog
+        isOpen={isUploadDialogOpen}
+        onClose={closeUploadDialog}
+        onFilesSubmitted={handleFilesSubmitted}
+        showToast={showToast}
+      />
       <EditDocumentDialog
         isOpen={isEditDialogOpen}
         document={editingDoc}

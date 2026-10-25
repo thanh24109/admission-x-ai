@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FileText, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { DocumentChunk } from "@/types/documentChunk";
 import { DocumentDetailHeader } from "@/components/admin/documents/detail/DocumentDetailHeader";
@@ -125,7 +126,7 @@ export function DocumentDetailClient({
   const handleSaveEdit = (
     id: string,
     updatedData: {
-      filename: string;
+      title: string;
       description: string;
       categoryId: string;
       keywords: string[];
@@ -133,24 +134,17 @@ export function DocumentDetailClient({
   ) => {
     setDocument((prev) => ({
       ...prev,
-      filename: updatedData.filename,
+      title: updatedData.title,
       description: updatedData.description,
       keywords: updatedData.keywords,
     }));
-    setProcessing((prev) => ({
-      ...prev,
-      metadata: {
-        ...prev.metadata,
-        filename: updatedData.filename,
-      },
-    }));
-    showToast(`Đã cập nhật thông tin tài liệu "${updatedData.filename}" thành công!`);
+    showToast(`Đã cập nhật thông tin tài liệu "${updatedData.title}" thành công!`);
   };
 
   // Confirm Delete
   const handleConfirmDelete = () => {
     setIsDeleteDialogOpen(false);
-    showToast(`Đã xóa tài liệu "${document.filename}". Đang quay lại danh sách...`, "success");
+    showToast(`Đã xóa tài liệu "${getDocumentTitle(document)}". Đang quay lại danh sách...`, "success");
     setTimeout(() => {
       router.push("/admin/documents");
     }, 1200);
@@ -235,7 +229,7 @@ export function DocumentDetailClient({
 
         {activeTab === "extracted" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentExtractedTab documentTitle={document.filename} />
+            <DocumentExtractedTab documentTitle={getDocumentTitle(document)} />
           </div>
         )}
 
@@ -281,7 +275,7 @@ export function DocumentDetailClient({
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               Bạn có chắc chắn muốn xóa tài liệu{" "}
               <strong className="text-slate-900 dark:text-white">
-                &ldquo;{document.filename}&rdquo;
+                &ldquo;{getDocumentTitle(document)}&rdquo;
               </strong>
               ? Toàn bộ các vector tương ứng trong cơ sở dữ liệu sẽ bị thu hồi.
             </p>

@@ -7,6 +7,7 @@ import {
   FileCode,
   FileSpreadsheet,
   Presentation,
+  ImageIcon,
   Download,
   Eye,
   MoreVertical,
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import { KnowledgeDocument, KnowledgeDocumentFileType } from "@/types/knowledgeDocument";
 import { KnowledgeStatusBadge } from "@/components/admin/knowledge/KnowledgeStatusBadge";
-import { formatFileSize } from "@/data/knowledgeDocumentsMock";
+import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 
 interface DocumentDetailHeaderProps {
   document: KnowledgeDocument;
@@ -71,6 +72,13 @@ export function DocumentDetailHeader({
         return (
           <div className="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-900/40 flex items-center justify-center shrink-0 text-orange-500 shadow-xs">
             <Presentation className="w-6 h-6" />
+          </div>
+        );
+      case "jpg":
+      case "png":
+        return (
+          <div className="w-12 h-12 rounded-2xl bg-violet-50 dark:bg-violet-950/40 border border-violet-100 dark:border-violet-900/40 flex items-center justify-center shrink-0 text-violet-500 shadow-xs">
+            <ImageIcon className="w-6 h-6" />
           </div>
         );
       default:
@@ -121,7 +129,7 @@ export function DocumentDetailHeader({
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
         <span className="font-semibold text-[#07164F] dark:text-white truncate max-w-[280px] sm:max-w-[420px]">
-          {document.filename}
+          {getDocumentTitle(document)}
         </span>
       </nav>
 
@@ -136,7 +144,7 @@ export function DocumentDetailHeader({
               {/* Title & Status Badge */}
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#07164F] dark:text-white tracking-tight leading-snug break-words">
-                  {document.filename}
+                  {getDocumentTitle(document)}
                 </h1>
                 <KnowledgeStatusBadge status={document.status} />
               </div>

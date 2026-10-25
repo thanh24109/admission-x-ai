@@ -25,7 +25,7 @@ export function KnowledgeEmptyState({
       <p className="text-xs text-[#64748B] dark:text-[#94A3B8] max-w-sm mt-1">
         {isFiltered
           ? "Hãy thử tìm kiếm với từ khóa khác hoặc xóa bỏ các tiêu chí lọc hiện tại."
-          : "Hãy tải lên các tài liệu học vụ mới (PDF, DOCX, DOC, PPTX, XLSX) ở khu vực phía trên."}
+          : "Hãy tải lên các tài liệu học vụ mới (PDF, DOCX, DOC, PPTX, XLSX, JPG, PNG) bằng nút Tải tài liệu lên."}
       </p>
 
       {isFiltered && onResetFilters && (

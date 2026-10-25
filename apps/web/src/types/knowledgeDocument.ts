@@ -1,8 +1,17 @@
-export type KnowledgeDocumentFileType = "pdf" | "doc" | "docx" | "pptx" | "xlsx";
+export type KnowledgeDocumentFileType =
+  | "pdf"
+  | "doc"
+  | "docx"
+  | "pptx"
+  | "xlsx"
+  | "jpg"
+  | "png";
 export type KnowledgeDocumentStatus = "indexed" | "processing" | "pending" | "failed";
 
 export interface KnowledgeDocument {
   id: string;
+  /** Tiêu đề nhập tay khi tải lên; tài liệu cũ không có thì hiển thị tên tệp. */
+  title?: string;
   filename: string;
   description: string;
   categoryId: string;
@@ -24,6 +33,7 @@ export interface UploadQueueItem {
   name: string;
   sizeBytes: number;
   fileType: KnowledgeDocumentFileType | "unsupported";
+  title: string;
   categoryId: string;
   status: UploadValidationStatus;
   errorMessage?: string;

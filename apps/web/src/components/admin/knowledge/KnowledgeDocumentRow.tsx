@@ -7,6 +7,7 @@ import {
   FileCode,
   FileSpreadsheet,
   Presentation,
+  ImageIcon,
   Eye,
   Download,
   MoreVertical,
@@ -22,7 +23,7 @@ import {
   KnowledgeDocument,
   KnowledgeDocumentFileType,
 } from "@/types/knowledgeDocument";
-import { formatFileSize } from "@/data/knowledgeDocumentsMock";
+import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { KnowledgeStatusBadge } from "./KnowledgeStatusBadge";
 
 interface KnowledgeDocumentRowProps {
@@ -75,6 +76,13 @@ export function KnowledgeDocumentRow({
             <Presentation className="w-5 h-5" />
           </div>
         );
+      case "jpg":
+      case "png":
+        return (
+          <div className="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-950/40 border border-violet-100 dark:border-violet-900/30 flex items-center justify-center shrink-0 text-violet-500">
+            <ImageIcon className="w-5 h-5" />
+          </div>
+        );
     }
   };
 
@@ -90,7 +98,7 @@ export function KnowledgeDocumentRow({
           type="checkbox"
           checked={isSelected}
           onChange={(e) => onSelectRow(document.id, e.target.checked)}
-          aria-label={`Chọn tài liệu ${document.filename}`}
+          aria-label={`Chọn tài liệu ${getDocumentTitle(document)}`}
           className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-[#0866F5] focus:ring-[#0866F5] cursor-pointer accent-[#0866F5]"
         />
       </td>
@@ -107,10 +115,18 @@ export function KnowledgeDocumentRow({
                   : `/admin/documents/${document.id}`
               }
               className="font-bold text-sm text-[#07164F] dark:text-white truncate hover:text-[#0866F5] dark:hover:text-blue-400 transition-colors cursor-pointer block"
-              title={document.filename}
+              title={getDocumentTitle(document)}
             >
-              {document.filename}
+              {getDocumentTitle(document)}
             </Link>
+            {document.title && (
+              <p
+                className="text-[11px] text-[#94A3B8] dark:text-[#64748B] truncate mt-0.5"
+                title={document.filename}
+              >
+                {document.filename}
+              </p>
+            )}
             <p
               className="text-xs text-[#64748B] dark:text-[#94A3B8] line-clamp-1 mt-0.5"
               title={document.description}

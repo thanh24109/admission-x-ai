@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, Edit, Save } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
-import { KNOWLEDGE_CATEGORIES } from "@/data/knowledgeDocumentsMock";
+import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { TITLE_MAX_LENGTH } from "./SelectedFilesQueue";
 
 interface EditDocumentDialogProps {
   isOpen: boolean;
@@ -13,7 +14,7 @@ interface EditDocumentDialogProps {
   onSave: (
     id: string,
     updatedData: {
-      filename: string;
+      title: string;
       description: string;
       categoryId: string;
       keywords: string[];
@@ -28,7 +29,7 @@ export function EditDocumentDialog({
   onSave,
 }: EditDocumentDialogProps) {
   const [mounted, setMounted] = useState(false);
-  const [filename, setFilename] = useState("");
+  const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [keywordsStr, setKeywordsStr] = useState("");
@@ -40,7 +41,7 @@ export function EditDocumentDialog({
 
   useEffect(() => {
     if (!isOpen || !document) return;
-    setFilename(document.filename);
+    setTitle(getDocumentTitle(document));
     setDescription(document.description || "");
     setCategoryId(document.categoryId);
     setKeywordsStr(document.keywords?.join(", ") || "");
@@ -67,9 +68,9 @@ export function EditDocumentDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedName = filename.trim();
-    if (!trimmedName) {
-      setError("Tên tài liệu không được để trống.");
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
+      setError("Tiêu đề không được để trống.");
       return;
     }
 
@@ -79,7 +80,7 @@ export function EditDocumentDialog({
       .filter((k) => k.length > 0);
 
     onSave(document.id, {
-      filename: trimmedName,
+      title: trimmedTitle,
       description: description.trim(),
       categoryId,
       keywords,
@@ -137,17 +138,18 @@ export function EditDocumentDialog({
           {/* Tên hiển thị */}
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Tên hiển thị <span className="text-rose-500">*</span>
+              Tiêu đề <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
-              value={filename}
+              value={title}
+              maxLength={TITLE_MAX_LENGTH}
               onChange={(e) => {
-                setFilename(e.target.value);
+                setTitle(e.target.value);
                 if (error) setError(null);
               }}
               className="w-full h-10 px-3.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all"
-              placeholder="Nhập tên tài liệu..."
+              placeholder="Nhập tiêu đề tài liệu..."
             />
           </div>
 

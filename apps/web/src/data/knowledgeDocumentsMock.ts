@@ -200,6 +200,10 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
 /**
  * Định dạng dung lượng tệp sang chuỗi hiển thị B, KB, MB
  */
+export function getDocumentTitle(doc: Pick<KnowledgeDocument, "title" | "filename">): string {
+  return doc.title?.trim() || doc.filename;
+}
+
 export function formatFileSize(bytes: number): string {
   if (!bytes || bytes <= 0) return "0 B";
   const k = 1024;
@@ -225,6 +229,11 @@ export function extractFileType(filename: string): KnowledgeDocumentFileType | "
       return "pptx";
     case "xlsx":
       return "xlsx";
+    case "jpg":
+    case "jpeg":
+      return "jpg";
+    case "png":
+      return "png";
     default:
       return "unsupported";
   }

@@ -75,6 +75,8 @@ export function KnowledgeFilters({
             <option value="doc">DOC</option>
             <option value="pptx">PPTX</option>
             <option value="xlsx">XLSX</option>
+            <option value="jpg">JPG</option>
+            <option value="png">PNG</option>
           </select>
         </div>
 
