@@ -8,11 +8,15 @@ from app.db.models.auth import (
     UserStatus,
     hash_refresh_token,
 )
+from app.db.models.documents import DocumentCategory, DocumentStatus, KnowledgeDocument
 
 __all__ = [
     "ActivityAction",
     "AuthSession",
+    "DocumentCategory",
+    "DocumentStatus",
     "Gender",
+    "KnowledgeDocument",
     "Role",
     "SessionRevokeReason",
     "User",
