@@ -27,7 +27,10 @@ export function CategoryRow({ category, onEdit, onDelete }: CategoryRowProps) {
 
       {/* 2. MÃ (SLUG) */}
       <td className="py-4 px-6 align-middle">
-        <span className="inline-block px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-[#F1F5F9] dark:bg-[#122A4E] text-[#475569] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#1E3A8A]/30">
+        <span
+          title={category.slug}
+          className="inline-block max-w-[220px] truncate align-middle whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-[#F1F5F9] dark:bg-[#122A4E] text-[#475569] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[#1E3A8A]/30"
+        >
           {category.slug}
         </span>
       </td>

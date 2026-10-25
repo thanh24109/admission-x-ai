@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { CheckCircle2, X } from "lucide-react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import { DocumentCategory, CategoryFormData } from "@/types/documentCategory";
-import {
-  INITIAL_DOCUMENT_CATEGORIES,
-  removeVietnameseAccents,
-} from "@/data/documentCategoriesMock";
+import { useAuth } from "@/lib/authContext";
+import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { CategoriesHeader } from "./CategoriesHeader";
 import { CategorySearch } from "./CategorySearch";
 import { CategoriesTable } from "./CategoriesTable";
@@ -19,11 +17,22 @@ interface ToastMessage {
   type: "success" | "error";
 }
 
+/** Delay before a search keystroke reloads the list. */
+const SEARCH_DEBOUNCE_MS = 300;
+
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Đã có lỗi xảy ra. Vui lòng thử lại.";
+
 export function CategoriesContent() {
-  const [categories, setCategories] = useState<DocumentCategory[]>(
-    INITIAL_DOCUMENT_CATEGORIES
-  );
+  const { authFetch } = useAuth();
+  const service = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
+
+  const [categories, setCategories] = useState<DocumentCategory[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
 
   // Dialog States
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -36,33 +45,42 @@ export function CategoriesContent() {
   // Toast Notification
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  const showToast = (message: string, type: "success" | "error" = "success") => {
+  const showToast = useCallback((message: string, type: "success" | "error" = "success") => {
     const id = String(Date.now());
     setToast({ id, message, type });
     setTimeout(() => {
       setToast((current) => (current?.id === id ? null : current));
     }, 3500);
-  };
+  }, []);
 
-  // Filter Categories by Name, Slug, Description (Accent-insensitive)
-  const filteredCategories = useMemo(() => {
-    const trimmed = searchQuery.trim();
-    if (!trimmed) return categories;
+  useEffect(() => {
+    const timer = setTimeout(() => setAppliedQuery(searchQuery.trim()), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
-    const normalizedQuery = removeVietnameseAccents(trimmed).toLowerCase();
+  // Search runs on the server (accent-insensitive); a late response for an older query is dropped.
+  const latestRequest = useRef(0);
+  const loadCategories = useCallback(async () => {
+    const requestId = ++latestRequest.current;
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const items = await service.list(appliedQuery);
+      if (requestId !== latestRequest.current) return;
+      setCategories(items);
+      if (!appliedQuery) setTotalCount(items.length);
+    } catch (error) {
+      if (requestId !== latestRequest.current) return;
+      setCategories([]);
+      setLoadError(errorMessage(error));
+    } finally {
+      if (requestId === latestRequest.current) setIsLoading(false);
+    }
+  }, [service, appliedQuery]);
 
-    return categories.filter((cat) => {
-      const nameMatch = removeVietnameseAccents(cat.name)
-        .toLowerCase()
-        .includes(normalizedQuery);
-      const slugMatch = cat.slug.toLowerCase().includes(normalizedQuery);
-      const descMatch = removeVietnameseAccents(cat.description)
-        .toLowerCase()
-        .includes(normalizedQuery);
-
-      return nameMatch || slugMatch || descMatch;
-    });
-  }, [categories, searchQuery]);
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   // Handlers
   const handleOpenCreate = () => {
@@ -82,58 +100,60 @@ export function CategoriesContent() {
     setIsDeleteOpen(true);
   };
 
-  const handleFormSubmit = (data: CategoryFormData) => {
+  // Stable callbacks: the dialogs re-register their Escape handlers when these change.
+  const closeForm = useCallback(() => setIsFormOpen(false), []);
+  const closeDelete = useCallback(() => setIsDeleteOpen(false), []);
+
+  // Errors propagate to the dialogs, which show them next to the input.
+  const handleFormSubmit = async (data: CategoryFormData) => {
     if (formMode === "create") {
-      const newCategory: DocumentCategory = {
-        ...data,
-        id: `cat-${Date.now().toString(36)}`,
-        documentCount: 0,
-        createdAt: new Date().toISOString().split("T")[0],
-      };
-      setCategories((prev) => [newCategory, ...prev]);
-      showToast(`Đã thêm danh mục "${data.name}" thành công!`);
-    } else if (formMode === "edit" && selectedCategory) {
-      setCategories((prev) =>
-        prev.map((cat) =>
-          cat.id === selectedCategory.id
-            ? {
-                ...cat,
-                ...data,
-              }
-            : cat
-        )
-      );
-      showToast(`Đã cập nhật danh mục "${data.name}" thành công!`);
+      const created = await service.create(data);
+      showToast(`Đã thêm danh mục "${created.name}" (${created.slug}) thành công!`);
+    } else if (selectedCategory) {
+      const updated = await service.update(selectedCategory, data);
+      showToast(`Đã cập nhật danh mục "${updated.name}" thành công!`);
     }
     setIsFormOpen(false);
+    await loadCategories();
   };
 
-  const handleConfirmDelete = (categoryId: string) => {
-    const target = categories.find((c) => c.id === categoryId);
-    if (!target) return;
-
-    if (target.documentCount > 0) {
-      showToast("Không thể xóa danh mục đang có tài liệu học vụ.", "error");
-      setIsDeleteOpen(false);
-      return;
-    }
-
-    setCategories((prev) => prev.filter((c) => c.id !== categoryId));
+  const handleConfirmDelete = async (categoryId: string, moveTo?: string) => {
+    const target = deletingCategory;
+    await service.remove(categoryId, moveTo);
     setIsDeleteOpen(false);
-    showToast(`Đã xóa danh mục "${target.name}" thành công!`);
+    showToast(
+      moveTo && target
+        ? `Đã chuyển ${target.documentCount} tài liệu và xóa danh mục "${target.name}".`
+        : `Đã xóa danh mục "${target?.name ?? ""}" thành công!`
+    );
+    await loadCategories();
   };
+
+  const previewSlug = useCallback(
+    (name: string, excludeId?: string) => service.previewSlug(name, excludeId),
+    [service]
+  );
+  const loadMoveTargets = useCallback(() => service.list(), [service]);
 
   return (
     <>
       <div className="space-y-6 text-left">
         {/* Toast Feedback Notification */}
         {toast && (
-          <div className="fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#07164F] text-white shadow-xl animate-in slide-in-from-top-3 duration-200 border border-[#1E3250]">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div
+            role={toast.type === "error" ? "alert" : "status"}
+            className="fixed top-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#07164F] text-white shadow-xl animate-in slide-in-from-top-3 duration-200 border border-[#1E3250]"
+          >
+            {toast.type === "error" ? (
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            )}
             <span className="text-xs sm:text-sm font-medium">{toast.message}</span>
             <button
               type="button"
               onClick={() => setToast(null)}
+              aria-label="Đóng thông báo"
               className="ml-2 text-white/60 hover:text-white"
             >
               <X className="w-4 h-4" />
@@ -150,14 +170,17 @@ export function CategoriesContent() {
           <CategorySearch
             value={searchQuery}
             onChange={setSearchQuery}
-            totalCount={categories.length}
-            filteredCount={filteredCategories.length}
+            totalCount={totalCount}
+            filteredCount={categories.length}
           />
 
           {/* Categories Table & Mobile Cards */}
           <CategoriesTable
-            categories={filteredCategories}
-            searchQuery={searchQuery}
+            categories={categories}
+            isLoading={isLoading}
+            error={loadError}
+            onRetry={loadCategories}
+            searchQuery={appliedQuery}
             onClearSearch={() => setSearchQuery("")}
             onOpenCreate={handleOpenCreate}
             onEdit={handleOpenEdit}
@@ -171,16 +194,17 @@ export function CategoriesContent() {
         isOpen={isFormOpen}
         mode={formMode}
         initialData={selectedCategory}
-        existingCategories={categories}
-        onClose={() => setIsFormOpen(false)}
+        onClose={closeForm}
         onSubmit={handleFormSubmit}
+        previewSlug={previewSlug}
       />
 
       <CategoryDeleteDialog
         isOpen={isDeleteOpen}
         category={deletingCategory}
-        onClose={() => setIsDeleteOpen(false)}
+        onClose={closeDelete}
         onConfirmDelete={handleConfirmDelete}
+        loadMoveTargets={loadMoveTargets}
       />
     </>
   );

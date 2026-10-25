@@ -11,7 +11,7 @@ import {
   INITIAL_KNOWLEDGE_DOCUMENTS,
   KNOWLEDGE_CATEGORIES,
 } from "@/data/knowledgeDocumentsMock";
-import { removeVietnameseAccents } from "@/data/documentCategoriesMock";
+import { removeVietnameseAccents } from "@/lib/vietnameseText";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { KnowledgeUploadZone } from "./KnowledgeUploadZone";
