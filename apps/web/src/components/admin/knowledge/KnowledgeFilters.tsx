@@ -3,13 +3,14 @@
 import React from "react";
 import { Search, X, Filter } from "lucide-react";
 import {
+  CategoryOption,
   KnowledgeFilterState,
   KnowledgeSortOption,
 } from "@/types/knowledgeDocument";
-import { KNOWLEDGE_CATEGORIES } from "@/data/knowledgeDocumentsMock";
 
 interface KnowledgeFiltersProps {
   filters: KnowledgeFilterState;
+  categories: CategoryOption[];
   onFilterChange: (newFilters: Partial<KnowledgeFilterState>) => void;
   onResetFilters: () => void;
   isFiltered: boolean;
@@ -17,6 +18,7 @@ interface KnowledgeFiltersProps {
 
 export function KnowledgeFilters({
   filters,
+  categories,
   onFilterChange,
   onResetFilters,
   isFiltered,
@@ -31,7 +33,8 @@ export function KnowledgeFilters({
             type="text"
             value={filters.search}
             onChange={(e) => onFilterChange({ search: e.target.value })}
-            placeholder="Tìm kiếm theo tên tài liệu, mô tả..."
+            placeholder="Tìm theo tiêu đề, tên tệp, mô tả, từ khóa..."
+            aria-label="Tìm kiếm tài liệu"
             className="w-full h-10 pl-9 pr-8 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all"
           />
           {filters.search && (
@@ -54,7 +57,7 @@ export function KnowledgeFilters({
             className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all cursor-pointer"
           >
             <option value="all">Tất cả danh mục</option>
-            {KNOWLEDGE_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.name}
               </option>

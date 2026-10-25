@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-import pytest
+from test_knowledge_document_schema import COLUMNS_FROM_0004
 
 from app.core.slug import SLUG_PATTERN, slugify
 from app.db.models import DocumentCategory, DocumentStatus, KnowledgeDocument
@@ -21,9 +21,11 @@ def _columns(table: str) -> set[str]:
     return {line.strip().split(" ", 1)[0] for line in block.group(1).splitlines() if line.strip()}
 
 
-@pytest.mark.parametrize("model", [DocumentCategory, KnowledgeDocument])
-def test_model_columns_match_migration(model) -> None:
-    assert set(model.__table__.columns.keys()) == _columns(model.__tablename__)
+def test_model_columns_match_migration() -> None:
+    assert set(DocumentCategory.__table__.columns.keys()) == _columns("document_categories")
+    # 0004_knowledge_documents_files adds the file columns (test_knowledge_document_schema.py).
+    created_by_0003 = set(KnowledgeDocument.__table__.columns.keys()) - COLUMNS_FROM_0004
+    assert created_by_0003 == _columns("knowledge_documents")
 
 
 def test_documents_reference_categories_by_id_with_restrict() -> None:

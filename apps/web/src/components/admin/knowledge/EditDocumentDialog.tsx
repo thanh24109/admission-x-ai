@@ -2,15 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, Edit, Save } from "lucide-react";
-import { KnowledgeDocument } from "@/types/knowledgeDocument";
-import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { X, Edit, Save, Loader2 } from "lucide-react";
+import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
+import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { ApiError } from "@/lib/apiClient";
 import { TITLE_MAX_LENGTH } from "./SelectedFilesQueue";
 
 interface EditDocumentDialogProps {
   isOpen: boolean;
   document: KnowledgeDocument | null;
+  categories: CategoryOption[];
   onClose: () => void;
+  /** Rejects with ApiError on failure; the dialog then stays open and shows the message. */
   onSave: (
     id: string,
     updatedData: {
@@ -19,12 +22,13 @@ interface EditDocumentDialogProps {
       categoryId: string;
       keywords: string[];
     }
-  ) => void;
+  ) => Promise<void>;
 }
 
 export function EditDocumentDialog({
   isOpen,
   document,
+  categories,
   onClose,
   onSave,
 }: EditDocumentDialogProps) {
@@ -34,6 +38,7 @@ export function EditDocumentDialog({
   const [categoryId, setCategoryId] = useState("");
   const [keywordsStr, setKeywordsStr] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -46,6 +51,7 @@ export function EditDocumentDialog({
     setCategoryId(document.categoryId);
     setKeywordsStr(document.keywords?.join(", ") || "");
     setError(null);
+    setIsSaving(false);
   }, [isOpen, document]);
 
   useEffect(() => {
@@ -66,7 +72,7 @@ export function EditDocumentDialog({
 
   if (!isOpen || !document || !mounted) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
@@ -79,13 +85,23 @@ export function EditDocumentDialog({
       .map((k) => k.trim())
       .filter((k) => k.length > 0);
 
-    onSave(document.id, {
-      title: trimmedTitle,
-      description: description.trim(),
-      categoryId,
-      keywords,
-    });
-    onClose();
+    setIsSaving(true);
+    setError(null);
+    try {
+      await onSave(document.id, {
+        title: trimmedTitle,
+        description: description.trim(),
+        categoryId,
+        keywords,
+      });
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Không lưu được thay đổi. Vui lòng thử lại."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return createPortal(
@@ -163,7 +179,7 @@ export function EditDocumentDialog({
               onChange={(e) => setCategoryId(e.target.value)}
               className="w-full h-10 px-3.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all cursor-pointer"
             >
-              {KNOWLEDGE_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
                 </option>
@@ -210,10 +226,15 @@ export function EditDocumentDialog({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              disabled={isSaving}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>Lưu thay đổi</span>
+              {isSaving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>{isSaving ? "Đang lưu..." : "Lưu thay đổi"}</span>
             </button>
           </div>
         </form>

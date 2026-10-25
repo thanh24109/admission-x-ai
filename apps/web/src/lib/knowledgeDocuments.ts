@@ -1,0 +1,183 @@
+/**
+ * Mapping between the knowledge document API (/api/v1/knowledge-documents) and /admin/documents.
+ *
+ * API contract: apps/api/app/schemas/knowledge_documents.py, docs/knowledge-sources/01-audit.md.
+ * Plain TypeScript with relative imports so `node --test --experimental-strip-types` can run it.
+ */
+
+import { formatDateTime } from "./adminUsers.ts";
+import type {
+  KnowledgeDocument,
+  KnowledgeDocumentFileType,
+  KnowledgeDocumentStatus,
+  KnowledgeFilterState,
+  KnowledgeStatsData,
+} from "../types/knowledgeDocument.ts";
+
+export interface ApiKnowledgeDocument {
+  id: string;
+  title: string;
+  description: string;
+  keywords: string[];
+  category: { id: string; name: string };
+  file_name: string | null;
+  file_type: KnowledgeDocumentFileType | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+  processing_status: KnowledgeDocumentStatus;
+  processing_error: string | null;
+  uploaded_by: { id: string; full_name: string } | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiKnowledgeDocumentPage {
+  items: ApiKnowledgeDocument[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface ApiKnowledgeDocumentStats {
+  total: number;
+  indexed: number;
+  processing: number;
+  pending: number;
+  failed: number;
+  added_last_7_days: number;
+}
+
+export interface KnowledgeDocumentPage {
+  items: KnowledgeDocument[];
+  total: number;
+}
+
+export function toKnowledgeDocument(api: ApiKnowledgeDocument): KnowledgeDocument {
+  return {
+    id: api.id,
+    title: api.title,
+    filename: api.file_name ?? "",
+    description: api.description,
+    categoryId: api.category.id,
+    categoryName: api.category.name,
+    fileType: api.file_type,
+    fileSizeBytes: api.size_bytes ?? 0,
+    status: api.processing_status,
+    uploadedAt: formatDateTime(api.created_at),
+    errorMessage: api.processing_error ?? undefined,
+    keywords: api.keywords,
+    uploadedBy: api.uploaded_by?.full_name,
+  };
+}
+
+/** "95,2%": share of indexed documents, one decimal, Vietnamese decimal comma. */
+export function formatPercent(part: number, total: number): string {
+  if (total <= 0) return "0%";
+  const value = (part / total) * 100;
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return `${text.replace(".", ",")}%`;
+}
+
+export function toStatsData(api: ApiKnowledgeDocumentStats): KnowledgeStatsData {
+  return {
+    total: api.total,
+    addedLast7Days: api.added_last_7_days,
+    indexed: api.indexed,
+    indexedPercent: formatPercent(api.indexed, api.total),
+    // "Chờ xử lý" covers both waiting and running documents.
+    pending: api.pending + api.processing,
+    processing: api.processing,
+    failed: api.failed,
+  };
+}
+
+export const EMPTY_STATS: KnowledgeStatsData = {
+  total: 0,
+  addedLast7Days: 0,
+  indexed: 0,
+  indexedPercent: "0%",
+  pending: 0,
+  processing: 0,
+  failed: 0,
+};
+
+/** Query string of GET /knowledge-documents for the filters of the page. */
+export function buildListQuery(
+  filters: KnowledgeFilterState,
+  page: number,
+  pageSize: number
+): URLSearchParams {
+  const params = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
+  const q = filters.search.trim();
+  if (q) params.set("q", q);
+  if (filters.category !== "all") params.set("category_id", filters.category);
+  if (filters.fileType !== "all") params.set("file_type", filters.fileType);
+  if (filters.status !== "all") params.set("status", filters.status);
+  if (filters.sortBy !== "newest") params.set("sort", filters.sortBy);
+  return params;
+}
+
+export function totalPages(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
+// --- writes -----------------------------------------------------------------------------------
+
+export interface DocumentEditData {
+  title: string;
+  description: string;
+  categoryId: string;
+  keywords: string[];
+}
+
+/** Trim, collapse spaces and drop case-insensitive duplicates, like the API does. */
+export function normalizeKeywords(keywords: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of keywords) {
+    const keyword = raw.trim().split(/\s+/).filter(Boolean).join(" ");
+    if (keyword && !seen.has(keyword.toLowerCase())) {
+      seen.add(keyword.toLowerCase());
+      result.push(keyword);
+    }
+  }
+  return result;
+}
+
+/** Body of PATCH /knowledge-documents/{id}: only the fields that differ from `original`. */
+export function toUpdatePayload(
+  original: KnowledgeDocument,
+  data: DocumentEditData
+): Record<string, unknown> {
+  const changes: Record<string, unknown> = {};
+  const title = data.title.trim().split(/\s+/).filter(Boolean).join(" ");
+  if (title !== original.title) changes.title = title;
+  const description = data.description.trim();
+  if (description !== original.description) changes.description = description;
+  if (data.categoryId !== original.categoryId) changes.category_id = data.categoryId;
+  const keywords = normalizeKeywords(data.keywords);
+  if (keywords.join("\u0000") !== (original.keywords ?? []).join("\u0000")) {
+    changes.keywords = keywords;
+  }
+  return changes;
+}
+
+export interface UploadInput {
+  file: Blob;
+  fileName: string;
+  title: string;
+  categoryId: string;
+  description?: string;
+  keywords?: string[];
+}
+
+export function toUploadForm(input: UploadInput): FormData {
+  const form = new FormData();
+  form.append("file", input.file, input.fileName);
+  form.append("title", input.title.trim());
+  form.append("category_id", input.categoryId);
+  if (input.description?.trim()) form.append("description", input.description.trim());
+  const keywords = normalizeKeywords(input.keywords ?? []);
+  if (keywords.length > 0) form.append("keywords", keywords.join(","));
+  return form;
+}

@@ -4,13 +4,11 @@ import React, { useState, useRef, useEffect, DragEvent, ChangeEvent } from "reac
 import { createPortal } from "react-dom";
 import { UploadCloud, Upload, X, Loader2 } from "lucide-react";
 import {
+  CategoryOption,
   UploadQueueItem,
   KnowledgeDocumentFileType,
 } from "@/types/knowledgeDocument";
-import {
-  KNOWLEDGE_CATEGORIES,
-  extractFileType,
-} from "@/data/knowledgeDocumentsMock";
+import { extractFileType } from "@/data/knowledgeDocumentsMock";
 import { SelectedFilesQueue } from "./SelectedFilesQueue";
 
 const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
@@ -18,13 +16,19 @@ const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 interface UploadDocumentDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onFilesSubmitted: (validFiles: UploadQueueItem[]) => void;
+  categories: CategoryOption[];
+  /**
+   * Uploads the files; resolves with the error message of each file the server refused
+   * (keyed by queue item id). Files without an entry were uploaded.
+   */
+  onFilesSubmitted: (validFiles: UploadQueueItem[]) => Promise<Record<string, string>>;
   showToast: (message: string, type?: "success" | "error" | "warning") => void;
 }
 
 export function UploadDocumentDialog({
   isOpen,
   onClose,
+  categories,
   onFilesSubmitted,
   showToast,
 }: UploadDocumentDialogProps) {
@@ -102,7 +106,7 @@ export function UploadDocumentDialog({
         sizeBytes: file.size,
         fileType: fileType as KnowledgeDocumentFileType | "unsupported",
         title: "",
-        categoryId: KNOWLEDGE_CATEGORIES[0].id,
+        categoryId: categories[0]?.id ?? "",
         status,
         errorMessage,
       };
@@ -157,7 +161,7 @@ export function UploadDocumentDialog({
 
   const handleChangeTitle = (id: string, title: string) => {
     setQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, title } : item))
+      prev.map((item) => (item.id === id ? { ...item, title, uploadError: undefined } : item))
     );
     if (title.trim()) {
       setMissingTitleIds((prev) => prev.filter((item) => item !== id));
@@ -166,16 +170,20 @@ export function UploadDocumentDialog({
 
   const handleChangeCategory = (id: string, categoryId: string) => {
     setQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, categoryId } : item))
+      prev.map((item) => (item.id === id ? { ...item, categoryId, uploadError: undefined } : item))
     );
   };
 
   const validItems = queue.filter((item) => item.status === "valid");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validItems.length === 0) {
       showToast("Chưa có tệp hợp lệ nào để tải lên.", "warning");
+      return;
+    }
+    if (validItems.some((item) => !item.categoryId)) {
+      showToast("Vui lòng chọn danh mục cho từng tệp.", "warning");
       return;
     }
 
@@ -187,14 +195,26 @@ export function UploadDocumentDialog({
     }
 
     setIsUploading(true);
-    // Client-side mock upload simulation
-    setTimeout(() => {
-      onFilesSubmitted(
+    let failures: Record<string, string>;
+    try {
+      failures = await onFilesSubmitted(
         validItems.map((item) => ({ ...item, title: item.title.trim() }))
       );
+    } finally {
       setIsUploading(false);
+    }
+    if (Object.keys(failures).length === 0) {
       onClose();
-    }, 600);
+      return;
+    }
+    // Keep only the refused files, each with the server's reason; the rest were uploaded.
+    setQueue((prev) =>
+      prev
+        .filter((item) => item.status !== "valid" || item.id in failures)
+        .map((item) =>
+          item.id in failures ? { ...item, uploadError: failures[item.id] } : item
+        )
+    );
   };
 
   return createPortal(
@@ -293,8 +313,18 @@ export function UploadDocumentDialog({
             )}
           </div>
 
+          {categories.length === 0 && (
+            <p
+              role="alert"
+              className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-medium"
+            >
+              Chưa có danh mục tài liệu nào. Hãy tạo danh mục trước khi tải tài liệu lên.
+            </p>
+          )}
+
           <SelectedFilesQueue
             queue={queue}
+            categories={categories}
             missingTitleIds={missingTitleIds}
             onRemoveItem={handleRemoveQueueItem}
             onClearQueue={handleClearQueue}
@@ -316,7 +346,7 @@ export function UploadDocumentDialog({
           </button>
           <button
             type="submit"
-            disabled={validItems.length === 0 || isUploading}
+            disabled={validItems.length === 0 || categories.length === 0 || isUploading}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             {isUploading ? (

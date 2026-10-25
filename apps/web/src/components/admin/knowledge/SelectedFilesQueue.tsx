@@ -14,18 +14,17 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import {
+  CategoryOption,
   UploadQueueItem,
   KnowledgeDocumentFileType,
 } from "@/types/knowledgeDocument";
-import {
-  KNOWLEDGE_CATEGORIES,
-  formatFileSize,
-} from "@/data/knowledgeDocumentsMock";
+import { formatFileSize } from "@/data/knowledgeDocumentsMock";
 
 export const TITLE_MAX_LENGTH = 255;
 
 interface SelectedFilesQueueProps {
   queue: UploadQueueItem[];
+  categories: CategoryOption[];
   /** Ids of valid items whose title is missing after a submit attempt. */
   missingTitleIds: string[];
   onRemoveItem: (id: string) => void;
@@ -37,6 +36,7 @@ interface SelectedFilesQueueProps {
 
 export function SelectedFilesQueue({
   queue,
+  categories,
   missingTitleIds,
   onRemoveItem,
   onClearQueue,
@@ -71,6 +71,14 @@ export function SelectedFilesQueue({
   const getStatusBadge = (item: UploadQueueItem) => {
     switch (item.status) {
       case "valid":
+        if (item.uploadError) {
+          return (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40">
+              <AlertCircle className="w-3 h-3" />
+              <span>Bị từ chối</span>
+            </span>
+          );
+        }
         return (
           <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
             <CheckCircle2 className="w-3 h-3" />
@@ -138,7 +146,7 @@ export function SelectedFilesQueue({
             <li
               key={item.id}
               className={`p-3 rounded-xl border text-xs transition-colors ${
-                item.status === "valid"
+                item.status === "valid" && !item.uploadError
                   ? "bg-slate-50/70 dark:bg-[#071328] border-slate-200/80 dark:border-slate-800"
                   : "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40"
               }`}
@@ -161,7 +169,10 @@ export function SelectedFilesQueue({
                     <span>{item.fileType.toUpperCase()}</span>
                   </div>
                 </div>
-                <div className="hidden sm:block shrink-0">{getStatusBadge(item)}</div>
+                {/* Invalid files show their badge next to the reason, below. */}
+                {item.status === "valid" && (
+                  <div className="hidden sm:block shrink-0">{getStatusBadge(item)}</div>
+                )}
                 <button
                   type="button"
                   onClick={() => onRemoveItem(item.id)}
@@ -173,6 +184,16 @@ export function SelectedFilesQueue({
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {item.uploadError && (
+                <p
+                  role="alert"
+                  className="mt-2 flex items-start gap-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400"
+                >
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" />
+                  <span>{item.uploadError}</span>
+                </p>
+              )}
 
               {item.status === "valid" ? (
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_200px] gap-2.5">
@@ -222,7 +243,7 @@ export function SelectedFilesQueue({
                       onChange={(e) => onChangeCategory(item.id, e.target.value)}
                       className={`${inputClass} border-slate-200 dark:border-slate-700 cursor-pointer`}
                     >
-                      {KNOWLEDGE_CATEGORIES.map((cat) => (
+                      {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name}
                         </option>

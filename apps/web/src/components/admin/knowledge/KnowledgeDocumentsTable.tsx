@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
-import { Trash2, FolderSync, X } from "lucide-react";
+import { Trash2, FolderSync, X, AlertCircle, RotateCw } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KnowledgeDocumentRow } from "./KnowledgeDocumentRow";
 import { KnowledgeEmptyState } from "./KnowledgeEmptyState";
@@ -19,8 +19,15 @@ interface KnowledgeDocumentsTableProps {
   onEdit: (doc: KnowledgeDocument) => void;
   onChangeCategory: (doc: KnowledgeDocument) => void;
   onDelete: (doc: KnowledgeDocument) => void;
+  onReprocess: (doc: KnowledgeDocument) => void;
   onResetFilters: () => void;
   isFiltered: boolean;
+  /** Bulk delete is shown only to administrators. */
+  canDelete?: boolean;
+  isLoading?: boolean;
+  /** Message of the last failed load; shown instead of the rows. */
+  error?: string | null;
+  onRetry?: () => void;
 }
 
 export function KnowledgeDocumentsTable({
@@ -36,8 +43,13 @@ export function KnowledgeDocumentsTable({
   onEdit,
   onChangeCategory,
   onDelete,
+  onReprocess,
   onResetFilters,
   isFiltered,
+  canDelete = true,
+  isLoading = false,
+  error = null,
+  onRetry,
 }: KnowledgeDocumentsTableProps) {
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
 
@@ -82,20 +94,25 @@ export function KnowledgeDocumentsTable({
               <span>Đổi danh mục</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onBulkDelete}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-medium transition-colors cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Xóa ({selectedIds.length})</span>
-            </button>
+            {canDelete && (
+              <button
+                type="button"
+                onClick={onBulkDelete}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-medium transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Xóa ({selectedIds.length})</span>
+              </button>
+            )}
           </div>
         </div>
       )}
 
       {/* Main Table */}
-      <div className="overflow-x-auto">
+      <div
+        className={`overflow-x-auto transition-opacity ${isLoading && documents.length > 0 ? "opacity-60" : ""}`}
+        aria-busy={isLoading}
+      >
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-[#E3ECF8] dark:border-[#1E3250] bg-slate-50/70 dark:bg-[#071328]/60 text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] uppercase tracking-wider select-none">
@@ -119,7 +136,39 @@ export function KnowledgeDocumentsTable({
             </tr>
           </thead>
           <tbody>
-            {documents.length > 0 ? (
+            {error ? (
+              <tr>
+                <td colSpan={8} className="px-6 py-12 text-center">
+                  <div role="alert" className="inline-flex flex-col items-center gap-3">
+                    <p className="flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{error}</span>
+                    </p>
+                    {onRetry && (
+                      <button
+                        type="button"
+                        onClick={onRetry}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      >
+                        <RotateCw className="w-3.5 h-3.5" />
+                        <span>Thử lại</span>
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ) : isLoading && documents.length === 0 ? (
+              [0, 1, 2, 3, 4].map((i) => (
+                <tr key={i} className="border-b border-[#E3ECF8] dark:border-[#1E3250]">
+                  <td colSpan={8} className="px-4 py-5">
+                    <div className="space-y-2" aria-hidden="true">
+                      <div className="h-3.5 w-64 max-w-full rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                      <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : documents.length > 0 ? (
               documents.map((doc) => (
                 <KnowledgeDocumentRow
                   key={doc.id}
@@ -131,6 +180,8 @@ export function KnowledgeDocumentsTable({
                   onEdit={onEdit}
                   onChangeCategory={onChangeCategory}
                   onDelete={onDelete}
+                  onReprocess={onReprocess}
+                  canDelete={canDelete}
                 />
               ))
             ) : (

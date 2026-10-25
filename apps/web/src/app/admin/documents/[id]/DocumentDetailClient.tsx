@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, FileText, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
-import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { DocumentChunk } from "@/types/documentChunk";
 import { DocumentDetailHeader } from "@/components/admin/documents/detail/DocumentDetailHeader";
@@ -123,7 +123,7 @@ export function DocumentDetailClient({
   };
 
   // Save metadata edit
-  const handleSaveEdit = (
+  const handleSaveEdit = async (
     id: string,
     updatedData: {
       title: string;
@@ -250,6 +250,7 @@ export function DocumentDetailClient({
       <EditDocumentDialog
         isOpen={isEditDialogOpen}
         document={document}
+        categories={KNOWLEDGE_CATEGORIES}
         onClose={() => setIsEditDialogOpen(false)}
         onSave={handleSaveEdit}
       />

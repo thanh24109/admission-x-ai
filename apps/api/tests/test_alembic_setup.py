@@ -25,7 +25,8 @@ ALEMBIC_INI = API_DIR / "alembic.ini"
 UPGRADE_SQL = API_DIR / "migrations" / "sql" / "0001_auth_users_roles_sessions.sql"
 UPGRADE_SQL_0002 = API_DIR / "migrations" / "sql" / "0002_user_admin.sql"
 UPGRADE_SQL_0003 = API_DIR / "migrations" / "sql" / "0003_document_categories.sql"
-ALL_UPGRADE_SQL = (UPGRADE_SQL, UPGRADE_SQL_0002, UPGRADE_SQL_0003)
+UPGRADE_SQL_0004 = API_DIR / "migrations" / "sql" / "0004_knowledge_documents_files.sql"
+ALL_UPGRADE_SQL = (UPGRADE_SQL, UPGRADE_SQL_0002, UPGRADE_SQL_0003, UPGRADE_SQL_0004)
 
 
 def _config(stdout: io.StringIO | None = None) -> Config:
@@ -36,7 +37,11 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0003_document_categories"]
+    assert script.get_heads() == ["0004_knowledge_documents_files"]
+    assert (
+        script.get_revision("0004_knowledge_documents_files").down_revision
+        == "0003_document_categories"
+    )
     assert script.get_revision("0003_document_categories").down_revision == "0002_user_admin"
     assert script.get_revision("0002_user_admin").down_revision == "0001_auth"
     base = script.get_revision("0001_auth")
@@ -58,6 +63,8 @@ def test_offline_upgrade_emits_auth_ddl_and_version_stamp(capsys) -> None:
         "create table if not exists document_categories",
         "references document_categories(id) on delete restrict",
         "SET version_num='0003_document_categories'",
+        "alter table knowledge_documents add column if not exists storage_key",
+        "SET version_num='0004_knowledge_documents_files'",
     ):
         assert fragment in out, fragment
     # numeric_dollar/named paramstyles must not escape '%' in RAISE messages.
@@ -72,6 +79,10 @@ def test_downgrade_requires_explicit_confirmation(monkeypatch) -> None:
         command.downgrade(_config(), "0002_user_admin:0001_auth", sql=True)
     with pytest.raises(RuntimeError, match="ALEMBIC_ALLOW_DESTRUCTIVE_DOWNGRADE"):
         command.downgrade(_config(), "0003_document_categories:0002_user_admin", sql=True)
+    with pytest.raises(RuntimeError, match="ALEMBIC_ALLOW_DESTRUCTIVE_DOWNGRADE"):
+        command.downgrade(
+            _config(), "0004_knowledge_documents_files:0003_document_categories", sql=True
+        )
 
 
 def test_metadata_contains_only_auth_tables() -> None:

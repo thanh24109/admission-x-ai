@@ -61,7 +61,7 @@ export function AdminPdfViewer({
         </div>
         <div className="max-w-md space-y-2">
           <h3 className="font-extrabold text-base text-[#07164F] dark:text-white">
-            Tài liệu định dạng {document.fileType.toUpperCase()}
+            Tài liệu định dạng {document.fileType?.toUpperCase() ?? "không xác định"}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             Hệ thống hiện hỗ trợ trích xuất toàn bộ văn bản và sinh các chunk RAG cho tệp này. Để xem trước trực quan dưới dạng PDF gốc, cần thông qua dịch vụ chuyển đổi (Office-to-PDF Conversion).
@@ -74,7 +74,7 @@ export function AdminPdfViewer({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] text-white text-xs font-bold transition-colors shadow-xs"
         >
           <Download className="w-4 h-4" />
-          <span>Tải tệp {document.fileType.toUpperCase()} gốc về máy</span>
+          <span>Tải tệp {document.fileType?.toUpperCase() ?? ""} gốc về máy</span>
         </a>
       </div>
     );
