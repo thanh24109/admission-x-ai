@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   FileText,
@@ -26,6 +27,9 @@ import {
 } from "@/types/knowledgeDocument";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { KnowledgeStatusBadge } from "./KnowledgeStatusBadge";
+
+// Height of the actions menu with every item shown (px), used to decide whether it opens upwards.
+const MENU_MAX_HEIGHT = 300;
 
 interface KnowledgeDocumentRowProps {
   document: KnowledgeDocument;
@@ -54,6 +58,43 @@ export function KnowledgeDocumentRow({
 }: KnowledgeDocumentRowProps) {
   const canReprocess = document.status === "indexed" || document.status === "failed";
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<React.CSSProperties | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // Fixed position next to the trigger; opens upwards when there is not enough room below.
+  const toggleDropdown = () => {
+    if (dropdownOpen) {
+      setDropdownOpen(false);
+      return;
+    }
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const right = window.innerWidth - rect.right;
+    const openUp = window.innerHeight - rect.bottom < MENU_MAX_HEIGHT && rect.top > MENU_MAX_HEIGHT;
+    setMenuPosition(
+      openUp
+        ? { right, bottom: window.innerHeight - rect.top + 4 }
+        : { right, top: rect.bottom + 4 }
+    );
+    setDropdownOpen(true);
+  };
+
+  // The menu does not follow the page: close it on scroll, resize or Escape.
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const close = () => setDropdownOpen(false);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [dropdownOpen]);
 
   const getFileIcon = (type: KnowledgeDocumentFileType | null) => {
     switch (type) {
@@ -228,15 +269,19 @@ export function KnowledgeDocumentRow({
           {/* More Actions Dropdown Trigger */}
           <div className="relative">
             <button
+              ref={triggerRef}
               type="button"
-              onClick={() => setDropdownOpen(!dropdownOpen)}
+              onClick={toggleDropdown}
+              aria-haspopup="menu"
+              aria-expanded={dropdownOpen}
               className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
               title="Thao tác khác"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
 
-            {dropdownOpen && (
+            {/* Rendered in <body>: the table's overflow container would otherwise clip it. */}
+            {dropdownOpen && menuPosition && createPortal(
               <>
                 {/* Backdrop to close */}
                 <div
@@ -244,7 +289,11 @@ export function KnowledgeDocumentRow({
                   onClick={() => setDropdownOpen(false)}
                 />
 
-                <div className="absolute right-0 top-full mt-1 w-52 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A1730] shadow-xl z-50 py-1 text-left animate-in fade-in duration-100">
+                <div
+                  role="menu"
+                  style={menuPosition}
+                  className="fixed w-56 whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A1730] shadow-xl z-50 py-1 text-left animate-in fade-in duration-100"
+                >
                   <Link
                     href={`/admin/documents/${document.id}`}
                     onClick={() => setDropdownOpen(false)}
@@ -330,7 +379,8 @@ export function KnowledgeDocumentRow({
                     </>
                   )}
                 </div>
-              </>
+              </>,
+              window.document.body
             )}
           </div>
         </div>
