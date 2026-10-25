@@ -9,10 +9,11 @@ import {
   KnowledgeStatsData,
   UploadQueueItem,
 } from "@/types/knowledgeDocument";
-import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { ApiError } from "@/lib/apiClient";
 import { useAuth } from "@/lib/authContext";
 import { EMPTY_STATS, totalPages } from "@/lib/knowledgeDocuments";
+import type { DocumentEditData } from "@/lib/knowledgeDocuments";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
@@ -25,7 +26,6 @@ import { EditDocumentDialog } from "./EditDocumentDialog";
 import { DeleteDocumentDialog } from "./DeleteDocumentDialog";
 import { BulkCategoryDialog } from "./BulkCategoryDialog";
 import { BulkDeleteDialog } from "./BulkDeleteDialog";
-import { PreviewDocumentDialog } from "./PreviewDocumentDialog";
 
 const PAGE_SIZE = 5;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -92,9 +92,6 @@ export function KnowledgeSourcesContent() {
 
   const [deletingDoc, setDeletingDoc] = useState<KnowledgeDocument | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  const [previewingDoc, setPreviewingDoc] = useState<KnowledgeDocument | null>(null);
-  const [isPreviewDialogOpen, setIsPreviewDialogOpen] = useState(false);
 
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const closeUploadDialog = useCallback(() => setIsUploadDialogOpen(false), []);
@@ -206,35 +203,44 @@ export function KnowledgeSourcesContent() {
     setSelectedIds([]);
   };
 
-  // Upload Handlers
-  const handleFilesSubmitted = (validItems: UploadQueueItem[]) => {
-    const now = new Date();
-    const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const refresh = useCallback(() => {
+    loadDocuments();
+    loadStats();
+  }, [loadDocuments, loadStats]);
 
-    const newDocs: KnowledgeDocument[] = validItems.map((item, index) => {
-      const categoryObj =
-        KNOWLEDGE_CATEGORIES.find((c) => c.id === item.categoryId) ||
-        KNOWLEDGE_CATEGORIES[0];
+  const actionError = (error: unknown) =>
+    showToast(errorMessage(error, "Thao tác không thành công. Vui lòng thử lại."), "error");
 
-      return {
-        id: `kdoc-${Date.now()}-${index}`,
-        title: item.title,
-        filename: item.name,
-        description: `Tài liệu vừa tải lên thuộc danh mục ${categoryObj.name}. Đang chờ quy trình vector indexing.`,
-        categoryId: categoryObj.id,
-        categoryName: categoryObj.name,
-        fileType: item.fileType as KnowledgeDocument["fileType"],
-        fileSizeBytes: item.sizeBytes,
-        status: "pending",
-        uploadedAt: formattedDate,
-      };
-    });
-
-    setDocuments((prev) => [...newDocs, ...prev]);
-    showToast(
-      `Đã thêm ${newDocs.length} tài liệu vào kho tri thức (mô phỏng frontend). Backend indexing sẽ được tích hợp ở Phase B.`,
-      "success"
-    );
+  // Upload: files are sent one by one; refused files stay in the dialog with the server's reason.
+  const handleFilesSubmitted = async (
+    validItems: UploadQueueItem[]
+  ): Promise<Record<string, string>> => {
+    const failures: Record<string, string> = {};
+    let uploaded = 0;
+    for (const item of validItems) {
+      try {
+        await service.upload({
+          file: item.file,
+          fileName: item.name,
+          title: item.title,
+          categoryId: item.categoryId,
+        });
+        uploaded += 1;
+      } catch (error) {
+        failures[item.id] = errorMessage(error, "Không tải lên được tệp này.");
+      }
+    }
+    if (uploaded > 0) {
+      setCurrentPage(1);
+      refresh();
+      showToast(
+        `Đã tải lên ${uploaded} tài liệu. Tài liệu đang chờ xử lý để đưa vào kho tri thức.`
+      );
+    }
+    if (Object.keys(failures).length > 0) {
+      showToast(`${Object.keys(failures).length} tệp chưa tải lên được, xem lý do trong hộp thoại.`, "error");
+    }
+    return failures;
   };
 
   // Document action handlers
@@ -243,34 +249,13 @@ export function KnowledgeSourcesContent() {
     setIsEditDialogOpen(true);
   };
 
-  const handleSaveEdit = (
-    id: string,
-    updatedData: {
-      title: string;
-      description: string;
-      categoryId: string;
-      keywords: string[];
-    }
-  ) => {
-    const categoryObj =
-      KNOWLEDGE_CATEGORIES.find((c) => c.id === updatedData.categoryId) ||
-      KNOWLEDGE_CATEGORIES[0];
-
-    setDocuments((prev) =>
-      prev.map((doc) =>
-        doc.id === id
-          ? {
-              ...doc,
-              title: updatedData.title,
-              description: updatedData.description,
-              categoryId: categoryObj.id,
-              categoryName: categoryObj.name,
-              keywords: updatedData.keywords,
-            }
-          : doc
-      )
-    );
-    showToast(`Đã cập nhật thông tin tài liệu "${updatedData.title}" thành công!`);
+  // Errors propagate to the dialog, which stays open and shows them.
+  const handleSaveEdit = async (id: string, updatedData: DocumentEditData) => {
+    const original = documents.find((doc) => doc.id === id) ?? editingDoc;
+    if (!original) return;
+    const updated = await service.update(original, updatedData);
+    showToast(`Đã cập nhật thông tin tài liệu "${getDocumentTitle(updated)}".`);
+    refresh();
   };
 
   const handleOpenDelete = (doc: KnowledgeDocument) => {
@@ -278,14 +263,16 @@ export function KnowledgeSourcesContent() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = (id: string) => {
+  const handleConfirmDelete = async (id: string) => {
     const target = documents.find((d) => d.id === id);
-    setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-    setSelectedIds((prev) => prev.filter((item) => item !== id));
-    showToast(
-      `Đã xóa tài liệu "${target ? getDocumentTitle(target) : ""}" khỏi danh sách tri thức!`,
-      "success"
-    );
+    try {
+      await service.remove(id);
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
+      showToast(`Đã xóa tài liệu "${target ? getDocumentTitle(target) : ""}" khỏi kho tri thức.`);
+      refresh();
+    } catch (error) {
+      actionError(error);
+    }
   };
 
   const handleOpenChangeCategory = (doc: KnowledgeDocument) => {
@@ -293,58 +280,73 @@ export function KnowledgeSourcesContent() {
     setIsEditDialogOpen(true);
   };
 
-  const handleOpenPreview = (doc: KnowledgeDocument) => {
-    setPreviewingDoc(doc);
-    setIsPreviewDialogOpen(true);
+  // Opens the original file in a new tab. The tab is opened before the request so popup
+  // blockers allow it, then pointed at the signed URL.
+  const handleOpenFile = async (doc: KnowledgeDocument) => {
+    const tab = window.open("about:blank", "_blank");
+    try {
+      const { url } = await service.fileUrl(doc.id, true);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = url;
+      } else {
+        window.open(url, "_blank", "noopener");
+      }
+    } catch (error) {
+      tab?.close();
+      actionError(error);
+    }
   };
 
-  const handleDownload = (doc: KnowledgeDocument) => {
-    if (doc.fileUrl) {
+  const handleDownload = async (doc: KnowledgeDocument) => {
+    try {
+      const { url, fileName } = await service.fileUrl(doc.id);
+      // The signed URL carries `download=<name>`, so the browser saves the file in place.
       const link = window.document.createElement("a");
-      link.href = doc.fileUrl;
-      link.download = doc.filename;
+      link.href = url;
+      link.download = fileName;
+      link.rel = "noopener";
       window.document.body.appendChild(link);
       link.click();
       window.document.body.removeChild(link);
-      showToast(`Đang tải tệp "${doc.filename}"...`);
-    } else {
-      // Simulate demo download
-      showToast(
-        `Đang khởi tạo tệp mẫu "${doc.filename}". (Dữ liệu mô phỏng frontend)`,
-        "warning"
-      );
+      showToast(`Đang tải tệp "${fileName}"...`);
+    } catch (error) {
+      actionError(error);
+    }
+  };
+
+  const handleReprocess = async (doc: KnowledgeDocument) => {
+    try {
+      await service.reprocess(doc.id);
+      showToast(`Đã đưa "${getDocumentTitle(doc)}" vào hàng chờ xử lý lại.`);
+      refresh();
+    } catch (error) {
+      actionError(error);
     }
   };
 
   // Bulk Handlers
-  const handleBulkChangeCategoryConfirm = (targetCategoryId: string) => {
-    const targetCat =
-      KNOWLEDGE_CATEGORIES.find((c) => c.id === targetCategoryId) ||
-      KNOWLEDGE_CATEGORIES[0];
-
-    setDocuments((prev) =>
-      prev.map((doc) =>
-        selectedIds.includes(doc.id)
-          ? {
-              ...doc,
-              categoryId: targetCat.id,
-              categoryName: targetCat.name,
-            }
-          : doc
-      )
-    );
-
-    showToast(
-      `Đã chuyển ${selectedIds.length} tài liệu sang danh mục "${targetCat.name}".`
-    );
-    setSelectedIds([]);
+  const handleBulkChangeCategoryConfirm = async (targetCategoryId: string) => {
+    const target = categories.find((c) => c.id === targetCategoryId);
+    try {
+      const moved = await service.bulkChangeCategory(selectedIds, targetCategoryId);
+      showToast(`Đã chuyển ${moved} tài liệu sang danh mục "${target?.name ?? ""}".`);
+      setSelectedIds([]);
+      refresh();
+    } catch (error) {
+      actionError(error);
+    }
   };
 
-  const handleBulkDeleteConfirm = () => {
-    const count = selectedIds.length;
-    setDocuments((prev) => prev.filter((doc) => !selectedIds.includes(doc.id)));
-    setSelectedIds([]);
-    showToast(`Đã xóa ${count} tài liệu khỏi danh sách tri thức!`);
+  const handleBulkDeleteConfirm = async () => {
+    try {
+      const deleted = await service.bulkRemove(selectedIds);
+      setSelectedIds([]);
+      showToast(`Đã xóa ${deleted} tài liệu khỏi kho tri thức.`);
+      refresh();
+    } catch (error) {
+      actionError(error);
+    }
   };
 
   return (
@@ -401,11 +403,12 @@ export function KnowledgeSourcesContent() {
           onClearSelection={handleClearSelection}
           onBulkChangeCategory={() => setIsBulkCategoryOpen(true)}
           onBulkDelete={() => setIsBulkDeleteOpen(true)}
-          onPreview={handleOpenPreview}
+          onPreview={handleOpenFile}
           onDownload={handleDownload}
           onEdit={handleOpenEdit}
           onChangeCategory={handleOpenChangeCategory}
           onDelete={handleOpenDelete}
+          onReprocess={handleReprocess}
           onResetFilters={handleResetFilters}
           isFiltered={isFiltered}
           canDelete={isAdmin}
@@ -426,12 +429,14 @@ export function KnowledgeSourcesContent() {
       <UploadDocumentDialog
         isOpen={isUploadDialogOpen}
         onClose={closeUploadDialog}
+        categories={categories}
         onFilesSubmitted={handleFilesSubmitted}
         showToast={showToast}
       />
       <EditDocumentDialog
         isOpen={isEditDialogOpen}
         document={editingDoc}
+        categories={categories}
         onClose={() => {
           setIsEditDialogOpen(false);
           setEditingDoc(null);
@@ -452,6 +457,7 @@ export function KnowledgeSourcesContent() {
       <BulkCategoryDialog
         isOpen={isBulkCategoryOpen}
         selectedCount={selectedIds.length}
+        categories={categories}
         onClose={() => setIsBulkCategoryOpen(false)}
         onConfirm={handleBulkChangeCategoryConfirm}
       />
@@ -461,16 +467,6 @@ export function KnowledgeSourcesContent() {
         selectedCount={selectedIds.length}
         onClose={() => setIsBulkDeleteOpen(false)}
         onConfirm={handleBulkDeleteConfirm}
-      />
-
-      <PreviewDocumentDialog
-        isOpen={isPreviewDialogOpen}
-        document={previewingDoc}
-        onClose={() => {
-          setIsPreviewDialogOpen(false);
-          setPreviewingDoc(null);
-        }}
-        onDownload={handleDownload}
       />
     </div>
   );

@@ -120,3 +120,64 @@ export function buildListQuery(
 export function totalPages(total: number, pageSize: number): number {
   return Math.max(1, Math.ceil(total / pageSize));
 }
+
+// --- writes -----------------------------------------------------------------------------------
+
+export interface DocumentEditData {
+  title: string;
+  description: string;
+  categoryId: string;
+  keywords: string[];
+}
+
+/** Trim, collapse spaces and drop case-insensitive duplicates, like the API does. */
+export function normalizeKeywords(keywords: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const raw of keywords) {
+    const keyword = raw.trim().split(/\s+/).filter(Boolean).join(" ");
+    if (keyword && !seen.has(keyword.toLowerCase())) {
+      seen.add(keyword.toLowerCase());
+      result.push(keyword);
+    }
+  }
+  return result;
+}
+
+/** Body of PATCH /knowledge-documents/{id}: only the fields that differ from `original`. */
+export function toUpdatePayload(
+  original: KnowledgeDocument,
+  data: DocumentEditData
+): Record<string, unknown> {
+  const changes: Record<string, unknown> = {};
+  const title = data.title.trim().split(/\s+/).filter(Boolean).join(" ");
+  if (title !== original.title) changes.title = title;
+  const description = data.description.trim();
+  if (description !== original.description) changes.description = description;
+  if (data.categoryId !== original.categoryId) changes.category_id = data.categoryId;
+  const keywords = normalizeKeywords(data.keywords);
+  if (keywords.join("\u0000") !== (original.keywords ?? []).join("\u0000")) {
+    changes.keywords = keywords;
+  }
+  return changes;
+}
+
+export interface UploadInput {
+  file: Blob;
+  fileName: string;
+  title: string;
+  categoryId: string;
+  description?: string;
+  keywords?: string[];
+}
+
+export function toUploadForm(input: UploadInput): FormData {
+  const form = new FormData();
+  form.append("file", input.file, input.fileName);
+  form.append("title", input.title.trim());
+  form.append("category_id", input.categoryId);
+  if (input.description?.trim()) form.append("description", input.description.trim());
+  const keywords = normalizeKeywords(input.keywords ?? []);
+  if (keywords.length > 0) form.append("keywords", keywords.join(","));
+  return form;
+}

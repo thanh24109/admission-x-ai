@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FolderSync, X } from "lucide-react";
-import { KNOWLEDGE_CATEGORIES } from "@/data/knowledgeDocumentsMock";
+import { CategoryOption } from "@/types/knowledgeDocument";
 
 interface BulkCategoryDialogProps {
   isOpen: boolean;
   selectedCount: number;
+  categories: CategoryOption[];
   onClose: () => void;
   onConfirm: (targetCategoryId: string) => void;
 }
@@ -15,15 +16,20 @@ interface BulkCategoryDialogProps {
 export function BulkCategoryDialog({
   isOpen,
   selectedCount,
+  categories,
   onClose,
   onConfirm,
 }: BulkCategoryDialogProps) {
   const [mounted, setMounted] = useState(false);
-  const [selectedCatId, setSelectedCatId] = useState(KNOWLEDGE_CATEGORIES[0].id);
+  const [selectedCatId, setSelectedCatId] = useState("");
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (isOpen) setSelectedCatId(categories[0]?.id ?? "");
+  }, [isOpen, categories]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,6 +51,7 @@ export function BulkCategoryDialog({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedCatId) return;
     onConfirm(selectedCatId);
     onClose();
   };
@@ -91,7 +98,7 @@ export function BulkCategoryDialog({
               onChange={(e) => setSelectedCatId(e.target.value)}
               className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/30 focus:border-[#0866F5] transition-all cursor-pointer"
             >
-              {KNOWLEDGE_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
                 </option>

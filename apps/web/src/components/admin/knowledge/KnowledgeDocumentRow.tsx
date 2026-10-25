@@ -16,6 +16,7 @@ import {
   Trash2,
   AlertCircle,
   ExternalLink,
+  RotateCw,
   Activity,
   Boxes,
 } from "lucide-react";
@@ -35,6 +36,8 @@ interface KnowledgeDocumentRowProps {
   onEdit: (doc: KnowledgeDocument) => void;
   onChangeCategory: (doc: KnowledgeDocument) => void;
   onDelete: (doc: KnowledgeDocument) => void;
+  onReprocess: (doc: KnowledgeDocument) => void;
+  canDelete: boolean;
 }
 
 export function KnowledgeDocumentRow({
@@ -46,7 +49,10 @@ export function KnowledgeDocumentRow({
   onEdit,
   onChangeCategory,
   onDelete,
+  onReprocess,
+  canDelete,
 }: KnowledgeDocumentRowProps) {
+  const canReprocess = document.status === "indexed" || document.status === "failed";
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const getFileIcon = (type: KnowledgeDocumentFileType | null) => {
@@ -197,14 +203,16 @@ export function KnowledgeDocumentRow({
       {/* 8. Thao tác */}
       <td className="py-4 px-3 text-right whitespace-nowrap">
         <div className="relative inline-flex items-center justify-end gap-1">
-          {/* Quick Preview -> opens Chunks Viewer */}
-          <Link
-            href={`/admin/documents/${document.id}?tab=chunks`}
+          {/* Quick Preview -> opens the original file in a new tab */}
+          <button
+            type="button"
+            onClick={() => onPreview(document)}
             className="w-8 h-8 rounded-lg text-slate-500 hover:text-[#0866F5] hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors cursor-pointer"
-            title="Xem tài liệu & Trích dẫn"
+            title="Xem tệp gốc"
+            aria-label={`Xem tệp ${getDocumentTitle(document)}`}
           >
             <Eye className="w-4 h-4" />
-          </Link>
+          </button>
 
           {/* Quick Download */}
           <button
@@ -212,6 +220,7 @@ export function KnowledgeDocumentRow({
             onClick={() => onDownload(document)}
             className="w-8 h-8 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-center transition-colors cursor-pointer"
             title="Tải tệp về máy"
+            aria-label={`Tải về ${getDocumentTitle(document)}`}
           >
             <Download className="w-4 h-4" />
           </button>
@@ -289,19 +298,37 @@ export function KnowledgeDocumentRow({
                     <span>Thay đổi danh mục</span>
                   </button>
 
-                  <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
+                  {canReprocess && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onReprocess(document);
+                      }}
+                      className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                    >
+                      <RotateCw className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Xử lý lại</span>
+                    </button>
+                  )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      onDelete(document);
-                    }}
-                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Xóa tài liệu</span>
-                  </button>
+                  {canDelete && (
+                    <>
+                      <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          onDelete(document);
+                        }}
+                        className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Xóa tài liệu</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               </>
             )}

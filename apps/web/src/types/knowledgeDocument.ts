@@ -46,6 +46,8 @@ export interface UploadQueueItem {
   categoryId: string;
   status: UploadValidationStatus;
   errorMessage?: string;
+  /** Message of the server when this file was refused (duplicate, content mismatch...). */
+  uploadError?: string;
 }
 
 export type KnowledgeSortOption =

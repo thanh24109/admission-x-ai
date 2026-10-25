@@ -19,6 +19,7 @@ interface KnowledgeDocumentsTableProps {
   onEdit: (doc: KnowledgeDocument) => void;
   onChangeCategory: (doc: KnowledgeDocument) => void;
   onDelete: (doc: KnowledgeDocument) => void;
+  onReprocess: (doc: KnowledgeDocument) => void;
   onResetFilters: () => void;
   isFiltered: boolean;
   /** Bulk delete is shown only to administrators. */
@@ -42,6 +43,7 @@ export function KnowledgeDocumentsTable({
   onEdit,
   onChangeCategory,
   onDelete,
+  onReprocess,
   onResetFilters,
   isFiltered,
   canDelete = true,
@@ -178,6 +180,8 @@ export function KnowledgeDocumentsTable({
                   onEdit={onEdit}
                   onChangeCategory={onChangeCategory}
                   onDelete={onDelete}
+                  onReprocess={onReprocess}
+                  canDelete={canDelete}
                 />
               ))
             ) : (

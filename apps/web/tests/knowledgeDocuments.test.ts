@@ -5,8 +5,11 @@ import { ApiError } from "../src/lib/apiClient.ts";
 import {
   buildListQuery,
   formatPercent,
+  normalizeKeywords,
   toKnowledgeDocument,
   toStatsData,
+  toUpdatePayload,
+  toUploadForm,
   totalPages,
 } from "../src/lib/knowledgeDocuments.ts";
 import type { ApiKnowledgeDocument } from "../src/lib/knowledgeDocuments.ts";
@@ -169,5 +172,143 @@ describe("knowledge document service: list and stats", () => {
       assert.equal(error.code, "network_error");
       return true;
     });
+  });
+});
+
+describe("knowledge document writes", () => {
+  const original = toKnowledgeDocument(API_DOCUMENT);
+
+  it("sends only the fields that changed", () => {
+    assert.deepEqual(
+      toUpdatePayload(original, {
+        title: "Quy chế đào tạo 2026",
+        description: "",
+        categoryId: original.categoryId,
+        keywords: [" tín chỉ "],
+      }),
+      {}
+    );
+    assert.deepEqual(
+      toUpdatePayload(original, {
+        title: "  Quy chế   mới ",
+        description: " Mô tả ",
+        categoryId: "other-category",
+        keywords: ["Tín chỉ", "tín chỉ", "học phần"],
+      }),
+      {
+        title: "Quy chế mới",
+        description: "Mô tả",
+        category_id: "other-category",
+        keywords: ["Tín chỉ", "học phần"],
+      }
+    );
+    assert.deepEqual(normalizeKeywords(["  a  b ", "A B", ""]), ["a b"]);
+  });
+
+  it("builds the multipart upload form", () => {
+    const form = toUploadForm({
+      file: new Blob(["%PDF-1.4"], { type: "application/pdf" }),
+      fileName: "Quy chế.pdf",
+      title: " Quy chế 2026 ",
+      categoryId: "cat-1",
+      keywords: ["a", "A", "b"],
+    });
+    const file = form.get("file");
+    assert.ok(file instanceof File);
+    assert.equal(file.name, "Quy chế.pdf");
+    assert.equal(form.get("title"), "Quy chế 2026");
+    assert.equal(form.get("category_id"), "cat-1");
+    assert.equal(form.get("keywords"), "a,b");
+    assert.equal(form.get("description"), null);
+  });
+
+  it("uploads with FormData and no JSON content type", async () => {
+    let seen: RequestInit | undefined;
+    const service = createKnowledgeDocumentService(async (path, init) => {
+      assert.equal(path, "/api/v1/knowledge-documents");
+      seen = init;
+      return json(201, API_DOCUMENT);
+    });
+    const created = await service.upload({
+      file: new Blob(["%PDF-1.4"]),
+      fileName: "a.pdf",
+      title: "A",
+      categoryId: "cat-1",
+    });
+    assert.equal(seen?.method, "POST");
+    assert.ok(seen?.body instanceof FormData);
+    assert.equal(seen?.headers, undefined); // the browser sets the multipart boundary
+    assert.equal(created.id, API_DOCUMENT.id);
+  });
+
+  it("surfaces upload refusals with the server's message", async () => {
+    const service = createKnowledgeDocumentService(async () =>
+      json(409, {
+        detail: {
+          code: "duplicate_file",
+          message: 'Tệp này đã có trong kho tri thức với tiêu đề "Quy chế".',
+          document_id: "x",
+        },
+      })
+    );
+    await assert.rejects(
+      service.upload({ file: new Blob(["x"]), fileName: "a.pdf", title: "A", categoryId: "c" }),
+      (error: unknown) => {
+        assert.ok(error instanceof ApiError);
+        assert.equal(error.code, "duplicate_file");
+        assert.match(error.message, /đã có trong kho tri thức/);
+        return true;
+      }
+    );
+  });
+
+  it("calls the action endpoints", async () => {
+    const calls: Array<[string, string | undefined, unknown]> = [];
+    const service = createKnowledgeDocumentService(async (path, init) => {
+      calls.push([path, init?.method, init?.body ? JSON.parse(String(init.body)) : undefined]);
+      if (path.endsWith("/download?inline=true") || path.endsWith("/download")) {
+        return json(200, { url: "https://signed", expires_in: 300, file_name: "Quy chế.pdf" });
+      }
+      if (path.includes("/bulk/")) return json(200, { affected: 2 });
+      if (init?.method === "DELETE") return json(204, null);
+      return json(200, { ...API_DOCUMENT, title: "Mới" });
+    });
+
+    assert.equal(
+      await service.update(original, {
+        title: original.title,
+        description: "",
+        categoryId: original.categoryId,
+        keywords: ["tín chỉ"],
+      }),
+      original
+    ); // nothing changed: no request
+    const updated = await service.update(original, {
+      title: "Mới",
+      description: "",
+      categoryId: original.categoryId,
+      keywords: ["tín chỉ"],
+    });
+    assert.equal(updated.title, "Mới");
+    assert.equal(await service.bulkChangeCategory(["a", "b"], "cat-2"), 2);
+    await service.reprocess("a");
+    assert.deepEqual(await service.fileUrl("a", true), {
+      url: "https://signed",
+      fileName: "Quy chế.pdf",
+    });
+    await service.fileUrl("a");
+    await service.remove("a");
+    assert.equal(await service.bulkRemove(["a", "b"]), 2);
+
+    const base = "/api/v1/knowledge-documents";
+    assert.deepEqual(calls, [
+      [`${base}/${original.id}`, "PATCH", { title: "Mới" }],
+      [`${base}/bulk/category`, "POST", { ids: ["a", "b"], category_id: "cat-2" }],
+      [`${base}/a/reprocess`, "POST", undefined],
+      [`${base}/a/download?inline=true`, undefined, undefined],
+      [`${base}/a/download`, undefined, undefined],
+      [`${base}/a`, "DELETE", undefined],
+      [`${base}/bulk/delete`, "POST", { ids: ["a", "b"] }],
+    ]);
   });
 });
