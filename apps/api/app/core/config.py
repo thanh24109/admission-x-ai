@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     supabase_service_role_key: str | None = None
     database_url: str | None = None
 
+    # Supabase Storage for uploaded documents (docs/storage/01-supabase-storage.md).
+    # Private bucket; `npm run storage:setup -- --apply` creates or updates it.
+    storage_bucket: str = "knowledge-documents"
+    storage_signed_url_ttl_seconds: int = 5 * 60
+
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
     db_max_overflow: int = 10

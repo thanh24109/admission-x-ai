@@ -22,6 +22,7 @@
     "db:current": "uv run alembic -c apps/api/alembic.ini current",
     "db:revision": "uv run alembic -c apps/api/alembic.ini revision --autogenerate -m",
     "seed:dev": "uv run python -m scripts.seed_dev_accounts",
+    "storage:setup": "uv run python -m scripts.setup_storage",
     "setup:root": "npm install",
     "setup:api": "uv sync",
     "setup:web": "npm --prefix apps/web install",
