@@ -191,72 +191,165 @@ Các nhóm kiểm thử cho miền học vụ:
 
 ## 8. Hướng dẫn khởi chạy (Quick Start)
 
-Các lệnh dưới đây phục vụ chạy **codebase hiện có**; không tự chuyển đổi nội dung tuyển sinh thành học vụ.
+Các lệnh dưới đây phục vụ chạy **codebase hiện có**; không tự chuyển đổi nội dung tuyển sinh thành học vụ. Mọi lệnh đều chạy từ **thư mục gốc** repository: Python là một `uv` workspace (gốc → `apps/api`), nên `uv run` tại gốc dùng được package `app.*`.
 
 ### Yêu cầu tiên quyết
 
-- Python `>= 3.11`
-- Node.js `>= 20`
+- Python `>= 3.11` và [`uv`](https://docs.astral.sh/uv/)
+- Node.js `>= 20` và `npm`
+- Một project **Supabase** (PostgreSQL + Storage) cho cơ sở dữ liệu và kho tệp
 - Docker và Docker Compose (tùy chọn)
-- `uv` và `npm` cho môi trường phát triển local
 
-### 8.1. Docker Compose
+### 8.1. Thiết lập lần đầu
+
+Thực hiện đủ 6 bước dưới đây theo thứ tự khi cài dự án trên một máy mới.
+
+**Bước 1. Cài dependencies**
+
+```bash
+npm run setup        # = npm install + uv sync + npm --prefix apps/web install
+```
+
+**Bước 2. Tạo file `.env`**
+
+Sao chép file mẫu:
 
 ```bash
 cp .env.example .env
+```
+
+Backend và frontend đều đọc file `.env` ở gốc repository. Cần điền tối thiểu các biến sau:
+
+| Biến | Bắt buộc | Ý nghĩa |
+| --- | --- | --- |
+| `DATABASE_URL` | Có | Chuỗi kết nối PostgreSQL của Supabase (`postgresql://postgres:<mật khẩu>@db.<ref>.supabase.co:5432/postgres`). Nếu mạng chỉ có IPv4, API tự chuyển sang pooler của Supabase. |
+| `SUPABASE_URL` | Có | `https://<ref>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | Có | Secret key (`sb_secret_...`), chỉ dùng ở backend để đọc/ghi Storage. Có thể dùng `SUPABASE_SERVICE_ROLE_KEY` thay thế. **Không commit, không đưa vào biến `NEXT_PUBLIC_*`.** |
+| `JWT_SECRET` | Có | Chuỗi ngẫu nhiên ≥ 32 ký tự để ký access token. Tạo bằng: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `NEXT_PUBLIC_API_URL` | Có | URL của API mà frontend gọi, mặc định `http://localhost:8000` |
+| `API_CORS_ORIGINS` | Có | Origin của web, mặc định `http://localhost:3000` |
+| `APP_ENV` | Có | `development` khi chạy local (mới bật được demo login và seed tài khoản) |
+| `DEMO_LOGIN_ENABLED` | Không | `true` để hiện nút đăng nhập nhanh (Admin / Cán bộ / Sinh viên) ở `/login`. Chỉ có tác dụng khi `APP_ENV=development`. |
+| `DEV_ADMIN_PASSWORD`, `DEV_STAFF_PASSWORD`, `DEV_STUDENT_PASSWORD` | Không | Mật khẩu (≥ 8 ký tự) của 3 tài khoản demo. Tài khoản nào để trống thì không được seed. |
+| `STORAGE_BUCKET`, `STORAGE_SIGNED_URL_TTL_SECONDS` | Không | Tên bucket và hạn của link tải. Mặc định: `knowledge-documents`, `300` giây. |
+| `ADMIN_TEMP_PASSWORD` | Không | Mật khẩu tạm khi quản trị viên tạo hoặc reset tài khoản, mặc định `123456789` |
+
+**Bước 3. Tạo cấu trúc cơ sở dữ liệu**
+
+Migration dùng Alembic và chạy trên `DATABASE_URL`:
+
+```bash
+npm run db:migrate:sql   # (tùy chọn) xem trước SQL, không kết nối DB
+npm run db:migrate       # áp dụng tất cả migration (0001 → 0004)
+npm run db:current       # kiểm tra revision hiện tại, mong đợi: 0004_knowledge_documents_files (head)
+```
+
+Lệnh `db:migrate` từ chối chạy khi `APP_ENV=production`, trừ khi thêm `-x allow_production=true`. Migration `0003` tự tạo 7 danh mục tài liệu mặc định.
+
+**Bước 4. Seed tài khoản demo**
+
+Bước này cần `APP_ENV=development` và các biến `DEV_*_PASSWORD`:
+
+```bash
+npm run seed:dev               # chạy thử: kiểm tra cấu hình, không ghi DB
+npm run seed:dev -- --apply    # tạo/cập nhật 3 tài khoản Admin, Cán bộ học vụ, Sinh viên
+```
+
+**Bước 5. Tạo bucket Storage cho tài liệu**
+
+Lệnh này tạo bucket private `knowledge-documents`, giới hạn 50 MB mỗi tệp và chỉ nhận PDF, DOC, DOCX, PPTX, XLSX, JPG, PNG:
+
+```bash
+npm run storage:setup                         # chạy thử: xem sẽ thay đổi gì
+npm run storage:setup -- --apply --verify     # tạo/cập nhật bucket rồi kiểm tra
+```
+
+Cờ `--verify` tải lên một tệp thử rồi kiểm tra 3 điều: backend đọc được tệp, link có chữ ký hoạt động, và URL public không đọc được. Sau đó tệp thử bị xóa.
+
+**Bước 6. (Tùy chọn) Seed tài liệu mẫu vào trang Nguồn tri thức**
+
+Lệnh này đưa các tệp đã crawl ở `data/crawled/sv_epu/` vào kho tri thức (xem mục 8.5 cho phần crawler):
+
+```bash
+npm run seed:documents               # chạy thử: liệt kê tệp, danh mục và tiêu đề
+npm run seed:documents -- --apply    # tải tệp lên Storage và tạo bản ghi tài liệu
+```
+
+Quy tắc khi seed:
+
+- **Danh mục:** tên thư mục cấp 1 phải trùng với slug của một danh mục đã có, ví dụ `quy-dinh-quy-che`.
+- **Tiêu đề:** lấy từ tên tệp bỏ phần đuôi, dấu `_` đổi thành khoảng trắng.
+- **Kiểm tra:** mỗi tệp đi qua cùng các bước kiểm tra như khi upload trên giao diện (định dạng, nội dung, kích thước).
+- **Trùng lặp:** tệp có nội dung trùng với tài liệu đã có sẽ bị bỏ qua, nên chạy lại nhiều lần vẫn an toàn.
+
+### 8.2. Chạy ứng dụng
+
+```bash
+npm run dev          # chạy đồng thời API (:8000) và web (:3000)
+
+# Hoặc chạy riêng từng dịch vụ
+npm run dev:api      # = uv run uvicorn app.main:app --reload --port 8000
+npm run dev:web      # = npm --prefix apps/web run dev
+
+# Build và chạy web ở chế độ production
+npm run build:web
+npm run start:web
+```
+
+- Web App: [http://localhost:3000](http://localhost:3000). Nếu đã bật `DEMO_LOGIN_ENABLED=true`, có thể đăng nhập nhanh ở `/login`.
+- API Docs (Swagger): [http://localhost:8000/docs](http://localhost:8000/docs)
+- Kiểm tra trạng thái: `GET /health` và `GET /health/db` (kết nối cơ sở dữ liệu)
+
+### 8.3. Docker Compose
+
+```bash
+cp .env.example .env   # điền biến như mục 8.1
 docker compose up --build
 ```
 
-- Web App: [http://localhost:3000](http://localhost:3000)
-- API Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+Các target trong `Makefile` (`make setup`, `make dev`, `make test`, `make lint-api`...) tương ứng với các script npm.
 
-### 8.2. Local Development (từ thư mục gốc)
-
-Tại thư mục gốc repository:
+### 8.4. Kiểm thử và lint
 
 ```bash
-# Cài đặt dependencies
-npm run setup
+npm test                     # pytest: apps/api/tests + evals/harness/tests
+npm run test:api             # chỉ backend
+npm run test:evals           # chỉ bộ kiểm thử eval harness
+npm run test:crawler         # kiểm thử parser của crawler
+npm --prefix apps/web test   # kiểm thử frontend (Node test runner)
 
-# Hoặc cài đặt thủ công
-uv sync
-npm --prefix apps/web install
+uv run pytest apps/api/tests/test_decision_engine.py::test_name -q   # chạy 1 test
 
-# Chạy frontend và backend đồng thời
-npm run dev
-
-# Hoặc chạy riêng từng dịch vụ
-npm run dev:api   # hoặc: uv run uvicorn app.main:app --reload --port 8000
-npm run dev:web   # hoặc: npm --prefix apps/web run dev
+npm run lint:api             # ruff check (apps/api, evals, workers, scripts)
+npm run format:api           # ruff format
+npm run lint:web             # next lint
+npm run build:web            # build frontend (bước CI frontend chạy)
 ```
 
-### 8.3. Kiểm thử và lint
+**Kiểm thử với cơ sở dữ liệu thật.** Các test `*_live.py` mặc định bị bỏ qua. Chúng chỉ chạy khi đặt biến `AUTH_TEST_DATABASE_URL`, trỏ tới một database được phép ghi (không dùng database production). Mỗi test tạo một schema tạm rồi xóa đi, mất khoảng 25 giây một test trên Supabase. Vì vậy nên chạy theo từng file:
 
 ```bash
-# Chạy toàn bộ kiểm thử
-npm run test
-
-# Chạy riêng kiểm thử API
-npm run test:api
-
-# Chạy riêng bộ kiểm thử đánh giá evals
-npm run test:evals
-
-# Kiểm tra linting và formatting
-npm run lint:api
-npm run format:api
-npm run lint:web
+AUTH_TEST_DATABASE_URL="postgresql://..." uv run pytest apps/api/tests/test_knowledge_documents_upload_live.py -q
 ```
 
-### 8.4. Crawler tài liệu học vụ — Cổng thông tin sinh viên
+**Bộ đánh giá offline.** Đây là bước CI backend chạy sau pytest:
+
+```bash
+PYTHONPATH=apps/api:. uv run python -m evals.harness.runner \
+  --dataset evals/datasets/golden_admission_v1.jsonl --mode all --strict --output evals/reports/ci/golden
+```
+
+### 8.5. Crawler tài liệu học vụ — Cổng thông tin sinh viên
 
 Crawler thu thập tin tức học vụ từ cổng thông tin sinh viên [sv.epu.edu.vn](https://sv.epu.edu.vn/sinh-vien-dang-nhap.html) cho 4 danh mục: Bản tin xu hướng mới nhất, Thông báo chung, Cẩm nang sinh viên, Quy định - Quy chế. Mỗi bài viết được lưu kèm các tệp đính kèm (PDF, DOCX, hình ảnh).
 
 ```bash
-npm run crawler:student-portal                 # 10 bài mới nhất mỗi danh mục
-npm run crawler:student-portal -- --max-articles 0   # toàn bộ bài viết
-npm run test:crawler
+npm run crawler:student-portal                        # 10 bài mới nhất mỗi danh mục
+npm run crawler:student-portal -- --max-articles 0    # toàn bộ bài viết
+npm run crawler:student-portal -- --categories thong-bao-chung --refresh   # 1 danh mục, crawl lại
 ```
+
+Các tùy chọn khác: `--max-pages`, `--no-files` (bỏ qua tệp đính kèm), `--rate-limit`, `--output`. Bài đã crawl đầy đủ sẽ được bỏ qua ở lần chạy sau, trừ khi dùng `--refresh`.
 
 Cấu trúc đầu ra:
 
@@ -267,29 +360,56 @@ data/crawled/sv_epu/
 │   ├── content.html     # nội dung bài viết
 │   ├── content.txt
 │   ├── metadata.json    # tiêu đề, ngày, URL, tệp đính kèm (sha256, kích thước)
-│   └── files/           # PDF, DOCX, hình ảnh
+│   └── files/           # PDF, DOCX, hình ảnh → dùng cho `npm run seed:documents`
 ├── articles.jsonl
 └── manifest.json
 ```
 
 Crawler tuyển sinh cũ (chương trình đào tạo, tin tuyển sinh) và dữ liệu của nó đã được gỡ bỏ.
 
+### 8.6. Bảng tổng hợp script
+
+| Lệnh | Mục đích |
+| --- | --- |
+| `npm run setup` | Cài toàn bộ dependencies (root, Python, web) |
+| `npm run dev` / `dev:api` / `dev:web` | Chạy API và web ở chế độ phát triển |
+| `npm run build:web` / `start:web` | Build và chạy web production |
+| `npm run db:migrate` | Áp dụng migration Alembic lên `DATABASE_URL` |
+| `npm run db:migrate:sql` | In SQL migration, không kết nối DB |
+| `npm run db:current` | Xem revision hiện tại của DB |
+| `npm run db:revision -- "mô tả"` | Sinh migration mới từ ORM models |
+| `npm run seed:dev [-- --apply]` | Seed 3 tài khoản demo |
+| `npm run storage:setup [-- --apply --verify]` | Tạo hoặc cập nhật bucket Supabase Storage |
+| `npm run seed:documents [-- --apply]` | Seed tệp đã crawl vào kho tri thức |
+| `npm run crawler:student-portal` | Crawl tin tức và tệp từ sv.epu.edu.vn |
+| `npm test` / `test:api` / `test:evals` / `test:crawler` | Chạy kiểm thử |
+| `npm run lint:api` / `format:api` / `lint:web` | Lint và format |
+
+Các script có chế độ chạy thử (`seed:dev`, `storage:setup`, `seed:documents`) mặc định **không ghi gì**, chỉ in ra những gì sẽ thay đổi. Phải thêm `--apply` thì mới ghi thật.
+
 ---
 
 ## 9. Danh mục API chính (`apps/api`)
 
-Bảng liệt kê các endpoint kỹ thuật kế thừa và vai trò mong muốn trong đề tài học vụ:
+Tài liệu chi tiết từng endpoint có tại `/docs` khi API đang chạy. Lỗi trả về theo dạng `{"detail": {"code", "message"}}`, thông báo bằng tiếng Việt.
 
-| Method | Endpoint kế thừa | Vai trò trong đề tài mới |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Kiểm tra trạng thái dịch vụ |
-| `POST` | `/api/v1/chat` | Hỏi đáp tài liệu học vụ qua luồng RAG (cần cập nhật tri thức/nghiệp vụ) |
-| `GET` | `/api/v1/conversations` | Lịch sử hội thoại của người dùng (cần xác minh phân quyền và lưu trữ) |
-| `POST` | `/api/v1/handovers` | Tạo yêu cầu hỗ trợ học vụ (HITL) |
-| `GET` | `/api/v1/handovers` | Hàng chờ xử lý của cán bộ học vụ |
-| `GET` | `/api/v1/metrics` | Chỉ số sử dụng và đánh giá chất lượng AI |
+| Nhóm | Endpoint | Quyền | Mô tả |
+| :--- | :--- | :--- | :--- |
+| Hệ thống | `GET /health`, `GET /health/db` | Công khai | Trạng thái dịch vụ và kết nối DB |
+| Xác thực | `POST /api/v1/auth/login`, `refresh`, `logout`, `logout-all`, `change-password`; `GET /api/v1/auth/me` | Theo phiên | Access token JWT 15 phút và refresh token trong cookie HttpOnly |
+| Xác thực | `GET /api/v1/auth/demo-accounts`, `POST /api/v1/auth/demo-login` | Chỉ khi `APP_ENV=development` và `DEMO_LOGIN_ENABLED=true` | Đăng nhập nhanh bằng tài khoản demo |
+| Người dùng | `/api/v1/admin/users…`, `/api/v1/admin/roles` | ADMIN | Danh sách, thống kê, tạo/sửa/xóa, đổi vai trò, khóa/mở khóa, reset mật khẩu, lịch sử hoạt động |
+| Danh mục tài liệu | `GET /api/v1/document-categories` | Đã đăng nhập | Danh sách và tìm kiếm danh mục |
+| Danh mục tài liệu | `POST`, `PATCH`, `DELETE /api/v1/document-categories…` | ADMIN | Quản lý danh mục; slug do server sinh |
+| Nguồn tri thức | `GET /api/v1/knowledge-documents`, `/stats`, `/{id}`, `/{id}/download` | ADMIN, Cán bộ học vụ | Danh sách, lọc, thống kê, link tải có chữ ký |
+| Nguồn tri thức | `POST /api/v1/knowledge-documents` (multipart), `PATCH /{id}`, `POST /bulk/category`, `POST /{id}/reprocess` | ADMIN, Cán bộ học vụ | Tải tài liệu lên Storage, sửa thông tin, đổi danh mục, xử lý lại |
+| Nguồn tri thức | `DELETE /api/v1/knowledge-documents/{id}`, `POST /bulk/delete` | ADMIN | Xóa tài liệu và tệp |
+| Hỏi đáp | `POST /api/v1/chat` | Công khai (khách hoặc đã đăng nhập) | Hỏi đáp tài liệu học vụ qua luồng RAG (chưa nối tri thức/LLM) |
+| Hội thoại | `GET /api/v1/conversations` | Đã đăng nhập | Lịch sử hội thoại |
+| Hỗ trợ (HITL) | `POST /api/v1/handovers` / `GET /api/v1/handovers` | Đã đăng nhập / Cán bộ, ADMIN | Tạo yêu cầu hỗ trợ / hàng chờ xử lý |
+| Chỉ số | `GET /api/v1/metrics` | ADMIN | Chỉ số sử dụng và chất lượng AI |
 
-> Các API quản lý tài liệu, xem trước, tìm kiếm thư viện, tải tệp và báo cáo vấn đề cần được đối chiếu và phát triển theo lộ trình mới.
+> Tài liệu tải lên hiện ở trạng thái "Chờ xử lý": luồng trích xuất và index vào vector store chưa được xây dựng.
 
 ---
 
