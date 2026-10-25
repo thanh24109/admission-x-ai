@@ -249,7 +249,7 @@ export function KnowledgeDocumentRow({
             type="button"
             onClick={() => onPreview(document)}
             className="w-8 h-8 rounded-lg text-slate-500 hover:text-[#0866F5] hover:bg-blue-50 dark:hover:bg-blue-950/40 flex items-center justify-center transition-colors cursor-pointer"
-            title="Xem tệp gốc"
+            title="Xem tài liệu"
             aria-label={`Xem tệp ${getDocumentTitle(document)}`}
           >
             <Eye className="w-4 h-4" />

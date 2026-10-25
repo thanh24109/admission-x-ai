@@ -19,6 +19,7 @@ import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentServ
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
+import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
 import { KnowledgeFilters } from "./KnowledgeFilters";
 import { KnowledgeDocumentsTable } from "./KnowledgeDocumentsTable";
 import { KnowledgePagination } from "./KnowledgePagination";
@@ -95,6 +96,8 @@ export function KnowledgeSourcesContent() {
 
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const closeUploadDialog = useCallback(() => setIsUploadDialogOpen(false), []);
+
+  const [previewDoc, setPreviewDoc] = useState<KnowledgeDocument | null>(null);
 
   const [isBulkCategoryOpen, setIsBulkCategoryOpen] = useState(false);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
@@ -280,23 +283,17 @@ export function KnowledgeSourcesContent() {
     setIsEditDialogOpen(true);
   };
 
-  // Opens the original file in a new tab. The tab is opened before the request so popup
-  // blockers allow it, then pointed at the signed URL.
-  const handleOpenFile = async (doc: KnowledgeDocument) => {
-    const tab = window.open("about:blank", "_blank");
-    try {
-      const { url } = await service.fileUrl(doc.id, true);
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = url;
-      } else {
-        window.open(url, "_blank", "noopener");
-      }
-    } catch (error) {
-      tab?.close();
-      actionError(error);
-    }
-  };
+  // The eye icon opens the preview dialog (PDF, images and DOCX are shown in the page).
+  const handleOpenFile = (doc: KnowledgeDocument) => setPreviewDoc(doc);
+  const closePreview = useCallback(() => setPreviewDoc(null), []);
+  const loadPreviewUrl = useCallback(
+    async (doc: KnowledgeDocument) => (await service.fileUrl(doc.id, true)).url,
+    [service]
+  );
+  const previewError = useCallback(
+    (error: unknown) => errorMessage(error, "Không mở được tài liệu. Vui lòng thử lại."),
+    []
+  );
 
   const handleDownload = async (doc: KnowledgeDocument) => {
     try {
@@ -426,6 +423,14 @@ export function KnowledgeSourcesContent() {
       </div>
 
       {/* Dialogs */}
+      <DocumentPreviewDialog
+        isOpen={previewDoc !== null}
+        document={previewDoc}
+        loadUrl={loadPreviewUrl}
+        onDownload={handleDownload}
+        onClose={closePreview}
+        errorMessage={previewError}
+      />
       <UploadDocumentDialog
         isOpen={isUploadDialogOpen}
         onClose={closeUploadDialog}
