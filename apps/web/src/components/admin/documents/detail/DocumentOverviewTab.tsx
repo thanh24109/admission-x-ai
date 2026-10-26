@@ -14,7 +14,7 @@ import {
   Cpu,
   Layers,
 } from "lucide-react";
-import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import { KnowledgeDocument, KnowledgeDocumentStatus } from "@/types/knowledgeDocument";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { formatFileSize } from "@/data/knowledgeDocumentsMock";
 
@@ -22,12 +22,26 @@ interface DocumentOverviewTabProps {
   document: KnowledgeDocument;
   processing: DocumentProcessingDetails;
   onNavigateTab: (tab: string) => void;
+  /**
+   * The document comes from the API. There is no processing pipeline yet, so the status comes
+   * from the document and page/chunk/vector counts are not known.
+   */
+  isLive?: boolean;
 }
+
+const LIVE_STATUS_LABEL: Record<KnowledgeDocumentStatus, string> = {
+  pending: "Chờ xử lý",
+  processing: "Đang xử lý",
+  indexed: "Sẵn sàng tra cứu",
+  failed: "Cần xử lý lại",
+};
+const UNKNOWN_COUNT = "Chưa có";
 
 export function DocumentOverviewTab({
   document,
   processing,
   onNavigateTab,
+  isLive = false,
 }: DocumentOverviewTabProps) {
   return (
     <div className="space-y-6">
@@ -39,7 +53,9 @@ export function DocumentOverviewTab({
               Trạng thái RAG
             </span>
             <span className="text-base font-extrabold text-[#07164F] dark:text-white mt-1 block">
-              {processing.status === "completed"
+              {isLive
+                ? LIVE_STATUS_LABEL[document.status]
+                : processing.status === "completed"
                 ? "Sẵn sàng tra cứu"
                 : processing.status === "running"
                 ? "Đang xử lý (68%)"
@@ -58,8 +74,10 @@ export function DocumentOverviewTab({
             <span className="text-xs text-[#64748B] dark:text-[#94A3B8] font-medium block">
               Tổng số trang
             </span>
-            <span className="text-base font-extrabold text-[#07164F] dark:text-white mt-1 block font-mono">
-              {processing.metrics.totalPages} trang
+            <span
+              className={`text-base font-extrabold text-[#07164F] dark:text-white mt-1 block ${isLive ? "" : "font-mono"}`}
+            >
+              {isLive ? UNKNOWN_COUNT : `${processing.metrics.totalPages} trang`}
             </span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center">
@@ -72,8 +90,10 @@ export function DocumentOverviewTab({
             <span className="text-xs text-[#64748B] dark:text-[#94A3B8] font-medium block">
               Chunks phân mảnh
             </span>
-            <span className="text-base font-extrabold text-[#07164F] dark:text-white mt-1 block font-mono">
-              {processing.metrics.chunkCount} chunks
+            <span
+              className={`text-base font-extrabold text-[#07164F] dark:text-white mt-1 block ${isLive ? "" : "font-mono"}`}
+            >
+              {isLive ? UNKNOWN_COUNT : `${processing.metrics.chunkCount} chunks`}
             </span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -86,8 +106,10 @@ export function DocumentOverviewTab({
             <span className="text-xs text-[#64748B] dark:text-[#94A3B8] font-medium block">
               Vector Database
             </span>
-            <span className="text-base font-extrabold text-[#07164F] dark:text-white mt-1 block font-mono">
-              {processing.metrics.indexedVectorCount} vectors
+            <span
+              className={`text-base font-extrabold text-[#07164F] dark:text-white mt-1 block ${isLive ? "" : "font-mono"}`}
+            >
+              {isLive ? UNKNOWN_COUNT : `${processing.metrics.indexedVectorCount} vectors`}
             </span>
           </div>
           <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
@@ -104,7 +126,10 @@ export function DocumentOverviewTab({
               Tóm tắt nội dung văn bản
             </h3>
             <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              {document.description || "Tài liệu học vụ chính thức ban hành bởi Trường Đại học Điện lực (EPU), dùng làm căn cứ pháp lý và căn nguyên dữ liệu phục vụ hệ thống trả lời tự động cho sinh viên."}
+              {document.description ||
+                (isLive
+                  ? "Chưa có mô tả. Có thể bổ sung bằng Thao tác → Chỉnh sửa metadata."
+                  : "Tài liệu học vụ chính thức ban hành bởi Trường Đại học Điện lực (EPU), dùng làm căn cứ pháp lý và căn nguyên dữ liệu phục vụ hệ thống trả lời tự động cho sinh viên.")}
             </p>
 
             {document.keywords && document.keywords.length > 0 && (

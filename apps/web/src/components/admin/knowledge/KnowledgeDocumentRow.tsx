@@ -162,11 +162,7 @@ export function KnowledgeDocumentRow({
           {getFileIcon(document.fileType)}
           <div className="min-w-0 flex-1">
             <Link
-              href={
-                document.status === "processing"
-                  ? `/admin/documents/${document.id}?tab=processing`
-                  : `/admin/documents/${document.id}`
-              }
+              href={`/admin/documents/${document.id}?tab=overview`}
               className="font-bold text-sm text-[#07164F] dark:text-white truncate hover:text-[#0866F5] dark:hover:text-blue-400 transition-colors cursor-pointer block"
               title={getDocumentTitle(document)}
             >
@@ -219,18 +215,11 @@ export function KnowledgeDocumentRow({
 
       {/* 6. Trạng thái */}
       <td className="py-4 px-3 whitespace-nowrap">
+        {/* Opens the document's detail page (Kiểm duyệt tài liệu) on its overview tab. */}
         <Link
-          href={
-            document.status === "processing" || document.status === "failed"
-              ? `/admin/documents/${document.id}?tab=processing`
-              : `/admin/documents/${document.id}?tab=chunks`
-          }
+          href={`/admin/documents/${document.id}?tab=overview`}
           className="inline-block hover:opacity-85 transition-opacity"
-          title={
-            document.status === "processing"
-              ? "Xem tiến trình xử lý"
-              : "Xem các chunk trích xuất"
-          }
+          title="Xem tổng quan tài liệu"
         >
           <KnowledgeStatusBadge status={document.status} />
         </Link>
@@ -295,7 +284,7 @@ export function KnowledgeDocumentRow({
                   className="fixed w-56 whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0A1730] shadow-xl z-50 py-1 text-left animate-in fade-in duration-100"
                 >
                   <Link
-                    href={`/admin/documents/${document.id}`}
+                    href={`/admin/documents/${document.id}?tab=overview`}
                     onClick={() => setDropdownOpen(false)}
                     className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
                   >

@@ -34,6 +34,11 @@ interface DocumentDetailHeaderProps {
   onDeleteClick: () => void;
   onEditClick: () => void;
   isReprocessing?: boolean;
+  /** Real documents: open the preview dialog / download through the API. */
+  onViewClick?: () => void;
+  onDownloadClick?: () => void;
+  /** Deleting is ADMIN only on the API. */
+  canDelete?: boolean;
 }
 
 export function DocumentDetailHeader({
@@ -44,6 +49,9 @@ export function DocumentDetailHeader({
   onDeleteClick,
   onEditClick,
   isReprocessing = false,
+  onViewClick,
+  onDownloadClick,
+  canDelete = true,
 }: DocumentDetailHeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -91,6 +99,10 @@ export function DocumentDetailHeader({
   };
 
   const handleDownload = () => {
+    if (onDownloadClick) {
+      onDownloadClick();
+      return;
+    }
     const url = document.fileUrl || "/asset/sample-academic-document.pdf";
     const link = window.document.createElement("a");
     link.href = url;
@@ -171,7 +183,7 @@ export function DocumentDetailHeader({
 
                 <div className="flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Người tải: Phòng Đào tạo (Admin)</span>
+                  <span>Người tải: {document.uploadedBy ?? "Phòng Đào tạo (Admin)"}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5">
@@ -192,7 +204,7 @@ export function DocumentDetailHeader({
             {/* Action 1: Xem tài liệu (Switches to viewer/chunks tab) */}
             <button
               type="button"
-              onClick={() => onTabChange("chunks")}
+              onClick={() => (onViewClick ? onViewClick() : onTabChange("chunks"))}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs transition-all cursor-pointer shadow-xs ${
                 activeTab === "chunks" || activeTab === "citations"
                   ? "bg-[#0866F5] text-white hover:bg-[#0756B5]"
@@ -282,19 +294,23 @@ export function DocumentDetailHeader({
                       <span>{isReprocessing ? "Đang xử lý lại..." : "Xử lý lại (Reprocess)"}</span>
                     </button>
 
-                    <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
+                    {canDelete && (
+                      <>
+                        <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDropdownOpen(false);
-                        onDeleteClick();
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Xóa tài liệu</span>
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDropdownOpen(false);
+                            onDeleteClick();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa tài liệu</span>
+                        </button>
+                      </>
+                    )}
                   </div>
                 </>
               )}

@@ -35,6 +35,7 @@ const BASE = "/api/v1/knowledge-documents";
 export interface KnowledgeDocumentService {
   list(filters: KnowledgeFilterState, page: number, pageSize: number): Promise<KnowledgeDocumentPage>;
   stats(): Promise<KnowledgeStatsData>;
+  get(id: string): Promise<KnowledgeDocument>;
   /** Multipart upload; the server checks type, content, size and duplicates. */
   upload(input: UploadInput): Promise<KnowledgeDocument>;
   /** Sends only changed fields; resolves with `original` when nothing changed. */
@@ -76,6 +77,10 @@ export function createKnowledgeDocumentService(authFetch: AuthFetch): KnowledgeD
 
     async stats() {
       return toStatsData(await request<ApiKnowledgeDocumentStats>(`${BASE}/stats`));
+    },
+
+    async get(id) {
+      return toKnowledgeDocument(await request<ApiKnowledgeDocument>(`${BASE}/${id}`));
     },
 
     async upload(input) {

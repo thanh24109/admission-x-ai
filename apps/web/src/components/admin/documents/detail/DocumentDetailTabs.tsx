@@ -74,7 +74,7 @@ export function DocumentDetailTabs({
       key: "logs",
       label: "Nhật ký xử lý",
       icon: Terminal,
-      badge: logCount,
+      badge: logCount > 0 ? logCount : undefined,
     },
     {
       key: "config",

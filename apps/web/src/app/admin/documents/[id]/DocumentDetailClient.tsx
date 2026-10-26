@@ -1,10 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, FileText, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
-import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import {
+  ArrowLeft,
+  FileText,
+  CheckCircle2,
+  AlertTriangle,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
+import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { DocumentChunk } from "@/types/documentChunk";
@@ -20,7 +27,20 @@ import { DocumentExtractedTab } from "@/components/admin/documents/detail/Docume
 import { DocumentLogsTab } from "@/components/admin/documents/detail/DocumentLogsTab";
 import { DocumentConfigTab } from "@/components/admin/documents/detail/DocumentConfigTab";
 import { EditDocumentDialog } from "@/components/admin/knowledge/EditDocumentDialog";
+import { DocumentPreviewDialog } from "@/components/admin/knowledge/DocumentPreviewDialog";
 import { documentDetailService } from "@/services/documentDetailService";
+import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
+import { createDocumentCategoryService } from "@/services/documentCategoryService";
+import { ApiError } from "@/lib/apiClient";
+import { useAuth } from "@/lib/authContext";
+
+// Documents of the knowledge base (/api/v1/knowledge-documents) have uuid ids; any other id
+// (e.g. "moderation", "kdoc-1") is still served by the mock detail service.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function apiMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback;
+}
 
 interface DocumentDetailClientProps {
   document: KnowledgeDocument;
@@ -48,7 +68,45 @@ export function DocumentDetailClient({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const { authFetch, user } = useAuth();
+  const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
+  const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
+  const isLive = UUID_RE.test(initialDoc.id);
+  const isAdmin = user?.role === "ADMIN";
+
   const [document, setDocument] = useState<KnowledgeDocument>(initialDoc);
+  // The server page cannot call the API (the access token lives in the browser), so real
+  // documents are loaded here; until then nothing of the mock placeholder is shown.
+  const [liveState, setLiveState] = useState<"loading" | "ready" | "not_found" | "error">(
+    isLive ? "loading" : "ready"
+  );
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<CategoryOption[]>(KNOWLEDGE_CATEGORIES);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  const loadLiveDocument = useCallback(async () => {
+    setLiveState("loading");
+    try {
+      setDocument(await service.get(initialDoc.id));
+      setLiveState("ready");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setLiveState("not_found");
+      } else {
+        setLiveError(apiMessage(error, "Không tải được thông tin tài liệu."));
+        setLiveState("error");
+      }
+    }
+  }, [service, initialDoc.id]);
+
+  useEffect(() => {
+    if (!isLive) return;
+    loadLiveDocument();
+    categoryService
+      .list()
+      .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
+      .catch(() => setCategories([]));
+  }, [isLive, loadLiveDocument, categoryService]);
   const [processing, setProcessing] = useState<DocumentProcessingDetails>(initialProcessing);
   const [chunks, setChunks] = useState<DocumentChunk[]>(initialChunks);
 
@@ -58,9 +116,7 @@ export function DocumentDetailClient({
   const defaultTab: DocumentDetailTabKey =
     initialTab && VALID_TABS.includes(initialTab as DocumentDetailTabKey)
       ? (initialTab as DocumentDetailTabKey)
-      : document.status === "processing"
-      ? "processing"
-      : "processing";
+      : "overview";
 
   const [activeTab, setActiveTab] = useState<DocumentDetailTabKey>(
     queryTab && VALID_TABS.includes(queryTab) ? queryTab : defaultTab
@@ -100,6 +156,18 @@ export function DocumentDetailClient({
 
   // Reprocess action
   const handleReprocess = async () => {
+    if (isLive) {
+      setIsReprocessing(true);
+      try {
+        setDocument(await service.reprocess(document.id));
+        showToast("Đã đưa tài liệu vào hàng chờ xử lý lại.", "success");
+      } catch (error) {
+        showToast(apiMessage(error, "Không thể gửi yêu cầu xử lý lại."), "error");
+      } finally {
+        setIsReprocessing(false);
+      }
+      return;
+    }
     setIsReprocessing(true);
     showToast("Đang kích hoạt lại quy trình trích xuất và embedding...", "warning");
 
@@ -132,6 +200,13 @@ export function DocumentDetailClient({
       keywords: string[];
     }
   ) => {
+    if (isLive) {
+      // Errors propagate to the dialog, which stays open and shows them.
+      const updated = await service.update(document, updatedData);
+      setDocument(updated);
+      showToast(`Đã cập nhật thông tin tài liệu "${getDocumentTitle(updated)}".`);
+      return;
+    }
     setDocument((prev) => ({
       ...prev,
       title: updatedData.title,
@@ -142,13 +217,90 @@ export function DocumentDetailClient({
   };
 
   // Confirm Delete
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     setIsDeleteDialogOpen(false);
+    if (isLive) {
+      try {
+        await service.remove(document.id);
+      } catch (error) {
+        showToast(apiMessage(error, "Không xóa được tài liệu."), "error");
+        return;
+      }
+    }
     showToast(`Đã xóa tài liệu "${getDocumentTitle(document)}". Đang quay lại danh sách...`, "success");
     setTimeout(() => {
       router.push("/admin/documents");
     }, 1200);
   };
+
+  const handleLiveDownload = async () => {
+    try {
+      const { url, fileName } = await service.fileUrl(document.id);
+      const link = window.document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.rel = "noopener";
+      window.document.body.appendChild(link);
+      link.click();
+      window.document.body.removeChild(link);
+    } catch (error) {
+      showToast(apiMessage(error, "Không tải được tệp."), "error");
+    }
+  };
+  const closePreview = useCallback(() => setIsPreviewOpen(false), []);
+  const loadPreviewUrl = useCallback(
+    async (doc: KnowledgeDocument) => (await service.fileUrl(doc.id, true)).url,
+    [service]
+  );
+  const previewError = useCallback(
+    (error: unknown) => apiMessage(error, "Không mở được tài liệu. Vui lòng thử lại."),
+    []
+  );
+
+  if (liveState !== "ready") {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[460px] text-center p-8 bg-white dark:bg-[#0A1730] rounded-2xl border border-[#E3ECF8] dark:border-[#1E3250] shadow-xs">
+        {liveState === "loading" ? (
+          <div role="status" className="flex flex-col items-center gap-3 text-sm text-[#64748B] dark:text-[#94A3B8]">
+            <Loader2 className="w-7 h-7 animate-spin text-[#0866F5]" />
+            <span>Đang tải thông tin tài liệu...</span>
+          </div>
+        ) : (
+          <>
+            <div className="w-16 h-16 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-500 flex items-center justify-center mb-4">
+              <FileText className="w-8 h-8" />
+            </div>
+            <h2 className="text-xl font-bold text-[#07164F] dark:text-white mb-2">
+              {liveState === "not_found" ? "Không tìm thấy tài liệu" : "Không tải được tài liệu"}
+            </h2>
+            <p className="text-sm text-[#64748B] dark:text-[#94A3B8] max-w-md mb-6">
+              {liveState === "not_found"
+                ? "Tài liệu không tồn tại hoặc đã bị xóa khỏi kho tri thức."
+                : liveError}
+            </p>
+            <div className="flex items-center gap-2.5">
+              {liveState === "error" && (
+                <button
+                  type="button"
+                  onClick={loadLiveDocument}
+                  className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  Thử lại
+                </button>
+              )}
+              <Link
+                href="/admin/documents"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] text-white text-sm font-semibold transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Quay lại Nguồn tri thức</span>
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -181,14 +333,18 @@ export function DocumentDetailClient({
         onDeleteClick={() => setIsDeleteDialogOpen(true)}
         onEditClick={() => setIsEditDialogOpen(true)}
         isReprocessing={isReprocessing}
+        onViewClick={isLive ? () => setIsPreviewOpen(true) : undefined}
+        onDownloadClick={isLive ? handleLiveDownload : undefined}
+        canDelete={!isLive || isAdmin}
       />
 
       {/* 2. SHARED TAB NAVIGATION BAR */}
       <DocumentDetailTabs
         activeTab={activeTab}
         onTabChange={handleTabChange}
-        chunkCount={chunks.length}
-        logCount={processing.logs.length}
+        // Real documents have no chunks or processing logs yet: no (mock) counts.
+        chunkCount={isLive ? 0 : chunks.length}
+        logCount={isLive ? 0 : processing.logs.length}
         isProcessing={processing.status === "running"}
       />
 
@@ -200,6 +356,7 @@ export function DocumentDetailClient({
               document={document}
               processing={processing}
               onNavigateTab={handleTabChange}
+              isLive={isLive}
             />
           </div>
         )}
@@ -250,10 +407,21 @@ export function DocumentDetailClient({
       <EditDocumentDialog
         isOpen={isEditDialogOpen}
         document={document}
-        categories={KNOWLEDGE_CATEGORIES}
+        categories={categories}
         onClose={() => setIsEditDialogOpen(false)}
         onSave={handleSaveEdit}
       />
+
+      {isLive && (
+        <DocumentPreviewDialog
+          isOpen={isPreviewOpen}
+          document={document}
+          loadUrl={loadPreviewUrl}
+          onDownload={handleLiveDownload}
+          onClose={closePreview}
+          errorMessage={previewError}
+        />
+      )}
 
       {/* Delete Confirmation Modal */}
       {isDeleteDialogOpen && (
