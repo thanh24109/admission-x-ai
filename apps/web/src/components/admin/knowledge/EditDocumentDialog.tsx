@@ -6,7 +6,7 @@ import { X, Edit, Save, Loader2 } from "lucide-react";
 import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
 import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { ApiError } from "@/lib/apiClient";
-import { TITLE_MAX_LENGTH } from "./SelectedFilesQueue";
+import { TITLE_MAX_LENGTH } from "@/lib/knowledgeDocuments";
 
 interface EditDocumentDialogProps {
   isOpen: boolean;

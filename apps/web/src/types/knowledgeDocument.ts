@@ -44,6 +44,9 @@ export interface UploadQueueItem {
   fileType: KnowledgeDocumentFileType | "unsupported";
   title: string;
   categoryId: string;
+  description: string;
+  /** Comma-separated keywords as typed; normalised when uploading. */
+  keywordsText: string;
   status: UploadValidationStatus;
   errorMessage?: string;
   /** Message of the server when this file was refused (duplicate, content mismatch...). */

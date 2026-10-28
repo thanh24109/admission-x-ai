@@ -123,6 +123,9 @@ export function totalPages(total: number, pageSize: number): number {
 
 // --- writes -----------------------------------------------------------------------------------
 
+/** Longest title the API accepts. */
+export const TITLE_MAX_LENGTH = 255;
+
 export interface DocumentEditData {
   title: string;
   description: string;

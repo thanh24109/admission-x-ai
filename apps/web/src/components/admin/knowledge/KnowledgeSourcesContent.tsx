@@ -229,6 +229,8 @@ export function KnowledgeSourcesContent() {
           fileName: item.name,
           title: item.title,
           categoryId: item.categoryId,
+          description: item.description,
+          keywords: item.keywordsText.split(","),
         });
         uploaded += 1;
       } catch (error) {
