@@ -1,0 +1,104 @@
+/**
+ * SAMPLE DATA (dữ liệu minh họa): the scanned scholarship regulation 1018/QĐ-ĐHĐL of the design
+ * at three moments of its first run — running (kdoc-15), paused for OCR review (kdoc-16) and
+ * failed at embedding (kdoc-17). Replace with the pipeline API when it exists.
+ */
+import { DocumentPipelineDetails, LifecycleStep } from "@/types/documentPipeline";
+import { SAMPLE_INDEXED_PIPELINE } from "./documentPipelineMock";
+
+const UPLOADED_AND_APPROVED: LifecycleStep[] = [
+  { label: "Đã tải lên", detail: "27/10 11:40", state: "done" },
+  { label: "Đã duyệt", detail: "Phòng CTSV · 11:41", state: "done" },
+  { label: "Hàng đợi", detail: "chờ 6 giây", state: "done" },
+];
+
+/** What the three moments share: the document facts, an empty history and the category config. */
+const SCAN_BASE: Omit<DocumentPipelineDetails, "lifecycle"> = {
+  isSample: true,
+  facts: {
+    docNumber: "1018/QĐ-ĐHĐL",
+    docType: "Quy chế",
+    issuer: "Phòng Công tác sinh viên",
+    issuedAt: "24/04/2026",
+    validity: "Áp dụng từ HK2 2025–2026",
+    audience: "Sinh viên đại học chính quy",
+    visibility: "Công khai cho chatbot",
+    language: "Tiếng Việt (vi-VN)",
+    pageCount: 20,
+  },
+  summary: "",
+  warnings: [],
+  related: [],
+  versions: [],
+  runs: [],
+  outline: [],
+  pages: [],
+  chunks: [],
+  retrievalSample: { question: "", results: [] },
+  config: {
+    ...SAMPLE_INDEXED_PIPELINE.config,
+    version: "v1",
+    inheritedFrom: "Học bổng",
+    extraction: { ...SAMPLE_INDEXED_PIPELINE.config.extraction, parser: "VietOCR + layout" },
+    overrides: {},
+  },
+};
+
+const SCAN_STEPS = [
+  { name: "Tiếp nhận & phân loại", description: "Bản scan (HP Scan, 0 font) · tách 3 phần: Quyết định tr.1–2, Quy chế tr.3–15, Phụ lục tr.16–20." },
+  { name: "Tiền xử lý ảnh", description: "Xoay 1 trang ngang (tr.18) · chỉnh nghiêng trung bình 0,6° · lọc dấu đỏ và chữ ký ở 4 trang." },
+  { name: "OCR", description: "Nhận dạng chữ tiếng Việt từng dòng, giữ toạ độ để đối chiếu với ảnh." },
+  { name: "Nhận dạng bố cục & bảng", description: "Dựng lại bảng có ô gộp, công thức, tiêu đề Chương/Điều." },
+  { name: "Hậu kiểm & độ tin cậy", description: "Sửa dấu, ký tự giống nhau (Ð→Đ). Tạm dừng nếu có trang dưới 85%." },
+  { name: "Tách văn bản con & phân đoạn", description: "Phụ lục biểu mẫu → tệp đính kèm; Quy chế → chunk theo Chương/Điều/Khoản." },
+  { name: "Embedding", description: "text-embedding-3-small · batch 16." },
+  { name: "Lập chỉ mục & kích hoạt", description: "Upsert pgvector, truy vấn thử trước khi bật cho chatbot." },
+];
+
+/** Artboard 10: OCR of page 12/20 in progress. */
+export const SAMPLE_RUNNING_PIPELINE: DocumentPipelineDetails = {
+  ...SCAN_BASE,
+  lifecycle: [...UPLOADED_AND_APPROVED, { label: "Đang xử lý · bước 3/8", state: "current" }, { label: "Đã index", state: "upcoming" }],
+  banner: {
+    title: "Đang OCR trang 12/20 · còn khoảng 2 phút",
+    text: "Bạn có thể rời trang — sẽ có thông báo khi xong hoặc khi cần đối chiếu. Tài liệu chưa được chatbot sử dụng.",
+  },
+  active: {
+    kind: "running",
+    progressPercent: 41,
+    stepLabel: "Bước 3/8",
+    startedAt: "11:41:08",
+    elapsed: "1 phút 28 giây",
+    worker: "worker-2",
+    branch: "nhánh xử lý bản scan",
+    eta: "còn ~2 phút",
+    steps: SCAN_STEPS.map((step, index) => ({
+      ...step,
+      status: index < 2 ? "done" : index === 2 ? "running" : "pending",
+      duration: ["2s", "14s", "1m 06s"][index],
+    })),
+    pages: {
+      current: 12,
+      total: 20,
+      confidences: [71, 94, 95, 93, 64, 96, 97, 95, 94, 96, 93],
+      speed: "~6 giây/trang",
+      average: "92%",
+      threshold: 85,
+    },
+    liveLog: [
+      "11:41:08  INFO  Khởi tạo lần chạy #1 · worker-2",
+      "11:41:10  OK    Phân loại: bản scan, 20 trang",
+      "11:41:24  OK    Tiền xử lý: 1 trang xoay, 4 trang lọc dấu đỏ",
+      "11:41:31  WARN  Trang 1: vùng viết tay, tin cậy 71%",
+      "11:41:55  WARN  Trang 5: bảng 7 cột, tin cậy 64%",
+      "11:42:24  INFO  OCR trang 12/20…",
+    ],
+    info: [
+      ["Job", "ing_9b41e7"],
+      ["Kích hoạt bởi", "Duyệt tự động chuyển hàng đợi"],
+      ["Cấu hình", "Mặc định danh mục Học bổng · v1"],
+      ["Engine OCR", "VietOCR + layout"],
+      ["Ngưỡng đối chiếu", "85%"],
+    ],
+  },
+};

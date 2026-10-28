@@ -195,6 +195,51 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     uploadedAt: "2024-03-10 11:00",
     keywords: ["miễn giảm học phí", "chính sách", "hộ nghèo"],
   },
+  {
+    // Pipeline state sample of the design: run in progress (data/documentPipelineScenarios.ts).
+    id: "kdoc-15",
+    title: "Quy chế xét, cấp học bổng dành cho sinh viên Trường Đại học Điện lực",
+    filename: "1018-qd-dhdl-quy-che-xet-cap-hoc-bong.pdf",
+    description: "Quy chế xét, cấp học bổng khuyến khích học tập; bản scan 20 trang.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "pdf",
+    fileSizeBytes: 4928307, // ~4.7 MB
+    status: "processing",
+    uploadedAt: "27/10/2026 11:40",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
+  },
+  {
+    // Pipeline state sample of the design: paused for OCR review (data/documentPipelineScenarios.ts).
+    id: "kdoc-16",
+    title: "Quy chế xét, cấp học bổng dành cho sinh viên Trường Đại học Điện lực",
+    filename: "1018-qd-dhdl-quy-che-xet-cap-hoc-bong.pdf",
+    description: "Quy chế xét, cấp học bổng khuyến khích học tập; bản scan 20 trang.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "pdf",
+    fileSizeBytes: 4928307, // ~4.7 MB
+    status: "processing",
+    uploadedAt: "27/10/2026 11:40",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
+  },
+  {
+    // Pipeline state sample of the design: embedding failed (data/documentPipelineScenarios.ts).
+    id: "kdoc-17",
+    title: "Quy chế xét, cấp học bổng dành cho sinh viên Trường Đại học Điện lực",
+    filename: "1018-qd-dhdl-quy-che-xet-cap-hoc-bong.pdf",
+    description: "Quy chế xét, cấp học bổng khuyến khích học tập; bản scan 20 trang.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "pdf",
+    fileSizeBytes: 4928307, // ~4.7 MB
+    status: "failed",
+    uploadedAt: "27/10/2026 11:40",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
+  },
 ];
 
 /**

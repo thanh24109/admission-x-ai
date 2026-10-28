@@ -86,7 +86,16 @@ export function DocumentChunksTab({
   if (!pipeline) {
     return <PipelineUnavailable title="Chưa có chunk nào được tạo" />;
   }
+  if (pipeline.chunks.length === 0) {
+    return (
+      <PipelineUnavailable
+        title="Chưa có chunk nào được tạo"
+        description="Chunk được tạo ở bước Phân đoạn; tài liệu này chưa chạy tới bước đó."
+      />
+    );
+  }
 
+  const totalChunks = pipeline.insights?.chunks.count ?? pipeline.chunks.length;
   const selected = chunks.find((chunk) => chunk.id === selectedId) ?? chunks[0] ?? null;
   const shortCount = pipeline.chunks.filter((chunk) => chunk.status === "merge_suggested").length;
   const reviewCount = pipeline.chunks.filter((chunk) => chunk.status === "needs_review").length;
@@ -101,7 +110,7 @@ export function DocumentChunksTab({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className={DETAIL_CARD_TITLE}>Chunk</h2>
             <span className="px-2 py-px rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              {pipeline.insights.chunks.count}
+              {totalChunks}
             </span>
             {shortCount > 0 && (
               <span className="px-2 py-px rounded-full border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -171,7 +180,7 @@ export function DocumentChunksTab({
             )}
           </ul>
           <p className="text-[11px] text-[#94A3B8] dark:text-[#64748B]">
-            Dữ liệu minh họa gồm {pipeline.chunks.length}/{pipeline.insights.chunks.count} chunk.
+            Dữ liệu minh họa gồm {pipeline.chunks.length}/{totalChunks} chunk.
           </p>
         </section>
 

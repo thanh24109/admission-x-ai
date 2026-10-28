@@ -384,8 +384,3 @@ export const SAMPLE_INDEXED_PIPELINE: DocumentPipelineDetails = {
     overrides: { overlap: 64 },
   },
 };
-
-/** Sample pipeline of a mock document (ids that are not API uuids). */
-export function getSamplePipeline(): DocumentPipelineDetails {
-  return SAMPLE_INDEXED_PIPELINE;
-}

@@ -9,7 +9,9 @@ import { KnowledgeStatusBadge } from "@/components/admin/knowledge/KnowledgeStat
 import { FileTypeIconTile } from "@/components/admin/knowledge/FileTypeTile";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { lifecycleFromStatus } from "@/lib/documentLifecycle";
+import { cn } from "@/lib/utils";
 import { DocumentLifecycleStrip } from "./DocumentLifecycleStrip";
+import { ACTIVE_STATE_TONE, activeStateLabel } from "./activeStateMeta";
 
 interface DocumentDetailHeaderProps {
   document: KnowledgeDocument;
@@ -25,8 +27,6 @@ interface DocumentDetailHeaderProps {
   canDelete?: boolean;
   /** Replaces the default actions, e.g. while a run is in progress or needs review. */
   actions?: React.ReactNode;
-  /** Banner under the lifecycle strip, e.g. the state of the current run. */
-  banner?: React.ReactNode;
 }
 
 const SECONDARY_BUTTON =
@@ -43,12 +43,13 @@ export function DocumentDetailHeader({
   isReprocessing = false,
   canDelete = true,
   actions,
-  banner,
 }: DocumentDetailHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const title = getDocumentTitle(document);
   const facts = pipeline?.facts;
   const currentVersion = pipeline?.versions.find((version) => version.isCurrent);
+  const active = pipeline?.active;
+  const tone = active ? ACTIVE_STATE_TONE[active.kind] : null;
   const canReprocess = document.status === "indexed" || document.status === "failed";
   const fileFacts = [
     document.fileType?.toUpperCase(),
@@ -87,7 +88,19 @@ export function DocumentDetailHeader({
                 {title}
               </h1>
               <div className="flex flex-wrap items-center gap-2">
-                <KnowledgeStatusBadge status={document.status} />
+                {active && tone ? (
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-semibold whitespace-nowrap",
+                      tone.badge
+                    )}
+                  >
+                    <span aria-hidden="true" className={cn("w-1.5 h-1.5 rounded-full", tone.dot)} />
+                    {activeStateLabel(active)}
+                  </span>
+                ) : (
+                  <KnowledgeStatusBadge status={document.status} />
+                )}
                 <span className="px-2.5 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/40 text-[#0866F5] dark:text-blue-300 text-xs font-semibold">
                   {facts ? `${facts.docType} · ${document.categoryName}` : document.categoryName}
                 </span>
@@ -212,7 +225,15 @@ export function DocumentDetailHeader({
         </div>
 
         <DocumentLifecycleStrip steps={pipeline?.lifecycle ?? lifecycleFromStatus(document)} />
-        {banner}
+        {pipeline?.banner && tone && (
+          <div role="status" className={cn("flex items-start gap-3 px-4 py-3 rounded-xl border", tone.banner)}>
+            <span aria-hidden="true" className={cn("mt-1.5 w-2.5 h-2.5 rounded-full ring-4 shrink-0", tone.ring)} />
+            <div className="min-w-0 space-y-0.5">
+              <p className={cn("text-sm font-bold", tone.bannerTitle)}>{pipeline.banner.title}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-300">{pipeline.banner.text}</p>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

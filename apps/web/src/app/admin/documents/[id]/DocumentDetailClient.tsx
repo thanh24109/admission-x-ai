@@ -21,6 +21,7 @@ import {
   resolveDocumentTab,
 } from "@/components/admin/documents/detail/DocumentDetailTabs";
 import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
+import { StateHeaderActions } from "@/components/admin/documents/detail/StateHeaderActions";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { DocumentProcessingTab } from "@/components/admin/documents/detail/DocumentProcessingTab";
 import { DocumentChunksTab } from "@/components/admin/documents/detail/DocumentChunksTab";
@@ -245,7 +246,11 @@ export function DocumentDetailClient({
   const runWarnings = latestRun?.stages.filter((stage) => stage.status === "warning").length ?? 0;
   const tabBadges: Partial<Record<DocumentDetailTabKey, DocumentTabBadge>> = {};
   if (runWarnings > 0) tabBadges.processing = { label: `${runWarnings} cảnh báo`, tone: "warning" };
-  if (pipeline) tabBadges.chunks = { label: String(pipeline.insights.chunks.count), tone: "neutral" };
+  if (pipeline?.active?.kind === "running") tabBadges.processing = { label: "Đang chạy", tone: "info" };
+  if (pipeline?.active?.kind === "failed") tabBadges.processing = { label: "Lỗi", tone: "warning" };
+  const tabLabels: Partial<Record<DocumentDetailTabKey, string>> =
+    pipeline?.active?.kind === "needs_review" ? { extracted: "Nội dung trích xuất · đối chiếu" } : {};
+  if (pipeline?.insights) tabBadges.chunks = { label: String(pipeline.insights.chunks.count), tone: "neutral" };
 
   if (liveState !== "ready") {
     return (
@@ -314,7 +319,7 @@ export function DocumentDetailClient({
         </div>
       )}
 
-      {!isLive && <SampleDataNotice />}
+      {pipeline?.isSample && <SampleDataNotice />}
 
       <DocumentDetailHeader
         document={document}
@@ -326,9 +331,12 @@ export function DocumentDetailClient({
         onDelete={() => setIsDeleteDialogOpen(true)}
         isReprocessing={isReprocessing}
         canDelete={!isLive || isAdmin}
+        actions={
+          pipeline?.active ? <StateHeaderActions state={pipeline.active} onNavigateTab={handleTabChange} /> : undefined
+        }
       />
 
-      <DocumentDetailTabs activeTab={activeTab} onTabChange={handleTabChange} badges={tabBadges} />
+      <DocumentDetailTabs activeTab={activeTab} onTabChange={handleTabChange} badges={tabBadges} labels={tabLabels} />
 
       {/* 3. DYNAMIC TAB CONTENT */}
       <div>

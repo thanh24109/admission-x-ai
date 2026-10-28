@@ -40,6 +40,14 @@ export function DocumentExtractedTab({ pipeline, documentTitle, onOpenChunks }: 
   if (!pipeline) {
     return <PipelineUnavailable title="Chưa có nội dung trích xuất" />;
   }
+  if (pipeline.pages.length === 0) {
+    return (
+      <PipelineUnavailable
+        title="Chưa có nội dung trích xuất"
+        description="Nội dung từng trang có sau bước trích xuất/OCR của lần chạy hiện tại."
+      />
+    );
+  }
 
   const pages = pipeline.pages;
   const page: ExtractedPage = pages.find((item) => item.page === selectedPage) ?? pages[0];

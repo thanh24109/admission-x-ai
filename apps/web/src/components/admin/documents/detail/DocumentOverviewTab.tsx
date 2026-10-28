@@ -89,39 +89,44 @@ export function DocumentOverviewTab({
         ["Từ khóa", keywords],
       ];
   const canReprocess = document.status === "indexed" || document.status === "failed";
+  const insights = pipeline?.insights;
 
   return (
     <div className="space-y-6">
-      {pipeline ? (
+      {insights ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard
             label="Trang trích xuất"
-            value={pipeline.insights.pages.extracted}
-            total={pipeline.insights.pages.total}
-            note={`${pipeline.insights.pages.ocr} trang dùng OCR`}
+            value={insights.pages.extracted}
+            total={insights.pages.total}
+            note={`${insights.pages.ocr} trang dùng OCR`}
           />
           <StatCard
             label="Chunk"
-            value={pipeline.insights.chunks.count}
-            note={`Trung bình ${pipeline.insights.chunks.averageTokens} token · ${pipeline.insights.chunks.strategy}`}
+            value={insights.chunks.count}
+            note={`Trung bình ${insights.chunks.averageTokens} token · ${insights.chunks.strategy}`}
           />
           <StatCard
             label="Vector đã index"
-            value={pipeline.insights.vectors.indexed}
-            total={pipeline.insights.vectors.total}
-            note={pipeline.insights.vectors.collection}
+            value={insights.vectors.indexed}
+            total={insights.vectors.total}
+            note={insights.vectors.collection}
           />
           <StatCard
             label="Được trích dẫn (30 ngày)"
-            value={pipeline.insights.citations30d.count}
+            value={insights.citations30d.count}
             unit="lượt"
-            note={`Chunk dùng nhiều nhất: ${pipeline.insights.citations30d.topChunk}`}
+            note={`Chunk dùng nhiều nhất: ${insights.citations30d.topChunk}`}
           />
         </div>
       ) : (
         <PipelineUnavailable
           title="Chưa có số liệu pipeline"
-          description="Số trang trích xuất, chunk, vector và lượt trích dẫn sẽ hiển thị khi pipeline được kết nối với kho tài liệu."
+          description={
+            pipeline
+              ? "Số trang, chunk, vector và lượt trích dẫn có sau khi lần chạy hiện tại hoàn tất."
+              : "Số trang trích xuất, chunk, vector và lượt trích dẫn sẽ hiển thị khi pipeline được kết nối với kho tài liệu."
+          }
         />
       )}
 
@@ -130,8 +135,8 @@ export function DocumentOverviewTab({
           <section className={`${DETAIL_CARD} p-5 sm:p-6 space-y-4`}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 className={DETAIL_CARD_TITLE}>Metadata tài liệu</h2>
-              {pipeline && (
-                <span className={DETAIL_MUTED}>Gắn vào payload của {pipeline.insights.vectors.indexed} vector</span>
+              {insights && (
+                <span className={DETAIL_MUTED}>Gắn vào payload của {insights.vectors.indexed} vector</span>
               )}
               <button type="button" onClick={onEdit} className={`${DETAIL_SECONDARY_BUTTON} ml-auto`}>
                 <Pencil className="w-3.5 h-3.5" />

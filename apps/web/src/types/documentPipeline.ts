@@ -177,16 +177,96 @@ export interface LifecycleStep {
   state: LifecycleStepState;
 }
 
+/** A step of a run that is still going, paused or stopped (8-step scan branch of the design). */
+export interface ActiveRunStep {
+  name: string;
+  description: string;
+  status: PipelineStageStatus;
+  /** "2s", "1m 58s"; absent while waiting. */
+  duration?: string;
+  /** Extra line shown in compact lists, e.g. "20/20 trang · TB 92%". */
+  note?: string;
+}
+
+export interface RunningState {
+  kind: "running";
+  progressPercent: number;
+  /** "Bước 3/8" */
+  stepLabel: string;
+  startedAt: string;
+  elapsed: string;
+  worker: string;
+  branch: string;
+  steps: ActiveRunStep[];
+  /** Pages of the step being run, with their OCR confidence when done. */
+  pages: { current: number; total: number; confidences: number[]; speed: string; average: string; threshold: number };
+  liveLog: string[];
+  info: [string, string][];
+  eta: string;
+}
+
+export interface FlaggedPage {
+  page: number;
+  confidence: number;
+  reason: string;
+  /** Pages of an appendix form are skipped, not embedded. */
+  kind: "content" | "form";
+  confirmed: boolean;
+}
+
+export interface ReviewState {
+  kind: "needs_review";
+  threshold: number;
+  flaggedPages: FlaggedPage[];
+  autoAcceptedCount: number;
+  /** Page opened in the review, with its recognised content. */
+  focus: {
+    page: number;
+    paragraphs: { text: string; corrections: { word: string; original: string }[] }[];
+    table: { caption: string; size: string; header: string[]; rows: string[][]; lowConfidence: [number, number][] };
+    formula: { original: string; suggestion: string };
+    tableDescription: string;
+  };
+  resumeFrom: string;
+}
+
+export interface FailureState {
+  kind: "failed";
+  stepNumber: number;
+  stepName: string;
+  failedAt: string;
+  attempts: string;
+  code: string;
+  httpStatus: string;
+  facts: [string, string][];
+  cause: string;
+  hints: string[];
+  technical: string;
+  retryOptions: { id: string; title: string; description: string; note: string; safe: boolean; recommended: boolean; label: string }[];
+  batchSize: number;
+  steps: ActiveRunStep[];
+  autoRetry: string;
+  notified: string;
+  catalog: { code: string; stage: string; handling: "auto" | "manual" | "not_error" | "no_retry"; fix: string }[];
+}
+
+export type PipelineActiveState = RunningState | ReviewState | FailureState;
+
 export interface DocumentPipelineDetails {
   /** Always true until the API serves pipelines: the screens label the data as a sample. */
   isSample: boolean;
   facts: DocumentFacts;
   lifecycle: LifecycleStep[];
-  insights: DocumentInsights;
+  /** Run in progress, paused for review or failed; absent once the document is indexed. */
+  active?: PipelineActiveState;
+  /** Known once a run has completed. */
+  insights?: DocumentInsights;
   summary: string;
   warnings: QualityWarning[];
   related: RelatedDocument[];
   versions: DocumentVersion[];
+  /** Banner text of the header; set together with `active`. */
+  banner?: { title: string; text: string };
   /** Newest first. */
   runs: PipelineRun[];
   outline: OutlineEntry[];
