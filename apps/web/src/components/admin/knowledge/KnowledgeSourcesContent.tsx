@@ -20,7 +20,9 @@ import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
 import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
+import { KnowledgeStatusTabs } from "./KnowledgeStatusTabs";
 import { KnowledgeFilters } from "./KnowledgeFilters";
+import { KnowledgeBulkActionBar } from "./KnowledgeBulkActionBar";
 import { KnowledgeDocumentsTable } from "./KnowledgeDocumentsTable";
 import { KnowledgePagination } from "./KnowledgePagination";
 import { EditDocumentDialog } from "./EditDocumentDialog";
@@ -375,31 +377,47 @@ export function KnowledgeSourcesContent() {
         </div>
       )}
 
-      {/* 1. Page Header (Breadcrumb, Title, Description) */}
-      <KnowledgeSourcesHeader onUploadClick={() => setIsUploadDialogOpen(true)} />
-
-      {/* 2. Statistics Cards (4 Compact KPI Cards) */}
-      <KnowledgeStatistics stats={stats} />
-
-      {/* 3. Document Filters Toolbar */}
-      <KnowledgeFilters
-        filters={filters}
-        categories={categories}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-        isFiltered={isFiltered}
+      <KnowledgeSourcesHeader
+        onUploadClick={() => setIsUploadDialogOpen(true)}
+        processingCount={stats.processing}
       />
 
-      {/* 4. Documents Management Table & Pagination */}
-      <div className="space-y-0">
+      <KnowledgeStatistics
+        stats={stats}
+        onShowFailed={() => handleFilterChange({ status: "failed" })}
+      />
+
+      <section
+        aria-label="Danh sách tài liệu"
+        className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl shadow-xs overflow-hidden transition-colors"
+      >
+        <KnowledgeStatusTabs
+          value={filters.status}
+          stats={stats}
+          onChange={(status) => handleFilterChange({ status })}
+        />
+
+        <KnowledgeFilters
+          filters={filters}
+          categories={categories}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+          isFiltered={isFiltered}
+        />
+
+        <KnowledgeBulkActionBar
+          selectedCount={selectedIds.length}
+          onChangeCategory={() => setIsBulkCategoryOpen(true)}
+          onDelete={() => setIsBulkDeleteOpen(true)}
+          onClear={handleClearSelection}
+          canDelete={isAdmin}
+        />
+
         <KnowledgeDocumentsTable
           documents={paginatedDocuments}
           selectedIds={selectedIds}
           onSelectAllPage={handleSelectAllPage}
           onSelectRow={handleSelectRow}
-          onClearSelection={handleClearSelection}
-          onBulkChangeCategory={() => setIsBulkCategoryOpen(true)}
-          onBulkDelete={() => setIsBulkDeleteOpen(true)}
           onPreview={handleOpenFile}
           onDownload={handleDownload}
           onEdit={handleOpenEdit}
@@ -420,7 +438,7 @@ export function KnowledgeSourcesContent() {
           pageSize={PAGE_SIZE}
           onPageChange={(page) => setCurrentPage(page)}
         />
-      </div>
+      </section>
 
       {/* Dialogs */}
       <DocumentPreviewDialog

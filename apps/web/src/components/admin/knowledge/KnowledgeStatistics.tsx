@@ -1,113 +1,198 @@
 "use client";
 
 import React from "react";
-import { FileText, Database, Clock3, AlertTriangle, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, Clock3, TrendingUp } from "lucide-react";
 import { KnowledgeStatsData } from "@/types/knowledgeDocument";
+import { cn } from "@/lib/utils";
 
 interface KnowledgeStatisticsProps {
   stats: KnowledgeStatsData;
+  /** Shows only failed documents in the table below. */
+  onShowFailed: () => void;
 }
 
-export function KnowledgeStatistics({ stats }: KnowledgeStatisticsProps) {
+const SEGMENT = "p-5 flex flex-col gap-3 min-w-0";
+const DIVIDER = "border-l border-[#E3ECF8] dark:border-[#1E3250]";
+const LABEL = "text-xs font-medium text-[#64748B] dark:text-[#94A3B8]";
+const VALUE = "text-[30px] leading-none font-bold tracking-tight text-[#07164F] dark:text-white";
+
+function formatCount(value: number): string {
+  return value.toLocaleString("vi-VN");
+}
+
+/** Ring showing the share of indexed documents. */
+function IndexedRing({ indexed, total }: { indexed: number; total: number }) {
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const ratio = total > 0 ? indexed / total : 0;
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {/* Card 1: Tổng tài liệu */}
-      <div className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between transition-colors">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
-            Tổng tài liệu
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold text-[#07164F] dark:text-white tracking-tight">
-              {stats.total.toLocaleString("vi-VN")}
-            </span>
+    <svg
+      role="img"
+      aria-label={`${Math.round(ratio * 100)}% tài liệu đã index`}
+      viewBox="0 0 56 56"
+      className="w-[72px] h-[72px] shrink-0"
+    >
+      <circle
+        cx="28"
+        cy="28"
+        r={radius}
+        fill="none"
+        strokeWidth="7"
+        className="stroke-emerald-50 dark:stroke-emerald-950/60"
+      />
+      <circle
+        cx="28"
+        cy="28"
+        r={radius}
+        fill="none"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeDasharray={`${ratio * circumference} ${circumference}`}
+        transform="rotate(-90 28 28)"
+        className="stroke-emerald-500 transition-[stroke-dasharray] duration-500"
+      />
+      <text
+        x="28"
+        y="32"
+        textAnchor="middle"
+        className="fill-emerald-600 dark:fill-emerald-400 text-[12px] font-bold"
+      >
+        {Math.round(ratio * 100)}%
+      </text>
+    </svg>
+  );
+}
+
+/** One row of statistics: each figure has its own visual, the failed one stands out. */
+export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatisticsProps) {
+  const queued = stats.pending - stats.processing;
+  const distribution = [
+    { label: "Đã index", value: stats.indexed, className: "bg-emerald-500" },
+    { label: "Đang xử lý", value: stats.processing, className: "bg-blue-500" },
+    { label: "Chờ xử lý", value: queued, className: "bg-amber-400" },
+    { label: "Lỗi", value: stats.failed, className: "bg-rose-500" },
+  ].filter((part) => part.value > 0);
+  const hasFailures = stats.failed > 0;
+
+  return (
+    <section
+      aria-label="Thống kê nguồn tri thức"
+      className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl shadow-xs overflow-x-auto transition-colors"
+    >
+      <div className="grid grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr] min-w-[960px]">
+        {/* 1. Total, with the share of each status */}
+        <div className={SEGMENT}>
+          <div className="flex items-center justify-between gap-2">
+            <span className={LABEL}>Tổng tài liệu</span>
+            {stats.addedLast7Days > 0 && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <TrendingUp className="w-3.5 h-3.5" />+{formatCount(stats.addedLast7Days)} / 7 ngày
+              </span>
+            )}
           </div>
-          {stats.addedLast7Days > 0 ? (
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+{stats.addedLast7Days.toLocaleString("vi-VN")} trong 7 ngày qua</span>
-            </div>
+          <span className={VALUE}>{formatCount(stats.total)}</span>
+          <div
+            role="img"
+            aria-label={distribution.map((part) => `${part.label}: ${part.value}`).join(", ")}
+            className="flex h-2 gap-0.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+          >
+            {distribution.map((part) => (
+              <span key={part.label} className={part.className} style={{ flexGrow: part.value }} />
+            ))}
+          </div>
+          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Phân bổ theo trạng thái</span>
+        </div>
+
+        {/* 2. Indexed share */}
+        <div className={cn(SEGMENT, DIVIDER, "flex-row items-center gap-4")}>
+          <IndexedRing indexed={stats.indexed} total={stats.total} />
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <span className={LABEL}>Đã index</span>
+            <span className={VALUE}>
+              {formatCount(stats.indexed)}
+              <span className="text-sm font-medium text-slate-400"> / {formatCount(stats.total)}</span>
+            </span>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Sẵn sàng phục vụ RAG</span>
+          </div>
+        </div>
+
+        {/* 3. Running now */}
+        <div className={cn(SEGMENT, DIVIDER)}>
+          <div className="flex items-center justify-between gap-2">
+            <span className={LABEL}>Đang xử lý</span>
+            {stats.processing > 0 && (
+              <span
+                aria-hidden="true"
+                className="w-2 h-2 rounded-full bg-blue-500 ring-4 ring-blue-100 dark:ring-blue-950 animate-pulse"
+              />
+            )}
+          </div>
+          <span className={cn(VALUE, stats.processing > 0 && "text-blue-600 dark:text-blue-400")}>
+            {formatCount(stats.processing)}
+          </span>
+          <Link
+            href="/admin/documents/sync"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0866F5] dark:text-blue-400 hover:underline self-start"
+          >
+            Xem hàng đợi <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+
+        {/* 4. Waiting in the queue */}
+        <div className={cn(SEGMENT, DIVIDER)}>
+          <div className="flex items-center justify-between gap-2">
+            <span className={LABEL}>Chờ xử lý</span>
+            <Clock3 aria-hidden="true" className="w-4 h-4 text-amber-500" />
+          </div>
+          <span className={cn(VALUE, queued > 0 && "text-amber-600 dark:text-amber-400")}>
+            {formatCount(queued)}
+          </span>
+          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            Chưa dùng để trả lời
+          </span>
+        </div>
+
+        {/* 5. Failures: highlighted while there is something to fix */}
+        <div
+          className={cn(
+            SEGMENT,
+            DIVIDER,
+            hasFailures && "bg-rose-50/60 dark:bg-rose-950/20"
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={cn(
+                "text-xs",
+                hasFailures
+                  ? "font-semibold text-rose-600 dark:text-rose-400"
+                  : "font-medium text-[#64748B] dark:text-[#94A3B8]"
+              )}
+            >
+              Có lỗi
+            </span>
+            <AlertTriangle
+              aria-hidden="true"
+              className={cn("w-4 h-4", hasFailures ? "text-rose-500" : "text-slate-300 dark:text-slate-600")}
+            />
+          </div>
+          <span className={cn(VALUE, hasFailures && "text-rose-600 dark:text-rose-400")}>
+            {formatCount(stats.failed)}
+          </span>
+          {hasFailures ? (
+            <button
+              type="button"
+              onClick={onShowFailed}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline self-start cursor-pointer"
+            >
+              Xem tài liệu lỗi <ArrowRight className="w-3 h-3" />
+            </button>
           ) : (
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-              Chưa có tài liệu mới trong 7 ngày
-            </p>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Không có tài liệu lỗi</span>
           )}
         </div>
-        <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center shrink-0 text-[#0866F5] dark:text-blue-400">
-          <FileText className="w-6 h-6" />
-        </div>
       </div>
-
-      {/* Card 2: Đã index */}
-      <div className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between transition-colors">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
-            Đã index
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold text-[#07164F] dark:text-white tracking-tight">
-              {stats.indexed.toLocaleString("vi-VN")}
-            </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-              {stats.indexedPercent}
-            </span>
-          </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-            Sẵn sàng phục vụ RAG
-          </p>
-        </div>
-        <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400">
-          <Database className="w-6 h-6" />
-        </div>
-      </div>
-
-      {/* Card 3: Chờ xử lý */}
-      <div className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between transition-colors">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
-            Chờ xử lý
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold text-[#07164F] dark:text-white tracking-tight">
-              {stats.pending.toLocaleString("vi-VN")}
-            </span>
-          </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-            {stats.processing > 0
-              ? `${stats.processing.toLocaleString("vi-VN")} tài liệu đang xử lý`
-              : "Đang chờ đưa vào index"}
-          </p>
-        </div>
-        <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
-          <Clock3 className="w-6 h-6" />
-        </div>
-      </div>
-
-      {/* Card 4: Có lỗi */}
-      <div className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between transition-colors">
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
-            Có lỗi
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold text-[#07164F] dark:text-white tracking-tight">
-              {stats.failed.toLocaleString("vi-VN")}
-            </span>
-          </div>
-          <p
-            className={`text-[11px] ${
-              stats.failed > 0
-                ? "font-semibold text-rose-600 dark:text-rose-400"
-                : "text-[#64748B] dark:text-[#94A3B8]"
-            }`}
-          >
-            {stats.failed > 0 ? "Cần kiểm tra và xử lý lại" : "Không có tài liệu lỗi"}
-          </p>
-        </div>
-        <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-100 dark:border-rose-900/40 flex items-center justify-center shrink-0 text-rose-600 dark:text-rose-400">
-          <AlertTriangle className="w-6 h-6" />
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

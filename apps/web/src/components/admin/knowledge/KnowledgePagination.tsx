@@ -41,7 +41,7 @@ export function KnowledgePagination({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-t border-[#E3ECF8] dark:border-[#1E3250] text-xs text-[#64748B] dark:text-[#94A3B8] select-none">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 text-xs text-[#64748B] dark:text-[#94A3B8] select-none">
       {/* Left Text */}
       <div>
         Hiển thị <span className="font-semibold text-slate-800 dark:text-slate-100">{startItem}–{endItem}</span> trong{" "}
