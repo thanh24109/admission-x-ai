@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
-import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { DocumentDetailHeader } from "@/components/admin/documents/detail/DocumentDetailHeader";
 import {
   DocumentDetailTabs,
@@ -45,14 +44,12 @@ interface DocumentDetailClientProps {
   document: KnowledgeDocument;
   /** Sample pipeline of a mock document; null for documents from the API. */
   pipeline: DocumentPipelineDetails | null;
-  initialProcessing: DocumentProcessingDetails;
   initialTab?: string;
 }
 
 export function DocumentDetailClient({
   document: initialDoc,
   pipeline,
-  initialProcessing,
   initialTab,
 }: DocumentDetailClientProps) {
   const router = useRouter();
@@ -98,7 +95,6 @@ export function DocumentDetailClient({
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
-  const processing: DocumentProcessingDetails = initialProcessing;
 
   // The tab lives in ?tab= so links and back/forward open the right one.
   const queryTab = resolveDocumentTab(searchParams.get("tab"));
@@ -382,7 +378,7 @@ export function DocumentDetailClient({
 
         {activeTab === "config" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentConfigTab metadata={processing.metadata} />
+            <DocumentConfigTab pipeline={pipeline} />
           </div>
         )}
       </div>

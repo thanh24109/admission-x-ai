@@ -55,13 +55,11 @@ export default async function AdminDocumentDetailPage({
   }
 
   const pipeline = await documentDetailService.getPipeline(id);
-  const processing = await documentDetailService.getProcessingDetails(id, doc);
 
   return (
     <DocumentDetailClient
       document={doc}
       pipeline={pipeline}
-      initialProcessing={processing}
       initialTab={resolvedSearchParams.tab}
     />
   );

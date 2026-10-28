@@ -1,7 +1,5 @@
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
-import { DocumentProcessingDetails } from "@/types/documentProcessing";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
-import { getDocumentProcessingMock } from "@/data/documentProcessingMock";
 import { getSamplePipeline } from "@/data/documentPipelineMock";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
@@ -54,29 +52,6 @@ class DocumentDetailService {
    */
   async getPipeline(id: string): Promise<DocumentPipelineDetails | null> {
     return isApiDocumentId(id) ? null : getSamplePipeline();
-  }
-
-  /**
-   * Lấy chi tiết tiến trình xử lý RAG (UI 5)
-   */
-  async getProcessingDetails(
-    id: string,
-    docMeta?: Partial<KnowledgeDocument>
-  ): Promise<DocumentProcessingDetails> {
-    try {
-      const res = await fetch(`/api/documents/${id}/processing`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        return (await res.json()) as DocumentProcessingDetails;
-      }
-    } catch {
-      // Backend chưa có endpoint processing
-    }
-
-    return getDocumentProcessingMock(id, docMeta);
   }
 
   /**
