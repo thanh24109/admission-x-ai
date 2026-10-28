@@ -24,11 +24,10 @@ import {
 } from "@/components/admin/documents/detail/DocumentDetailTabs";
 import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
-import { DocumentProcessingView } from "@/components/admin/documents/detail/processing/DocumentProcessingView";
+import { DocumentProcessingTab } from "@/components/admin/documents/detail/DocumentProcessingTab";
 import { DocumentCitationViewer } from "@/components/admin/documents/detail/viewer/DocumentCitationViewer";
 import { DocumentOverviewTab } from "@/components/admin/documents/detail/DocumentOverviewTab";
 import { DocumentExtractedTab } from "@/components/admin/documents/detail/DocumentExtractedTab";
-import { DocumentLogsTab } from "@/components/admin/documents/detail/DocumentLogsTab";
 import { DocumentConfigTab } from "@/components/admin/documents/detail/DocumentConfigTab";
 import { EditDocumentDialog } from "@/components/admin/knowledge/EditDocumentDialog";
 import { DocumentPreviewDialog } from "@/components/admin/knowledge/DocumentPreviewDialog";
@@ -102,7 +101,7 @@ export function DocumentDetailClient({
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
-  const [processing, setProcessing] = useState<DocumentProcessingDetails>(initialProcessing);
+  const processing: DocumentProcessingDetails = initialProcessing;
   const chunks: DocumentChunk[] = initialChunks;
 
   // The tab lives in ?tab= so links and back/forward open the right one.
@@ -157,15 +156,6 @@ export function DocumentDetailClient({
       const res = await documentDetailService.retryProcessing(document.id);
       setIsReprocessing(false);
       showToast(res.message, "success");
-
-      // Update processing status to running
-      setProcessing((prev) => ({
-        ...prev,
-        status: "running",
-        progressPercent: 12,
-        currentStageIndex: 1,
-        currentStageName: "Tải file và xác thực",
-      }));
     } catch {
       setIsReprocessing(false);
       showToast("Không thể gửi yêu cầu xử lý lại. Vui lòng thử lại sau.", "error");
@@ -353,16 +343,9 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {/* UI 5: TIẾN TRÌNH XỬ LÝ RAG */}
         {activeTab === "processing" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentProcessingView
-              processing={processing}
-              onReprocess={handleReprocess}
-              onViewAllLogs={() => undefined}
-              isReprocessing={isReprocessing}
-            />
-            <DocumentLogsTab logs={processing.logs} />
+            <DocumentProcessingTab pipeline={pipeline} />
           </div>
         )}
 

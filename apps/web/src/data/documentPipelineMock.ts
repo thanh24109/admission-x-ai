@@ -158,24 +158,46 @@ const RUN_3: PipelineRun = {
 
 const OLDER_RUNS: PipelineRun[] = [
   {
-    ...RUN_3,
     number: 2,
     status: "failed",
     startedAt: "25/10/2026 23:02:04",
-    finishedAt: undefined,
-    duration: undefined,
+    triggeredBy: "Quản trị viên (dev)",
+    configVersion: "v2",
     jobId: "ing_51b0d9",
     summary: "25/10/2026 23:02 · HTTP 429 rate limit sau 3 lần thử",
-    logs: [],
+    stages: [
+      ...RUN_3.stages.slice(0, 4),
+      {
+        ...RUN_3.stages[4],
+        status: "failed",
+        startedAt: "23:02:51",
+        duration: "3m 05s",
+        durationSeconds: 185,
+        result: "41/64 vector trước khi dừng.",
+        error: {
+          code: "EMBED_RATE_LIMIT",
+          message: "HTTP 429 từ dịch vụ embedding sau 3 lần thử.",
+          hint: "Giảm batch size hoặc chờ hạn mức được làm mới rồi chạy lại từ bước Embedding.",
+        },
+      },
+      { ...RUN_3.stages[5], status: "pending", startedAt: undefined, duration: undefined, durationSeconds: 0, result: undefined },
+    ],
+    logs: [
+      { time: "23:05:56", stage: "Embedding", level: "ERROR", message: "Dừng sau 3 lần thử: EMBED_RATE_LIMIT (HTTP 429)." },
+      { time: "23:02:51", stage: "Embedding", level: "INFO", message: "Bắt đầu: 4 batch × 16 chunk, text-embedding-3-small." },
+      { time: "23:02:04", stage: "Hệ thống", level: "INFO", message: "Khởi tạo lần chạy #2 (cấu hình v2) bởi Quản trị viên (dev)." },
+    ],
   },
   {
-    ...RUN_3,
     number: 1,
     status: "superseded",
     startedAt: "12/03/2024 09:40:00",
+    triggeredBy: "Phòng Đào tạo",
     configVersion: "v1",
     jobId: "ing_0a17e3",
     summary: "12/03/2024 · cấu hình v1 · 386 chunk",
+    // Older runs only keep their summary.
+    stages: [],
     logs: [],
   },
 ];
