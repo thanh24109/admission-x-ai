@@ -4,6 +4,9 @@ import { DocumentChunk } from "@/types/documentChunk";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
 import { getDocumentProcessingMock } from "@/data/documentProcessingMock";
 import { getDocumentChunksMock } from "@/data/documentChunksMock";
+import { getSamplePipeline } from "@/data/documentPipelineMock";
+import { DocumentPipelineDetails } from "@/types/documentPipeline";
+import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 
 /**
  * Service quản lý chi tiết tài liệu học vụ, tiến trình xử lý RAG và các chunks
@@ -45,6 +48,14 @@ class DocumentDetailService {
       uploadedAt: "2024-03-10 11:00",
       fileUrl: "/asset/sample-academic-document.pdf",
     };
+  }
+
+  /**
+   * Pipeline of the document (runs, pages, chunks, config). The API has no pipeline endpoint
+   * yet: documents from the API get null, mock documents get the sample pipeline.
+   */
+  async getPipeline(id: string): Promise<DocumentPipelineDetails | null> {
+    return isApiDocumentId(id) ? null : getSamplePipeline();
   }
 
   /**

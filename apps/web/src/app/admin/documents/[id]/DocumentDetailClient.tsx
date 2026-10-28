@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -19,7 +19,11 @@ import { DocumentDetailHeader } from "@/components/admin/documents/detail/Docume
 import {
   DocumentDetailTabs,
   DocumentDetailTabKey,
+  DocumentTabBadge,
+  resolveDocumentTab,
 } from "@/components/admin/documents/detail/DocumentDetailTabs";
+import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
+import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { DocumentProcessingView } from "@/components/admin/documents/detail/processing/DocumentProcessingView";
 import { DocumentCitationViewer } from "@/components/admin/documents/detail/viewer/DocumentCitationViewer";
 import { DocumentOverviewTab } from "@/components/admin/documents/detail/DocumentOverviewTab";
@@ -32,11 +36,8 @@ import { documentDetailService } from "@/services/documentDetailService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { ApiError } from "@/lib/apiClient";
+import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 import { useAuth } from "@/lib/authContext";
-
-// Documents of the knowledge base (/api/v1/knowledge-documents) have uuid ids; any other id
-// (e.g. "moderation", "kdoc-1") is still served by the mock detail service.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function apiMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
@@ -44,34 +45,28 @@ function apiMessage(error: unknown, fallback: string): string {
 
 interface DocumentDetailClientProps {
   document: KnowledgeDocument;
+  /** Sample pipeline of a mock document; null for documents from the API. */
+  pipeline: DocumentPipelineDetails | null;
   initialProcessing: DocumentProcessingDetails;
   initialChunks: DocumentChunk[];
   initialTab?: string;
 }
 
-const VALID_TABS: DocumentDetailTabKey[] = [
-  "overview",
-  "processing",
-  "extracted",
-  "chunks",
-  "citations",
-  "logs",
-  "config",
-];
-
 export function DocumentDetailClient({
   document: initialDoc,
+  pipeline,
   initialProcessing,
   initialChunks,
   initialTab,
 }: DocumentDetailClientProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const { authFetch, user } = useAuth();
   const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
-  const isLive = UUID_RE.test(initialDoc.id);
+  const isLive = isApiDocumentId(initialDoc.id);
   const isAdmin = user?.role === "ADMIN";
 
   const [document, setDocument] = useState<KnowledgeDocument>(initialDoc);
@@ -108,36 +103,23 @@ export function DocumentDetailClient({
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
   const [processing, setProcessing] = useState<DocumentProcessingDetails>(initialProcessing);
-  const [chunks, setChunks] = useState<DocumentChunk[]>(initialChunks);
+  const chunks: DocumentChunk[] = initialChunks;
 
-  // Determine active tab from URL query params or fallback
-  const queryTab = searchParams.get("tab") as DocumentDetailTabKey | null;
-
-  const defaultTab: DocumentDetailTabKey =
-    initialTab && VALID_TABS.includes(initialTab as DocumentDetailTabKey)
-      ? (initialTab as DocumentDetailTabKey)
-      : "overview";
-
+  // The tab lives in ?tab= so links and back/forward open the right one.
+  const queryTab = resolveDocumentTab(searchParams.get("tab"));
   const [activeTab, setActiveTab] = useState<DocumentDetailTabKey>(
-    queryTab && VALID_TABS.includes(queryTab) ? queryTab : defaultTab
+    queryTab ?? resolveDocumentTab(initialTab) ?? "overview"
   );
 
-  // Sync state if queryTab changes from back/forward navigation
   useEffect(() => {
-    if (queryTab && VALID_TABS.includes(queryTab) && queryTab !== activeTab) {
-      setActiveTab(queryTab);
-    }
+    if (queryTab && queryTab !== activeTab) setActiveTab(queryTab);
   }, [queryTab, activeTab]);
 
-  // Handle Tab Change with shallow URL query parameter update
-  const handleTabChange = (tab: string) => {
-    const validTab = tab as DocumentDetailTabKey;
-    setActiveTab(validTab);
+  const handleTabChange = (tab: DocumentDetailTabKey) => {
+    setActiveTab(tab);
     const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", validTab);
-    router.replace(`/admin/documents/${document.id}?${params.toString()}`, {
-      scroll: false,
-    });
+    params.set("tab", tab);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   // State for dialogs
@@ -257,6 +239,22 @@ export function DocumentDetailClient({
     []
   );
 
+  // Mock documents fall back to the sample PDF shipped with the app.
+  const handleSampleDownload = () => {
+    const link = window.document.createElement("a");
+    link.href = document.fileUrl || "/asset/sample-academic-document.pdf";
+    link.download = document.filename;
+    window.document.body.appendChild(link);
+    link.click();
+    window.document.body.removeChild(link);
+  };
+
+  const latestRun = pipeline?.runs[0];
+  const runWarnings = latestRun?.stages.filter((stage) => stage.status === "warning").length ?? 0;
+  const tabBadges: Partial<Record<DocumentDetailTabKey, DocumentTabBadge>> = {};
+  if (runWarnings > 0) tabBadges.processing = { label: `${runWarnings} cảnh báo`, tone: "warning" };
+  if (pipeline) tabBadges.chunks = { label: String(pipeline.insights.chunks.count), tone: "neutral" };
+
   if (liveState !== "ready") {
     return (
       <div className="flex flex-col items-center justify-center min-h-[460px] text-center p-8 bg-white dark:bg-[#0A1730] rounded-2xl border border-[#E3ECF8] dark:border-[#1E3250] shadow-xs">
@@ -324,29 +322,21 @@ export function DocumentDetailClient({
         </div>
       )}
 
-      {/* 1. SHARED HEADER (Breadcrumb + Hero + Actions) */}
+      {!isLive && <SampleDataNotice />}
+
       <DocumentDetailHeader
         document={document}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
+        pipeline={pipeline}
+        onView={isLive ? () => setIsPreviewOpen(true) : () => handleTabChange("chunks")}
+        onEdit={() => setIsEditDialogOpen(true)}
         onReprocess={handleReprocess}
-        onDeleteClick={() => setIsDeleteDialogOpen(true)}
-        onEditClick={() => setIsEditDialogOpen(true)}
+        onDownload={isLive ? handleLiveDownload : handleSampleDownload}
+        onDelete={() => setIsDeleteDialogOpen(true)}
         isReprocessing={isReprocessing}
-        onViewClick={isLive ? () => setIsPreviewOpen(true) : undefined}
-        onDownloadClick={isLive ? handleLiveDownload : undefined}
         canDelete={!isLive || isAdmin}
       />
 
-      {/* 2. SHARED TAB NAVIGATION BAR */}
-      <DocumentDetailTabs
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        // Real documents have no chunks or processing logs yet: no (mock) counts.
-        chunkCount={isLive ? 0 : chunks.length}
-        logCount={isLive ? 0 : processing.logs.length}
-        isProcessing={processing.status === "running"}
-      />
+      <DocumentDetailTabs activeTab={activeTab} onTabChange={handleTabChange} badges={tabBadges} />
 
       {/* 3. DYNAMIC TAB CONTENT */}
       <div>
@@ -354,9 +344,11 @@ export function DocumentDetailClient({
           <div className="animate-in fade-in duration-150">
             <DocumentOverviewTab
               document={document}
-              processing={processing}
+              pipeline={pipeline}
               onNavigateTab={handleTabChange}
-              isLive={isLive}
+              onEdit={() => setIsEditDialogOpen(true)}
+              onReprocess={handleReprocess}
+              isReprocessing={isReprocessing}
             />
           </div>
         )}
@@ -367,14 +359,15 @@ export function DocumentDetailClient({
             <DocumentProcessingView
               processing={processing}
               onReprocess={handleReprocess}
-              onViewAllLogs={() => handleTabChange("logs")}
+              onViewAllLogs={() => undefined}
               isReprocessing={isReprocessing}
             />
+            <DocumentLogsTab logs={processing.logs} />
           </div>
         )}
 
         {/* UI 6: XEM TÀI LIỆU VÀ CÁC CHUNK & TRÍCH DẪN */}
-        {(activeTab === "chunks" || activeTab === "citations") && (
+        {activeTab === "chunks" && (
           <div className="animate-in fade-in duration-150">
             <DocumentCitationViewer
               document={document}
@@ -387,12 +380,6 @@ export function DocumentDetailClient({
         {activeTab === "extracted" && (
           <div className="animate-in fade-in duration-150">
             <DocumentExtractedTab documentTitle={getDocumentTitle(document)} />
-          </div>
-        )}
-
-        {activeTab === "logs" && (
-          <div className="animate-in fade-in duration-150">
-            <DocumentLogsTab logs={processing.logs} />
           </div>
         )}
 
