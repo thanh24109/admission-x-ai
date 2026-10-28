@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ArrowRight, Check, Copy, Download, PencilRuler } from "lucide-react";
-import { DocumentDetailTab, DocumentPipelineDetails, ExtractedPage, PageSource } from "@/types/documentPipeline";
+import { DocumentPipelineDetails, ExtractedPage, PageSource } from "@/types/documentPipeline";
 import { cn } from "@/lib/utils";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "./detailStyles";
 import { PipelineUnavailable } from "./PipelineUnavailable";
@@ -10,7 +10,8 @@ import { PipelineUnavailable } from "./PipelineUnavailable";
 interface DocumentExtractedTabProps {
   pipeline: DocumentPipelineDetails | null;
   documentTitle: string;
-  onNavigateTab: (tab: DocumentDetailTab) => void;
+  /** Opens the chunk tab, on the first chunk of a page when one is given. */
+  onOpenChunks: (chunkId?: string) => void;
 }
 
 const SOURCE_META: Record<PageSource, { label: string; tile: string; dot: string; aria: string }> = {
@@ -30,7 +31,7 @@ function downloadText(fileName: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-export function DocumentExtractedTab({ pipeline, documentTitle, onNavigateTab }: DocumentExtractedTabProps) {
+export function DocumentExtractedTab({ pipeline, documentTitle, onOpenChunks }: DocumentExtractedTabProps) {
   const firstWithText = pipeline?.pages.find((page) => page.cleanText)?.page ?? 1;
   const [selectedPage, setSelectedPage] = useState(firstWithText);
   const [showRaw, setShowRaw] = useState(false);
@@ -194,10 +195,10 @@ export function DocumentExtractedTab({ pipeline, documentTitle, onNavigateTab }:
             </span>
             <button
               type="button"
-              onClick={() => onNavigateTab("chunks")}
+              onClick={() => onOpenChunks(page.chunkIds[0])}
               className="inline-flex items-center gap-1 font-semibold text-[#0866F5] dark:text-blue-400 hover:underline cursor-pointer"
             >
-              Xem chunk của tài liệu
+              {page.chunkIds.length > 0 ? "Xem chunk của trang này" : "Xem chunk của tài liệu"}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

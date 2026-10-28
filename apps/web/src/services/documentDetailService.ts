@@ -1,9 +1,7 @@
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
-import { DocumentChunk } from "@/types/documentChunk";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
 import { getDocumentProcessingMock } from "@/data/documentProcessingMock";
-import { getDocumentChunksMock } from "@/data/documentChunksMock";
 import { getSamplePipeline } from "@/data/documentPipelineMock";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
@@ -79,29 +77,6 @@ class DocumentDetailService {
     }
 
     return getDocumentProcessingMock(id, docMeta);
-  }
-
-  /**
-   * Lấy danh sách các chunks trích xuất (UI 6)
-   */
-  async getDocumentChunks(
-    id: string,
-    docTitle?: string
-  ): Promise<DocumentChunk[]> {
-    try {
-      const res = await fetch(`/api/documents/${id}/chunks`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        return (await res.json()) as DocumentChunk[];
-      }
-    } catch {
-      // Backend chưa có endpoint chunks
-    }
-
-    return getDocumentChunksMock(id, docTitle);
   }
 
   /**

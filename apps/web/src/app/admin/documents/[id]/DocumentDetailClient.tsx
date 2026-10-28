@@ -14,7 +14,6 @@ import {
 import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { DocumentProcessingDetails } from "@/types/documentProcessing";
-import { DocumentChunk } from "@/types/documentChunk";
 import { DocumentDetailHeader } from "@/components/admin/documents/detail/DocumentDetailHeader";
 import {
   DocumentDetailTabs,
@@ -25,7 +24,7 @@ import {
 import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { DocumentProcessingTab } from "@/components/admin/documents/detail/DocumentProcessingTab";
-import { DocumentCitationViewer } from "@/components/admin/documents/detail/viewer/DocumentCitationViewer";
+import { DocumentChunksTab } from "@/components/admin/documents/detail/DocumentChunksTab";
 import { DocumentOverviewTab } from "@/components/admin/documents/detail/DocumentOverviewTab";
 import { DocumentExtractedTab } from "@/components/admin/documents/detail/DocumentExtractedTab";
 import { DocumentConfigTab } from "@/components/admin/documents/detail/DocumentConfigTab";
@@ -47,7 +46,6 @@ interface DocumentDetailClientProps {
   /** Sample pipeline of a mock document; null for documents from the API. */
   pipeline: DocumentPipelineDetails | null;
   initialProcessing: DocumentProcessingDetails;
-  initialChunks: DocumentChunk[];
   initialTab?: string;
 }
 
@@ -55,7 +53,6 @@ export function DocumentDetailClient({
   document: initialDoc,
   pipeline,
   initialProcessing,
-  initialChunks,
   initialTab,
 }: DocumentDetailClientProps) {
   const router = useRouter();
@@ -102,10 +99,10 @@ export function DocumentDetailClient({
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
   const processing: DocumentProcessingDetails = initialProcessing;
-  const chunks: DocumentChunk[] = initialChunks;
 
   // The tab lives in ?tab= so links and back/forward open the right one.
   const queryTab = resolveDocumentTab(searchParams.get("tab"));
+  const [focusChunkId, setFocusChunkId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DocumentDetailTabKey>(
     queryTab ?? resolveDocumentTab(initialTab) ?? "overview"
   );
@@ -239,6 +236,15 @@ export function DocumentDetailClient({
     window.document.body.removeChild(link);
   };
 
+  // The preview dialog cannot jump to a page; the sample PDF opens at the page in a new tab.
+  const openDocumentPage = (page: number) => {
+    if (isLive) {
+      setIsPreviewOpen(true);
+      return;
+    }
+    window.open(`${document.fileUrl || "/asset/sample-academic-document.pdf"}#page=${page}`, "_blank", "noopener");
+  };
+
   const latestRun = pipeline?.runs[0];
   const runWarnings = latestRun?.stages.filter((stage) => stage.status === "warning").length ?? 0;
   const tabBadges: Partial<Record<DocumentDetailTabKey, DocumentTabBadge>> = {};
@@ -317,7 +323,7 @@ export function DocumentDetailClient({
       <DocumentDetailHeader
         document={document}
         pipeline={pipeline}
-        onView={isLive ? () => setIsPreviewOpen(true) : () => handleTabChange("chunks")}
+        onView={() => openDocumentPage(1)}
         onEdit={() => setIsEditDialogOpen(true)}
         onReprocess={handleReprocess}
         onDownload={isLive ? handleLiveDownload : handleSampleDownload}
@@ -349,13 +355,14 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {/* UI 6: XEM TÀI LIỆU VÀ CÁC CHUNK & TRÍCH DẪN */}
         {activeTab === "chunks" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentCitationViewer
-              document={document}
-              chunks={chunks}
-              initialPage={12}
+            <DocumentChunksTab
+              pipeline={pipeline}
+              documentTitle={getDocumentTitle(document)}
+              categoryName={document.categoryName}
+              focusChunkId={focusChunkId}
+              onOpenPage={openDocumentPage}
             />
           </div>
         )}
@@ -365,7 +372,10 @@ export function DocumentDetailClient({
             <DocumentExtractedTab
               pipeline={pipeline}
               documentTitle={getDocumentTitle(document)}
-              onNavigateTab={handleTabChange}
+              onOpenChunks={(chunkId) => {
+                setFocusChunkId(chunkId ?? null);
+                handleTabChange("chunks");
+              }}
             />
           </div>
         )}

@@ -18,10 +18,6 @@ export default async function StaffDocumentReviewPage() {
     doc.id,
     doc
   );
-  const chunks = await documentDetailService.getDocumentChunks(
-    doc.id,
-    doc.filename
-  );
 
   return (
     <div className="space-y-4">
@@ -47,7 +43,6 @@ export default async function StaffDocumentReviewPage() {
           document={doc}
           pipeline={pipeline}
           initialProcessing={processing}
-          initialChunks={chunks}
           initialTab="processing"
         />
       </Suspense>
