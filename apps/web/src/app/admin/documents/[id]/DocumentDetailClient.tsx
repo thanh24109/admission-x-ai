@@ -362,7 +362,11 @@ export function DocumentDetailClient({
 
         {activeTab === "extracted" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentExtractedTab documentTitle={getDocumentTitle(document)} />
+            <DocumentExtractedTab
+              pipeline={pipeline}
+              documentTitle={getDocumentTitle(document)}
+              onNavigateTab={handleTabChange}
+            />
           </div>
         )}
 
