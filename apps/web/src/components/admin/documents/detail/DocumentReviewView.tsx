@@ -68,7 +68,7 @@ export function DocumentReviewView({ state }: DocumentReviewViewProps) {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[260px_minmax(0,1fr)_minmax(0,1.2fr)] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,0.8fr)_minmax(0,1.5fr)] gap-6 items-start">
         <section className={`${DETAIL_CARD} p-4 space-y-2.5`}>
           <h2 className={DETAIL_CARD_TITLE}>Trang cần xem</h2>
           {state.flaggedPages.map((page) => {
@@ -140,7 +140,7 @@ export function DocumentReviewView({ state }: DocumentReviewViewProps) {
 
         <section className={`${DETAIL_CARD} overflow-hidden min-w-0`}>
           <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[#E3ECF8] dark:border-[#1E3250]">
-            <span className="text-sm font-semibold text-[#07164F] dark:text-white flex-1">Kết quả nhận dạng · có thể sửa</span>
+            <span className="text-sm font-semibold text-[#07164F] dark:text-white flex-1 min-w-[180px]">Kết quả nhận dạng · có thể sửa</span>
             <label className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
               OCR lại bằng
               <select disabled className="h-8 px-2 rounded-lg border border-[#E3ECF8] dark:border-slate-700 bg-white dark:bg-[#071328] text-xs disabled:opacity-60">
