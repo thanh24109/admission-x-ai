@@ -3,6 +3,12 @@ import { Check, X } from "lucide-react";
 import { LifecycleStep } from "@/types/documentPipeline";
 import { cn } from "@/lib/utils";
 
+const CURRENT_TONE: Record<NonNullable<LifecycleStep["tone"]>, string> = {
+  success: "bg-emerald-600",
+  info: "bg-blue-600",
+  warning: "bg-amber-600",
+};
+
 interface DocumentLifecycleStripProps {
   steps: LifecycleStep[];
 }
@@ -34,7 +40,7 @@ export function DocumentLifecycleStrip({ steps }: DocumentLifecycleStripProps) {
               className={cn(
                 "flex items-center gap-1.5 font-semibold",
                 step.state === "done" && "text-emerald-600 dark:text-emerald-400",
-                step.state === "current" && "px-2.5 py-0.5 rounded-full bg-emerald-600 text-white",
+                step.state === "current" && cn("px-2.5 py-0.5 rounded-full text-white", CURRENT_TONE[step.tone ?? "success"]),
                 step.state === "failed" && "px-2.5 py-0.5 rounded-full bg-rose-600 text-white",
                 step.state === "upcoming" && "font-normal text-[#64748B] dark:text-[#94A3B8]"
               )}

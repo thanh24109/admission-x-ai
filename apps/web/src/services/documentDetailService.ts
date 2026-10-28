@@ -1,7 +1,7 @@
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
 import { SAMPLE_INDEXED_PIPELINE } from "@/data/documentPipelineMock";
-import { SAMPLE_RUNNING_PIPELINE } from "@/data/documentPipelineScenarios";
+import { SAMPLE_REVIEW_PIPELINE, SAMPLE_RUNNING_PIPELINE } from "@/data/documentPipelineScenarios";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 
@@ -13,6 +13,7 @@ import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 const SAMPLE_PIPELINES: Record<string, DocumentPipelineDetails> = {
   "kdoc-14": SAMPLE_INDEXED_PIPELINE,
   "kdoc-15": SAMPLE_RUNNING_PIPELINE,
+  "kdoc-16": SAMPLE_REVIEW_PIPELINE,
 };
 
 class DocumentDetailService {

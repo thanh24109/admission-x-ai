@@ -140,6 +140,14 @@ export function DocumentProcessingTab({ pipeline }: DocumentProcessingTabProps) 
   if (pipeline?.active?.kind === "running") {
     return <DocumentRunningView state={pipeline.active} />;
   }
+  if (pipeline?.active?.kind === "needs_review") {
+    return (
+      <PipelineUnavailable
+        title="Lần chạy đang tạm dừng chờ đối chiếu"
+        description={`Pipeline dừng sau bước Hậu kiểm vì ${pipeline.active.flaggedPages.length} trang dưới ngưỡng ${pipeline.active.threshold}%. Mở tab “Nội dung trích xuất · đối chiếu” để xác nhận từng trang và tiếp tục.`}
+      />
+    );
+  }
   if (!pipeline || !run) {
     return <PipelineUnavailable title="Chưa có lần chạy pipeline nào" />;
   }

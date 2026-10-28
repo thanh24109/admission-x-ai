@@ -58,7 +58,7 @@ const SCAN_STEPS = [
 /** Artboard 10: OCR of page 12/20 in progress. */
 export const SAMPLE_RUNNING_PIPELINE: DocumentPipelineDetails = {
   ...SCAN_BASE,
-  lifecycle: [...UPLOADED_AND_APPROVED, { label: "Đang xử lý · bước 3/8", state: "current" }, { label: "Đã index", state: "upcoming" }],
+  lifecycle: [...UPLOADED_AND_APPROVED, { label: "Đang xử lý · bước 3/8", state: "current", tone: "info" }, { label: "Đã index", state: "upcoming" }],
   banner: {
     title: "Đang OCR trang 12/20 · còn khoảng 2 phút",
     text: "Bạn có thể rời trang — sẽ có thông báo khi xong hoặc khi cần đối chiếu. Tài liệu chưa được chatbot sử dụng.",
@@ -100,5 +100,71 @@ export const SAMPLE_RUNNING_PIPELINE: DocumentPipelineDetails = {
       ["Engine OCR", "VietOCR + layout"],
       ["Ngưỡng đối chiếu", "85%"],
     ],
+  },
+};
+
+/** Artboard 11: paused after the post-check, three pages under the confidence threshold. */
+export const SAMPLE_REVIEW_PIPELINE: DocumentPipelineDetails = {
+  ...SCAN_BASE,
+  lifecycle: [
+    ...UPLOADED_AND_APPROVED,
+    { label: "Tạm dừng · cần đối chiếu", state: "current", tone: "warning" },
+    { label: "Đã index", state: "upcoming" },
+  ],
+  banner: {
+    title: "Pipeline tạm dừng sau bước Hậu kiểm: 3 trang dưới ngưỡng tin cậy 85%",
+    text: "Trang 1 (số hiệu viết tay), trang 5 (bảng Điều 6 và công thức), trang 18 (trang ngang có bảng). Xác nhận hoặc sửa từng trang để tiếp tục.",
+  },
+  active: {
+    kind: "needs_review",
+    threshold: 85,
+    autoAcceptedCount: 17,
+    resumeFrom: "6 · Tách văn bản con & phân đoạn",
+    flaggedPages: [
+      { page: 1, confidence: 71, reason: "Số hiệu, ngày viết tay → lấy từ tên tệp: 1018, 24/04/2026", kind: "content", confirmed: true },
+      { page: 5, confidence: 64, reason: "Bảng Điều 6 có ô gộp, công thức học phí", kind: "content", confirmed: false },
+      { page: 18, confidence: 78, reason: "Trang ngang thuộc Phụ lục 2 (biểu mẫu) — không embedding", kind: "form", confirmed: false },
+    ],
+    focus: {
+      page: 5,
+      paragraphs: [
+        {
+          text: "2. Nhiệm vụ của Hội đồng: a) Tư vấn cho Hiệu trưởng xét, cấp học bổng theo quy định. b) Thống nhất phương án giải quyết các vấn đề phát sinh (nếu có) để tư vấn cho Hiệu trưởng xem xét, quyết định.",
+          corrections: [
+            { word: "bổng", original: "bồng" },
+            { word: "để", original: "đề" },
+          ],
+        },
+        {
+          text: "Chương II · HỌC BỔNG KHUYẾN KHÍCH HỌC TẬP",
+          corrections: [
+            { word: "II", original: "JI" },
+            { word: "BỔNG", original: "BÓNG" },
+          ],
+        },
+        {
+          text: "Điều 6. Phân loại học bổng và mức học bổng khuyến khích học tập",
+          corrections: [{ word: "bổng", original: "bồng" }],
+        },
+      ],
+      table: {
+        caption: "Bảng dựng lại · Điều 6",
+        size: "4 hàng · 7 cột · có ô gộp",
+        header: ["STT", "Xếp loại HB", "TBC (thang 4)", "Xếp loại HT", "Điểm RL", "Xếp loại RL", "Mức học bổng"],
+        rows: [
+          ["1", "Xuất sắc", "3,60–4,00", "Xuất sắc", "90–100", "Xuất sắc", "Học phí học kỳ × 120%"],
+          ["2", "Giỏi", "3,60–4,00", "Xuất sắc", "80–89", "Tốt", "Học phí học kỳ × 110%"],
+          ["2", "Giỏi", "3,20–3,59", "Giỏi", "80–100", "Tốt trở lên", "Học phí học kỳ × 110%"],
+          ["3", "Khá", "2,50–3,19", "Khá", "65–100", "Khá trở lên", "Học phí học kỳ"],
+        ],
+        lowConfidence: [[1, 5]],
+      },
+      formula: {
+        original: "Học phí học kỳ = 2/ï=. TCHP; x MHP;",
+        suggestion: "Học phí học kỳ = Σ (i = 1…n) TCHPᵢ × MHPᵢ",
+      },
+      tableDescription:
+        "Học bổng KKHT loại Xuất sắc: TBC 3,60–4,00 và điểm rèn luyện 90–100, nhận 120% học phí học kỳ. Loại Giỏi: TBC 3,60–4,00 với rèn luyện 80–89, hoặc TBC 3,20–3,59 với rèn luyện từ 80 trở lên, nhận 110%. Loại Khá: các trường hợp còn lại có TBC từ 2,50 và rèn luyện từ 65, nhận 100% học phí học kỳ.",
+    },
   },
 };

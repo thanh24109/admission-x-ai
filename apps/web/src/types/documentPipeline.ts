@@ -175,6 +175,8 @@ export interface LifecycleStep {
   label: string;
   detail?: string;
   state: LifecycleStepState;
+  /** Colour of the current step: green once indexed, blue while running, amber while paused. */
+  tone?: "success" | "info" | "warning";
 }
 
 /** A step of a run that is still going, paused or stopped (8-step scan branch of the design). */

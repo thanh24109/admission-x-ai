@@ -6,6 +6,7 @@ import { DocumentPipelineDetails, ExtractedPage, PageSource } from "@/types/docu
 import { cn } from "@/lib/utils";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "./detailStyles";
 import { PipelineUnavailable } from "./PipelineUnavailable";
+import { DocumentReviewView } from "./DocumentReviewView";
 
 interface DocumentExtractedTabProps {
   pipeline: DocumentPipelineDetails | null;
@@ -39,6 +40,9 @@ export function DocumentExtractedTab({ pipeline, documentTitle, onOpenChunks }: 
 
   if (!pipeline) {
     return <PipelineUnavailable title="Chưa có nội dung trích xuất" />;
+  }
+  if (pipeline.active?.kind === "needs_review") {
+    return <DocumentReviewView state={pipeline.active} />;
   }
   if (pipeline.pages.length === 0) {
     return (
