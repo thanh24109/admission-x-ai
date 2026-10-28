@@ -168,3 +168,88 @@ export const SAMPLE_REVIEW_PIPELINE: DocumentPipelineDetails = {
     },
   },
 };
+
+/** Artboard 12: the same run after the review, stopped by the embedding rate limit. */
+export const SAMPLE_FAILED_PIPELINE: DocumentPipelineDetails = {
+  ...SCAN_BASE,
+  lifecycle: [...UPLOADED_AND_APPROVED, { label: "Lỗi ở bước 7/8", state: "failed" }, { label: "Đã index", state: "upcoming" }],
+  banner: {
+    title: "Embedding thất bại sau 3 lần thử: EMBED_RATE_LIMIT (HTTP 429)",
+    text: "Bước 1–6 đã xong và được giữ lại (gồm kết quả OCR đã đối chiếu). Chạy lại từ bước lỗi sẽ không OCR lại.",
+  },
+  active: {
+    kind: "failed",
+    stepNumber: 7,
+    stepName: "Embedding",
+    failedAt: "11:53:40",
+    attempts: "sau 3 lần tự thử lại (chờ 4 giây, 8 giây, 16 giây)",
+    code: "EMBED_RATE_LIMIT",
+    httpStatus: "HTTP 429",
+    facts: [
+      ["Đã embedding", "16 / 38 chunk"],
+      ["Kết quả được giữ", "Bước 1–6"],
+      ["Chatbot", "Chưa sử dụng"],
+    ],
+    cause:
+      "Nhà cung cấp embedding từ chối yêu cầu vì vượt hạn mức tốc độ của API key. Có 3 job đang embedding cùng lúc, mỗi job gửi batch 16 chunk.",
+    hints: [
+      "Chạy lại từ bước lỗi sau khoảng 1 phút — thường đủ để hạn mức hồi lại.",
+      "Giảm batch size từ 16 xuống 8 cho lần chạy này.",
+      "Lỗi lặp lại thường xuyên: tăng hạn mức hoặc giảm worker ở Hàng đợi xử lý.",
+    ],
+    technical:
+      "job_id   ing_9b41e7 · worker-2 · batch 2/3\nrequest  POST /v1/embeddings  model=text-embedding-3-small  n=16\nresponse 429 rate_limit_exceeded  retry-after=60\nattempts 11:53:12 · 11:53:22 · 11:53:40",
+    retryOptions: [
+      {
+        id: "resume",
+        title: "Tiếp tục từ bước lỗi",
+        description: "Embedding 22 chunk còn lại, rồi lập chỉ mục. Ước tính khoảng 1 phút.",
+        note: "Giữ nguyên OCR, kết quả đối chiếu thủ công và 16 vector đã tạo.",
+        safe: true,
+        recommended: true,
+        label: "Tiếp tục từ bước 7",
+      },
+      {
+        id: "from-chunking",
+        title: "Chạy lại từ bước 6 · Phân đoạn",
+        description: "Dùng khi muốn đổi chiến lược chunk. Embedding lại toàn bộ 38 chunk.",
+        note: "Giữ OCR và kết quả đối chiếu thủ công.",
+        safe: true,
+        recommended: false,
+        label: "Chạy lại từ bước 6",
+      },
+      {
+        id: "all",
+        title: "Chạy lại toàn bộ",
+        description: "Tiền xử lý và OCR lại 20 trang. Ước tính khoảng 5 phút.",
+        note: "Các trang đã sửa tay sẽ được giữ nếu ảnh trang không đổi; trang khác có thể phải đối chiếu lại.",
+        safe: false,
+        recommended: false,
+        label: "Chạy lại toàn bộ",
+      },
+    ],
+    batchSize: 8,
+    steps: [
+      { name: "Tiếp nhận & phân loại", description: "", note: "Bản scan · 3 phần", duration: "2s", status: "done" },
+      { name: "Tiền xử lý ảnh", description: "", note: "1 trang xoay · 4 trang lọc dấu", duration: "14s", status: "done" },
+      { name: "OCR", description: "", note: "20/20 trang · TB 92%", duration: "1m 58s", status: "done" },
+      { name: "Nhận dạng bố cục & bảng", description: "", note: "3 bảng · 1 công thức", duration: "21s", status: "done" },
+      { name: "Hậu kiểm & độ tin cậy", description: "", note: "3 trang dưới ngưỡng", duration: "6s", status: "done" },
+      { name: "Chờ đối chiếu thủ công", description: "", note: "Quản trị viên (dev) xác nhận 11:52", duration: "8m 50s", status: "paused" },
+      { name: "Tách văn bản con & phân đoạn", description: "", note: "38 chunk · 3 biểu mẫu đính kèm", duration: "3s", status: "done" },
+      { name: "Embedding", description: "", note: "16/38 · HTTP 429", duration: "46s", status: "failed" },
+      { name: "Lập chỉ mục & kích hoạt", description: "", note: "Chưa chạy", status: "pending" },
+    ],
+    autoRetry: "Tự chạy lại từ bước lỗi lúc 11:58 (1 lần) với lỗi thuộc loại tạm thời",
+    notified: "Đã gửi thông báo tới Quản trị viên (dev) và kênh #rag-ops.",
+    catalog: [
+      { code: "EMBED_RATE_LIMIT", stage: "Embedding", handling: "auto", fix: "Chờ theo retry-after, giảm batch hoặc số worker." },
+      { code: "EMBED_AUTH", stage: "Embedding", handling: "manual", fix: "API key hết hạn hoặc sai — cập nhật ở Cấu hình AI." },
+      { code: "INDEX_UNAVAILABLE", stage: "Lập chỉ mục", handling: "auto", fix: "Vector DB không phản hồi — kiểm tra kết nối rồi chạy lại." },
+      { code: "STRUCTURE_NOT_FOUND", stage: "Phân đoạn", handling: "manual", fix: "Không nhận diện được Chương/Điều — đổi sang chiến lược Recursive." },
+      { code: "OCR_DISABLED", stage: "OCR", handling: "manual", fix: "Trang không có text layer nhưng OCR tắt — bật OCR trong cấu hình." },
+      { code: "OCR_LOW_CONFIDENCE", stage: "Hậu kiểm", handling: "not_error", fix: "Chuyển sang trạng thái Cần đối chiếu thay vì báo lỗi." },
+      { code: "FILE_CORRUPT", stage: "Tiếp nhận", handling: "no_retry", fix: "Tệp hỏng hoặc có mật khẩu — tải lên tệp mới." },
+    ],
+  },
+};

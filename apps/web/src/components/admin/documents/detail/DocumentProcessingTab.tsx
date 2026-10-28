@@ -8,6 +8,7 @@ import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON }
 import { LOG_LEVEL_TONE, LOG_LEVELS, RUN_STATUS_META, STAGE_STATUS_META } from "./pipelineMeta";
 import { PipelineUnavailable } from "./PipelineUnavailable";
 import { DocumentRunningView } from "./DocumentRunningView";
+import { DocumentFailureView } from "./DocumentFailureView";
 
 interface DocumentProcessingTabProps {
   pipeline: DocumentPipelineDetails | null;
@@ -139,6 +140,9 @@ export function DocumentProcessingTab({ pipeline }: DocumentProcessingTabProps) 
 
   if (pipeline?.active?.kind === "running") {
     return <DocumentRunningView state={pipeline.active} />;
+  }
+  if (pipeline?.active?.kind === "failed") {
+    return <DocumentFailureView state={pipeline.active} />;
   }
   if (pipeline?.active?.kind === "needs_review") {
     return (
