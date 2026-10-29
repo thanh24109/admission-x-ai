@@ -1,11 +1,6 @@
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
-import { SAMPLE_INDEXED_PIPELINE } from "@/data/documentPipelineMock";
-import {
-  SAMPLE_FAILED_PIPELINE,
-  SAMPLE_REVIEW_PIPELINE,
-  SAMPLE_RUNNING_PIPELINE,
-} from "@/data/documentPipelineScenarios";
+import { getSamplePipeline } from "@/data/documentPipelineDemo";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 
@@ -13,14 +8,6 @@ import { isApiDocumentId } from "@/lib/knowledgeDocuments";
  * Service quản lý chi tiết tài liệu học vụ, tiến trình xử lý RAG và các chunks
  * Sẵn sàng kết nối API FastAPI / Supabase thực tế ở Phase B.
  */
-/** Mock documents that have a sample pipeline (see the design artboards). */
-const SAMPLE_PIPELINES: Record<string, DocumentPipelineDetails> = {
-  "kdoc-14": SAMPLE_INDEXED_PIPELINE,
-  "kdoc-15": SAMPLE_RUNNING_PIPELINE,
-  "kdoc-16": SAMPLE_REVIEW_PIPELINE,
-  "kdoc-17": SAMPLE_FAILED_PIPELINE,
-};
-
 class DocumentDetailService {
   /**
    * Lấy thông tin cơ bản của tài liệu theo ID
@@ -54,17 +41,19 @@ class DocumentDetailService {
       fileType: "pdf",
       fileSizeBytes: 1468006,
       status: "indexed",
-      uploadedAt: "2024-03-10 11:00",
+      uploadedAt: "10/03/2024 11:00",
       fileUrl: "/asset/sample-academic-document.pdf",
     };
   }
 
   /**
    * Pipeline of the document (runs, pages, chunks, config). The API has no pipeline endpoint
-   * yet: documents from the API get null, some mock documents get a sample pipeline.
+   * yet: documents from the API get null, mock documents a sample pipeline.
    */
   async getPipeline(id: string): Promise<DocumentPipelineDetails | null> {
-    return isApiDocumentId(id) ? null : SAMPLE_PIPELINES[id] ?? null;
+    if (isApiDocumentId(id)) return null;
+    const doc = INITIAL_KNOWLEDGE_DOCUMENTS.find((item) => item.id === id);
+    return doc ? getSamplePipeline(doc) : null;
   }
 
   /**

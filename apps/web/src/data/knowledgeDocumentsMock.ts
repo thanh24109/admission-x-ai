@@ -1,7 +1,7 @@
-import {
+import type {
   KnowledgeDocument,
   KnowledgeDocumentFileType,
-} from "@/types/knowledgeDocument";
+} from "../types/knowledgeDocument.ts";
 
 export interface KnowledgeCategoryOption {
   id: string;
@@ -16,10 +16,11 @@ export const KNOWLEDGE_CATEGORIES: KnowledgeCategoryOption[] = [
   { id: "cat-05", name: "Tốt nghiệp" },
   { id: "cat-06", name: "Rèn luyện & khen thưởng" },
   { id: "cat-07", name: "Khác" },
+  { id: "cat-08", name: "Thông báo chung" },
 ];
 
 /**
- * 14 Tài liệu học vụ mẫu minh họa phục vụ giao diện Quản lý Nguồn tri thức RAG EPU
+ * Tài liệu học vụ mẫu minh họa phục vụ giao diện Quản lý Nguồn tri thức RAG EPU
  */
 export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
   {
@@ -31,7 +32,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 4404019, // ~4.2 MB
     status: "indexed",
-    uploadedAt: "2023-09-15 08:30",
+    uploadedAt: "15/09/2023 08:30",
     fileUrl: "/asset/sample-academic-document.pdf",
     keywords: ["quy chế đào tạo", "tín chỉ", "học phần", "tốt nghiệp"],
   },
@@ -44,7 +45,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "docx",
     fileSizeBytes: 1153433, // ~1.1 MB
     status: "indexed",
-    uploadedAt: "2023-09-18 10:15",
+    uploadedAt: "18/09/2023 10:15",
     fileUrl: "/asset/sample-academic-document.pdf",
     keywords: ["đăng ký học phần", "hủy môn", "cổng sinh viên"],
   },
@@ -57,7 +58,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 2936012, // ~2.8 MB
     status: "indexed",
-    uploadedAt: "2024-01-10 14:20",
+    uploadedAt: "10/01/2024 14:20",
     fileUrl: "/asset/sample-academic-document.pdf",
     keywords: ["học phí", "tín chỉ", "năm 2026", "mức thu"],
   },
@@ -70,7 +71,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "xlsx",
     fileSizeBytes: 552960, // ~540 KB
     status: "indexed",
-    uploadedAt: "2024-01-15 09:00",
+    uploadedAt: "15/01/2024 09:00",
     keywords: ["biểu mẫu", "đơn xin học vượt", "miễn giảm"],
   },
   {
@@ -82,7 +83,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 3670016, // ~3.5 MB
     status: "indexed",
-    uploadedAt: "2024-02-01 16:45",
+    uploadedAt: "01/02/2024 16:45",
     fileUrl: "/asset/sample-academic-document.pdf",
     keywords: ["xét tốt nghiệp", "chuẩn đầu ra", "ngoại ngữ", "bằng tốt nghiệp"],
   },
@@ -95,7 +96,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 1887436, // ~1.8 MB
     status: "processing",
-    uploadedAt: "2024-02-18 11:10",
+    uploadedAt: "18/02/2024 11:10",
     keywords: ["lịch học", "lịch thi", "học kỳ 1", "ca thi"],
   },
   {
@@ -107,7 +108,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "docx",
     fileSizeBytes: 911360, // ~890 KB
     status: "pending",
-    uploadedAt: "2024-02-20 13:30",
+    uploadedAt: "20/02/2024 13:30",
     keywords: ["học bổng", "khuyến khích học tập", "điểm rèn luyện"],
   },
   {
@@ -119,7 +120,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 2202009, // ~2.1 MB
     status: "failed",
-    uploadedAt: "2024-02-22 09:50",
+    uploadedAt: "22/02/2024 09:50",
     errorMessage: "Lỗi OCR: Tệp PDF dạng bản quét mờ không có text layer, cần quét lại chất lượng cao.",
     keywords: ["thủ tục", "giấy xác nhận", "thẻ sinh viên", "nghĩa vụ quân sự"],
   },
@@ -132,7 +133,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 5347737, // ~5.1 MB
     status: "indexed",
-    uploadedAt: "2024-02-25 15:00",
+    uploadedAt: "25/02/2024 15:00",
     keywords: ["khung chương trình", "CNTT", "số tín chỉ"],
   },
   {
@@ -144,7 +145,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "docx",
     fileSizeBytes: 737280, // ~720 KB
     status: "indexed",
-    uploadedAt: "2024-02-28 10:20",
+    uploadedAt: "28/02/2024 10:20",
     keywords: ["điểm rèn luyện", "đánh giá", "khen thưởng"],
   },
   {
@@ -156,7 +157,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pptx",
     fileSizeBytes: 15204352, // ~14.5 MB
     status: "indexed",
-    uploadedAt: "2024-03-01 08:45",
+    uploadedAt: "01/03/2024 08:45",
     keywords: ["sổ tay sinh viên", "tân sinh viên", "nội quy"],
   },
   {
@@ -168,7 +169,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "doc",
     fileSizeBytes: 327680, // ~320 KB
     status: "indexed",
-    uploadedAt: "2024-03-05 14:15",
+    uploadedAt: "05/03/2024 14:15",
     keywords: ["hoãn thi", "phúc khảo", "biểu mẫu"],
   },
   {
@@ -180,7 +181,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 1992294, // ~1.9 MB
     status: "processing",
-    uploadedAt: "2024-03-08 16:30",
+    uploadedAt: "08/03/2024 16:30",
     keywords: ["chuẩn đầu ra", "ngoại ngữ", "TOEIC", "tin học"],
   },
   {
@@ -192,7 +193,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     fileType: "pdf",
     fileSizeBytes: 1468006, // ~1.4 MB
     status: "indexed",
-    uploadedAt: "2024-03-10 11:00",
+    uploadedAt: "10/03/2024 11:00",
     keywords: ["miễn giảm học phí", "chính sách", "hộ nghèo"],
   },
   {
@@ -238,7 +239,81 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     status: "failed",
     uploadedAt: "27/10/2026 11:40",
     uploadedBy: "Quản trị viên (dev)",
+    errorMessage: "Embedding: EMBED_RATE_LIMIT (HTTP 429) sau 3 lần thử; bước 1–6 được giữ lại.",
     keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
+  },
+  // Rows of the "Nguồn tri thức" artboard (01); their detail reuses the pipeline samples by status.
+  {
+    id: "kdoc-18",
+    title: "Thông báo đăng ký xét cấp học bổng tài trợ của Tập đoàn Điện lực Việt Nam",
+    filename: "3863-tb-dhdl-hoc-bong-evn.pdf",
+    description: "Thông báo nhận hồ sơ xét cấp học bổng tài trợ EVN năm học 2026–2027, kèm đơn đăng ký.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "pdf",
+    fileSizeBytes: 1258291, // ~1.2 MB
+    status: "processing",
+    uploadedAt: "27/10/2026 09:12",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["học bổng", "EVN", "tài trợ"],
+  },
+  {
+    id: "kdoc-19",
+    title: "Đơn xin cấp học bổng EVN",
+    filename: "Don_xin_cap_hoc_bong_EVN.docx",
+    description: "Biểu mẫu đính kèm thông báo 3863/TB-ĐHĐL; chatbot gửi link tải, không embedding.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "docx",
+    fileSizeBytes: 19763, // ~19,3 KB
+    status: "pending",
+    uploadedAt: "27/10/2026 09:12",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["đơn xin học bổng", "EVN", "biểu mẫu"],
+  },
+  {
+    id: "kdoc-20",
+    title: "Thông báo đăng ký xét cấp học bổng NITORI năm 2026",
+    filename: "3862-tb-dhdl-hoc-bong-nitori-2026.pdf",
+    description: "Điều kiện, hồ sơ và thời hạn đăng ký học bổng NITORI dành cho sinh viên năm 2026.",
+    categoryId: "cat-02",
+    categoryName: "Học phí & học bổng",
+    fileType: "pdf",
+    fileSizeBytes: 2202009, // ~2,1 MB
+    status: "indexed",
+    uploadedAt: "22/10/2026 14:30",
+    uploadedBy: "Phòng Công tác sinh viên",
+    fileUrl: "/asset/sample-academic-document.pdf",
+    keywords: ["học bổng", "NITORI", "năm 2026"],
+  },
+  {
+    id: "kdoc-21",
+    title: "Thông báo phối hợp làm việc với cơ quan công an về phòng ngừa hành vi vi phạm",
+    filename: "3855-tb-dhdl-phoi-hop-co-quan-cong-an.pdf",
+    description: "Chờ Phòng Công tác sinh viên duyệt nội dung trước khi đưa vào kho tri thức.",
+    categoryId: "cat-08",
+    categoryName: "Thông báo chung",
+    fileType: "pdf",
+    fileSizeBytes: 663552, // ~648 KB
+    status: "pending",
+    uploadedAt: "26/10/2026 16:05",
+    uploadedBy: "Quản trị viên (dev)",
+    keywords: ["thông báo", "an ninh trật tự"],
+  },
+  {
+    id: "kdoc-22",
+    title: "Quy chế đào tạo trình độ đại học",
+    filename: "1835-qd-dhdl-quy-che-dao-tao.pdf",
+    description: "Quy chế đào tạo trình độ đại học theo tín chỉ; bản 46 trang, một phần là bản scan.",
+    categoryId: "cat-01",
+    categoryName: "Quy chế đào tạo",
+    fileType: "pdf",
+    fileSizeBytes: 5662310, // ~5,4 MB
+    status: "failed",
+    uploadedAt: "26/10/2026 10:41",
+    uploadedBy: "Quản trị viên (dev)",
+    errorMessage: "Trích xuất: trang 14–16 không có text layer nhưng OCR đang tắt (OCR_DISABLED).",
+    keywords: ["quy chế đào tạo", "tín chỉ", "đại học"],
   },
 ];
 

@@ -35,6 +35,8 @@ import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentServ
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { ApiError } from "@/lib/apiClient";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
+import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
+import { demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
 import { useAuth } from "@/lib/authContext";
 
 function apiMessage(error: unknown, fallback: string): string {
@@ -61,6 +63,8 @@ export function DocumentDetailClient({
   const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
   const isLive = isApiDocumentId(initialDoc.id);
+  // In demo mode, edits made on the list page (in the browser) apply here too.
+  const isDemo = KNOWLEDGE_DEMO_MODE && !isLive;
   const isAdmin = user?.role === "ADMIN";
 
   const [document, setDocument] = useState<KnowledgeDocument>(initialDoc);
@@ -96,6 +100,16 @@ export function DocumentDetailClient({
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
+
+  useEffect(() => {
+    if (!isDemo) return;
+    demoKnowledgeDocumentService
+      .get(initialDoc.id)
+      .then(setDocument)
+      .catch(() => {
+        // Not in the demo list (e.g. an id typed in the URL): keep the server's placeholder.
+      });
+  }, [isDemo, initialDoc.id]);
 
   // The tab lives in ?tab= so links and back/forward open the right one.
   const queryTab = resolveDocumentTab(searchParams.get("tab"));
@@ -166,9 +180,9 @@ export function DocumentDetailClient({
       keywords: string[];
     }
   ) => {
-    if (isLive) {
+    if (isLive || isDemo) {
       // Errors propagate to the dialog, which stays open and shows them.
-      const updated = await service.update(document, updatedData);
+      const updated = await (isDemo ? demoKnowledgeDocumentService : service).update(document, updatedData);
       setDocument(updated);
       showToast(`Đã cập nhật thông tin tài liệu "${getDocumentTitle(updated)}".`);
       return;
@@ -193,6 +207,7 @@ export function DocumentDetailClient({
         return;
       }
     }
+    if (isDemo) await demoKnowledgeDocumentService.remove(document.id).catch(() => {});
     showToast(`Đã xóa tài liệu "${getDocumentTitle(document)}". Đang quay lại danh sách...`, "success");
     setTimeout(() => {
       router.push("/admin/documents");

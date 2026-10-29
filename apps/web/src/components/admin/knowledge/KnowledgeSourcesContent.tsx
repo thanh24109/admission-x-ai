@@ -9,13 +9,16 @@ import {
   KnowledgeStatsData,
   UploadQueueItem,
 } from "@/types/knowledgeDocument";
-import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { ApiError } from "@/lib/apiClient";
 import { useAuth } from "@/lib/authContext";
 import { EMPTY_STATS, totalPages } from "@/lib/knowledgeDocuments";
+import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
 import type { DocumentEditData } from "@/lib/knowledgeDocuments";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
+import { demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
+import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
@@ -53,7 +56,10 @@ interface ToastNotification {
 
 export function KnowledgeSourcesContent() {
   const { authFetch, user } = useAuth();
-  const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
+  const service = useMemo(
+    () => (KNOWLEDGE_DEMO_MODE ? demoKnowledgeDocumentService : createKnowledgeDocumentService(authFetch)),
+    [authFetch]
+  );
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
   const isAdmin = user?.role === "ADMIN";
 
@@ -158,6 +164,10 @@ export function KnowledgeSourcesContent() {
   }, [loadStats]);
 
   useEffect(() => {
+    if (KNOWLEDGE_DEMO_MODE) {
+      setCategories(KNOWLEDGE_CATEGORIES);
+      return;
+    }
     categoryService
       .list()
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
@@ -377,6 +387,10 @@ export function KnowledgeSourcesContent() {
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+
+      {KNOWLEDGE_DEMO_MODE && (
+        <SampleDataNotice message="Chế độ demo (NEXT_PUBLIC_KNOWLEDGE_DEMO): danh sách là tài liệu mẫu trong trình duyệt, không gọi API; thay đổi mất khi tải lại trang." />
       )}
 
       <KnowledgeSourcesHeader
