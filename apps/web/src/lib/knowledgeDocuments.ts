@@ -52,6 +52,13 @@ export interface KnowledgeDocumentPage {
   total: number;
 }
 
+const API_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Documents of the API have uuid ids; other ids (e.g. "kdoc-14") are mock documents. */
+export function isApiDocumentId(id: string): boolean {
+  return API_ID_RE.test(id);
+}
+
 export function toKnowledgeDocument(api: ApiKnowledgeDocument): KnowledgeDocument {
   return {
     id: api.id,
@@ -122,6 +129,9 @@ export function totalPages(total: number, pageSize: number): number {
 }
 
 // --- writes -----------------------------------------------------------------------------------
+
+/** Longest title the API accepts. */
+export const TITLE_MAX_LENGTH = 255;
 
 export interface DocumentEditData {
   title: string;

@@ -26,6 +26,37 @@ export interface KnowledgeDocument {
   keywords?: string[];
   /** Full name of the account that uploaded the file. */
   uploadedBy?: string;
+  /** Fields of the design the API does not store yet; only sample documents have them. */
+  sample?: KnowledgeDocumentSampleInfo;
+}
+
+/** "ok": in force, "warning": ends within 14 days, "expired", "missing": metadata incomplete. */
+export type ValidityTone = "ok" | "warning" | "expired" | "missing";
+
+/**
+ * Steps of the design that the API has no status for: waiting for approval, retired (vectors
+ * removed, file kept) and attachment (a form sent as a download link, not embedded).
+ */
+export type SampleStage = "review" | "retired" | "attachment";
+
+export interface KnowledgeDocumentSampleInfo {
+  stage?: SampleStage;
+  /** Other moments of a sample shown on their own state screens, not as rows of the list. */
+  hiddenFromList?: boolean;
+  /** "27/10/2026 09:12"; the list shows the upload date when absent. */
+  updatedAt?: string;
+  docNumber?: string;
+  docType: string;
+  pageCount?: number;
+  validity: { label: string; note: string; tone: ValidityTone };
+  /** null: not chunked (still running, failed, or a form that is not embedded). */
+  chunks: number | null;
+  /** Progress of the run in progress; `stage` feeds the "Embedding ×2" figure. */
+  progress?: { percent: number; stage: string; note: string };
+  /** Replaces the generic note under the status badge. */
+  statusNote?: string;
+  /** "1 biểu mẫu đính kèm", "Đính kèm của 3863/TB-ĐHĐL"... */
+  relation?: string;
 }
 
 /** A document category as offered in the selects of /admin/documents. */
@@ -44,14 +75,44 @@ export interface UploadQueueItem {
   fileType: KnowledgeDocumentFileType | "unsupported";
   title: string;
   categoryId: string;
+  description: string;
+  /** Comma-separated keywords as typed; normalised when uploading. */
+  keywordsText: string;
   status: UploadValidationStatus;
   errorMessage?: string;
   /** Message of the server when this file was refused (duplicate, content mismatch...). */
   uploadError?: string;
+  /** Metadata of the design the API does not store yet; filled in demo mode only. */
+  details?: UploadDetails;
+}
+
+/** Fields of the upload artboard (02) beyond title, category, description and keywords. */
+export interface UploadDetails {
+  docNumber: string;
+  docType: string;
+  issuer: string;
+  /** "dd/mm/yyyy" as typed. */
+  issuedAt: string;
+  validFrom: string;
+  validTo: string;
+  noExpiry: boolean;
+  /** Comma-separated, as typed. */
+  audienceText: string;
+  visibility: "public" | "internal";
+  /** Title of the document this one replaces; "" for none. */
+  replaces: string;
+  attachmentsText: string;
+  afterUpload: "review" | "run";
+  /** "4 trang · có text layer", "nhận diện là biểu mẫu". */
+  fileNote: string;
+  /** Fields read from the first page; the form marks them "Tự điền". */
+  autoFilled: (keyof UploadDetails | "title")[];
 }
 
 export type KnowledgeSortOption =
   | "newest"
+  /** Sample documents only: validity ending soonest first. */
+  | "expiring"
   | "oldest"
   | "name_asc"
   | "name_desc"
@@ -64,6 +125,10 @@ export interface KnowledgeFilterState {
   fileType: string;
   status: string;
   sortBy: KnowledgeSortOption;
+  /** Sample documents only: "decision" | "notice" | "form" | "other". */
+  docType?: string;
+  /** Sample documents only: "valid" | "expiring" | "expired". */
+  validity?: string;
 }
 
 export interface KnowledgeStatsData {
@@ -78,4 +143,13 @@ export interface KnowledgeStatsData {
   /** Of `pending`, those being processed right now. */
   processing: number;
   failed: number;
+  /** Sample statistics only: documents per file format, most common first. */
+  formats?: { label: string; count: number }[];
+  /** Sample statistics only: documents whose validity ends within 14 days. */
+  expiringSoon?: { count: number; note: string };
+  /** Sample statistics only: documents waiting for approval / retired. */
+  review?: number;
+  retired?: number;
+  /** Sample statistics only: "Embedding ×2 · Trích xuất ×1". */
+  processingStages?: string;
 }

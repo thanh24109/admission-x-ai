@@ -9,18 +9,27 @@ import {
   KnowledgeStatsData,
   UploadQueueItem,
 } from "@/types/knowledgeDocument";
-import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
+import {
+  INITIAL_KNOWLEDGE_DOCUMENTS,
+  KNOWLEDGE_CATEGORIES,
+  getDocumentTitle,
+} from "@/data/knowledgeDocumentsMock";
 import { ApiError } from "@/lib/apiClient";
 import { useAuth } from "@/lib/authContext";
 import { EMPTY_STATS, totalPages } from "@/lib/knowledgeDocuments";
+import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
 import type { DocumentEditData } from "@/lib/knowledgeDocuments";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
+import { DemoBulkAction, demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
+import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
 import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
+import { KnowledgeStatusTabs } from "./KnowledgeStatusTabs";
 import { KnowledgeFilters } from "./KnowledgeFilters";
+import { KnowledgeBulkActionBar } from "./KnowledgeBulkActionBar";
 import { KnowledgeDocumentsTable } from "./KnowledgeDocumentsTable";
 import { KnowledgePagination } from "./KnowledgePagination";
 import { EditDocumentDialog } from "./EditDocumentDialog";
@@ -28,7 +37,13 @@ import { DeleteDocumentDialog } from "./DeleteDocumentDialog";
 import { BulkCategoryDialog } from "./BulkCategoryDialog";
 import { BulkDeleteDialog } from "./BulkDeleteDialog";
 
-const PAGE_SIZE = 5;
+// The list artboard shows 7 rows a page ("Hiển thị 1–7 trong 45 tài liệu").
+const PAGE_SIZE = KNOWLEDGE_DEMO_MODE ? 7 : 5;
+
+/** Demo mode: documents an upload can replace ("Thay thế cho văn bản"). */
+const DEMO_REPLACE_OPTIONS = INITIAL_KNOWLEDGE_DOCUMENTS.filter(
+  (doc) => !doc.sample?.hiddenFromList && doc.sample?.stage !== "attachment"
+).map(getDocumentTitle);
 const SEARCH_DEBOUNCE_MS = 300;
 
 const DEFAULT_FILTERS: KnowledgeFilterState = {
@@ -51,7 +66,10 @@ interface ToastNotification {
 
 export function KnowledgeSourcesContent() {
   const { authFetch, user } = useAuth();
-  const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
+  const service = useMemo(
+    () => (KNOWLEDGE_DEMO_MODE ? demoKnowledgeDocumentService : createKnowledgeDocumentService(authFetch)),
+    [authFetch]
+  );
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
   const isAdmin = user?.role === "ADMIN";
 
@@ -156,6 +174,10 @@ export function KnowledgeSourcesContent() {
   }, [loadStats]);
 
   useEffect(() => {
+    if (KNOWLEDGE_DEMO_MODE) {
+      setCategories(KNOWLEDGE_CATEGORIES);
+      return;
+    }
     categoryService
       .list()
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
@@ -180,7 +202,9 @@ export function KnowledgeSourcesContent() {
       filters.category !== "all" ||
       filters.fileType !== "all" ||
       filters.status !== "all" ||
-      filters.sortBy !== "newest"
+      filters.sortBy !== "newest" ||
+      (filters.docType ?? "all") !== "all" ||
+      (filters.validity ?? "all") !== "all"
     );
   }, [filters]);
 
@@ -222,12 +246,17 @@ export function KnowledgeSourcesContent() {
     let uploaded = 0;
     for (const item of validItems) {
       try {
-        await service.upload({
+        const created = await service.upload({
           file: item.file,
           fileName: item.name,
           title: item.title,
           categoryId: item.categoryId,
+          description: item.description,
+          keywords: item.keywordsText.split(","),
         });
+        if (KNOWLEDGE_DEMO_MODE && item.details) {
+          await demoKnowledgeDocumentService.applyUploadDetails(created.id, item.details);
+        }
         uploaded += 1;
       } catch (error) {
         failures[item.id] = errorMessage(error, "Không tải lên được tệp này.");
@@ -335,6 +364,19 @@ export function KnowledgeSourcesContent() {
     }
   };
 
+  // Demo only: pipeline actions of the design applied to the sample documents.
+  const handleDemoBulkAction = async (action: DemoBulkAction) => {
+    const changed = await demoKnowledgeDocumentService.bulkAction(selectedIds, action);
+    const done: Record<DemoBulkAction, string> = {
+      run: "đưa vào hàng đợi xử lý",
+      review: "gửi kiểm duyệt",
+      retire: "gỡ khỏi index (giữ file gốc)",
+    };
+    showToast(`Đã ${done[action]} ${changed} tài liệu (mô phỏng).`);
+    setSelectedIds([]);
+    refresh();
+  };
+
   const handleBulkDeleteConfirm = async () => {
     try {
       const deleted = await service.bulkRemove(selectedIds);
@@ -375,31 +417,56 @@ export function KnowledgeSourcesContent() {
         </div>
       )}
 
-      {/* 1. Page Header (Breadcrumb, Title, Description) */}
-      <KnowledgeSourcesHeader onUploadClick={() => setIsUploadDialogOpen(true)} />
+      {KNOWLEDGE_DEMO_MODE && (
+        <SampleDataNotice message="Chế độ demo (NEXT_PUBLIC_KNOWLEDGE_DEMO): danh sách là tài liệu mẫu trong trình duyệt, không gọi API; thay đổi mất khi tải lại trang." />
+      )}
 
-      {/* 2. Statistics Cards (4 Compact KPI Cards) */}
-      <KnowledgeStatistics stats={stats} />
-
-      {/* 3. Document Filters Toolbar */}
-      <KnowledgeFilters
-        filters={filters}
-        categories={categories}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-        isFiltered={isFiltered}
+      <KnowledgeSourcesHeader
+        onUploadClick={() => setIsUploadDialogOpen(true)}
+        processingCount={stats.processing}
       />
 
-      {/* 4. Documents Management Table & Pagination */}
-      <div className="space-y-0">
+      <KnowledgeStatistics
+        stats={stats}
+        onShowFailed={() => handleFilterChange({ status: "failed" })}
+        onShowStatus={(status) => handleFilterChange({ status })}
+      />
+
+      <section
+        aria-label="Danh sách tài liệu"
+        className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl shadow-xs overflow-hidden transition-colors"
+      >
+        <KnowledgeStatusTabs
+          value={filters.status}
+          stats={stats}
+          onChange={(status) => handleFilterChange({ status })}
+        />
+
+        <KnowledgeFilters
+          filters={filters}
+          categories={categories}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+          isFiltered={isFiltered}
+          withSampleFilters={KNOWLEDGE_DEMO_MODE}
+        />
+
+        <KnowledgeBulkActionBar
+          selectedCount={selectedIds.length}
+          onChangeCategory={() => setIsBulkCategoryOpen(true)}
+          onDelete={() => setIsBulkDeleteOpen(true)}
+          onClear={handleClearSelection}
+          canDelete={isAdmin}
+          onRunPipeline={KNOWLEDGE_DEMO_MODE ? () => handleDemoBulkAction("run") : undefined}
+          onSendReview={KNOWLEDGE_DEMO_MODE ? () => handleDemoBulkAction("review") : undefined}
+          onRetire={KNOWLEDGE_DEMO_MODE ? () => handleDemoBulkAction("retire") : undefined}
+        />
+
         <KnowledgeDocumentsTable
           documents={paginatedDocuments}
           selectedIds={selectedIds}
           onSelectAllPage={handleSelectAllPage}
           onSelectRow={handleSelectRow}
-          onClearSelection={handleClearSelection}
-          onBulkChangeCategory={() => setIsBulkCategoryOpen(true)}
-          onBulkDelete={() => setIsBulkDeleteOpen(true)}
           onPreview={handleOpenFile}
           onDownload={handleDownload}
           onEdit={handleOpenEdit}
@@ -420,7 +487,7 @@ export function KnowledgeSourcesContent() {
           pageSize={PAGE_SIZE}
           onPageChange={(page) => setCurrentPage(page)}
         />
-      </div>
+      </section>
 
       {/* Dialogs */}
       <DocumentPreviewDialog
@@ -437,6 +504,8 @@ export function KnowledgeSourcesContent() {
         categories={categories}
         onFilesSubmitted={handleFilesSubmitted}
         showToast={showToast}
+        withSampleFields={KNOWLEDGE_DEMO_MODE}
+        replaceOptions={KNOWLEDGE_DEMO_MODE ? DEMO_REPLACE_OPTIONS : undefined}
       />
       <EditDocumentDialog
         isOpen={isEditDialogOpen}

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -13,18 +13,20 @@ import {
 } from "lucide-react";
 import { CategoryOption, KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KNOWLEDGE_CATEGORIES, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
-import { DocumentProcessingDetails } from "@/types/documentProcessing";
-import { DocumentChunk } from "@/types/documentChunk";
 import { DocumentDetailHeader } from "@/components/admin/documents/detail/DocumentDetailHeader";
 import {
   DocumentDetailTabs,
   DocumentDetailTabKey,
+  DocumentTabBadge,
+  resolveDocumentTab,
 } from "@/components/admin/documents/detail/DocumentDetailTabs";
-import { DocumentProcessingView } from "@/components/admin/documents/detail/processing/DocumentProcessingView";
-import { DocumentCitationViewer } from "@/components/admin/documents/detail/viewer/DocumentCitationViewer";
+import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
+import { StateHeaderActions } from "@/components/admin/documents/detail/StateHeaderActions";
+import { DocumentPipelineDetails } from "@/types/documentPipeline";
+import { DocumentProcessingTab } from "@/components/admin/documents/detail/DocumentProcessingTab";
+import { DocumentChunksTab } from "@/components/admin/documents/detail/DocumentChunksTab";
 import { DocumentOverviewTab } from "@/components/admin/documents/detail/DocumentOverviewTab";
 import { DocumentExtractedTab } from "@/components/admin/documents/detail/DocumentExtractedTab";
-import { DocumentLogsTab } from "@/components/admin/documents/detail/DocumentLogsTab";
 import { DocumentConfigTab } from "@/components/admin/documents/detail/DocumentConfigTab";
 import { EditDocumentDialog } from "@/components/admin/knowledge/EditDocumentDialog";
 import { DocumentPreviewDialog } from "@/components/admin/knowledge/DocumentPreviewDialog";
@@ -32,11 +34,10 @@ import { documentDetailService } from "@/services/documentDetailService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { ApiError } from "@/lib/apiClient";
+import { isApiDocumentId } from "@/lib/knowledgeDocuments";
+import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
+import { demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
 import { useAuth } from "@/lib/authContext";
-
-// Documents of the knowledge base (/api/v1/knowledge-documents) have uuid ids; any other id
-// (e.g. "moderation", "kdoc-1") is still served by the mock detail service.
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function apiMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
@@ -44,34 +45,26 @@ function apiMessage(error: unknown, fallback: string): string {
 
 interface DocumentDetailClientProps {
   document: KnowledgeDocument;
-  initialProcessing: DocumentProcessingDetails;
-  initialChunks: DocumentChunk[];
+  /** Sample pipeline of a mock document; null for documents from the API. */
+  pipeline: DocumentPipelineDetails | null;
   initialTab?: string;
 }
 
-const VALID_TABS: DocumentDetailTabKey[] = [
-  "overview",
-  "processing",
-  "extracted",
-  "chunks",
-  "citations",
-  "logs",
-  "config",
-];
-
 export function DocumentDetailClient({
   document: initialDoc,
-  initialProcessing,
-  initialChunks,
+  pipeline,
   initialTab,
 }: DocumentDetailClientProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const { authFetch, user } = useAuth();
   const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
-  const isLive = UUID_RE.test(initialDoc.id);
+  const isLive = isApiDocumentId(initialDoc.id);
+  // In demo mode, edits made on the list page (in the browser) apply here too.
+  const isDemo = KNOWLEDGE_DEMO_MODE && !isLive;
   const isAdmin = user?.role === "ADMIN";
 
   const [document, setDocument] = useState<KnowledgeDocument>(initialDoc);
@@ -107,37 +100,33 @@ export function DocumentDetailClient({
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
-  const [processing, setProcessing] = useState<DocumentProcessingDetails>(initialProcessing);
-  const [chunks, setChunks] = useState<DocumentChunk[]>(initialChunks);
 
-  // Determine active tab from URL query params or fallback
-  const queryTab = searchParams.get("tab") as DocumentDetailTabKey | null;
+  useEffect(() => {
+    if (!isDemo) return;
+    demoKnowledgeDocumentService
+      .get(initialDoc.id)
+      .then(setDocument)
+      .catch(() => {
+        // Not in the demo list (e.g. an id typed in the URL): keep the server's placeholder.
+      });
+  }, [isDemo, initialDoc.id]);
 
-  const defaultTab: DocumentDetailTabKey =
-    initialTab && VALID_TABS.includes(initialTab as DocumentDetailTabKey)
-      ? (initialTab as DocumentDetailTabKey)
-      : "overview";
-
+  // The tab lives in ?tab= so links and back/forward open the right one.
+  const queryTab = resolveDocumentTab(searchParams.get("tab"));
+  const [focusChunkId, setFocusChunkId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DocumentDetailTabKey>(
-    queryTab && VALID_TABS.includes(queryTab) ? queryTab : defaultTab
+    queryTab ?? resolveDocumentTab(initialTab) ?? "overview"
   );
 
-  // Sync state if queryTab changes from back/forward navigation
   useEffect(() => {
-    if (queryTab && VALID_TABS.includes(queryTab) && queryTab !== activeTab) {
-      setActiveTab(queryTab);
-    }
+    if (queryTab && queryTab !== activeTab) setActiveTab(queryTab);
   }, [queryTab, activeTab]);
 
-  // Handle Tab Change with shallow URL query parameter update
-  const handleTabChange = (tab: string) => {
-    const validTab = tab as DocumentDetailTabKey;
-    setActiveTab(validTab);
+  const handleTabChange = (tab: DocumentDetailTabKey) => {
+    setActiveTab(tab);
     const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", validTab);
-    router.replace(`/admin/documents/${document.id}?${params.toString()}`, {
-      scroll: false,
-    });
+    params.set("tab", tab);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   // State for dialogs
@@ -175,15 +164,6 @@ export function DocumentDetailClient({
       const res = await documentDetailService.retryProcessing(document.id);
       setIsReprocessing(false);
       showToast(res.message, "success");
-
-      // Update processing status to running
-      setProcessing((prev) => ({
-        ...prev,
-        status: "running",
-        progressPercent: 12,
-        currentStageIndex: 1,
-        currentStageName: "Tải file và xác thực",
-      }));
     } catch {
       setIsReprocessing(false);
       showToast("Không thể gửi yêu cầu xử lý lại. Vui lòng thử lại sau.", "error");
@@ -200,9 +180,9 @@ export function DocumentDetailClient({
       keywords: string[];
     }
   ) => {
-    if (isLive) {
+    if (isLive || isDemo) {
       // Errors propagate to the dialog, which stays open and shows them.
-      const updated = await service.update(document, updatedData);
+      const updated = await (isDemo ? demoKnowledgeDocumentService : service).update(document, updatedData);
       setDocument(updated);
       showToast(`Đã cập nhật thông tin tài liệu "${getDocumentTitle(updated)}".`);
       return;
@@ -227,6 +207,7 @@ export function DocumentDetailClient({
         return;
       }
     }
+    if (isDemo) await demoKnowledgeDocumentService.remove(document.id).catch(() => {});
     showToast(`Đã xóa tài liệu "${getDocumentTitle(document)}". Đang quay lại danh sách...`, "success");
     setTimeout(() => {
       router.push("/admin/documents");
@@ -256,6 +237,35 @@ export function DocumentDetailClient({
     (error: unknown) => apiMessage(error, "Không mở được tài liệu. Vui lòng thử lại."),
     []
   );
+
+  // Mock documents fall back to the sample PDF shipped with the app.
+  const handleSampleDownload = () => {
+    const link = window.document.createElement("a");
+    link.href = document.fileUrl || "/asset/sample-academic-document.pdf";
+    link.download = document.filename;
+    window.document.body.appendChild(link);
+    link.click();
+    window.document.body.removeChild(link);
+  };
+
+  // The preview dialog cannot jump to a page; the sample PDF opens at the page in a new tab.
+  const openDocumentPage = (page: number) => {
+    if (isLive) {
+      setIsPreviewOpen(true);
+      return;
+    }
+    window.open(`${document.fileUrl || "/asset/sample-academic-document.pdf"}#page=${page}`, "_blank", "noopener");
+  };
+
+  const latestRun = pipeline?.runs[0];
+  const runWarnings = latestRun?.stages.filter((stage) => stage.status === "warning").length ?? 0;
+  const tabBadges: Partial<Record<DocumentDetailTabKey, DocumentTabBadge>> = {};
+  if (runWarnings > 0) tabBadges.processing = { label: `${runWarnings} cảnh báo`, tone: "warning" };
+  if (pipeline?.active?.kind === "running") tabBadges.processing = { label: "Đang chạy", tone: "info" };
+  if (pipeline?.active?.kind === "failed") tabBadges.processing = { label: "Lỗi", tone: "warning" };
+  const tabLabels: Partial<Record<DocumentDetailTabKey, string>> =
+    pipeline?.active?.kind === "needs_review" ? { extracted: "Nội dung trích xuất · đối chiếu" } : {};
+  if (pipeline?.insights) tabBadges.chunks = { label: String(pipeline.insights.chunks.count), tone: "neutral" };
 
   if (liveState !== "ready") {
     return (
@@ -324,29 +334,24 @@ export function DocumentDetailClient({
         </div>
       )}
 
-      {/* 1. SHARED HEADER (Breadcrumb + Hero + Actions) */}
+      {pipeline?.isSample && <SampleDataNotice />}
+
       <DocumentDetailHeader
         document={document}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
+        pipeline={pipeline}
+        onView={() => openDocumentPage(1)}
+        onEdit={() => setIsEditDialogOpen(true)}
         onReprocess={handleReprocess}
-        onDeleteClick={() => setIsDeleteDialogOpen(true)}
-        onEditClick={() => setIsEditDialogOpen(true)}
+        onDownload={isLive ? handleLiveDownload : handleSampleDownload}
+        onDelete={() => setIsDeleteDialogOpen(true)}
         isReprocessing={isReprocessing}
-        onViewClick={isLive ? () => setIsPreviewOpen(true) : undefined}
-        onDownloadClick={isLive ? handleLiveDownload : undefined}
         canDelete={!isLive || isAdmin}
+        actions={
+          pipeline?.active ? <StateHeaderActions state={pipeline.active} onNavigateTab={handleTabChange} /> : undefined
+        }
       />
 
-      {/* 2. SHARED TAB NAVIGATION BAR */}
-      <DocumentDetailTabs
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        // Real documents have no chunks or processing logs yet: no (mock) counts.
-        chunkCount={isLive ? 0 : chunks.length}
-        logCount={isLive ? 0 : processing.logs.length}
-        isProcessing={processing.status === "running"}
-      />
+      <DocumentDetailTabs activeTab={activeTab} onTabChange={handleTabChange} badges={tabBadges} labels={tabLabels} />
 
       {/* 3. DYNAMIC TAB CONTENT */}
       <div>
@@ -354,51 +359,49 @@ export function DocumentDetailClient({
           <div className="animate-in fade-in duration-150">
             <DocumentOverviewTab
               document={document}
-              processing={processing}
+              pipeline={pipeline}
               onNavigateTab={handleTabChange}
-              isLive={isLive}
-            />
-          </div>
-        )}
-
-        {/* UI 5: TIẾN TRÌNH XỬ LÝ RAG */}
-        {activeTab === "processing" && (
-          <div className="animate-in fade-in duration-150">
-            <DocumentProcessingView
-              processing={processing}
+              onEdit={() => setIsEditDialogOpen(true)}
               onReprocess={handleReprocess}
-              onViewAllLogs={() => handleTabChange("logs")}
               isReprocessing={isReprocessing}
             />
           </div>
         )}
 
-        {/* UI 6: XEM TÀI LIỆU VÀ CÁC CHUNK & TRÍCH DẪN */}
-        {(activeTab === "chunks" || activeTab === "citations") && (
+        {activeTab === "processing" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentCitationViewer
-              document={document}
-              chunks={chunks}
-              initialPage={12}
+            <DocumentProcessingTab pipeline={pipeline} />
+          </div>
+        )}
+
+        {activeTab === "chunks" && (
+          <div className="animate-in fade-in duration-150">
+            <DocumentChunksTab
+              pipeline={pipeline}
+              documentTitle={getDocumentTitle(document)}
+              categoryName={document.categoryName}
+              focusChunkId={focusChunkId}
+              onOpenPage={openDocumentPage}
             />
           </div>
         )}
 
         {activeTab === "extracted" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentExtractedTab documentTitle={getDocumentTitle(document)} />
-          </div>
-        )}
-
-        {activeTab === "logs" && (
-          <div className="animate-in fade-in duration-150">
-            <DocumentLogsTab logs={processing.logs} />
+            <DocumentExtractedTab
+              pipeline={pipeline}
+              documentTitle={getDocumentTitle(document)}
+              onOpenChunks={(chunkId) => {
+                setFocusChunkId(chunkId ?? null);
+                handleTabChange("chunks");
+              }}
+            />
           </div>
         )}
 
         {activeTab === "config" && (
           <div className="animate-in fade-in duration-150">
-            <DocumentConfigTab metadata={processing.metadata} />
+            <DocumentConfigTab pipeline={pipeline} />
           </div>
         )}
       </div>

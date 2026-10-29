@@ -54,14 +54,12 @@ export default async function AdminDocumentDetailPage({
     );
   }
 
-  const processing = await documentDetailService.getProcessingDetails(id, doc);
-  const chunks = await documentDetailService.getDocumentChunks(id, doc.filename);
+  const pipeline = await documentDetailService.getPipeline(id);
 
   return (
     <DocumentDetailClient
       document={doc}
-      initialProcessing={processing}
-      initialChunks={chunks}
+      pipeline={pipeline}
       initialTab={resolvedSearchParams.tab}
     />
   );

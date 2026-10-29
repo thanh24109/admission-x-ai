@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
       process.env.NEXT_PUBLIC_API_URL ??
       rootEnvVars.NEXT_PUBLIC_API_URL ??
       "http://localhost:8000",
+    // "true": /admin/documents shows sample documents instead of the API (src/lib/knowledgeDemo.ts).
+    NEXT_PUBLIC_KNOWLEDGE_DEMO:
+      process.env.NEXT_PUBLIC_KNOWLEDGE_DEMO ?? rootEnvVars.NEXT_PUBLIC_KNOWLEDGE_DEMO ?? "false",
   },
   images: {
     remotePatterns: [

@@ -13,14 +13,7 @@ export default async function StaffDocumentReviewPage() {
     (await documentDetailService.getDocument("kdoc-14")) ||
     (await documentDetailService.getDocument("kdoc-13"))!;
 
-  const processing = await documentDetailService.getProcessingDetails(
-    doc.id,
-    doc
-  );
-  const chunks = await documentDetailService.getDocumentChunks(
-    doc.id,
-    doc.filename
-  );
+  const pipeline = await documentDetailService.getPipeline(doc.id);
 
   return (
     <div className="space-y-4">
@@ -44,8 +37,7 @@ export default async function StaffDocumentReviewPage() {
       >
         <DocumentDetailClient
           document={doc}
-          initialProcessing={processing}
-          initialChunks={chunks}
+          pipeline={pipeline}
           initialTab="processing"
         />
       </Suspense>

@@ -1,9 +1,8 @@
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
-import { DocumentProcessingDetails } from "@/types/documentProcessing";
-import { DocumentChunk } from "@/types/documentChunk";
 import { INITIAL_KNOWLEDGE_DOCUMENTS } from "@/data/knowledgeDocumentsMock";
-import { getDocumentProcessingMock } from "@/data/documentProcessingMock";
-import { getDocumentChunksMock } from "@/data/documentChunksMock";
+import { getSamplePipeline } from "@/data/documentPipelineDemo";
+import { DocumentPipelineDetails } from "@/types/documentPipeline";
+import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 
 /**
  * Service quản lý chi tiết tài liệu học vụ, tiến trình xử lý RAG và các chunks
@@ -42,55 +41,19 @@ class DocumentDetailService {
       fileType: "pdf",
       fileSizeBytes: 1468006,
       status: "indexed",
-      uploadedAt: "2024-03-10 11:00",
+      uploadedAt: "10/03/2024 11:00",
       fileUrl: "/asset/sample-academic-document.pdf",
     };
   }
 
   /**
-   * Lấy chi tiết tiến trình xử lý RAG (UI 5)
+   * Pipeline of the document (runs, pages, chunks, config). The API has no pipeline endpoint
+   * yet: documents from the API get null, mock documents a sample pipeline.
    */
-  async getProcessingDetails(
-    id: string,
-    docMeta?: Partial<KnowledgeDocument>
-  ): Promise<DocumentProcessingDetails> {
-    try {
-      const res = await fetch(`/api/documents/${id}/processing`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        return (await res.json()) as DocumentProcessingDetails;
-      }
-    } catch {
-      // Backend chưa có endpoint processing
-    }
-
-    return getDocumentProcessingMock(id, docMeta);
-  }
-
-  /**
-   * Lấy danh sách các chunks trích xuất (UI 6)
-   */
-  async getDocumentChunks(
-    id: string,
-    docTitle?: string
-  ): Promise<DocumentChunk[]> {
-    try {
-      const res = await fetch(`/api/documents/${id}/chunks`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-      });
-      if (res.ok) {
-        return (await res.json()) as DocumentChunk[];
-      }
-    } catch {
-      // Backend chưa có endpoint chunks
-    }
-
-    return getDocumentChunksMock(id, docTitle);
+  async getPipeline(id: string): Promise<DocumentPipelineDetails | null> {
+    if (isApiDocumentId(id)) return null;
+    const doc = INITIAL_KNOWLEDGE_DOCUMENTS.find((item) => item.id === id);
+    return doc ? getSamplePipeline(doc) : null;
   }
 
   /**
