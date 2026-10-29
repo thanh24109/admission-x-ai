@@ -99,7 +99,7 @@ export function DocumentDetailHeader({
                     {activeStateLabel(active)}
                   </span>
                 ) : (
-                  <KnowledgeStatusBadge status={document.status} />
+                  <KnowledgeStatusBadge status={document.status} stage={document.sample?.stage} />
                 )}
                 <span className="px-2.5 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/40 text-[#0866F5] dark:text-blue-300 text-xs font-semibold">
                   {facts ? `${facts.docType} · ${document.categoryName}` : document.categoryName}

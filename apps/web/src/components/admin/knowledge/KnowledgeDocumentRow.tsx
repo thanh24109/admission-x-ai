@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { KnowledgeDocument, ValidityTone } from "@/types/knowledgeDocument";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
-import { KNOWLEDGE_STATUS_META, KnowledgeStatusBadge } from "./KnowledgeStatusBadge";
+import { KNOWLEDGE_STATUS_META, KnowledgeStatusBadge, SAMPLE_STAGE_META } from "./KnowledgeStatusBadge";
 import { FileTypeLabelTile } from "./FileTypeTile";
 
 const VALIDITY_TONE: Record<ValidityTone, string> = {
@@ -119,7 +119,9 @@ export function KnowledgeDocumentRow({
   const statusNote =
     document.status === "failed" && document.errorMessage
       ? document.errorMessage
-      : sample?.progress?.note ?? sample?.statusNote ?? KNOWLEDGE_STATUS_META[document.status].note;
+      : sample?.progress?.note ??
+        sample?.statusNote ??
+        (sample?.stage ? SAMPLE_STAGE_META[sample.stage] : KNOWLEDGE_STATUS_META[document.status]).note;
 
   return (
     <tr
@@ -204,7 +206,7 @@ export function KnowledgeDocumentRow({
             className="hover:opacity-85 transition-opacity"
             title="Xem tiến trình xử lý"
           >
-            <KnowledgeStatusBadge status={document.status} />
+            <KnowledgeStatusBadge status={document.status} stage={sample?.stage} />
           </Link>
           {sample?.progress && (
             <div
@@ -249,7 +251,7 @@ export function KnowledgeDocumentRow({
 
       {/* Ngày tải lên */}
       <td className="py-4 px-3 whitespace-nowrap text-[#64748B] dark:text-[#94A3B8]">
-        {document.uploadedAt}
+        {sample?.updatedAt ?? document.uploadedAt}
       </td>
 
       {/* Thao tác */}

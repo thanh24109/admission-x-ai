@@ -3,7 +3,7 @@
  * at three moments of its first run — running (kdoc-15), paused for OCR review (kdoc-16) and
  * failed at embedding (kdoc-17). Replace with the pipeline API when it exists.
  */
-import { DocumentPipelineDetails, LifecycleStep } from "@/types/documentPipeline";
+import { DocumentPipelineDetails, FailureState, LifecycleStep } from "@/types/documentPipeline";
 import { SAMPLE_INDEXED_PIPELINE } from "./documentPipelineMock";
 
 const UPLOADED_AND_APPROVED: LifecycleStep[] = [
@@ -251,5 +251,89 @@ export const SAMPLE_FAILED_PIPELINE: DocumentPipelineDetails = {
       { code: "OCR_LOW_CONFIDENCE", stage: "Hậu kiểm", handling: "not_error", fix: "Chuyển sang trạng thái Cần đối chiếu thay vì báo lỗi." },
       { code: "FILE_CORRUPT", stage: "Tiếp nhận", handling: "no_retry", fix: "Tệp hỏng hoặc có mật khẩu — tải lên tệp mới." },
     ],
+  },
+};
+
+/**
+ * Regulation 1835/QĐ-ĐHĐL of the list and queue artboards (kdoc-22): text PDF whose pages 14–16
+ * are scans, while OCR is off in the category config, so extraction stops with OCR_DISABLED.
+ */
+export const SAMPLE_OCR_DISABLED_PIPELINE: DocumentPipelineDetails = {
+  ...SAMPLE_FAILED_PIPELINE,
+  facts: {
+    ...SCAN_BASE.facts,
+    docNumber: "1835/QĐ-ĐHĐL",
+    issuer: "Phòng Đào tạo",
+    issuedAt: "[ngày ban hành]",
+    validity: "chưa nhập ngày (thiếu metadata)",
+    pageCount: 46,
+  },
+  config: {
+    ...SCAN_BASE.config,
+    inheritedFrom: "Quy chế đào tạo",
+    extraction: { ...SAMPLE_INDEXED_PIPELINE.config.extraction, ocrFallback: false },
+  },
+  lifecycle: [
+    { label: "Đã tải lên", detail: "26/10 10:39", state: "done" },
+    { label: "Đã duyệt", detail: "Phòng Đào tạo · 10:40", state: "done" },
+    { label: "Lỗi ở bước 2/6", state: "failed" },
+    { label: "Đã index", state: "upcoming" },
+  ],
+  banner: {
+    title: "Trích xuất dừng: OCR_DISABLED — trang 14–16 không có text layer",
+    text: "OCR đang tắt trong cấu hình danh mục Quy chế đào tạo. Bật OCR rồi chạy lại từ bước lỗi; bước Tiếp nhận được giữ lại.",
+  },
+  active: {
+    ...(SAMPLE_FAILED_PIPELINE.active as FailureState),
+    stepNumber: 2,
+    stepName: "Trích xuất nội dung",
+    failedAt: "10:41:12",
+    attempts: "không tự thử lại (lỗi cấu hình)",
+    code: "OCR_DISABLED",
+    httpStatus: "—",
+    facts: [
+      ["Đã trích xuất", "43 / 46 trang"],
+      ["Trang lỗi", "14, 15, 16 (bản scan)"],
+      ["Chatbot", "Chưa sử dụng"],
+    ],
+    cause:
+      "Trang 14–16 là ảnh quét chèn vào bản PDF (không có text layer). Cấu hình danh mục Quy chế đào tạo đang tắt OCR, nên pipeline dừng thay vì bỏ trống 3 trang.",
+    hints: [
+      "Bật “OCR khi thiếu text layer” ở tab Cấu hình pipeline (chỉ cho tài liệu này hoặc cả danh mục).",
+      "Hoặc tải lên bản PDF có text layer đầy đủ của văn bản 1835/QĐ-ĐHĐL.",
+      "Bổ sung số hiệu và ngày hiệu lực còn thiếu trước khi chạy lại.",
+    ],
+    technical:
+      "job_id   ing_4c2d90 · worker-1\nstage    extract  parser=PyMuPDF  ocr_fallback=false\npages    14,15,16  text_chars=0  image_only=true\nerror    OCR_DISABLED  (category: quy-che-dao-tao)",
+    retryOptions: [
+      {
+        id: "enable-ocr",
+        title: "Bật OCR và chạy lại từ bước lỗi",
+        description: "OCR 3 trang thiếu text layer, rồi làm sạch, phân đoạn và embedding. Ước tính khoảng 2 phút.",
+        note: "Chỉ đổi cấu hình của tài liệu này; danh mục giữ nguyên.",
+        safe: true,
+        recommended: true,
+        label: "Bật OCR & chạy lại",
+      },
+      {
+        id: "new-file",
+        title: "Tải lên bản có text layer",
+        description: "Thay tệp, giữ metadata và lịch sử; pipeline chạy lại từ đầu.",
+        note: "Dùng khi phòng ban có bản PDF gốc.",
+        safe: true,
+        recommended: false,
+        label: "Tải lên tệp mới",
+      },
+    ],
+    steps: [
+      { name: "Tiếp nhận & kiểm tra", description: "", note: "PDF 1.7 · 46 trang", duration: "2s", status: "done" },
+      { name: "Trích xuất nội dung", description: "", note: "43/46 trang · 3 trang không có text layer", duration: "38s", status: "failed" },
+      { name: "Làm sạch & chuẩn hoá", description: "", note: "Chưa chạy", status: "pending" },
+      { name: "Phân đoạn (chunking)", description: "", note: "Chưa chạy", status: "pending" },
+      { name: "Embedding", description: "", note: "Chưa chạy", status: "pending" },
+      { name: "Lập chỉ mục & kích hoạt", description: "", note: "Chưa chạy", status: "pending" },
+    ],
+    autoRetry: "Không tự chạy lại: lỗi cấu hình cần người xử lý",
+    notified: "Đã gửi thông báo tới Quản trị viên (dev) và Phòng Đào tạo.",
   },
 };

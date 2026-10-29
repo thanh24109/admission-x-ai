@@ -1,5 +1,5 @@
 import React from "react";
-import { KnowledgeDocumentStatus } from "@/types/knowledgeDocument";
+import { KnowledgeDocumentStatus, SampleStage } from "@/types/knowledgeDocument";
 import { cn } from "@/lib/utils";
 
 interface StatusMeta {
@@ -41,13 +41,40 @@ export const KNOWLEDGE_STATUS_META: Record<KnowledgeDocumentStatus, StatusMeta> 
   },
 };
 
+/** Steps of the design without an API status; only sample documents have them. */
+export const SAMPLE_STAGE_META: Record<SampleStage, StatusMeta> = {
+  review: {
+    label: "Chờ duyệt",
+    note: "Chờ người duyệt của danh mục",
+    badge:
+      "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/40",
+    dot: "bg-amber-500",
+  },
+  retired: {
+    label: "Ngừng sử dụng",
+    note: "Đã gỡ vector, giữ file gốc",
+    badge:
+      "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+    dot: "bg-slate-400",
+  },
+  attachment: {
+    label: "Tệp đính kèm",
+    note: "Không embedding · chatbot gửi link tải",
+    badge:
+      "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+    dot: "bg-slate-400",
+  },
+};
+
 interface KnowledgeStatusBadgeProps {
   status: KnowledgeDocumentStatus;
+  /** Sample stage of the design, shown instead of the status. */
+  stage?: SampleStage;
   className?: string;
 }
 
-export function KnowledgeStatusBadge({ status, className }: KnowledgeStatusBadgeProps) {
-  const meta = KNOWLEDGE_STATUS_META[status];
+export function KnowledgeStatusBadge({ status, stage, className }: KnowledgeStatusBadgeProps) {
+  const meta = stage ? SAMPLE_STAGE_META[stage] : KNOWLEDGE_STATUS_META[status];
   return (
     <span
       className={cn(

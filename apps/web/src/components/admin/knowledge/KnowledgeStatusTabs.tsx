@@ -13,12 +13,16 @@ interface KnowledgeStatusTabsProps {
 
 /** Status filter of the documents table, with the number of documents per status. */
 export function KnowledgeStatusTabs({ value, stats, onChange }: KnowledgeStatusTabsProps) {
+  const queued = stats.pending - stats.processing;
+  // "Chờ duyệt" and "Ngừng sử dụng" exist only for sample documents (stats.review/retired).
   const tabs = [
     { id: "all", label: "Tất cả", count: stats.total },
     { id: "indexed", label: "Đã index", count: stats.indexed },
     { id: "processing", label: "Đang xử lý", count: stats.processing },
-    { id: "pending", label: "Chờ xử lý", count: stats.pending - stats.processing },
+    ...(stats.review === undefined || queued > 0 ? [{ id: "pending", label: "Chờ xử lý", count: queued }] : []),
+    ...(stats.review !== undefined ? [{ id: "review", label: "Chờ duyệt", count: stats.review }] : []),
     { id: "failed", label: "Lỗi", count: stats.failed },
+    ...(stats.retired !== undefined ? [{ id: "retired", label: "Ngừng sử dụng", count: stats.retired }] : []),
   ];
 
   return (

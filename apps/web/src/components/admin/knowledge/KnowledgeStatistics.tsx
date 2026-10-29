@@ -10,6 +10,8 @@ interface KnowledgeStatisticsProps {
   stats: KnowledgeStatsData;
   /** Shows only failed documents in the table below. */
   onShowFailed: () => void;
+  /** Shows only the documents of one list status (sample statistics: "review"). */
+  onShowStatus?: (status: string) => void;
 }
 
 const SEGMENT = "p-5 flex flex-col gap-3 min-w-0";
@@ -65,7 +67,7 @@ function IndexedRing({ indexed, total }: { indexed: number; total: number }) {
 }
 
 /** One row of statistics: each figure has its own visual, the failed one stands out. */
-export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatisticsProps) {
+export function KnowledgeStatistics({ stats, onShowFailed, onShowStatus }: KnowledgeStatisticsProps) {
   const queued = stats.pending - stats.processing;
   const distribution = [
     { label: "Đã index", value: stats.indexed, className: "bg-emerald-500" },
@@ -75,6 +77,9 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
   ].filter((part) => part.value > 0);
   const hasFailures = stats.failed > 0;
   const expiring = stats.expiringSoon;
+  // Sample statistics follow the design: review and failures are one "manual work" figure.
+  const review = stats.review;
+  const manual = (review ?? 0) + stats.failed;
 
   return (
     <section
@@ -84,9 +89,9 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
       <div
         className={cn(
           "grid",
-          expiring
+          expiring && review === undefined
             ? "grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr_1.15fr] min-w-[1120px]"
-            : "grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr] min-w-[960px]"
+            : "grid-cols-[1.25fr_1.15fr_1fr_1.15fr_1.15fr] min-w-[960px]"
         )}
       >
         {/* 1. Total, with the share of each status */}
@@ -120,12 +125,14 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
         <div className={cn(SEGMENT, DIVIDER, "flex-row items-center gap-4")}>
           <IndexedRing indexed={stats.indexed} total={stats.total} />
           <div className="flex flex-col gap-1.5 min-w-0">
-            <span className={LABEL}>Đã index</span>
+            <span className={LABEL}>{review !== undefined ? "Đang phục vụ chatbot" : "Đã index"}</span>
             <span className={VALUE}>
               {formatCount(stats.indexed)}
               <span className="text-sm font-medium text-slate-400"> / {formatCount(stats.total)}</span>
             </span>
-            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Sẵn sàng phục vụ RAG</span>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              {review !== undefined ? "Đã index · còn hiệu lực" : "Sẵn sàng phục vụ RAG"}
+            </span>
           </div>
         </div>
 
@@ -143,6 +150,9 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
           <span className={cn(VALUE, stats.processing > 0 && "text-blue-600 dark:text-blue-400")}>
             {formatCount(stats.processing)}
           </span>
+          {stats.processingStages && (
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{stats.processingStages}</span>
+          )}
           <Link
             href="/admin/documents/sync"
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0866F5] dark:text-blue-400 hover:underline self-start"
@@ -151,59 +161,95 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
           </Link>
         </div>
 
-        {/* 4. Waiting in the queue */}
-        <div className={cn(SEGMENT, DIVIDER)}>
-          <div className="flex items-center justify-between gap-2">
-            <span className={LABEL}>Chờ xử lý</span>
-            <Clock3 aria-hidden="true" className="w-4 h-4 text-amber-500" />
+        {/* 4–5 (sample statistics): waiting for approval and failures together */}
+        {review !== undefined && (
+          <div className={cn(SEGMENT, DIVIDER, manual > 0 && "bg-rose-50/60 dark:bg-rose-950/20")}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={cn("text-xs", manual > 0 ? "font-semibold text-rose-600 dark:text-rose-400" : LABEL)}>
+                Cần xử lý thủ công
+              </span>
+              <AlertTriangle
+                aria-hidden="true"
+                className={cn("w-4 h-4", manual > 0 ? "text-rose-500" : "text-slate-300 dark:text-slate-600")}
+              />
+            </div>
+            <span className={cn(VALUE, manual > 0 && "text-rose-600 dark:text-rose-400")}>{formatCount(manual)}</span>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => onShowStatus?.("review")}
+                className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                {formatCount(review)} chờ duyệt
+              </button>
+              <button
+                type="button"
+                onClick={onShowFailed}
+                className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                {formatCount(stats.failed)} lỗi <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
           </div>
-          <span className={cn(VALUE, queued > 0 && "text-amber-600 dark:text-amber-400")}>
-            {formatCount(queued)}
-          </span>
-          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-            Chưa dùng để trả lời
-          </span>
-        </div>
+        )}
+
+        {/* 4. Waiting in the queue */}
+        {review === undefined && (
+          <div className={cn(SEGMENT, DIVIDER)}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={LABEL}>Chờ xử lý</span>
+              <Clock3 aria-hidden="true" className="w-4 h-4 text-amber-500" />
+            </div>
+            <span className={cn(VALUE, queued > 0 && "text-amber-600 dark:text-amber-400")}>
+              {formatCount(queued)}
+            </span>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              Chưa dùng để trả lời
+            </span>
+          </div>
+        )}
 
         {/* 5. Failures: highlighted while there is something to fix */}
-        <div
-          className={cn(
-            SEGMENT,
-            DIVIDER,
-            hasFailures && "bg-rose-50/60 dark:bg-rose-950/20"
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={cn(
-                "text-xs",
-                hasFailures
-                  ? "font-semibold text-rose-600 dark:text-rose-400"
-                  : "font-medium text-[#64748B] dark:text-[#94A3B8]"
-              )}
-            >
-              Có lỗi
+        {review === undefined && (
+          <div
+            className={cn(
+              SEGMENT,
+              DIVIDER,
+              hasFailures && "bg-rose-50/60 dark:bg-rose-950/20"
+            )}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={cn(
+                  "text-xs",
+                  hasFailures
+                    ? "font-semibold text-rose-600 dark:text-rose-400"
+                    : "font-medium text-[#64748B] dark:text-[#94A3B8]"
+                )}
+              >
+                Có lỗi
+              </span>
+              <AlertTriangle
+                aria-hidden="true"
+                className={cn("w-4 h-4", hasFailures ? "text-rose-500" : "text-slate-300 dark:text-slate-600")}
+              />
+            </div>
+            <span className={cn(VALUE, hasFailures && "text-rose-600 dark:text-rose-400")}>
+              {formatCount(stats.failed)}
             </span>
-            <AlertTriangle
-              aria-hidden="true"
-              className={cn("w-4 h-4", hasFailures ? "text-rose-500" : "text-slate-300 dark:text-slate-600")}
-            />
+            {hasFailures ? (
+              <button
+                type="button"
+                onClick={onShowFailed}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline self-start cursor-pointer"
+              >
+                Xem tài liệu lỗi <ArrowRight className="w-3 h-3" />
+              </button>
+            ) : (
+              <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Không có tài liệu lỗi</span>
+            )}
           </div>
-          <span className={cn(VALUE, hasFailures && "text-rose-600 dark:text-rose-400")}>
-            {formatCount(stats.failed)}
-          </span>
-          {hasFailures ? (
-            <button
-              type="button"
-              onClick={onShowFailed}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline self-start cursor-pointer"
-            >
-              Xem tài liệu lỗi <ArrowRight className="w-3 h-3" />
-            </button>
-          ) : (
-            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Không có tài liệu lỗi</span>
-          )}
-        </div>
+        )}
 
         {/* 6. Sample statistics only: validity ending within 14 days */}
         {expiring && (

@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, Info } from "lucide-react";
-import { CategoryOption, UploadQueueItem } from "@/types/knowledgeDocument";
+import { AlertCircle, Info, Sparkles } from "lucide-react";
+import { CategoryOption, UploadDetails, UploadQueueItem } from "@/types/knowledgeDocument";
 import { TITLE_MAX_LENGTH } from "@/lib/knowledgeDocuments";
+import { UPLOAD_DOC_TYPES, UPLOAD_ISSUERS } from "@/data/uploadSuggestionsMock";
 
 type MetadataField = "title" | "categoryId" | "description" | "keywordsText";
 
@@ -12,7 +13,21 @@ interface UploadMetadataFormProps {
   categories: CategoryOption[];
   titleMissing: boolean;
   onChange: (id: string, field: MetadataField, value: string) => void;
+  /** Demo mode: changes to the fields of the design the API does not store yet. */
+  onChangeDetails?: (id: string, patch: Partial<UploadDetails>) => void;
+  /** Titles offered in "Thay thế cho văn bản". */
+  replaceOptions?: string[];
   disabled?: boolean;
+}
+
+/** Marks a value read from the first page, to be checked by the user. */
+function AutoFilled() {
+  return (
+    <span className="ml-1.5 inline-flex items-center gap-0.5 px-1.5 py-px rounded-md bg-violet-50 dark:bg-violet-950/40 text-[10px] font-semibold text-violet-600 dark:text-violet-300 align-middle">
+      <Sparkles aria-hidden="true" className="w-2.5 h-2.5" />
+      Tự điền
+    </span>
+  );
 }
 
 const INPUT_CLASS =
@@ -26,12 +41,20 @@ export function UploadMetadataForm({
   categories,
   titleMissing,
   onChange,
+  onChangeDetails,
+  replaceOptions = [],
   disabled = false,
 }: UploadMetadataFormProps) {
   const titleId = `upload-title-${item.id}`;
   const set = (field: MetadataField) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => onChange(item.id, field, e.target.value);
+  const details = item.details;
+  const auto = (field: keyof UploadDetails | "title") => details?.autoFilled.includes(field) ?? false;
+  const setDetail = (field: keyof UploadDetails) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => onChangeDetails?.(item.id, { [field]: e.target.value } as Partial<UploadDetails>);
+  const id = (field: string) => `upload-${field}-${item.id}`;
 
   return (
     <div className="space-y-5">
@@ -42,6 +65,14 @@ export function UploadMetadataForm({
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{item.uploadError}</span>
+        </p>
+      ) : details && details.autoFilled.length > 0 ? (
+        <p className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-xs text-violet-700 dark:text-violet-300">
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span>
+            Đã tự điền {details.autoFilled.length} trường từ trang đầu văn bản (quốc hiệu, số hiệu, ngày, đơn
+            vị). Trường gắn nhãn <strong className="font-semibold">Tự điền</strong> cần được kiểm tra lại.
+          </span>
         </p>
       ) : (
         <p className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/30 text-xs text-[#0756B5] dark:text-blue-300">
@@ -58,6 +89,7 @@ export function UploadMetadataForm({
         <div>
           <label htmlFor={titleId} className={LABEL_CLASS}>
             Tiêu đề hiển thị <span className="text-rose-500">*</span>
+            {auto("title") && <AutoFilled />}
           </label>
           <input
             id={titleId}
@@ -77,25 +109,214 @@ export function UploadMetadataForm({
             </p>
           )}
         </div>
-        <div className="sm:max-w-sm">
-          <label htmlFor={`upload-category-${item.id}`} className={LABEL_CLASS}>
-            Danh mục <span className="text-rose-500">*</span>
-          </label>
-          <select
-            id={`upload-category-${item.id}`}
-            value={item.categoryId}
-            onChange={set("categoryId")}
-            disabled={disabled || categories.length === 0}
-            className={`${INPUT_CLASS} cursor-pointer`}
-          >
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+        {details && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor={id("number")} className={LABEL_CLASS}>
+                Số hiệu {auto("docNumber") && <AutoFilled />}
+              </label>
+              <input
+                id={id("number")}
+                type="text"
+                value={details.docNumber}
+                onChange={setDetail("docNumber")}
+                placeholder="3863/TB-ĐHĐL"
+                disabled={disabled}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor={id("type")} className={LABEL_CLASS}>
+                Loại văn bản <span className="text-rose-500">*</span> {auto("docType") && <AutoFilled />}
+              </label>
+              <select
+                id={id("type")}
+                value={details.docType}
+                onChange={setDetail("docType")}
+                disabled={disabled}
+                className={`${INPUT_CLASS} cursor-pointer`}
+              >
+                {UPLOAD_DOC_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+        <div className={details ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "sm:max-w-sm"}>
+          <div>
+            <label htmlFor={`upload-category-${item.id}`} className={LABEL_CLASS}>
+              Danh mục <span className="text-rose-500">*</span>
+            </label>
+            <select
+              id={`upload-category-${item.id}`}
+              value={item.categoryId}
+              onChange={set("categoryId")}
+              disabled={disabled || categories.length === 0}
+              className={`${INPUT_CLASS} cursor-pointer`}
+            >
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {details && (
+            <div>
+              <label htmlFor={id("issuer")} className={LABEL_CLASS}>
+                Đơn vị ban hành {auto("issuer") && <AutoFilled />}
+              </label>
+              <select
+                id={id("issuer")}
+                value={details.issuer}
+                onChange={setDetail("issuer")}
+                disabled={disabled}
+                className={`${INPUT_CLASS} cursor-pointer`}
+              >
+                {UPLOAD_ISSUERS.map((issuer) => (
+                  <option key={issuer} value={issuer}>
+                    {issuer}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </fieldset>
+
+      {details && (
+        <fieldset className="space-y-4 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <legend className={`${LEGEND_CLASS} float-left w-full`}>Thời gian hiệu lực</legend>
+          <div className="clear-both grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label htmlFor={id("issued")} className={LABEL_CLASS}>
+                Ngày ban hành {auto("issuedAt") && <AutoFilled />}
+              </label>
+              <input id={id("issued")} type="text" value={details.issuedAt} onChange={setDetail("issuedAt")} placeholder="dd/mm/yyyy" disabled={disabled} className={INPUT_CLASS} />
+            </div>
+            <div>
+              <label htmlFor={id("from")} className={LABEL_CLASS}>
+                Hiệu lực từ <span className="text-rose-500">*</span> {auto("validFrom") && <AutoFilled />}
+              </label>
+              <input id={id("from")} type="text" value={details.validFrom} onChange={setDetail("validFrom")} placeholder="dd/mm/yyyy" disabled={disabled} className={INPUT_CLASS} />
+            </div>
+            <div>
+              <label htmlFor={id("to")} className={LABEL_CLASS}>
+                Hiệu lực đến / hạn nộp {auto("validTo") && <AutoFilled />}
+              </label>
+              <input
+                id={id("to")}
+                type="text"
+                value={details.noExpiry ? "" : details.validTo}
+                onChange={setDetail("validTo")}
+                placeholder={details.noExpiry ? "Không thời hạn" : "dd/mm/yyyy"}
+                disabled={disabled || details.noExpiry}
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={details.noExpiry}
+              onChange={(e) => onChangeDetails?.(item.id, { noExpiry: e.target.checked })}
+              disabled={disabled}
+              className="h-4 w-4 rounded accent-[#0866F5]"
+            />
+            Không thời hạn
+          </label>
+          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            Sau ngày hết hiệu lực, chunk của văn bản tự động bị loại khỏi kết quả truy xuất (vector vẫn được giữ).
+          </p>
+        </fieldset>
+      )}
+
+      {details && (
+        <fieldset className="space-y-4 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <legend className={`${LEGEND_CLASS} float-left w-full`}>Phạm vi &amp; liên kết</legend>
+          <div className="clear-both">
+            <label htmlFor={id("audience")} className={LABEL_CLASS}>
+              Đối tượng áp dụng
+            </label>
+            <input
+              id={id("audience")}
+              type="text"
+              value={details.audienceText}
+              onChange={setDetail("audienceText")}
+              placeholder="Sinh viên đại học chính quy, Năm 2, 3, 4"
+              disabled={disabled}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div role="radiogroup" aria-label="Phạm vi truy cập" className="flex flex-wrap gap-4 text-xs font-medium text-slate-700 dark:text-slate-200">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">Phạm vi truy cập</span>
+            {(
+              [
+                ["public", "Công khai cho chatbot"],
+                ["internal", "Chỉ nội bộ"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="radio"
+                  name={id("visibility")}
+                  checked={details.visibility === value}
+                  onChange={() => onChangeDetails?.(item.id, { visibility: value })}
+                  disabled={disabled}
+                  className="accent-[#0866F5]"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor={id("replaces")} className={LABEL_CLASS}>
+                Thay thế cho văn bản
+              </label>
+              <select
+                id={id("replaces")}
+                value={details.replaces}
+                onChange={setDetail("replaces")}
+                disabled={disabled}
+                className={`${INPUT_CLASS} cursor-pointer`}
+              >
+                <option value="">Không thay thế văn bản nào</option>
+                {replaceOptions.map((title) => (
+                  <option key={title} value={title}>
+                    {title}
+                  </option>
+                ))}
+              </select>
+              {details.replaces && (
+                <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                  Văn bản cũ sẽ chuyển sang “Ngừng sử dụng” khi bản này index xong.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor={id("attachments")} className={LABEL_CLASS}>
+                Tệp đính kèm liên quan
+              </label>
+              <input
+                id={id("attachments")}
+                type="text"
+                value={details.attachmentsText}
+                onChange={setDetail("attachmentsText")}
+                placeholder="Don_xin_cap_hoc_bong_EVN.docx"
+                disabled={disabled}
+                className={INPUT_CLASS}
+              />
+              <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                Chatbot gửi link tải biểu mẫu khi trả lời về văn bản này.
+              </p>
+            </div>
+          </div>
+        </fieldset>
+      )}
 
       <fieldset className="space-y-4 pt-5 border-t border-slate-100 dark:border-slate-800">
         <legend className={`${LEGEND_CLASS} float-left w-full`}>Mô tả &amp; từ khóa</legend>
@@ -131,6 +352,33 @@ export function UploadMetadataForm({
           </p>
         </div>
       </fieldset>
+
+      {details && (
+        <fieldset className="space-y-3 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <legend className={`${LEGEND_CLASS} float-left w-full`}>Sau khi tải lên</legend>
+          {(
+            [
+              ["review", "Gửi kiểm duyệt trước khi index", "Mặc định của danh mục · người duyệt: Phòng CTSV"],
+              ["run", "Chạy pipeline ngay", "Dùng cấu hình mặc định: chunk theo Chương / Điều / Khoản"],
+            ] as const
+          ).map(([value, label, note]) => (
+            <label key={value} className="clear-both flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="radio"
+                name={id("after")}
+                checked={details.afterUpload === value}
+                onChange={() => onChangeDetails?.(item.id, { afterUpload: value })}
+                disabled={disabled}
+                className="mt-0.5 accent-[#0866F5]"
+              />
+              <span className="flex flex-col">
+                <span className="text-xs font-semibold text-[#07164F] dark:text-white">{label}</span>
+                <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{note}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
     </div>
   );
 }

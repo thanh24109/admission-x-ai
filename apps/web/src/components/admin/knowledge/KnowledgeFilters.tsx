@@ -14,6 +14,8 @@ interface KnowledgeFiltersProps {
   onFilterChange: (newFilters: Partial<KnowledgeFilterState>) => void;
   onResetFilters: () => void;
   isFiltered: boolean;
+  /** Type and validity filters of the design; only sample documents have those fields. */
+  withSampleFilters?: boolean;
 }
 
 const SELECT_CLASS =
@@ -26,6 +28,7 @@ export function KnowledgeFilters({
   onFilterChange,
   onResetFilters,
   isFiltered,
+  withSampleFilters = false,
 }: KnowledgeFiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-2.5 p-4">
@@ -85,6 +88,38 @@ export function KnowledgeFilters({
         </select>
       </div>
 
+      {withSampleFilters && (
+        <>
+          <div className="flex-[1_1_170px]">
+            <select
+              value={filters.docType ?? "all"}
+              onChange={(e) => onFilterChange({ docType: e.target.value })}
+              aria-label="Loại văn bản"
+              className={SELECT_CLASS}
+            >
+              <option value="all">Loại: Tất cả</option>
+              <option value="decision">Quyết định / Quy định</option>
+              <option value="notice">Thông báo</option>
+              <option value="form">Biểu mẫu</option>
+              <option value="other">Hướng dẫn &amp; khác</option>
+            </select>
+          </div>
+          <div className="flex-[1_1_170px]">
+            <select
+              value={filters.validity ?? "all"}
+              onChange={(e) => onFilterChange({ validity: e.target.value })}
+              aria-label="Hiệu lực"
+              className={SELECT_CLASS}
+            >
+              <option value="all">Hiệu lực: Tất cả</option>
+              <option value="valid">Còn hiệu lực</option>
+              <option value="expiring">Sắp hết (≤14 ngày)</option>
+              <option value="expired">Đã hết hiệu lực</option>
+            </select>
+          </div>
+        </>
+      )}
+
       <div className="flex-[1_1_160px]">
         <select
           value={filters.sortBy}
@@ -92,7 +127,8 @@ export function KnowledgeFilters({
           aria-label="Sắp xếp"
           className={SELECT_CLASS}
         >
-          <option value="newest">Mới nhất</option>
+          <option value="newest">{withSampleFilters ? "Cập nhật mới nhất" : "Mới nhất"}</option>
+          {withSampleFilters && <option value="expiring">Sắp hết hiệu lực</option>}
           <option value="oldest">Cũ nhất</option>
           <option value="name_asc">Tên A–Z</option>
           <option value="name_desc">Tên Z–A</option>

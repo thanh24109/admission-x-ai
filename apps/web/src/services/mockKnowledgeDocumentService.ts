@@ -15,7 +15,13 @@ import {
   getDocumentTitle,
 } from "../data/knowledgeDocumentsMock.ts";
 import type { KnowledgeCategoryOption } from "../data/knowledgeDocumentsMock.ts";
-import type { KnowledgeDocument, KnowledgeSortOption } from "../types/knowledgeDocument.ts";
+import type {
+  KnowledgeDocument,
+  KnowledgeDocumentSampleInfo,
+  KnowledgeFilterState,
+  KnowledgeSortOption,
+  UploadDetails,
+} from "../types/knowledgeDocument.ts";
 import type { KnowledgeDocumentService } from "./knowledgeDocumentService.ts";
 
 /** The sample PDF shipped with the app; the demo has no other file to show. */
@@ -43,10 +49,84 @@ function formatCounts(documents: KnowledgeDocument[]): { label: string; count: n
     counts.set(label, (counts.get(label) ?? 0) + 1);
   }
   const sorted = [...counts].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
-  if (sorted.length <= 3) return sorted;
-  // Two most common formats, the rest together, as in the design ("PDF 36 · DOCX 6 · Khác 3").
-  const rest = sorted.slice(2).reduce((sum, item) => sum + item.count, 0);
-  return [...sorted.slice(0, 2), { label: "Khác", count: rest }];
+  // PDF, DOCX and images as in the design ("PDF 36 · DOCX 6 · Ảnh 3"), other formats together.
+  const named = sorted.filter((item) => ["PDF", "DOCX", "Ảnh"].includes(item.label));
+  const rest = sorted.filter((item) => !named.includes(item)).reduce((sum, item) => sum + item.count, 0);
+  return rest > 0 ? [...named, { label: "Khác", count: rest }] : named;
+}
+
+/** Status as the list shows it: the sample stages of the design come before the API status. */
+export function listStatus(doc: KnowledgeDocument): string {
+  const stage = doc.sample?.stage;
+  return stage === "review" || stage === "retired" ? stage : doc.status;
+}
+
+/** Last change shown in the "Cập nhật" column. */
+function updatedAt(doc: KnowledgeDocument): number {
+  return parseUploadedAt(doc.sample?.updatedAt ?? doc.uploadedAt);
+}
+
+/** "Sắp hết · còn 10 ngày" → 10; documents without an end date come last. */
+function daysLeft(doc: KnowledgeDocument): number {
+  const match = /còn (\d+) ngày/i.exec(doc.sample?.validity.note ?? "");
+  return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
+}
+
+const DOC_TYPE_GROUPS: Record<string, string[]> = {
+  decision: ["Quyết định", "Quy định", "Quy chế"],
+  notice: ["Thông báo"],
+  form: ["Biểu mẫu"],
+};
+
+function matchesDocType(doc: KnowledgeDocument, group: string | undefined): boolean {
+  if (!group || group === "all") return true;
+  const type = doc.sample?.docType;
+  if (!type) return false;
+  if (group === "other") return !Object.values(DOC_TYPE_GROUPS).flat().includes(type);
+  return DOC_TYPE_GROUPS[group]?.includes(type) ?? false;
+}
+
+function matchesValidity(doc: KnowledgeDocument, validity: string | undefined): boolean {
+  if (!validity || validity === "all") return true;
+  const tone = doc.sample?.validity.tone;
+  if (validity === "valid") return tone === "ok" || tone === "warning";
+  if (validity === "expiring") return tone === "warning";
+  return tone === "expired";
+}
+
+function matches(doc: KnowledgeDocument, filters: KnowledgeFilterState, query: string): boolean {
+  return (
+    (!query || searchKey(doc).includes(query)) &&
+    (filters.category === "all" || doc.categoryId === filters.category) &&
+    (filters.fileType === "all" || doc.fileType === filters.fileType) &&
+    (filters.status === "all" || listStatus(doc) === filters.status) &&
+    matchesDocType(doc, filters.docType) &&
+    matchesValidity(doc, filters.validity)
+  );
+}
+
+/** Bulk actions of the design that only the demo can carry out. */
+export type DemoBulkAction = "run" | "review" | "retire";
+
+export interface MockKnowledgeDocumentService extends KnowledgeDocumentService {
+  /** Resolves with the number of documents changed. */
+  bulkAction(ids: string[], action: DemoBulkAction): Promise<number>;
+  /** Stores the metadata of the upload dialog that the API has no field for. */
+  applyUploadDetails(id: string, details: UploadDetails): Promise<KnowledgeDocument>;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Validity column of a document uploaded in the demo, from the dates typed in the dialog. */
+function validityOf(details: UploadDetails, today: Date): KnowledgeDocumentSampleInfo["validity"] {
+  if (details.noExpiry || !details.validTo) {
+    return { label: `Từ ${details.validFrom || "ngày ban hành"}`, note: "Không thời hạn", tone: "ok" };
+  }
+  const days = Math.ceil((parseUploadedAt(details.validTo) - today.getTime()) / DAY_MS);
+  const label = `${details.validFrom} – ${details.validTo}`;
+  if (days < 0) return { label, note: "Đã hết hiệu lực", tone: "expired" };
+  if (days <= 14) return { label, note: `Sắp hết · còn ${days} ngày`, tone: "warning" };
+  return { label, note: `Còn ${days} ngày`, tone: "ok" };
 }
 
 function searchKey(doc: KnowledgeDocument): string {
@@ -59,8 +139,10 @@ function compare(sortBy: KnowledgeSortOption) {
     getDocumentTitle(a).localeCompare(getDocumentTitle(b), "vi");
   switch (sortBy) {
     case "oldest":
+      return (a: KnowledgeDocument, b: KnowledgeDocument) => updatedAt(a) - updatedAt(b);
+    case "expiring":
       return (a: KnowledgeDocument, b: KnowledgeDocument) =>
-        parseUploadedAt(a.uploadedAt) - parseUploadedAt(b.uploadedAt);
+        daysLeft(a) - daysLeft(b) || updatedAt(b) - updatedAt(a);
     case "name_asc":
       return byTitle;
     case "name_desc":
@@ -70,8 +152,7 @@ function compare(sortBy: KnowledgeSortOption) {
     case "size_desc":
       return (a: KnowledgeDocument, b: KnowledgeDocument) => b.fileSizeBytes - a.fileSizeBytes;
     default:
-      return (a: KnowledgeDocument, b: KnowledgeDocument) =>
-        parseUploadedAt(b.uploadedAt) - parseUploadedAt(a.uploadedAt);
+      return (a: KnowledgeDocument, b: KnowledgeDocument) => updatedAt(b) - updatedAt(a);
   }
 }
 
@@ -79,7 +160,7 @@ export function createMockKnowledgeDocumentService(
   initial: KnowledgeDocument[] = INITIAL_KNOWLEDGE_DOCUMENTS,
   categories: KnowledgeCategoryOption[] = KNOWLEDGE_CATEGORIES,
   now: () => Date = () => new Date()
-): KnowledgeDocumentService {
+): MockKnowledgeDocumentService {
   let documents = initial.map((doc) => ({ ...doc }));
   let nextId = 1;
 
@@ -95,6 +176,11 @@ export function createMockKnowledgeDocumentService(
     return category.name;
   }
 
+  /** Rows of the list: other moments of a sample (its own state screens) are left out. */
+  function listed(): KnowledgeDocument[] {
+    return documents.filter((doc) => !doc.sample?.hiddenFromList);
+  }
+
   function replace(updated: KnowledgeDocument): KnowledgeDocument {
     documents = documents.map((doc) => (doc.id === updated.id ? updated : doc));
     return { ...updated };
@@ -103,43 +189,50 @@ export function createMockKnowledgeDocumentService(
   return {
     async list(filters, page, pageSize) {
       const query = removeVietnameseAccents(filters.search.trim()).toLowerCase();
-      const matches = documents
-        .filter(
-          (doc) =>
-            (!query || searchKey(doc).includes(query)) &&
-            (filters.category === "all" || doc.categoryId === filters.category) &&
-            (filters.fileType === "all" || doc.fileType === filters.fileType) &&
-            (filters.status === "all" || doc.status === filters.status)
-        )
+      const found = listed()
+        .filter((doc) => matches(doc, filters, query))
         .sort(compare(filters.sortBy));
       const start = (page - 1) * pageSize;
       return {
-        items: matches.slice(start, start + pageSize).map((doc) => ({ ...doc })),
-        total: matches.length,
+        items: found.slice(start, start + pageSize).map((doc) => ({ ...doc })),
+        total: found.length,
       };
     },
 
     async stats() {
-      const count = (status: KnowledgeDocument["status"]) =>
-        documents.filter((doc) => doc.status === status).length;
+      const rows = listed();
+      const count = (status: string) => rows.filter((doc) => listStatus(doc) === status).length;
       const since = now().getTime() - WEEK_MS;
       const indexed = count("indexed");
       const processing = count("processing");
-      const expiring = documents.filter((doc) => doc.sample?.validity.tone === "warning");
+      const expiring = rows
+        .filter((doc) => doc.sample?.validity.tone === "warning")
+        .sort((a, b) => daysLeft(a) - daysLeft(b));
+      const stages = new Map<string, number>();
+      for (const doc of rows) {
+        const stage = listStatus(doc) === "processing" ? doc.sample?.progress?.stage : undefined;
+        if (stage) stages.set(stage, (stages.get(stage) ?? 0) + 1);
+      }
       return {
-        total: documents.length,
-        addedLast7Days: documents.filter((doc) => parseUploadedAt(doc.uploadedAt) >= since).length,
+        total: rows.length,
+        addedLast7Days: rows.filter((doc) => parseUploadedAt(doc.uploadedAt) >= since).length,
         indexed,
-        indexedPercent: formatPercent(indexed, documents.length),
+        indexedPercent: formatPercent(indexed, rows.length),
         // Same meaning as the API mapping: "Chờ xử lý" covers waiting and running documents.
         pending: count("pending") + processing,
         processing,
         failed: count("failed"),
-        formats: formatCounts(documents),
+        formats: formatCounts(rows),
         expiringSoon: {
           count: expiring.length,
-          note: expiring.length > 0 ? `${expiring.length} văn bản cần gia hạn hoặc thay thế` : "Không có văn bản nào",
+          note: expiring.length > 0 ? `Sớm nhất: còn ${daysLeft(expiring[0])} ngày` : "Không có văn bản nào",
         },
+        review: count("review"),
+        retired: count("retired"),
+        processingStages: [...stages]
+          .sort((a, b) => b[1] - a[1])
+          .map(([stage, n]) => `${stage} ×${n}`)
+          .join(" · "),
       };
     },
 
@@ -211,6 +304,76 @@ export function createMockKnowledgeDocumentService(
     async remove(id) {
       find(id);
       documents = documents.filter((doc) => doc.id !== id);
+    },
+
+    async applyUploadDetails(id, details) {
+      const doc = find(id);
+      const isForm = details.docType === "Biểu mẫu";
+      const attachments = details.attachmentsText.split(",").filter((name) => name.trim()).length;
+      const sample: KnowledgeDocumentSampleInfo = {
+        docNumber: details.docNumber.trim() || undefined,
+        docType: details.docType,
+        validity: validityOf(details, now()),
+        chunks: null,
+        updatedAt: formatNow(now()),
+        relation: details.replaces
+          ? `Thay thế ${details.replaces}`
+          : attachments > 0
+          ? `${attachments} biểu mẫu đính kèm`
+          : undefined,
+      };
+      if (isForm) {
+        return replace({ ...doc, status: "indexed", sample: { ...sample, stage: "attachment", statusNote: "Không embedding · chatbot gửi link tải" } });
+      }
+      if (details.afterUpload === "review") {
+        return replace({ ...doc, status: "pending", sample: { ...sample, stage: "review", statusNote: "Chờ người duyệt của danh mục" } });
+      }
+      return replace({
+        ...doc,
+        status: "processing",
+        sample: { ...sample, progress: { percent: 3, stage: "Tiếp nhận", note: "Tiếp nhận · vừa đưa vào hàng đợi" } },
+      });
+    },
+
+    async bulkAction(ids, action) {
+      let changed = 0;
+      documents = documents.map((doc): KnowledgeDocument => {
+        if (!ids.includes(doc.id) || !doc.sample) return doc;
+        changed += 1;
+        const sample = { ...doc.sample, updatedAt: formatNow(now()) };
+        switch (action) {
+          case "run":
+            return {
+              ...doc,
+              status: "processing",
+              errorMessage: undefined,
+              sample: {
+                ...sample,
+                stage: undefined,
+                progress: { percent: 3, stage: "Tiếp nhận", note: "Tiếp nhận · vừa đưa vào hàng đợi" },
+              },
+            };
+          case "review":
+            return {
+              ...doc,
+              status: "pending",
+              sample: { ...sample, stage: "review", progress: undefined, statusNote: "Chờ người duyệt của danh mục" },
+            };
+          case "retire":
+            return {
+              ...doc,
+              status: "indexed",
+              sample: {
+                ...sample,
+                stage: "retired",
+                progress: undefined,
+                statusNote: `Đã gỡ ${doc.sample.chunks ?? 0} vector · giữ file gốc`,
+                chunks: 0,
+              },
+            };
+        }
+      });
+      return changed;
     },
 
     async bulkRemove(ids) {

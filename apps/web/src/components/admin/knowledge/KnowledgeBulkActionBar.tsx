@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FolderSync, Trash2, X } from "lucide-react";
+import { Archive, FolderSync, Play, Send, Trash2, X } from "lucide-react";
 
 interface KnowledgeBulkActionBarProps {
   selectedCount: number;
@@ -10,7 +10,14 @@ interface KnowledgeBulkActionBarProps {
   onClear: () => void;
   /** Bulk delete is shown only to administrators. */
   canDelete: boolean;
+  /** Pipeline actions of the design; given only in demo mode, where the sample data can change. */
+  onRunPipeline?: () => void;
+  onSendReview?: () => void;
+  onRetire?: () => void;
 }
+
+const ACTION_CLASS =
+  "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-[#071328] text-[#0756B5] dark:text-blue-200 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors cursor-pointer";
 
 export function KnowledgeBulkActionBar({
   selectedCount,
@@ -18,6 +25,9 @@ export function KnowledgeBulkActionBar({
   onDelete,
   onClear,
   canDelete,
+  onRunPipeline,
+  onSendReview,
+  onRetire,
 }: KnowledgeBulkActionBarProps) {
   if (selectedCount === 0) return null;
 
@@ -27,6 +37,18 @@ export function KnowledgeBulkActionBar({
         Đã chọn {selectedCount.toLocaleString("vi-VN")} tài liệu
       </span>
       <span aria-hidden="true" className="w-px h-5 bg-blue-200 dark:bg-blue-900" />
+      {onRunPipeline && (
+        <button type="button" onClick={onRunPipeline} className={ACTION_CLASS}>
+          <Play className="w-3.5 h-3.5" />
+          Chạy pipeline
+        </button>
+      )}
+      {onSendReview && (
+        <button type="button" onClick={onSendReview} className={ACTION_CLASS}>
+          <Send className="w-3.5 h-3.5" />
+          Gửi kiểm duyệt
+        </button>
+      )}
       <button
         type="button"
         onClick={onChangeCategory}
@@ -35,6 +57,16 @@ export function KnowledgeBulkActionBar({
         <FolderSync className="w-3.5 h-3.5" />
         Đổi danh mục
       </button>
+      {onRetire && (
+        <button
+          type="button"
+          onClick={onRetire}
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#071328] text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <Archive className="w-3.5 h-3.5" />
+          Gỡ khỏi index
+        </button>
+      )}
       {canDelete && (
         <button
           type="button"

@@ -1,16 +1,17 @@
 /**
  * SAMPLE DATA (dữ liệu minh họa): a pipeline for every mock document, so each row of the demo
- * list opens a filled detail page. The four documents of the design (kdoc-14…17) keep their own
+ * list opens a filled detail page. The documents drawn in the design (kdoc-14…17, 22) keep their own
  * samples; the others reuse the sample of their status with their own facts and summary.
  * Replace with the pipeline API when it exists.
  */
-import { DocumentFacts, DocumentPipelineDetails } from "@/types/documentPipeline";
+import { DocumentFacts, DocumentPipelineDetails, LifecycleStep } from "@/types/documentPipeline";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { lifecycleFromStatus } from "@/lib/documentLifecycle";
 import { getDocumentTitle } from "./knowledgeDocumentsMock";
 import { SAMPLE_INDEXED_PIPELINE } from "./documentPipelineMock";
 import {
   SAMPLE_FAILED_PIPELINE,
+  SAMPLE_OCR_DISABLED_PIPELINE,
   SAMPLE_REVIEW_PIPELINE,
   SAMPLE_RUNNING_PIPELINE,
 } from "./documentPipelineScenarios";
@@ -21,6 +22,7 @@ const DESIGN_PIPELINES: Record<string, DocumentPipelineDetails> = {
   "kdoc-15": SAMPLE_RUNNING_PIPELINE,
   "kdoc-16": SAMPLE_REVIEW_PIPELINE,
   "kdoc-17": SAMPLE_FAILED_PIPELINE,
+  "kdoc-22": SAMPLE_OCR_DISABLED_PIPELINE,
 };
 
 const ISSUERS: Record<string, string> = {
@@ -65,13 +67,29 @@ function facts(doc: KnowledgeDocument, base: DocumentFacts, pageCount = estimate
   };
 }
 
-/** Waiting for approval or a worker: no run yet, nothing extracted. */
+/** Waiting for approval or a worker, or a form kept as an attachment: no run, nothing extracted. */
 function pendingPipeline(doc: KnowledgeDocument): DocumentPipelineDetails {
+  const uploaded: LifecycleStep = { label: "Đã tải lên", detail: doc.uploadedAt, state: "done" };
+  const lifecycle: LifecycleStep[] =
+    doc.sample?.stage === "review"
+      ? [
+          uploaded,
+          { label: "Chờ duyệt", detail: doc.sample.statusNote, state: "current", tone: "warning" },
+          { label: "Đang xử lý", state: "upcoming" },
+          { label: "Đã index", state: "upcoming" },
+        ]
+      : doc.sample?.stage === "attachment"
+      ? [
+          uploaded,
+          { label: "Nhận diện là biểu mẫu", state: "done" },
+          { label: "Tệp đính kèm", detail: "không embedding", state: "current", tone: "success" },
+        ]
+      : lifecycleFromStatus(doc);
   return {
     isSample: true,
     facts: facts(doc, SAMPLE_RUNNING_PIPELINE.facts),
-    lifecycle: lifecycleFromStatus(doc),
-    summary: "",
+    lifecycle,
+    summary: doc.sample?.stage === "attachment" ? doc.description : "",
     warnings: [],
     related: [],
     versions: [],
@@ -87,6 +105,8 @@ function pendingPipeline(doc: KnowledgeDocument): DocumentPipelineDetails {
 export function getSamplePipeline(doc: KnowledgeDocument): DocumentPipelineDetails {
   const design = DESIGN_PIPELINES[doc.id];
   if (design) return design;
+  if (doc.sample?.stage === "review" || doc.sample?.stage === "attachment") return pendingPipeline(doc);
+  const retired = doc.sample?.stage === "retired";
   switch (doc.status) {
     case "pending":
       return pendingPipeline(doc);
@@ -99,10 +119,25 @@ export function getSamplePipeline(doc: KnowledgeDocument): DocumentPipelineDetai
         ...SAMPLE_INDEXED_PIPELINE,
         // The extracted pages and chunks are those of the sample, so its page count stays.
         facts: facts(doc, SAMPLE_INDEXED_PIPELINE.facts, SAMPLE_INDEXED_PIPELINE.facts.pageCount),
-        lifecycle: SAMPLE_INDEXED_PIPELINE.lifecycle.map((step, index) =>
-          index === 0 ? { ...step, detail: doc.uploadedAt } : index === 1 ? { ...step, detail: ISSUERS[doc.categoryId] } : step
-        ),
-        summary: doc.description || SAMPLE_INDEXED_PIPELINE.summary,
+        lifecycle: SAMPLE_INDEXED_PIPELINE.lifecycle.map((step, index): LifecycleStep => {
+          if (index === 0) return { ...step, detail: doc.uploadedAt };
+          if (index === 1) return { ...step, detail: ISSUERS[doc.categoryId] };
+          // Retired: vectors removed, the file is kept.
+          if (retired && step.label === "Đã index") return { ...step, state: "done" };
+          if (retired && step.label === "Ngừng sử dụng") return { ...step, detail: doc.sample?.updatedAt, state: "current" };
+          return step;
+        }),
+        insights:
+          retired && SAMPLE_INDEXED_PIPELINE.insights
+            ? {
+                ...SAMPLE_INDEXED_PIPELINE.insights,
+                vectors: { ...SAMPLE_INDEXED_PIPELINE.insights.vectors, indexed: 0 },
+                citations30d: { count: 0, topChunk: "—" },
+              }
+            : SAMPLE_INDEXED_PIPELINE.insights,
+        summary:
+          doc.description ||
+          `Tóm tắt "${getDocumentTitle(doc)}" (mẫu): nội dung chính được tạo tự động từ văn bản đã trích xuất.`,
         related: [],
         config: { ...SAMPLE_INDEXED_PIPELINE.config, inheritedFrom: doc.categoryName },
       };

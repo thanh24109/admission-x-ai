@@ -146,7 +146,7 @@ export function UploadFileList({
                     {item.name}
                   </span>
                   <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                    {formatFileSize(item.sizeBytes)} · {item.fileType.toUpperCase()}
+                    {formatFileSize(item.sizeBytes)} · {item.details?.fileNote ?? item.fileType.toUpperCase()}
                   </span>
                   <MetadataChip
                     item={item}

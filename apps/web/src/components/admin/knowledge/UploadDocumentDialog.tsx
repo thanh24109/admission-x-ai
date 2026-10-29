@@ -5,10 +5,12 @@ import { createPortal } from "react-dom";
 import { Check, UploadCloud, Upload, X, Loader2 } from "lucide-react";
 import {
   CategoryOption,
+  UploadDetails,
   UploadQueueItem,
   KnowledgeDocumentFileType,
 } from "@/types/knowledgeDocument";
 import { extractFileType } from "@/data/knowledgeDocumentsMock";
+import { suggestCategoryId, suggestTitle, suggestUploadDetails } from "@/data/uploadSuggestionsMock";
 import { cn } from "@/lib/utils";
 import { UploadFileList } from "./UploadFileList";
 import { UploadMetadataForm } from "./UploadMetadataForm";
@@ -25,6 +27,10 @@ interface UploadDocumentDialogProps {
    */
   onFilesSubmitted: (validFiles: UploadQueueItem[]) => Promise<Record<string, string>>;
   showToast: (message: string, type?: "success" | "error" | "warning") => void;
+  /** Demo mode: the extra metadata of the design, pre-filled from the file name ("Tự điền"). */
+  withSampleFields?: boolean;
+  /** Titles offered in "Thay thế cho văn bản". */
+  replaceOptions?: string[];
 }
 
 const STEPS = ["Chọn tệp", "Metadata", "Xử lý"];
@@ -73,6 +79,8 @@ export function UploadDocumentDialog({
   categories,
   onFilesSubmitted,
   showToast,
+  withSampleFields = false,
+  replaceOptions,
 }: UploadDocumentDialogProps) {
   const [mounted, setMounted] = useState(false);
   const [queue, setQueue] = useState<UploadQueueItem[]>([]);
@@ -145,14 +153,20 @@ export function UploadDocumentDialog({
         errorMessage = "Tệp này đã có trong danh sách.";
       }
 
+      const details =
+        withSampleFields && status === "valid" ? suggestUploadDetails(file.name, fileType, new Date()) : undefined;
       return {
         id: `upload-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
         file,
         name: file.name,
         sizeBytes: file.size,
         fileType: fileType as KnowledgeDocumentFileType | "unsupported",
-        title: "",
-        categoryId: categories[0]?.id ?? "",
+        title: details?.autoFilled.includes("title") ? suggestTitle(file.name) : "",
+        details,
+        categoryId:
+          (details && categories.find((category) => category.id === suggestCategoryId(file.name))?.id) ??
+          categories[0]?.id ??
+          "",
         description: "",
         keywordsText: "",
         status,
@@ -215,11 +229,36 @@ export function UploadDocumentDialog({
     value: string
   ) => {
     setQueue((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value, uploadError: undefined } : item))
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const details =
+          field === "title" && item.details
+            ? { ...item.details, autoFilled: item.details.autoFilled.filter((name) => name !== "title") }
+            : item.details;
+        return { ...item, [field]: value, details, uploadError: undefined };
+      })
     );
     if (field === "title" && value.trim()) {
       setMissingTitleIds((prev) => prev.filter((item) => item !== id));
     }
+  };
+
+  // Demo mode: a field typed by the user is no longer marked "Tự điền".
+  const handleChangeDetails = (id: string, patch: Partial<UploadDetails>) => {
+    setQueue((prev) =>
+      prev.map((item) =>
+        item.id === id && item.details
+          ? {
+              ...item,
+              details: {
+                ...item.details,
+                ...patch,
+                autoFilled: item.details.autoFilled.filter((field) => !(field in patch)),
+              },
+            }
+          : item
+      )
+    );
   };
 
   const validItems = queue.filter((item) => item.status === "valid");
@@ -296,7 +335,9 @@ export function UploadDocumentDialog({
                 Tải tài liệu lên
               </h2>
               <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
-                Mỗi tệp cần tiêu đề và danh mục; mô tả, từ khóa giúp tìm lại tài liệu.
+                {withSampleFields
+                  ? "Metadata đi kèm từng chunk, dùng để lọc theo hiệu lực, đối tượng và trích dẫn đúng văn bản."
+                  : "Mỗi tệp cần tiêu đề và danh mục; mô tả, từ khóa giúp tìm lại tài liệu."}
               </p>
             </div>
           </div>
@@ -395,6 +436,8 @@ export function UploadDocumentDialog({
                   categories={categories}
                   titleMissing={missingTitleIds.includes(selectedItem.id)}
                   onChange={handleChangeField}
+                  onChangeDetails={handleChangeDetails}
+                  replaceOptions={replaceOptions}
                   disabled={isUploading}
                 />
               ) : (
