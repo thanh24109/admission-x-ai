@@ -6,7 +6,6 @@ import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { KnowledgeDocumentRow } from "./KnowledgeDocumentRow";
 import { KnowledgeEmptyState } from "./KnowledgeEmptyState";
 
-const COLUMN_COUNT = 6;
 
 interface KnowledgeDocumentsTableProps {
   documents: KnowledgeDocument[];
@@ -49,6 +48,9 @@ export function KnowledgeDocumentsTable({
   onRetry,
 }: KnowledgeDocumentsTableProps) {
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
+  // Sample documents carry the extra columns of the design (type, validity, chunks).
+  const withSample = documents.some((doc) => doc.sample);
+  const columnCount = withSample ? 8 : 6;
 
   const allPageSelected =
     documents.length > 0 && documents.every((doc) => selectedIds.includes(doc.id));
@@ -66,7 +68,7 @@ export function KnowledgeDocumentsTable({
       className={`overflow-x-auto transition-opacity ${isLoading && documents.length > 0 ? "opacity-60" : ""}`}
       aria-busy={isLoading}
     >
-      <table className="w-full min-w-[880px] text-left border-collapse">
+      <table className={`w-full ${withSample ? "min-w-[1120px]" : "min-w-[880px]"} text-left border-collapse`}>
         <thead>
           <tr className="border-y border-[#E3ECF8] dark:border-[#1E3250] bg-slate-50/70 dark:bg-[#071328]/60 text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] uppercase tracking-wider select-none">
             <th className="p-4 w-10 text-center">
@@ -80,16 +82,18 @@ export function KnowledgeDocumentsTable({
               />
             </th>
             <th className="py-3 px-3">Tài liệu</th>
-            <th className="py-3 px-3">Danh mục</th>
+            <th className="py-3 px-3">{withSample ? "Loại · Danh mục" : "Danh mục"}</th>
+            {withSample && <th className="py-3 px-3">Hiệu lực</th>}
             <th className="py-3 px-3">Trạng thái pipeline</th>
-            <th className="py-3 px-3">Ngày tải lên</th>
+            {withSample && <th className="py-3 px-3 text-right">Chunk</th>}
+            <th className="py-3 px-3">{withSample ? "Cập nhật" : "Ngày tải lên"}</th>
             <th className="py-3 px-4 text-right">Thao tác</th>
           </tr>
         </thead>
         <tbody>
           {error ? (
             <tr>
-              <td colSpan={COLUMN_COUNT} className="px-6 py-12 text-center">
+              <td colSpan={columnCount} className="px-6 py-12 text-center">
                 <div role="alert" className="inline-flex flex-col items-center gap-3">
                   <p className="flex items-center gap-2 text-sm font-medium text-rose-600 dark:text-rose-400">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -111,7 +115,7 @@ export function KnowledgeDocumentsTable({
           ) : isLoading && documents.length === 0 ? (
             [0, 1, 2, 3, 4].map((i) => (
               <tr key={i} className="border-b border-[#E3ECF8] dark:border-[#1E3250]">
-                <td colSpan={COLUMN_COUNT} className="px-4 py-5">
+                <td colSpan={columnCount} className="px-4 py-5">
                   <div className="space-y-2" aria-hidden="true">
                     <div className="h-3.5 w-64 max-w-full rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
                     <div className="h-3 w-2/3 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
@@ -133,11 +137,12 @@ export function KnowledgeDocumentsTable({
                 onDelete={onDelete}
                 onReprocess={onReprocess}
                 canDelete={canDelete}
+                withSample={withSample}
               />
             ))
           ) : (
             <tr>
-              <td colSpan={COLUMN_COUNT}>
+              <td colSpan={columnCount}>
                 <KnowledgeEmptyState isFiltered={isFiltered} onResetFilters={onResetFilters} />
               </td>
             </tr>

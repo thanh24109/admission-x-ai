@@ -26,6 +26,26 @@ export interface KnowledgeDocument {
   keywords?: string[];
   /** Full name of the account that uploaded the file. */
   uploadedBy?: string;
+  /** Fields of the design the API does not store yet; only sample documents have them. */
+  sample?: KnowledgeDocumentSampleInfo;
+}
+
+/** "ok": in force, "warning": ends within 14 days, "expired", "missing": metadata incomplete. */
+export type ValidityTone = "ok" | "warning" | "expired" | "missing";
+
+export interface KnowledgeDocumentSampleInfo {
+  docNumber?: string;
+  docType: string;
+  pageCount?: number;
+  validity: { label: string; note: string; tone: ValidityTone };
+  /** null: not chunked (still running, failed, or a form that is not embedded). */
+  chunks: number | null;
+  /** Progress of the run in progress. */
+  progress?: { percent: number; note: string };
+  /** Replaces the generic note under the status badge. */
+  statusNote?: string;
+  /** "1 biểu mẫu đính kèm", "Đính kèm của 3863/TB-ĐHĐL"... */
+  relation?: string;
 }
 
 /** A document category as offered in the selects of /admin/documents. */
@@ -81,4 +101,8 @@ export interface KnowledgeStatsData {
   /** Of `pending`, those being processed right now. */
   processing: number;
   failed: number;
+  /** Sample statistics only: documents per file format, most common first. */
+  formats?: { label: string; count: number }[];
+  /** Sample statistics only: documents whose validity ends within 14 days. */
+  expiringSoon?: { count: number; note: string };
 }

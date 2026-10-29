@@ -23,14 +23,6 @@ const DESIGN_PIPELINES: Record<string, DocumentPipelineDetails> = {
   "kdoc-17": SAMPLE_FAILED_PIPELINE,
 };
 
-/** Numbers shown in the list artboard; other mock documents have none. */
-const DOC_NUMBERS: Record<string, string> = {
-  "kdoc-18": "3863/TB-ĐHĐL",
-  "kdoc-20": "3862/TB-ĐHĐL",
-  "kdoc-21": "3855/TB-ĐHĐL",
-  "kdoc-22": "1835/QĐ-ĐHĐL",
-};
-
 const ISSUERS: Record<string, string> = {
   "cat-01": "Phòng Đào tạo",
   "cat-02": "Phòng Công tác sinh viên",
@@ -44,6 +36,7 @@ const ISSUERS: Record<string, string> = {
 const DOC_TYPES = ["Quy chế", "Quy định", "Thông báo", "Hướng dẫn", "Quyết định"];
 
 function docType(doc: KnowledgeDocument): string {
+  if (doc.sample) return doc.sample.docType;
   const title = getDocumentTitle(doc).toLowerCase();
   const found = DOC_TYPES.find((type) => title.startsWith(type.toLowerCase()));
   if (found) return found;
@@ -53,6 +46,7 @@ function docType(doc: KnowledgeDocument): string {
 
 /** Rough page count for documents without extracted pages (~150 KB a page, at least 1). */
 function estimatePages(doc: KnowledgeDocument): number {
+  if (doc.sample?.pageCount) return doc.sample.pageCount;
   return Math.max(1, Math.round(doc.fileSizeBytes / (150 * 1024)));
 }
 
@@ -61,11 +55,13 @@ function facts(doc: KnowledgeDocument, base: DocumentFacts, pageCount = estimate
   return {
     ...base,
     pageCount,
-    docNumber: DOC_NUMBERS[doc.id] ?? "Chưa nhập số hiệu",
+    docNumber: doc.sample?.docNumber ?? "Chưa nhập số hiệu",
     docType: docType(doc),
     issuer: ISSUERS[doc.categoryId] ?? base.issuer,
     issuedAt,
-    validity: `Từ ${issuedAt} · không thời hạn`,
+    validity: doc.sample
+      ? `${doc.sample.validity.label} · ${doc.sample.validity.note.toLowerCase()}`
+      : `Từ ${issuedAt} · không thời hạn`,
   };
 }
 

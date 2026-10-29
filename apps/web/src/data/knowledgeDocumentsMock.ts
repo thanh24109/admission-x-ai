@@ -1,6 +1,7 @@
 import type {
   KnowledgeDocument,
   KnowledgeDocumentFileType,
+  KnowledgeDocumentSampleInfo,
 } from "../types/knowledgeDocument.ts";
 
 export interface KnowledgeCategoryOption {
@@ -22,7 +23,7 @@ export const KNOWLEDGE_CATEGORIES: KnowledgeCategoryOption[] = [
 /**
  * Tài liệu học vụ mẫu minh họa phục vụ giao diện Quản lý Nguồn tri thức RAG EPU
  */
-export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
+const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
   {
     id: "kdoc-01",
     filename: "Quy chế đào tạo đại học hệ chính quy năm 2023.pdf",
@@ -316,6 +317,44 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
     keywords: ["quy chế đào tạo", "tín chỉ", "đại học"],
   },
 ];
+
+const FOREVER = "Không thời hạn";
+
+/**
+ * Columns of the list artboard (01) that the API does not have yet: number, type, validity,
+ * chunks, progress. Sample values (dữ liệu minh họa), dated around 29/10/2026.
+ */
+const SAMPLE_INFO: Record<string, KnowledgeDocumentSampleInfo> = {
+  "kdoc-01": { docType: "Quy chế", pageCount: 52, validity: { label: "Từ 15/09/2023", note: FOREVER, tone: "ok" }, chunks: 118, statusNote: "52/52 trang · 118 vector" },
+  "kdoc-02": { docType: "Hướng dẫn", pageCount: 12, validity: { label: "Từ 18/09/2023", note: FOREVER, tone: "ok" }, chunks: 21, statusNote: "12/12 trang · 21 vector" },
+  "kdoc-03": { docType: "Quyết định", pageCount: 8, validity: { label: "01/01 – 31/12/2026", note: "Còn 63 ngày", tone: "ok" }, chunks: 14, statusNote: "8/8 trang · 1 bảng · 14 vector" },
+  "kdoc-04": { docType: "Biểu mẫu", validity: { label: "Theo quy chế gốc", note: FOREVER, tone: "ok" }, chunks: null, statusNote: "Không embedding · chatbot gửi link tải", relation: "Đính kèm của Quy chế đào tạo 2023" },
+  "kdoc-05": { docType: "Quy định", pageCount: 24, validity: { label: "Từ 01/02/2024", note: FOREVER, tone: "ok" }, chunks: 57, statusNote: "24/24 trang · 57 vector" },
+  "kdoc-06": { docType: "Thông báo", pageCount: 6, validity: { label: "HK1 2026–2027", note: "Đến 18/01/2027", tone: "ok" }, chunks: null, progress: { percent: 35, note: "Trích xuất · trang 2/6" } },
+  "kdoc-07": { docType: "Quy định", pageCount: 9, validity: { label: "Từ 20/02/2024", note: FOREVER, tone: "ok" }, chunks: null, statusNote: "Chờ Phòng CTSV duyệt nội dung" },
+  "kdoc-08": { docType: "Hướng dẫn", pageCount: 14, validity: { label: "Từ 22/02/2024", note: FOREVER, tone: "ok" }, chunks: null },
+  "kdoc-09": { docType: "Khung chương trình", pageCount: 64, validity: { label: "Khóa 2024–2028", note: FOREVER, tone: "ok" }, chunks: 143, statusNote: "64/64 trang · 9 bảng · 143 vector" },
+  "kdoc-10": { docType: "Quy chế", pageCount: 11, validity: { label: "Từ 28/02/2024", note: FOREVER, tone: "ok" }, chunks: 26, statusNote: "11/11 trang · 26 vector" },
+  "kdoc-11": { docType: "Tài liệu", pageCount: 38, validity: { label: "Năm học 2025–2026", note: "Đã hết hiệu lực 31/08/2026", tone: "expired" }, chunks: 72, statusNote: "38/38 slide · 72 vector" },
+  "kdoc-12": { docType: "Biểu mẫu", validity: { label: "Theo quy chế gốc", note: FOREVER, tone: "ok" }, chunks: null, statusNote: "Không embedding · chatbot gửi link tải" },
+  "kdoc-13": { docType: "Hướng dẫn", pageCount: 10, validity: { label: "Từ 08/03/2024", note: FOREVER, tone: "ok" }, chunks: 23, progress: { percent: 78, note: "Embedding · 18/23 chunk" } },
+  "kdoc-14": { docNumber: "284/QĐ-ĐHĐL", docType: "Quy định", pageCount: 28, validity: { label: "Từ 10/03/2024", note: FOREVER, tone: "ok" }, chunks: 64, statusNote: "28/28 trang · 64 vector", relation: "1 biểu mẫu đính kèm" },
+  "kdoc-15": { docNumber: "1018/QĐ-ĐHĐL", docType: "Quy chế", pageCount: 20, validity: { label: "Từ HK2 2025–2026", note: FOREVER, tone: "ok" }, chunks: null, progress: { percent: 41, note: "OCR · trang 12/20 · tin cậy TB 92%" } },
+  "kdoc-16": { docNumber: "1018/QĐ-ĐHĐL", docType: "Quy chế", pageCount: 20, validity: { label: "Từ HK2 2025–2026", note: FOREVER, tone: "ok" }, chunks: null, progress: { percent: 63, note: "Tạm dừng · 3 trang cần đối chiếu OCR" } },
+  "kdoc-17": { docNumber: "1018/QĐ-ĐHĐL", docType: "Quy chế", pageCount: 20, validity: { label: "Từ HK2 2025–2026", note: FOREVER, tone: "ok" }, chunks: null },
+  "kdoc-18": { docNumber: "3863/TB-ĐHĐL", docType: "Thông báo", pageCount: 4, validity: { label: "20/10 – 15/11/2026", note: "Còn 17 ngày", tone: "ok" }, chunks: 13, progress: { percent: 62, note: "Embedding · 8/13 chunk" }, relation: "1 biểu mẫu đính kèm" },
+  "kdoc-19": { docType: "Biểu mẫu", validity: { label: "Theo văn bản gốc", note: "Đến 15/11/2026", tone: "ok" }, chunks: null, statusNote: "Không embedding · chatbot gửi link tải", relation: "Đính kèm của 3863/TB-ĐHĐL" },
+  "kdoc-20": { docNumber: "3862/TB-ĐHĐL", docType: "Thông báo", pageCount: 3, validity: { label: "15/10 – 08/11/2026", note: "Sắp hết · còn 10 ngày", tone: "warning" }, chunks: 9, statusNote: "3/3 trang · 9 vector" },
+  "kdoc-21": { docNumber: "3855/TB-ĐHĐL", docType: "Thông báo", pageCount: 2, validity: { label: "Từ 18/10/2026", note: FOREVER, tone: "ok" }, chunks: null, statusNote: "Chờ Phòng CTSV duyệt nội dung" },
+  "kdoc-22": { docNumber: "1835/QĐ-ĐHĐL", docType: "Quy chế", pageCount: 46, validity: { label: "Từ [ngày hiệu lực]", note: "Thiếu metadata", tone: "missing" }, chunks: null },
+};
+
+/** Tài liệu mẫu kèm các trường mẫu của artboard danh sách. */
+export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = SAMPLE_DOCUMENTS.map((doc) => ({
+  ...doc,
+  uploadedBy: doc.uploadedBy ?? "Quản trị viên (dev)",
+  sample: SAMPLE_INFO[doc.id],
+}));
 
 /**
  * Định dạng dung lượng tệp sang chuỗi hiển thị B, KB, MB

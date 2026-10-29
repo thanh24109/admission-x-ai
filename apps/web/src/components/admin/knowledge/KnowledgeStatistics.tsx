@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Clock3, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, Clock3, TrendingUp } from "lucide-react";
 import { KnowledgeStatsData } from "@/types/knowledgeDocument";
 import { cn } from "@/lib/utils";
 
@@ -74,13 +74,21 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
     { label: "Lỗi", value: stats.failed, className: "bg-rose-500" },
   ].filter((part) => part.value > 0);
   const hasFailures = stats.failed > 0;
+  const expiring = stats.expiringSoon;
 
   return (
     <section
       aria-label="Thống kê nguồn tri thức"
       className="bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] rounded-2xl shadow-xs overflow-x-auto transition-colors"
     >
-      <div className="grid grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr] min-w-[960px]">
+      <div
+        className={cn(
+          "grid",
+          expiring
+            ? "grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr_1.15fr] min-w-[1120px]"
+            : "grid-cols-[1.25fr_1.15fr_1fr_1fr_1.15fr] min-w-[960px]"
+        )}
+      >
         {/* 1. Total, with the share of each status */}
         <div className={SEGMENT}>
           <div className="flex items-center justify-between gap-2">
@@ -101,7 +109,11 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
               <span key={part.label} className={part.className} style={{ flexGrow: part.value }} />
             ))}
           </div>
-          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Phân bổ theo trạng thái</span>
+          <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+            {stats.formats?.length
+              ? stats.formats.map((format) => `${format.label} ${formatCount(format.count)}`).join(" · ")
+              : "Phân bổ theo trạng thái"}
+          </span>
         </div>
 
         {/* 2. Indexed share */}
@@ -192,6 +204,22 @@ export function KnowledgeStatistics({ stats, onShowFailed }: KnowledgeStatistics
             <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Không có tài liệu lỗi</span>
           )}
         </div>
+
+        {/* 6. Sample statistics only: validity ending within 14 days */}
+        {expiring && (
+          <div className={cn(SEGMENT, DIVIDER)}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={LABEL}>Sắp hết hiệu lực</span>
+              <CalendarClock aria-hidden="true" className="w-4 h-4 text-amber-500" />
+            </div>
+            <span className={cn(VALUE, expiring.count > 0 && "text-amber-600 dark:text-amber-400")}>
+              {formatCount(expiring.count)}
+            </span>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+              14 ngày tới · {expiring.note}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

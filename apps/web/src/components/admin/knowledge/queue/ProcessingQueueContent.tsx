@@ -152,7 +152,13 @@ export function ProcessingQueueContent({ queue }: ProcessingQueueContentProps) {
                   {item.label}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#07164F] dark:text-white">{item.title}</p>
+                  {item.href ? (
+                    <Link href={item.href} className="block text-sm font-semibold text-[#07164F] dark:text-white hover:text-[#0866F5] dark:hover:text-blue-400">
+                      {item.title}
+                    </Link>
+                  ) : (
+                    <p className="text-sm font-semibold text-[#07164F] dark:text-white">{item.title}</p>
+                  )}
                   <p className="text-xs text-slate-600 dark:text-slate-300">{item.detail}</p>
                 </div>
                 <button type="button" disabled title="Cần API hàng đợi" className={DETAIL_SECONDARY_BUTTON}>

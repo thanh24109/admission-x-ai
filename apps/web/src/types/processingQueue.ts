@@ -7,6 +7,8 @@ export interface QueueAttentionItem {
   title: string;
   detail: string;
   action: string;
+  /** Detail page of the document, when it exists. */
+  href?: string;
 }
 
 export interface RunningJob {

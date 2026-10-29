@@ -16,6 +16,7 @@ export const SAMPLE_PROCESSING_QUEUE: ProcessingQueueSnapshot = {
       title: "Quy chế đào tạo trình độ đại học · 1835/QĐ-ĐHĐL",
       detail: "OCR_DISABLED — trang 14–16 không có text layer nhưng OCR đang tắt trong cấu hình danh mục · 10:41",
       action: "Bật OCR & chạy lại",
+      href: "/admin/documents/kdoc-22?tab=overview",
     },
     {
       kind: "awaiting_approval",
@@ -23,6 +24,7 @@ export const SAMPLE_PROCESSING_QUEUE: ProcessingQueueSnapshot = {
       title: "Thông báo phối hợp làm việc với cơ quan công an · 3855/TB-ĐHĐL",
       detail: "Người duyệt: Phòng Công tác sinh viên · gửi lúc 26/10 16:05",
       action: "Nhắc người duyệt",
+      href: "/admin/documents/kdoc-21?tab=overview",
     },
   ],
   running: [
@@ -46,6 +48,7 @@ export const SAMPLE_PROCESSING_QUEUE: ProcessingQueueSnapshot = {
       detail: "8/13 chunk",
       startedAt: "11:40:51",
       eta: "còn ~20 giây",
+      href: "/admin/documents/kdoc-18?tab=processing",
     },
     {
       title: "Quy định miễn giảm học phí cho sinh viên",

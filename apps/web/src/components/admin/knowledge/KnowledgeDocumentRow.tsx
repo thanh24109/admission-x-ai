@@ -14,11 +14,19 @@ import {
   RotateCw,
   Activity,
   Boxes,
+  Link2,
 } from "lucide-react";
-import { KnowledgeDocument } from "@/types/knowledgeDocument";
+import { KnowledgeDocument, ValidityTone } from "@/types/knowledgeDocument";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { KNOWLEDGE_STATUS_META, KnowledgeStatusBadge } from "./KnowledgeStatusBadge";
 import { FileTypeLabelTile } from "./FileTypeTile";
+
+const VALIDITY_TONE: Record<ValidityTone, string> = {
+  ok: "text-emerald-600 dark:text-emerald-400",
+  warning: "text-amber-600 dark:text-amber-400",
+  expired: "text-slate-500 dark:text-slate-400",
+  missing: "text-rose-600 dark:text-rose-400",
+};
 
 // Height of the actions menu with every item shown (px), used to decide whether it opens upwards.
 const MENU_MAX_HEIGHT = 340;
@@ -34,6 +42,8 @@ interface KnowledgeDocumentRowProps {
   onDelete: (doc: KnowledgeDocument) => void;
   onReprocess: (doc: KnowledgeDocument) => void;
   canDelete: boolean;
+  /** Show the sample columns (type, validity, chunks) of the design. */
+  withSample?: boolean;
 }
 
 export function KnowledgeDocumentRow({
@@ -47,6 +57,7 @@ export function KnowledgeDocumentRow({
   onDelete,
   onReprocess,
   canDelete,
+  withSample = false,
 }: KnowledgeDocumentRowProps) {
   const canReprocess = document.status === "indexed" || document.status === "failed";
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -89,17 +100,26 @@ export function KnowledgeDocumentRow({
   }, [dropdownOpen]);
 
   const title = getDocumentTitle(document);
-  const fileFacts = [
-    document.title ? document.filename : null,
-    document.fileType?.toUpperCase(),
-    formatFileSize(document.fileSizeBytes),
-  ]
+  const sample = document.sample;
+  const fileFacts = (
+    sample
+      ? [
+          sample.docNumber ? `Số ${sample.docNumber}` : document.filename,
+          `${document.fileType?.toUpperCase() ?? ""} ${formatFileSize(document.fileSizeBytes)}`.trim(),
+          sample.pageCount ? `${sample.pageCount} trang` : null,
+        ]
+      : [
+          document.title ? document.filename : null,
+          document.fileType?.toUpperCase(),
+          formatFileSize(document.fileSizeBytes),
+        ]
+  )
     .filter(Boolean)
     .join(" · ");
   const statusNote =
     document.status === "failed" && document.errorMessage
       ? document.errorMessage
-      : KNOWLEDGE_STATUS_META[document.status].note;
+      : sample?.progress?.note ?? sample?.statusNote ?? KNOWLEDGE_STATUS_META[document.status].note;
 
   return (
     <tr
@@ -132,6 +152,12 @@ export function KnowledgeDocumentRow({
             <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate" title={fileFacts}>
               {fileFacts}
             </p>
+            {sample?.relation && (
+              <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0866F5] dark:text-blue-400">
+                <Link2 aria-hidden="true" className="w-3 h-3" />
+                {sample.relation}
+              </p>
+            )}
             {document.description && (
               <p
                 className="text-xs text-[#94A3B8] dark:text-[#64748B] line-clamp-1"
@@ -146,10 +172,29 @@ export function KnowledgeDocumentRow({
 
       {/* Danh mục */}
       <td className="py-4 px-3 whitespace-nowrap">
+        {sample && (
+          <p className="mb-1 text-xs font-semibold text-[#07164F] dark:text-white">{sample.docType}</p>
+        )}
         <span className="inline-block px-2.5 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/40 text-[#0866F5] dark:text-blue-300 text-xs font-semibold">
           {document.categoryName}
         </span>
       </td>
+
+      {/* Hiệu lực (sample documents only) */}
+      {withSample && (
+        <td className="py-4 px-3 whitespace-nowrap">
+          {sample ? (
+            <>
+              <p className="text-xs font-medium text-[#07164F] dark:text-white">{sample.validity.label}</p>
+              <p className={`text-[11px] font-medium ${VALIDITY_TONE[sample.validity.tone]}`}>
+                {sample.validity.note}
+              </p>
+            </>
+          ) : (
+            <span className="text-[#94A3B8]">—</span>
+          )}
+        </td>
+      )}
 
       {/* Trạng thái */}
       <td className="py-4 px-3 w-[240px]">
@@ -161,6 +206,18 @@ export function KnowledgeDocumentRow({
           >
             <KnowledgeStatusBadge status={document.status} />
           </Link>
+          {sample?.progress && (
+            <div
+              role="progressbar"
+              aria-valuenow={sample.progress.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Tiến độ xử lý"
+              className="w-full max-w-[200px] h-1.5 rounded-full bg-blue-100 dark:bg-blue-950/60 overflow-hidden"
+            >
+              <span className="block h-full rounded-full bg-[#0866F5]" style={{ width: `${sample.progress.percent}%` }} />
+            </div>
+          )}
           <p
             className={`text-[11px] leading-snug ${
               document.status === "failed"
@@ -182,6 +239,13 @@ export function KnowledgeDocumentRow({
           )}
         </div>
       </td>
+
+      {/* Chunk (sample documents only) */}
+      {withSample && (
+        <td className="py-4 px-3 text-right tabular-nums font-semibold text-[#07164F] dark:text-white">
+          {sample?.chunks ?? <span className="font-normal text-[#94A3B8]">—</span>}
+        </td>
+      )}
 
       {/* Ngày tải lên */}
       <td className="py-4 px-3 whitespace-nowrap text-[#64748B] dark:text-[#94A3B8]">

@@ -35,6 +35,20 @@ function formatNow(now: Date): string {
   return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 
+/** Documents per format, most common first. */
+function formatCounts(documents: KnowledgeDocument[]): { label: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const doc of documents) {
+    const label = doc.fileType === "jpg" || doc.fileType === "png" ? "Ảnh" : doc.fileType?.toUpperCase() ?? "Khác";
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  const sorted = [...counts].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
+  if (sorted.length <= 3) return sorted;
+  // Two most common formats, the rest together, as in the design ("PDF 36 · DOCX 6 · Khác 3").
+  const rest = sorted.slice(2).reduce((sum, item) => sum + item.count, 0);
+  return [...sorted.slice(0, 2), { label: "Khác", count: rest }];
+}
+
 function searchKey(doc: KnowledgeDocument): string {
   const text = [doc.title, doc.filename, doc.description, ...(doc.keywords ?? [])].join(" ");
   return removeVietnameseAccents(text).toLowerCase();
@@ -111,6 +125,7 @@ export function createMockKnowledgeDocumentService(
       const since = now().getTime() - WEEK_MS;
       const indexed = count("indexed");
       const processing = count("processing");
+      const expiring = documents.filter((doc) => doc.sample?.validity.tone === "warning");
       return {
         total: documents.length,
         addedLast7Days: documents.filter((doc) => parseUploadedAt(doc.uploadedAt) >= since).length,
@@ -120,6 +135,11 @@ export function createMockKnowledgeDocumentService(
         pending: count("pending") + processing,
         processing,
         failed: count("failed"),
+        formats: formatCounts(documents),
+        expiringSoon: {
+          count: expiring.length,
+          note: expiring.length > 0 ? `${expiring.length} văn bản cần gia hạn hoặc thay thế` : "Không có văn bản nào",
+        },
       };
     },
 

@@ -42,6 +42,9 @@ describe("mock knowledge document service", () => {
     assert.equal(stats.total, INITIAL_KNOWLEDGE_DOCUMENTS.length);
     assert.equal(stats.pending, count("pending") + count("processing"));
     assert.ok(stats.addedLast7Days >= 1);
+    // Sample-only figures of the design: formats and validity ending soon.
+    assert.equal(stats.formats?.[0].label, "PDF");
+    assert.equal(stats.expiringSoon?.count, 1);
   });
 
   it("uploads, edits and deletes in memory only", async () => {
