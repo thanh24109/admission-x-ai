@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Text, func, text
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, Text, func, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -102,6 +102,22 @@ class KnowledgeDocument(Base):
         Text, nullable=False, server_default=text(f"'{ProcessingStatus.PENDING.value}'")
     )
     processing_error: Mapped[str | None] = mapped_column(Text)
+    # State of the current extraction version (Alembic 0005, copied for list filters).
+    # processing_status above is derived from these three (app/services/ingestion_status.py).
+    current_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("document_versions.id", ondelete="SET NULL", use_alter=True),
+    )
+    extraction_status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'uploaded'")
+    )
+    review_status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'not_reviewed'")
+    )
+    index_status: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'not_indexed'")
+    )
+    page_count: Mapped[int | None] = mapped_column(Integer)
     # Accent-free lowercase copies kept by the service, for search and name sorting.
     search_text: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     title_key: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))

@@ -5,6 +5,14 @@ from pathlib import Path
 
 from test_knowledge_document_schema import COLUMNS_FROM_0004
 
+COLUMNS_FROM_0005 = {
+    "current_version_id",
+    "extraction_status",
+    "review_status",
+    "index_status",
+    "page_count",
+}
+
 from app.core.slug import SLUG_PATTERN, slugify
 from app.db.models import DocumentCategory, DocumentStatus, KnowledgeDocument
 
@@ -23,8 +31,11 @@ def _columns(table: str) -> set[str]:
 
 def test_model_columns_match_migration() -> None:
     assert set(DocumentCategory.__table__.columns.keys()) == _columns("document_categories")
-    # 0004_knowledge_documents_files adds the file columns (test_knowledge_document_schema.py).
-    created_by_0003 = set(KnowledgeDocument.__table__.columns.keys()) - COLUMNS_FROM_0004
+    # 0004 adds the file columns (test_knowledge_document_schema.py), 0005 the pipeline state
+    # (test_ingestion_schema.py).
+    created_by_0003 = (
+        set(KnowledgeDocument.__table__.columns.keys()) - COLUMNS_FROM_0004 - COLUMNS_FROM_0005
+    )
     assert created_by_0003 == _columns("knowledge_documents")
 
 

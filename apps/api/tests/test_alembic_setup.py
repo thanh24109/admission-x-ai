@@ -13,6 +13,9 @@ from app.db.base import Base
 from app.db.models import (
     AuthSession,
     DocumentCategory,
+    DocumentPage,
+    DocumentVersion,
+    IngestionJob,
     KnowledgeDocument,
     Role,
     User,
@@ -26,7 +29,14 @@ UPGRADE_SQL = API_DIR / "migrations" / "sql" / "0001_auth_users_roles_sessions.s
 UPGRADE_SQL_0002 = API_DIR / "migrations" / "sql" / "0002_user_admin.sql"
 UPGRADE_SQL_0003 = API_DIR / "migrations" / "sql" / "0003_document_categories.sql"
 UPGRADE_SQL_0004 = API_DIR / "migrations" / "sql" / "0004_knowledge_documents_files.sql"
-ALL_UPGRADE_SQL = (UPGRADE_SQL, UPGRADE_SQL_0002, UPGRADE_SQL_0003, UPGRADE_SQL_0004)
+UPGRADE_SQL_0005 = API_DIR / "migrations" / "sql" / "0005_document_ingestion.sql"
+ALL_UPGRADE_SQL = (
+    UPGRADE_SQL,
+    UPGRADE_SQL_0002,
+    UPGRADE_SQL_0003,
+    UPGRADE_SQL_0004,
+    UPGRADE_SQL_0005,
+)
 
 
 def _config(stdout: io.StringIO | None = None) -> Config:
@@ -37,7 +47,11 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0004_knowledge_documents_files"]
+    assert script.get_heads() == ["0005_document_ingestion"]
+    assert (
+        script.get_revision("0005_document_ingestion").down_revision
+        == "0004_knowledge_documents_files"
+    )
     assert (
         script.get_revision("0004_knowledge_documents_files").down_revision
         == "0003_document_categories"
@@ -94,12 +108,16 @@ def test_metadata_contains_only_auth_tables() -> None:
         "user_activity_logs",
         "document_categories",
         "knowledge_documents",
+        "document_versions",
+        "document_pages",
+        "ingestion_jobs",
     }
 
 
 def test_model_index_names_exist_in_migration() -> None:
     sql = "\n".join(path.read_text(encoding="utf-8") for path in ALL_UPGRADE_SQL).lower()
-    for model in (Role, User, AuthSession, UserActivityLog, DocumentCategory, KnowledgeDocument):
+    models = (Role, User, AuthSession, UserActivityLog, DocumentCategory, KnowledgeDocument)
+    for model in (*models, DocumentVersion, DocumentPage, IngestionJob):
         for index in model.__table__.indexes:
             assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
                 index.name

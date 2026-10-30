@@ -7,6 +7,9 @@ dev-api:
 dev-web:
 	npm --prefix apps/web run dev
 
+dev-worker:
+	uv run python -m workers.ingestion.worker
+
 dev:
 	npm run dev
 
