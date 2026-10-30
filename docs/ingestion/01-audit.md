@@ -185,6 +185,11 @@ Phân loại bằng PyMuPDF. Một trang được tính là "có chữ" khi có 
 | PNG/JPG (infographic Cẩm nang, thông báo lừa đảo) | 7 | n/a |
 | **Tổng PDF** | **36** | **437** |
 
+> **Bổ sung khi làm Task 2 (30/10/2026): text layer hỏng.** 5 file "PDF có text layer" (1688 Quy chế ĐT, 1627 Thực tập TN, 331 Rèn luyện, 752 Sửa đổi quy chế ĐT, 1475 Điều chỉnh 1019; tổng 63 trang) có lớp chữ OCR cũ bị lỗi mã hóa ("TRUoNG BAI HOC BIEN LITe" thay vì "TRƯỜNG ĐẠI HỌC ĐIỆN LỰC").
+> - Trang đọc được có 18–33% chữ cái mang dấu tiếng Việt; các trang hỏng có 0%.
+> - Bộ trích xuất (`app/ai/ingestion/text_quality.py`) coi trang có dưới 5% chữ có dấu là hỏng. Trang đó được chuyển sang Gemini, kèm cảnh báo `unreadable_text_layer`.
+> - Kết quả chạy trên toàn bộ tập mẫu: 97 trang đọc được ngay, **348 trang chờ Gemini (khoảng 78%)**, 1 trang trống. 7 tài liệu xong ngay, 38 tài liệu cần Gemini.
+
 Hệ quả:
 
 1. **Khoảng 64% số trang PDF (278/437) là scan**, gồm gần hết các quy chế quan trọng: 1835 Quy chế đào tạo (43 trang), 1314 Quy chế CTSV (37 trang), 3312 Rèn luyện (36 trang), 1628 Cố vấn học tập (30 trang), cùng các quy định học bổng và học phí. Không có OCR engine, nên mọi trang này phải qua **Gemini VLM**.

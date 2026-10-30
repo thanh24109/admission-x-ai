@@ -1,4 +1,4 @@
-"""Edit, move, reprocess, download and delete knowledge documents (real PostgreSQL, fake Storage).
+"""Edit, move, download and delete knowledge documents (real PostgreSQL, fake Storage).
 
 Needs AUTH_TEST_DATABASE_URL (see conftest.py).
 """
@@ -94,23 +94,6 @@ async def test_bulk_category_moves_existing_documents(docs_api) -> None:
         f"{BASE}/bulk/category", json={"ids": [], "category_id": str(target)}, headers=admin
     )
     assert empty.status_code == 422
-
-
-async def test_reprocess_only_from_a_final_state(docs_api) -> None:
-    client, db, _ = docs_api
-    admin = await _token(client)
-    failed = await insert_document(db, "Lỗi", processing_status="failed")
-    await db.conn.execute(
-        "update knowledge_documents set processing_error = 'OCR lỗi' where id = $1", failed
-    )
-    pending = await insert_document(db, "Chờ")
-
-    response = await client.post(f"{BASE}/{failed}/reprocess", headers=admin)
-    assert response.status_code == 200
-    assert response.json()["processing_status"] == "pending"
-    assert response.json()["processing_error"] is None
-    busy = await client.post(f"{BASE}/{pending}/reprocess", headers=admin)
-    assert busy.status_code == 409 and busy.json()["detail"]["code"] == "document_busy"
 
 
 async def test_download_returns_a_signed_url(docs_api) -> None:

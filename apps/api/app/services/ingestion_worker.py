@@ -43,8 +43,13 @@ class JobContext:
         done: int | None = None,
         total: int | None = None,
         step: str | None = None,
+        message: str | None = None,
+        level: str = "INFO",
     ) -> None:
-        await self._write(done=done, total=total, step=step)
+        """Progress and, optionally, a log line, in one write. Never pass document text."""
+        await self._write(
+            done=done, total=total, step=step, log=(level, message) if message else None
+        )
 
     async def log(self, message: str, level: str = "INFO") -> None:
         """A line of the job log shown in the UI. Never pass document text here."""

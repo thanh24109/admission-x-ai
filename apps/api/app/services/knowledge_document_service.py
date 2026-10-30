@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import (
     DocumentCategory,
     DocumentFileType,
+    DocumentVersion,
     KnowledgeDocument,
     ProcessingStatus,
     User,
@@ -381,12 +382,6 @@ async def _remove_objects(storage: SupabaseStorage, keys: list[str]) -> None:
 # --- actions ----------------------------------------------------------------------------------
 
 
-class DocumentBusy(DocumentError):
-    status_code = 409
-    code = "document_busy"
-    message = "Tài liệu đang chờ hoặc đang được xử lý."
-
-
 class FileMissing(DocumentError):
     status_code = 404
     code = "file_missing"
@@ -438,21 +433,6 @@ async def bulk_change_category(
     return result.rowcount or 0
 
 
-async def reprocess_document(db: AsyncSession, document_id: uuid.UUID) -> DocumentRow:
-    """Queue an indexed or failed document for indexing again (back to `pending`)."""
-    document = await _get_for_update(db, document_id)
-    if document.processing_status in (
-        ProcessingStatus.PENDING.value,
-        ProcessingStatus.PROCESSING.value,
-    ):
-        raise DocumentBusy()
-    document.processing_status = ProcessingStatus.PENDING.value
-    document.processing_error = None
-    document.updated_at = datetime.now(UTC)
-    await db.commit()
-    return await get_document(db, document_id)
-
-
 @dataclass(frozen=True)
 class DownloadLink:
     url: str
@@ -484,21 +464,46 @@ async def download_link(
     return DownloadLink(url, expires_in, name)
 
 
-async def delete_documents(db: AsyncSession, storage: SupabaseStorage, ids: list[uuid.UUID]) -> int:
-    """Delete rows first (source of truth), then their files; returns how many rows existed."""
+async def delete_documents(
+    db: AsyncSession,
+    storage: SupabaseStorage,
+    ids: list[uuid.UUID],
+    markdown_storage: SupabaseStorage | None = None,
+) -> int:
+    """Delete rows first (source of truth), then their files and pipeline Markdown.
+
+    Versions, pages and jobs go with the row (ON DELETE CASCADE). Returns how many rows existed.
+    """
     keys = list(
         await db.scalars(
             select(KnowledgeDocument.storage_key).where(KnowledgeDocument.id.in_(set(ids)))
         )
     )
+    markdown_keys = [
+        key
+        for row in await db.execute(
+            select(
+                DocumentVersion.extracted_md_key,
+                DocumentVersion.reviewed_md_key,
+                DocumentVersion.curated_md_key,
+            ).where(DocumentVersion.document_id.in_(set(ids)))
+        )
+        for key in row
+        if key
+    ]
     result = await db.execute(delete(KnowledgeDocument).where(KnowledgeDocument.id.in_(set(ids))))
     await db.commit()
     await _remove_objects(storage, [key for key in keys if key])
+    if markdown_storage is not None:
+        await _remove_objects(markdown_storage, markdown_keys)
     return result.rowcount or 0
 
 
 async def delete_document(
-    db: AsyncSession, storage: SupabaseStorage, document_id: uuid.UUID
+    db: AsyncSession,
+    storage: SupabaseStorage,
+    document_id: uuid.UUID,
+    markdown_storage: SupabaseStorage | None = None,
 ) -> None:
-    if not await delete_documents(db, storage, [document_id]):
+    if not await delete_documents(db, storage, [document_id], markdown_storage):
         raise DocumentNotFound()

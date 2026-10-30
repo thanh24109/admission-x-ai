@@ -16,14 +16,23 @@ import sys
 
 from app.core.config import settings
 from app.db import session as db_session
+from app.db.models import JobStage
+from app.services.extraction_service import ExtractStage
 from app.services.ingestion_worker import IngestionWorker, StageHandler
+from app.services.storage import SupabaseStorage
 
 logger = logging.getLogger("workers.ingestion")
 
 
 def build_handlers() -> dict[str, StageHandler]:
-    """Stage name -> handler. The extract stage is added by the extraction router (Task 2)."""
-    return {}
+    """Stage name -> handler (later tasks add curation suggestions and indexing)."""
+    return {
+        JobStage.EXTRACT.value: ExtractStage(
+            lambda bucket: SupabaseStorage.from_settings(settings, bucket=bucket),
+            documents_bucket=settings.storage_bucket,
+            markdown_bucket=settings.storage_markdown_bucket,
+        ),
+    }
 
 
 async def main() -> int:

@@ -2,6 +2,9 @@
 
 ADMIN and ACADEMIC_STAFF can list, read, upload and edit; deleting needs ADMIN. Students have
 no access here. Design: docs/knowledge-sources/01-audit.md §3.2.
+
+Document pipeline (docs/ingestion/01-audit.md §6–7): only ADMIN starts an extraction
+(`POST /{id}/extract`); ADMIN and ACADEMIC_STAFF can follow jobs, versions and the draft.
 """
 
 from __future__ import annotations
@@ -21,10 +24,16 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import auth_error, get_auth_db, get_storage, require_roles
+from app.api.deps import (
+    auth_error,
+    get_auth_db,
+    get_markdown_storage,
+    get_storage,
+    require_roles,
+)
 from app.core.config import settings
 from app.core.roles import RoleCode
-from app.db.models import DocumentFileType, ProcessingStatus, User
+from app.db.models import DocumentFileType, IngestionJob, ProcessingStatus, User
 from app.schemas.knowledge_documents import (
     DESCRIPTION_MAX_LENGTH,
     KEYWORD_MAX_LENGTH,
@@ -36,13 +45,24 @@ from app.schemas.knowledge_documents import (
     CategoryRef,
     DocumentSort,
     DownloadLink,
+    ExtractionAccepted,
+    ExtractionOut,
+    ExtractionRequestIn,
+    JobLogEntry,
+    JobOut,
     KnowledgeDocumentOut,
     KnowledgeDocumentPage,
     KnowledgeDocumentStats,
     KnowledgeDocumentUpdate,
+    PageOut,
+    ProcessingQueue,
+    QueueJobOut,
     UserRef,
+    VersionOut,
+    VersionWarning,
     clean_keywords,
 )
+from app.services import extraction_service
 from app.services import knowledge_document_service as service
 from app.services.knowledge_document_service import DocumentError, DocumentRow
 from app.services.storage import MAX_FILE_BYTES, SupabaseStorage
@@ -67,6 +87,11 @@ def _out(row: DocumentRow) -> KnowledgeDocumentOut:
         size_bytes=document.size_bytes,
         processing_status=document.processing_status,
         processing_error=document.processing_error,
+        extraction_status=document.extraction_status,
+        review_status=document.review_status,
+        index_status=document.index_status,
+        page_count=document.page_count,
+        current_version_id=document.current_version_id,
         uploaded_by=(
             UserRef(id=row.uploader.id, full_name=row.uploader.full_name or row.uploader.email)
             if row.uploader is not None
@@ -74,6 +99,58 @@ def _out(row: DocumentRow) -> KnowledgeDocumentOut:
         ),
         created_at=document.created_at,
         updated_at=document.updated_at,
+    )
+
+
+def _user_ref(user: User | None) -> UserRef | None:
+    return UserRef(id=user.id, full_name=user.full_name or user.email) if user else None
+
+
+def _job_out(job: IngestionJob) -> JobOut:
+    progress = job.progress or {}
+    return JobOut(
+        id=job.id,
+        document_id=job.document_id,
+        version_id=job.version_id,
+        stage=job.stage,
+        status=job.status,
+        attempts=job.attempts,
+        max_attempts=job.max_attempts,
+        done=progress.get("done"),
+        total=progress.get("total"),
+        step=progress.get("step"),
+        log=[JobLogEntry(**entry) for entry in progress.get("log", [])],
+        error_code=job.error_code,
+        error=job.error,
+        run_after=job.run_after,
+        created_at=job.created_at,
+        started_at=job.started_at,
+        finished_at=job.finished_at,
+    )
+
+
+def _version_out(row: extraction_service.VersionRow) -> VersionOut:
+    version = row.version
+    return VersionOut(
+        id=version.id,
+        version_no=version.version_no,
+        extraction_status=version.extraction_status,
+        review_status=version.review_status,
+        index_status=version.index_status,
+        page_count=version.page_count,
+        warnings=[VersionWarning(**warning) for warning in version.warnings or []],
+        created_by=_user_ref(row.creator),
+        created_at=version.created_at,
+        updated_at=version.updated_at,
+    )
+
+
+def _queue_out(row: extraction_service.QueueRow) -> QueueJobOut:
+    return QueueJobOut(
+        **_job_out(row.job).model_dump(),
+        document_title=row.document_title,
+        file_type=row.file_type,
+        version_no=row.version_no,
     )
 
 
@@ -125,6 +202,19 @@ async def document_stats(
     """Counts by indexing state, plus documents added in the last 7 days."""
     stats = await service.document_stats(db)
     return KnowledgeDocumentStats(**stats.__dict__)
+
+
+@router.get("/jobs", response_model=ProcessingQueue)
+async def processing_queue(
+    recent: int = Query(default=20, ge=0, le=100, description="Finished jobs to include."),
+    _user: User = Depends(require_document_managers),
+    db: AsyncSession = Depends(get_auth_db),
+) -> ProcessingQueue:
+    """Jobs waiting or running (oldest first) and the latest finished ones."""
+    active, finished = await extraction_service.processing_queue(db, recent_limit=recent)
+    return ProcessingQueue(
+        active=[_queue_out(row) for row in active], recent=[_queue_out(row) for row in finished]
+    )
 
 
 @router.get("/{document_id}", response_model=KnowledgeDocumentOut)
@@ -213,17 +303,119 @@ async def bulk_change_category(
     return BulkResult(affected=affected)
 
 
-@router.post("/{document_id}/reprocess", response_model=KnowledgeDocumentOut)
+@router.post(
+    "/{document_id}/extract",
+    response_model=ExtractionAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def extract_document(
+    document_id: uuid.UUID,
+    payload: ExtractionRequestIn | None = None,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+    storage: SupabaseStorage = Depends(get_storage),
+) -> ExtractionAccepted:
+    """Queue the extraction of the document as a new version (ADMIN only).
+
+    PDF, DOCX, JPG and PNG only (409 unsupported_for_extraction). A document longer than
+    INGESTION_MAX_PAGES_WITHOUT_CONFIRMATION pages needs `confirm_large: true`
+    (409 confirmation_required with `page_count` and `max_pages`). One extraction at a time
+    per document (409 extraction_in_progress). The worker does the work.
+    """
+    try:
+        request = await extraction_service.request_extraction(
+            db,
+            storage,
+            document_id,
+            actor_id=admin.id,
+            confirm_large=bool(payload and payload.confirm_large),
+            max_pages=settings.ingestion_max_pages_without_confirmation,
+        )
+        row = await service.get_document(db, document_id)
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    return ExtractionAccepted(
+        document=_out(row),
+        version=_version_out(extraction_service.VersionRow(request.version, admin)),
+        job=_job_out(request.job),
+    )
+
+
+@router.post(
+    "/{document_id}/reprocess",
+    response_model=ExtractionAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+)
 async def reprocess_document(
+    document_id: uuid.UUID,
+    payload: ExtractionRequestIn | None = None,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+    storage: SupabaseStorage = Depends(get_storage),
+) -> ExtractionAccepted:
+    """Extract again from the original file, as a new version (same rules as /extract)."""
+    return await extract_document(document_id, payload, admin, db, storage)
+
+
+@router.get("/{document_id}/jobs", response_model=list[JobOut])
+async def document_jobs(
+    document_id: uuid.UUID,
+    limit: int = Query(default=20, ge=1, le=100),
+    _user: User = Depends(require_document_managers),
+    db: AsyncSession = Depends(get_auth_db),
+) -> list[JobOut]:
+    """Pipeline jobs of the document, newest first, with progress and log."""
+    try:
+        jobs = await extraction_service.list_jobs(db, document_id, limit=limit)
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    return [_job_out(job) for job in jobs]
+
+
+@router.get("/{document_id}/versions", response_model=list[VersionOut])
+async def document_versions(
     document_id: uuid.UUID,
     _user: User = Depends(require_document_managers),
     db: AsyncSession = Depends(get_auth_db),
-) -> KnowledgeDocumentOut:
-    """Put an indexed or failed document back to `pending` (409 document_busy otherwise)."""
+) -> list[VersionOut]:
     try:
-        return _out(await service.reprocess_document(db, document_id))
+        rows = await extraction_service.list_versions(db, document_id)
     except DocumentError as exc:
         raise _http_error(exc) from exc
+    return [_version_out(row) for row in rows]
+
+
+@router.get("/{document_id}/extraction", response_model=ExtractionOut)
+async def document_extraction(
+    document_id: uuid.UUID,
+    version_no: int | None = Query(default=None, ge=1, description="Default: current version."),
+    _user: User = Depends(require_document_managers),
+    db: AsyncSession = Depends(get_auth_db),
+    markdown_storage: SupabaseStorage = Depends(get_markdown_storage),
+) -> ExtractionOut:
+    """Pages (provenance) and draft Markdown of an extraction version (404 no_extraction)."""
+    try:
+        view = await extraction_service.get_extraction(
+            db, markdown_storage, document_id, version_no=version_no
+        )
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    return ExtractionOut(
+        version=_version_out(view.version),
+        pages=[
+            PageOut(
+                page_no=page.page_no,
+                kind=page.kind,
+                method=page.method,
+                model=page.model,
+                char_count=page.char_count,
+                status=page.status,
+                warnings=list(page.warnings or []),
+            )
+            for page in view.pages
+        ],
+        markdown=view.markdown,
+    )
 
 
 @router.get("/{document_id}/download", response_model=DownloadLink)
@@ -254,10 +446,11 @@ async def delete_document(
     _admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_auth_db),
     storage: SupabaseStorage = Depends(get_storage),
+    markdown_storage: SupabaseStorage = Depends(get_markdown_storage),
 ) -> Response:
-    """Delete the document and its file (ADMIN only)."""
+    """Delete the document, its file and its extracted Markdown (ADMIN only)."""
     try:
-        await service.delete_document(db, storage, document_id)
+        await service.delete_document(db, storage, document_id, markdown_storage)
     except DocumentError as exc:
         raise _http_error(exc) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -269,6 +462,9 @@ async def bulk_delete(
     _admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_auth_db),
     storage: SupabaseStorage = Depends(get_storage),
+    markdown_storage: SupabaseStorage = Depends(get_markdown_storage),
 ) -> BulkResult:
-    """Delete several documents and their files (ADMIN only); unknown ids are ignored."""
-    return BulkResult(affected=await service.delete_documents(db, storage, payload.ids))
+    """Delete several documents, their files and Markdown (ADMIN only); unknown ids ignored."""
+    return BulkResult(
+        affected=await service.delete_documents(db, storage, payload.ids, markdown_storage)
+    )
