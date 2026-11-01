@@ -1,25 +1,47 @@
 """Picks the extractor for a file type and assembles the draft Markdown with page markers.
 
-Only PDF, DOCX, JPG and PNG are extracted (docs/ingestion/01-audit.md §6.1). The draft keeps one
+Only PDF, DOCX, JPG and PNG are extracted (docs/ingestion/01-audit.md §6.1). Before extracting,
+`preview` classifies the pages and suggests a mode; the ADMIN then picks the mode
+(`ExtractionPlan`), and the worker extracts page by page under that plan. The draft keeps one
 `<!-- page: N -->` marker per page so the review screen can show it next to the original page.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Protocol
 
 from app.ai.ingestion import pdf
 from app.ai.ingestion.docx import extract_docx
-from app.ai.ingestion.image import extract_image
-from app.ai.ingestion.models import PageResult
+from app.ai.ingestion.image import extract_image, inspect_image
+from app.ai.ingestion.models import (
+    ExtractionMode,
+    ExtractionPlan,
+    PageCategory,
+    PageCheck,
+    PageResult,
+)
 from app.db.models import ExtractionStatus, PageStatus
 
 EXTRACTABLE_FILE_TYPES = frozenset({"pdf", "docx", "jpg", "png"})
 
+# Modes that make sense per file type. A DOCX has no pages Gemini could read separately; an
+# image can only be read by Gemini, so "parser only" or a page list would give nothing.
+ALLOWED_MODES: dict[str, tuple[ExtractionMode, ...]] = {
+    "pdf": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY, ExtractionMode.BY_PAGE),
+    "docx": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY),
+    "jpg": (ExtractionMode.AUTO,),
+    "png": (ExtractionMode.AUTO,),
+}
+
 
 class UnsupportedForExtraction(ValueError):
     pass
+
+
+class InvalidPlan(ValueError):
+    """The mode does not fit the file type, or the page list is empty or out of range."""
 
 
 class EmptyDocument(ValueError):
@@ -29,7 +51,9 @@ class EmptyDocument(ValueError):
 class SourceDocument(Protocol):
     page_count: int
 
-    def extract_page(self, page_no: int) -> PageResult: ...
+    def check_page(self, page_no: int) -> PageCheck: ...
+
+    def extract_page(self, page_no: int, plan: ExtractionPlan) -> PageResult: ...
 
     def close(self) -> None: ...
 
@@ -37,11 +61,23 @@ class SourceDocument(Protocol):
 class _SinglePage:
     page_count = 1
 
-    def __init__(self, extract: Callable[[], PageResult]) -> None:
+    def __init__(
+        self,
+        category: PageCategory,
+        extract: Callable[[ExtractionPlan], PageResult],
+        check: Callable[[], object] | None = None,
+    ) -> None:
+        self._category = category
         self._extract = extract
+        self._check = check
 
-    def extract_page(self, page_no: int) -> PageResult:
-        return self._extract()
+    def check_page(self, page_no: int) -> PageCheck:
+        if self._check:
+            self._check()
+        return PageCheck(1, self._category)
+
+    def extract_page(self, page_no: int, plan: ExtractionPlan) -> PageResult:
+        return self._extract(plan)
 
     def close(self) -> None:
         pass
@@ -51,9 +87,11 @@ def open_source(file_type: str | None, data: bytes) -> SourceDocument:
     if file_type == "pdf":
         return pdf.PdfSource(data)
     if file_type == "docx":
-        return _SinglePage(lambda: extract_docx(data))
+        return _SinglePage(PageCategory.DOCUMENT, lambda _plan: extract_docx(data))
     if file_type in ("jpg", "png"):
-        return _SinglePage(lambda: extract_image(data))
+        return _SinglePage(
+            PageCategory.IMAGE, lambda plan: extract_image(data, plan), lambda: inspect_image(data)
+        )
     raise UnsupportedForExtraction(file_type or "unknown")
 
 
@@ -61,6 +99,62 @@ def count_pages(file_type: str | None, data: bytes) -> int:
     if file_type not in EXTRACTABLE_FILE_TYPES:
         raise UnsupportedForExtraction(file_type or "unknown")
     return pdf.page_count(data) if file_type == "pdf" else 1
+
+
+# --- pre-check and plan ------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Preview:
+    """Pre-check of a document: what each page is, and the suggested way to extract it."""
+
+    page_count: int
+    checks: list[PageCheck]
+    allowed_modes: tuple[ExtractionMode, ...]
+    suggested_mode: ExtractionMode
+    # Pages the "by page" mode starts from: those only Gemini can read, and text pages with
+    # large pictures the parser would not read.
+    suggested_vlm_pages: list[int]
+
+    def pages(self, category: PageCategory) -> list[int]:
+        return [check.page_no for check in self.checks if check.category == category]
+
+
+def preview(file_type: str | None, data: bytes) -> Preview:
+    source = open_source(file_type, data)
+    try:
+        checks = [source.check_page(n) for n in range(1, source.page_count + 1)]
+    finally:
+        source.close()
+    allowed = ALLOWED_MODES[file_type or ""]
+    needs_vlm = [check.page_no for check in checks if check.category.needs_vlm]
+    with_images = [c.page_no for c in checks if c.category == PageCategory.TEXT_WITH_IMAGES]
+    if file_type in ("jpg", "png") or needs_vlm:
+        suggested = ExtractionMode.AUTO
+    elif file_type == "pdf" and with_images:
+        suggested = ExtractionMode.BY_PAGE
+    else:
+        suggested = ExtractionMode.PARSER_ONLY
+    return Preview(len(checks), checks, allowed, suggested, sorted({*needs_vlm, *with_images}))
+
+
+def make_plan(
+    file_type: str | None, mode: ExtractionMode, vlm_pages: Sequence[int], page_count: int
+) -> ExtractionPlan:
+    """Validate the ADMIN's choice against the file (InvalidPlan with a reason otherwise)."""
+    if mode not in ALLOWED_MODES.get(file_type or "", ()):
+        raise InvalidPlan("mode_not_allowed")
+    if mode != ExtractionMode.BY_PAGE:
+        return ExtractionPlan(mode)
+    pages = frozenset(vlm_pages)
+    if not pages:
+        raise InvalidPlan("no_pages_selected")
+    if min(pages) < 1 or max(pages) > page_count:
+        raise InvalidPlan("page_out_of_range")
+    return ExtractionPlan(mode, pages)
+
+
+# --- assembling the draft ----------------------------------------------------------------------
 
 
 def page_marker(page: PageResult) -> str:
@@ -79,7 +173,11 @@ def build_markdown(title: str, pages: Sequence[PageResult]) -> str:
 
 
 def overall_status(pages: Sequence[PageResult]) -> ExtractionStatus:
-    """`needs_vlm` while Gemini still has pages to read; EmptyDocument when nothing was found."""
+    """`needs_vlm` while Gemini still has pages to read; EmptyDocument when nothing was found.
+
+    Pages skipped because the ADMIN did not send them to Gemini keep a warning; the version is
+    still `extracted` when the other pages have content.
+    """
     if any(page.status == PageStatus.NEEDS_VLM for page in pages):
         return ExtractionStatus.NEEDS_VLM
     if not any(page.status == PageStatus.EXTRACTED for page in pages):

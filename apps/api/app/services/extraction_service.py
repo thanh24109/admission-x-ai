@@ -1,8 +1,11 @@
 """Extraction stage of the document pipeline (Task 2, docs/ingestion/01-audit.md §6–7).
 
-- `request_extraction` (API, ADMIN only): checks the file type and the page limit, creates a new
-  `document_versions` row and queues an `extract` job, in one transaction.
-- `ExtractStage` (worker): downloads the original, runs the extraction router page by page,
+- `preview_extraction` (API, ADMIN only): pre-check of the pages (readable text, scan, broken
+  text layer, pictures) and the suggested mode. Nothing is extracted.
+- `request_extraction` (API, ADMIN only): the ADMIN's choice of mode (auto, parser only, Gemini
+  for listed pages) is checked against the file and the page limit, then a new
+  `document_versions` row and an `extract` job carrying the plan are created in one transaction.
+- `ExtractStage` (worker): downloads the original, extracts page by page under the plan,
   writes the provenance of every page, stores the draft Markdown in the Markdown bucket and moves
   the version to `extracted` (waiting for the ADMIN review) or `needs_vlm` (Gemini, Task 3).
 
@@ -22,14 +25,23 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.ingestion.image import UnreadableImage
-from app.ai.ingestion.models import PageResult
+from app.ai.ingestion.models import (
+    WARN_UNREADABLE_TEXT_LAYER,
+    WARN_VLM_NOT_SELECTED,
+    ExtractionMode,
+    ExtractionPlan,
+    PageResult,
+)
 from app.ai.ingestion.router import (
     EXTRACTABLE_FILE_TYPES,
     EmptyDocument,
+    InvalidPlan,
+    Preview,
     build_markdown,
-    count_pages,
+    make_plan,
     open_source,
     overall_status,
+    preview,
     warning_counts,
 )
 from app.db.models import (
@@ -99,6 +111,60 @@ class ConfirmationRequired(DocumentError):
     message = "Tài liệu dài hơn giới hạn, cần xác nhận trước khi trích xuất."
 
 
+PLAN_MESSAGES = {
+    "mode_not_allowed": "Kiểu trích xuất này không dùng được cho định dạng tệp.",
+    "no_pages_selected": "Chọn ít nhất một trang để Gemini đọc.",
+    "page_out_of_range": "Có trang nằm ngoài số trang của tài liệu.",
+}
+
+
+class InvalidExtractionPlan(DocumentError):
+    status_code = 422
+    code = "invalid_extraction_plan"
+    message = "Kiểu trích xuất không hợp lệ."
+
+
+MODE_LABELS = {
+    ExtractionMode.AUTO: "Tự động",
+    ExtractionMode.PARSER_ONLY: "Chỉ MarkItDown/PyMuPDF",
+    ExtractionMode.BY_PAGE: "Chọn trang cho Gemini",
+}
+
+
+def plan_from_options(options: dict[str, Any] | None) -> ExtractionPlan:
+    """Plan stored on an extract job (jobs queued before modes existed ran as auto)."""
+    options = options or {}
+    try:
+        mode = ExtractionMode(options.get("mode", ExtractionMode.AUTO.value))
+    except ValueError:
+        mode = ExtractionMode.AUTO
+    return ExtractionPlan(mode, frozenset(int(n) for n in options.get("vlm_pages", [])))
+
+
+def _plan_options(plan: ExtractionPlan, confirm_large: bool) -> dict[str, Any]:
+    return {
+        "confirm_large": confirm_large,
+        "mode": plan.mode.value,
+        "vlm_pages": sorted(plan.vlm_pages),
+    }
+
+
+def _compact_pages(pages: list[int]) -> str:
+    """[3, 4, 5, 7] -> "3-5, 7" (for job logs)."""
+    parts: list[str] = []
+    start = prev = None
+    for page in sorted(pages):
+        if prev is not None and page == prev + 1:
+            prev = page
+            continue
+        if start is not None:
+            parts.append(f"{start}-{prev}" if prev != start else str(start))
+        start = prev = page
+    if start is not None:
+        parts.append(f"{start}-{prev}" if prev != start else str(start))
+    return ", ".join(parts)
+
+
 @dataclass(frozen=True)
 class ExtractionRequest:
     job: IngestionJob
@@ -116,34 +182,74 @@ async def _download(storage: SupabaseStorage, key: str) -> bytes:
         ) from exc
 
 
-async def request_extraction(
-    db: AsyncSession,
-    storage: SupabaseStorage,
-    document_id: uuid.UUID,
-    *,
-    actor_id: uuid.UUID,
-    confirm_large: bool,
-    max_pages: int,
-) -> ExtractionRequest:
-    """Queue the extraction of a document as a new version (the caller is an ADMIN)."""
-    document = await db.scalar(
-        select(KnowledgeDocument).where(KnowledgeDocument.id == document_id).with_for_update()
-    )
+def _check_extractable(document: KnowledgeDocument | None) -> KnowledgeDocument:
     if document is None:
         raise DocumentNotFound()
     if document.file_type not in EXTRACTABLE_FILE_TYPES:
         raise UnsupportedForExtraction()
     if not document.storage_key:
         raise FileMissing()
+    return document
+
+
+async def _preview_file(document: KnowledgeDocument, storage: SupabaseStorage) -> Preview:
+    data = await _download(storage, document.storage_key)
+    try:
+        return await asyncio.to_thread(preview, document.file_type, data)
+    except Exception as exc:
+        raise UnreadableFile() from exc
+
+
+@dataclass(frozen=True)
+class ExtractionPreview:
+    document: KnowledgeDocument
+    preview: Preview
+    max_pages: int
+
+    @property
+    def needs_confirmation(self) -> bool:
+        return self.preview.page_count > self.max_pages
+
+
+async def preview_extraction(
+    db: AsyncSession, storage: SupabaseStorage, document_id: uuid.UUID, *, max_pages: int
+) -> ExtractionPreview:
+    """Pre-check of the pages and suggested mode, before the ADMIN picks how to extract."""
+    document = _check_extractable(await db.get(KnowledgeDocument, document_id))
+    result = await _preview_file(document, storage)
+    if document.page_count != result.page_count:
+        document.page_count = result.page_count
+        await db.commit()
+    return ExtractionPreview(document, result, max_pages)
+
+
+async def request_extraction(
+    db: AsyncSession,
+    storage: SupabaseStorage,
+    document_id: uuid.UUID,
+    *,
+    actor_id: uuid.UUID,
+    mode: ExtractionMode = ExtractionMode.AUTO,
+    vlm_pages: list[int] | None = None,
+    confirm_large: bool,
+    max_pages: int,
+) -> ExtractionRequest:
+    """Queue the extraction of a document under the ADMIN's plan, as a new version."""
+    document = _check_extractable(
+        await db.scalar(
+            select(KnowledgeDocument).where(KnowledgeDocument.id == document_id).with_for_update()
+        )
+    )
     if await jobs.active_job(db, document.id, JobStage.EXTRACT) is not None:
         raise ExtractionInProgress()
 
     if document.page_count is None:
-        data = await _download(storage, document.storage_key)
-        try:
-            document.page_count = await asyncio.to_thread(count_pages, document.file_type, data)
-        except Exception as exc:
-            raise UnreadableFile() from exc
+        document.page_count = (await _preview_file(document, storage)).page_count
+    try:
+        plan = make_plan(document.file_type, mode, vlm_pages or [], document.page_count)
+    except InvalidPlan as exc:
+        reason = str(exc)
+        raise InvalidExtractionPlan(PLAN_MESSAGES.get(reason), reason=reason) from exc
     if document.page_count > max_pages and not confirm_large:
         await db.commit()  # keep the page count for the next request and the UI
         raise ConfirmationRequired(page_count=document.page_count, max_pages=max_pages)
@@ -172,7 +278,7 @@ async def request_extraction(
             JobStage.EXTRACT,
             version_id=version.id,
             created_by=actor_id,
-            options={"confirm_large": confirm_large},
+            options=_plan_options(plan, confirm_large),
         )
     except JobAlreadyActive as exc:
         raise ExtractionInProgress() from exc
@@ -181,16 +287,24 @@ async def request_extraction(
     return ExtractionRequest(job=job, version=version)
 
 
+METHOD_NAMES = {"pymupdf": "PyMuPDF", "markitdown": "MarkItDown", "gemini": "Gemini"}
+
+
 def _page_log(page: PageResult) -> str:
+    n = page.page_no
+    what = (
+        "lớp chữ bị lỗi mã hóa"
+        if WARN_UNREADABLE_TEXT_LAYER in page.warnings
+        else {"image": "ảnh", "text": "trang có chữ"}.get(page.kind.value, "bản scan")
+    )
     if page.status == PageStatus.EXTRACTED:
-        return f"Trang {page.page_no}: đã trích xuất ({page.method.value}, {page.char_count} ký tự)"
+        method = METHOD_NAMES.get(page.method.value, page.method.value)
+        return f"Trang {n}: đã trích xuất ({method}, {page.char_count} ký tự)"
     if page.status == PageStatus.SKIPPED:
-        return f"Trang {page.page_no}: trang trống, bỏ qua"
-    if "unreadable_text_layer" in page.warnings:
-        return f"Trang {page.page_no}: lớp chữ bị lỗi mã hóa, chờ Gemini đọc lại"
-    if page.kind.value == "image":
-        return f"Trang {page.page_no}: ảnh, chờ Gemini đọc"
-    return f"Trang {page.page_no}: bản scan, chờ Gemini đọc"
+        if WARN_VLM_NOT_SELECTED in page.warnings:
+            return f"Trang {n}: {what}, không chọn Gemini nên bỏ qua"
+        return f"Trang {n}: trang trống, bỏ qua"
+    return f"Trang {n}: {what}, chờ Gemini đọc"
 
 
 StorageFactory = Callable[[str], SupabaseStorage]
@@ -221,18 +335,27 @@ class ExtractStage:
         except Exception as exc:
             raise JobError("unreadable_file", f"Không mở được tệp ({type(exc).__name__}).") from exc
 
+        plan = plan_from_options(ctx.job.options)
         total = source.page_count
+        chosen = (
+            f" (Gemini: trang {_compact_pages(sorted(plan.vlm_pages))})"
+            if plan.mode == ExtractionMode.BY_PAGE
+            else ""
+        )
         await ctx.progress(
             done=0,
             total=total,
             step="Phân loại trang",
-            message=f"Bắt đầu trích xuất {document.file_type.upper()}, {total} trang",
+            message=(
+                f"Bắt đầu trích xuất {document.file_type.upper()}, {total} trang · "
+                f"kiểu {MODE_LABELS[plan.mode]}{chosen}"
+            ),
         )
         pages: list[PageResult] = []
         try:
             for page_no in range(1, total + 1):
                 try:
-                    page = await asyncio.to_thread(source.extract_page, page_no)
+                    page = await asyncio.to_thread(source.extract_page, page_no, plan)
                 except UnreadableImage as exc:
                     raise JobError("unreadable_file", "Không đọc được ảnh.") from exc
                 except JobError:
@@ -366,6 +489,8 @@ class NoExtraction(DocumentError):
 class VersionRow:
     version: DocumentVersion
     creator: User | None
+    # Plan of the extract job that produced the version (None if the job is gone).
+    plan: ExtractionPlan | None = None
 
 
 @dataclass(frozen=True)
@@ -390,15 +515,31 @@ async def _ensure_document(db: AsyncSession, document_id: uuid.UUID) -> Knowledg
     return document
 
 
+def _versions_query():
+    """Versions with their creator and the options of the extract job that made them."""
+    return (
+        select(DocumentVersion, User, IngestionJob.options)
+        .outerjoin(User, User.id == DocumentVersion.created_by)
+        .outerjoin(
+            IngestionJob,
+            (IngestionJob.version_id == DocumentVersion.id)
+            & (IngestionJob.stage == JobStage.EXTRACT.value),
+        )
+    )
+
+
+def _version_row(version: DocumentVersion, user: User | None, options) -> VersionRow:
+    return VersionRow(version, user, plan_from_options(options) if options is not None else None)
+
+
 async def list_versions(db: AsyncSession, document_id: uuid.UUID) -> list[VersionRow]:
     await _ensure_document(db, document_id)
     rows = await db.execute(
-        select(DocumentVersion, User)
-        .outerjoin(User, User.id == DocumentVersion.created_by)
+        _versions_query()
         .where(DocumentVersion.document_id == document_id)
         .order_by(DocumentVersion.version_no.desc())
     )
-    return [VersionRow(version, user) for version, user in rows.all()]
+    return [_version_row(*row) for row in rows.all()]
 
 
 async def list_jobs(
@@ -424,7 +565,7 @@ async def get_extraction(
 ) -> ExtractionView:
     """The current version (or `version_no`) with its pages and draft Markdown."""
     document = await _ensure_document(db, document_id)
-    query = select(DocumentVersion, User).outerjoin(User, User.id == DocumentVersion.created_by)
+    query = _versions_query()
     if version_no is not None:
         query = query.where(
             DocumentVersion.document_id == document_id, DocumentVersion.version_no == version_no
@@ -436,7 +577,8 @@ async def get_extraction(
     found = (await db.execute(query)).first()
     if found is None:
         raise NoExtraction()
-    version, user = found
+    row = _version_row(*found)
+    version = row.version
     pages = list(
         await db.scalars(
             select(DocumentPage)
@@ -450,7 +592,7 @@ async def get_extraction(
             markdown = (await markdown_storage.download(version.extracted_md_key)).decode()
         except StorageError as exc:
             raise StorageFailure("Không đọc được Markdown nháp từ kho lưu trữ.") from exc
-    return ExtractionView(VersionRow(version, user), pages, markdown)
+    return ExtractionView(row, pages, markdown)
 
 
 async def processing_queue(

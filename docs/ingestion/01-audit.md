@@ -324,6 +324,15 @@ STORAGE_MARKDOWN_BUCKET=knowledge-markdown
    - Upload không tự tạo job. Tài liệu ở `UPLOADED` cho đến khi ADMIN bấm "Trích xuất" (`POST …/{id}/extract`).
    - "Xử lý lại" cũng là thao tác của ADMIN.
    - Không backfill tự động 45 tài liệu đang có.
+5. **ADMIN chọn kiểu trích xuất (bổ sung 01/11/2026).** Hệ thống không tự quyết định đường xử lý.
+   - Trước khi chạy, bước **kiểm tra trước** (`GET …/{id}/extraction-preview`) dùng PyMuPDF phân loại từng trang: có chữ tốt, có chữ nhưng nhiều hình ảnh, lớp chữ bị lỗi mã hóa, bản scan, trang trống. Bước này hiện tóm tắt và gợi ý kiểu phù hợp, chưa trích xuất gì.
+   - ADMIN chọn một trong ba kiểu:
+     - **Tự động (kết hợp):** trang có chữ tốt đọc bằng PyMuPDF/MarkItDown; trang scan, lớp chữ hỏng và ảnh gửi Gemini.
+     - **Chỉ MarkItDown/PyMuPDF:** không gửi Gemini; trang chỉ Gemini đọc được để trống, kèm cảnh báo `vlm_not_selected`.
+     - **Chọn trang cho Gemini:** ADMIN nhập trang hoặc khoảng trang (ví dụ `3-7, 12`); các trang còn lại đọc bằng PyMuPDF.
+   - DOCX chỉ có Tự động hoặc Chỉ MarkItDown (hai kiểu cho kết quả như nhau). Ảnh chỉ có Tự động.
+   - Không có kiểu "Gemini toàn bộ".
+   - Kiểu đã chọn được lưu theo phiên bản.
 4. **Giới hạn 30 trang mỗi tài liệu.**
    - Tài liệu trên 30 trang cần ADMIN xác nhận: API trả 409 `confirmation_required` (kèm số trang) nếu không gửi `confirm_large=true`. Giao diện hiện hộp xác nhận.
    - Trong tập mẫu có 3 file vượt 30 trang, đều là bản scan: 1835 Quy chế đào tạo (43), 1314 Quy chế CTSV (37), 3312 Rèn luyện (36).

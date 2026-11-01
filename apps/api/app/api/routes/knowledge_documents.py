@@ -24,6 +24,7 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.ingestion.models import ExtractionMode
 from app.api.deps import (
     auth_error,
     get_auth_db,
@@ -47,6 +48,7 @@ from app.schemas.knowledge_documents import (
     DownloadLink,
     ExtractionAccepted,
     ExtractionOut,
+    ExtractionPreviewOut,
     ExtractionRequestIn,
     JobLogEntry,
     JobOut,
@@ -55,6 +57,7 @@ from app.schemas.knowledge_documents import (
     KnowledgeDocumentStats,
     KnowledgeDocumentUpdate,
     PageOut,
+    PreviewPage,
     ProcessingQueue,
     QueueJobOut,
     UserRef,
@@ -139,6 +142,8 @@ def _version_out(row: extraction_service.VersionRow) -> VersionOut:
         index_status=version.index_status,
         page_count=version.page_count,
         warnings=[VersionWarning(**warning) for warning in version.warnings or []],
+        mode=row.plan.mode if row.plan else None,
+        vlm_pages=sorted(row.plan.vlm_pages) if row.plan else [],
         created_by=_user_ref(row.creator),
         created_at=version.created_at,
         updated_at=version.updated_at,
@@ -303,6 +308,40 @@ async def bulk_change_category(
     return BulkResult(affected=affected)
 
 
+@router.get("/{document_id}/extraction-preview", response_model=ExtractionPreviewOut)
+async def extraction_preview(
+    document_id: uuid.UUID,
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+    storage: SupabaseStorage = Depends(get_storage),
+) -> ExtractionPreviewOut:
+    """Pre-check of the pages before extraction (ADMIN only): text, scan, broken text layer,
+    pictures, empty; the suggested mode and the pages suggested for Gemini. Extracts nothing."""
+    try:
+        result = await extraction_service.preview_extraction(
+            db,
+            storage,
+            document_id,
+            max_pages=settings.ingestion_max_pages_without_confirmation,
+        )
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    checks = result.preview.checks
+    counts: dict = {}
+    for check in checks:
+        counts[check.category] = counts.get(check.category, 0) + 1
+    return ExtractionPreviewOut(
+        page_count=result.preview.page_count,
+        max_pages=result.max_pages,
+        needs_confirmation=result.needs_confirmation,
+        counts=counts,
+        pages=[PreviewPage(page_no=check.page_no, category=check.category) for check in checks],
+        allowed_modes=list(result.preview.allowed_modes),
+        suggested_mode=result.preview.suggested_mode,
+        suggested_vlm_pages=result.preview.suggested_vlm_pages,
+    )
+
+
 @router.post(
     "/{document_id}/extract",
     response_model=ExtractionAccepted,
@@ -315,9 +354,10 @@ async def extract_document(
     db: AsyncSession = Depends(get_auth_db),
     storage: SupabaseStorage = Depends(get_storage),
 ) -> ExtractionAccepted:
-    """Queue the extraction of the document as a new version (ADMIN only).
+    """Queue the extraction of the document as a new version (ADMIN only), in the chosen mode.
 
-    PDF, DOCX, JPG and PNG only (409 unsupported_for_extraction). A document longer than
+    PDF, DOCX, JPG and PNG only (409 unsupported_for_extraction). A mode that does not fit the
+    file, or a bad page list, gives 422 invalid_extraction_plan (`reason`). A document longer than
     INGESTION_MAX_PAGES_WITHOUT_CONFIRMATION pages needs `confirm_large: true`
     (409 confirmation_required with `page_count` and `max_pages`). One extraction at a time
     per document (409 extraction_in_progress). The worker does the work.
@@ -328,6 +368,8 @@ async def extract_document(
             storage,
             document_id,
             actor_id=admin.id,
+            mode=payload.mode if payload else ExtractionMode.AUTO,
+            vlm_pages=payload.vlm_pages if payload else [],
             confirm_large=bool(payload and payload.confirm_large),
             max_pages=settings.ingestion_max_pages_without_confirmation,
         )
@@ -336,7 +378,11 @@ async def extract_document(
         raise _http_error(exc) from exc
     return ExtractionAccepted(
         document=_out(row),
-        version=_version_out(extraction_service.VersionRow(request.version, admin)),
+        version=_version_out(
+            extraction_service.VersionRow(
+                request.version, admin, extraction_service.plan_from_options(request.job.options)
+            )
+        ),
         job=_job_out(request.job),
     )
 

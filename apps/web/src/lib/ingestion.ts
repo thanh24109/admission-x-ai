@@ -24,6 +24,17 @@ export type JobStage = "extract" | "curate_suggest" | "index" | "reindex";
 export type PageKind = "text" | "scan" | "empty" | "image" | "document";
 export type PageMethod = "pymupdf" | "markitdown" | "gemini" | "none";
 export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
+/** How the ADMIN chose to extract a document (docs/ingestion/01-audit.md §6). */
+export type ExtractionMode = "auto" | "parser_only" | "by_page";
+/** Outcome of the pre-check of a page, before extraction. */
+export type PageCategory =
+  | "text"
+  | "text_with_images"
+  | "unreadable"
+  | "scan"
+  | "empty"
+  | "image"
+  | "document";
 
 export interface ApiJobLogEntry {
   at: string;
@@ -59,6 +70,8 @@ export interface ApiVersion {
   index_status: IndexStatus;
   page_count: number | null;
   warnings: { code: string; pages: number[]; count: number }[];
+  mode: ExtractionMode | null;
+  vlm_pages: number[];
   created_by: { id: string; full_name: string } | null;
   created_at: string;
   updated_at: string;
@@ -78,6 +91,17 @@ export interface ApiExtraction {
   version: ApiVersion;
   pages: ApiPage[];
   markdown: string | null;
+}
+
+export interface ApiExtractionPreview {
+  page_count: number;
+  max_pages: number;
+  needs_confirmation: boolean;
+  counts: Partial<Record<PageCategory, number>>;
+  pages: { page_no: number; category: PageCategory }[];
+  allowed_modes: ExtractionMode[];
+  suggested_mode: ExtractionMode;
+  suggested_vlm_pages: number[];
 }
 
 export interface ApiQueueJob extends ApiJob {
@@ -123,8 +147,22 @@ export interface PipelineVersion {
   indexStatus: IndexStatus;
   pageCount: number | null;
   warnings: { code: string; label: string; pages: number[] }[];
+  mode: ExtractionMode | null;
+  vlmPages: number[];
   createdBy: string | null;
   createdAt: string;
+}
+
+export interface ExtractionPreview {
+  pageCount: number;
+  maxPages: number;
+  needsConfirmation: boolean;
+  counts: Partial<Record<PageCategory, number>>;
+  /** Page numbers per category, e.g. scan → [3, 4, 5]. */
+  pagesByCategory: Partial<Record<PageCategory, number[]>>;
+  allowedModes: ExtractionMode[];
+  suggestedMode: ExtractionMode;
+  suggestedVlmPages: number[];
 }
 
 export interface PipelinePage {
@@ -196,9 +234,72 @@ export function toPipelineVersion(api: ApiVersion): PipelineVersion {
       label: warningLabel(warning.code),
       pages: warning.pages,
     })),
+    mode: api.mode,
+    vlmPages: api.vlm_pages,
     createdBy: api.created_by?.full_name ?? null,
     createdAt: formatDateTime(api.created_at),
   };
+}
+
+export function toExtractionPreview(api: ApiExtractionPreview): ExtractionPreview {
+  const pagesByCategory: Partial<Record<PageCategory, number[]>> = {};
+  for (const page of api.pages) {
+    (pagesByCategory[page.category] ??= []).push(page.page_no);
+  }
+  return {
+    pageCount: api.page_count,
+    maxPages: api.max_pages,
+    needsConfirmation: api.needs_confirmation,
+    counts: api.counts,
+    pagesByCategory,
+    allowedModes: api.allowed_modes,
+    suggestedMode: api.suggested_mode,
+    suggestedVlmPages: api.suggested_vlm_pages,
+  };
+}
+
+// --- page lists ("3-7, 12") -------------------------------------------------------------------
+
+/** [3, 4, 5, 6, 7, 12] → "3–7, 12". */
+export function formatPageRanges(pages: readonly number[]): string {
+  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let index = 0;
+  while (index < sorted.length) {
+    const start = sorted[index];
+    let end = start;
+    while (index + 1 < sorted.length && sorted[index + 1] === end + 1) {
+      index += 1;
+      end = sorted[index];
+    }
+    parts.push(start === end ? String(start) : `${start}–${end}`);
+    index += 1;
+  }
+  return parts.join(", ");
+}
+
+/**
+ * "3-7, 12" → [3, 4, 5, 6, 7, 12], or an error message in Vietnamese. Accepts "-" or "–",
+ * commas, semicolons or spaces between items.
+ */
+export function parsePageRanges(
+  input: string,
+  pageCount: number
+): { pages: number[] } | { error: string } {
+  const pages = new Set<number>();
+  // "3 - 7" is one range: drop spaces around dashes before splitting.
+  const items = input.replace(/\s*[-–]\s*/g, "-").split(/[,;\s]+/).filter(Boolean);
+  if (items.length === 0) return { error: "Nhập ít nhất một trang, ví dụ 3-7, 12." };
+  for (const item of items) {
+    const match = /^(\d+)(?:[-–](\d+))?$/.exec(item);
+    if (!match) return { error: `"${item}" không phải số trang hoặc khoảng trang hợp lệ.` };
+    const start = Number(match[1]);
+    const end = match[2] === undefined ? start : Number(match[2]);
+    if (start < 1 || end < start) return { error: `Khoảng "${item}" không hợp lệ.` };
+    if (end > pageCount) return { error: `Tài liệu chỉ có ${pageCount} trang.` };
+    for (let page = start; page <= end; page += 1) pages.add(page);
+  }
+  return { pages: [...pages].sort((a, b) => a - b) };
 }
 
 const PAGE_MARKER = /^<!--\s*page:\s*(\d+)[^>]*-->\s*$/;
@@ -296,6 +397,7 @@ export const PIPELINE_STAGE_TEXT: Record<PipelineStageKey, { label: string; note
 
 export const WARNING_LABELS: Record<string, string> = {
   needs_vlm: "Chờ Gemini đọc",
+  vlm_not_selected: "Không chọn Gemini nên chưa được đọc",
   unreadable_text_layer: "Lớp chữ bị lỗi mã hóa",
   images_not_read: "Có hình ảnh chưa được đọc",
   table_shape_irregular: "Bảng có ô gộp hoặc thiếu ô",
@@ -327,6 +429,31 @@ export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {
   needs_vlm: "Chờ Gemini",
   skipped: "Bỏ qua",
   failed: "Lỗi",
+};
+
+export const EXTRACTION_MODE_TEXT: Record<ExtractionMode, { label: string; description: string }> = {
+  auto: {
+    label: "Tự động (kết hợp)",
+    description: "Trang có chữ tốt đọc bằng PyMuPDF/MarkItDown; trang scan, lớp chữ hỏng và ảnh gửi Gemini.",
+  },
+  parser_only: {
+    label: "Chỉ MarkItDown/PyMuPDF",
+    description: "Không gửi trang nào cho Gemini. Trang scan hoặc lớp chữ hỏng để trống và được đánh dấu.",
+  },
+  by_page: {
+    label: "Chọn trang cho Gemini",
+    description: "Chỉ các trang bạn nhập được gửi Gemini; các trang còn lại đọc bằng PyMuPDF.",
+  },
+};
+
+export const PAGE_CATEGORY_LABELS: Record<PageCategory, string> = {
+  text: "Có chữ tốt",
+  text_with_images: "Có chữ, nhiều hình ảnh",
+  unreadable: "Lớp chữ bị lỗi mã hóa",
+  scan: "Bản scan",
+  empty: "Trang trống",
+  image: "Ảnh",
+  document: "Văn bản DOCX",
 };
 
 export const JOB_STATUS_LABELS: Record<JobStatus, string> = {

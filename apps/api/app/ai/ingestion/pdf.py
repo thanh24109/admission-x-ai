@@ -1,9 +1,12 @@
 """PDF, page by page (architecture doc §3.1).
 
-A page with a readable Vietnamese text layer is converted here with PyMuPDF: tables with
-`find_tables` (Markdown tables), the rest as paragraphs in reading order, "Chương"/"Điều" lines as
-headings. A scanned page, or one whose text layer is broken, is marked `needs_vlm`: Gemini reads
-it (Task 3). There is no OCR engine.
+`check_page` classifies a page without extracting it (readable text, text with large pictures,
+broken text layer, scan, empty): the pre-check shown to the ADMIN before extraction.
+`extract_page` follows the plan the ADMIN chose: a page goes to Gemini (`needs_vlm`, read in
+Task 3) when the plan says so, otherwise a readable page is converted here with PyMuPDF (tables
+with `find_tables` as Markdown tables, the rest as paragraphs in reading order, "Chương"/"Điều"
+lines as headings) and a page only Gemini could read is skipped with a warning. A broken text
+layer is never kept. There is no OCR engine.
 """
 
 from __future__ import annotations
@@ -17,6 +20,10 @@ from app.ai.ingestion.models import (
     WARN_NEEDS_VLM,
     WARN_TABLE_SHAPE,
     WARN_UNREADABLE_TEXT_LAYER,
+    WARN_VLM_NOT_SELECTED,
+    ExtractionPlan,
+    PageCategory,
+    PageCheck,
     PageResult,
 )
 from app.ai.ingestion.text_quality import is_readable_vietnamese
@@ -34,7 +41,7 @@ MAX_HEADING_CHARS = 160
 
 
 class PdfSource:
-    """An opened PDF; `extract_page` is called once per page by the worker."""
+    """An opened PDF; the worker calls `extract_page` once per page."""
 
     def __init__(self, data: bytes) -> None:
         self._doc = pymupdf.open(stream=data, filetype="pdf")
@@ -43,20 +50,44 @@ class PdfSource:
     def close(self) -> None:
         self._doc.close()
 
-    def extract_page(self, page_no: int) -> PageResult:
+    def check_page(self, page_no: int) -> PageCheck:
         page = self._doc[page_no - 1]
         text = page.get_text().strip()
-        has_images = bool(page.get_images())
         if len(text) < MIN_TEXT_CHARS:
-            if has_images:
-                return _needs_vlm(page_no, [])
-            return PageResult(page_no, PageKind.EMPTY, PageMethod.NONE, PageStatus.SKIPPED)
-        if not is_readable_vietnamese(text):
-            return _needs_vlm(page_no, [WARN_UNREADABLE_TEXT_LAYER])
+            category = PageCategory.SCAN if page.get_images() else PageCategory.EMPTY
+        elif not is_readable_vietnamese(text):
+            category = PageCategory.UNREADABLE
+        elif _image_coverage(page) > IMAGE_COVERAGE_WARNING:
+            category = PageCategory.TEXT_WITH_IMAGES
+        else:
+            category = PageCategory.TEXT
+        return PageCheck(page_no, category)
 
-        warnings: list[str] = []
-        markdown = _page_markdown(page, warnings)
-        if _image_coverage(page) > IMAGE_COVERAGE_WARNING:
+    def extract_page(self, page_no: int, plan: ExtractionPlan) -> PageResult:
+        category = self.check_page(page_no).category
+        if category == PageCategory.EMPTY:
+            return PageResult(page_no, PageKind.EMPTY, PageMethod.NONE, PageStatus.SKIPPED)
+        kind = PageKind.TEXT if category.parser_can_read else PageKind.SCAN
+        warnings = [WARN_UNREADABLE_TEXT_LAYER] if category == PageCategory.UNREADABLE else []
+        if plan.uses_vlm(page_no, parser_can_read=category.parser_can_read):
+            return PageResult(
+                page_no,
+                kind,
+                PageMethod.NONE,
+                PageStatus.NEEDS_VLM,
+                warnings=[*warnings, WARN_NEEDS_VLM],
+            )
+        if not category.parser_can_read:
+            # Only Gemini could read it and the plan does not send it there.
+            return PageResult(
+                page_no,
+                kind,
+                PageMethod.NONE,
+                PageStatus.SKIPPED,
+                warnings=[*warnings, WARN_VLM_NOT_SELECTED],
+            )
+        markdown = _page_markdown(self._doc[page_no - 1], warnings)
+        if category == PageCategory.TEXT_WITH_IMAGES:
             warnings.append(WARN_IMAGES_NOT_READ)
         return PageResult(
             page_no,
@@ -71,16 +102,6 @@ class PdfSource:
 def page_count(data: bytes) -> int:
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         return doc.page_count
-
-
-def _needs_vlm(page_no: int, warnings: list[str]) -> PageResult:
-    return PageResult(
-        page_no,
-        PageKind.SCAN,
-        PageMethod.NONE,
-        PageStatus.NEEDS_VLM,
-        warnings=[*warnings, WARN_NEEDS_VLM],
-    )
 
 
 def _image_coverage(page: pymupdf.Page) -> float:

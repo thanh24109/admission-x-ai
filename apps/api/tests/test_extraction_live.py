@@ -50,15 +50,30 @@ async def test_admin_extracts_a_pdf_and_reads_the_draft(docs_api) -> None:
     staff = await _token(client, RoleCode.ACADEMIC_STAFF)
     doc_id = await uploaded_pdf(client, db, admin, "Quy chế 1019", _pdf(VIETNAMESE, BROKEN, ""))
 
-    # Only ADMIN starts an extraction; nothing exists before.
+    # Only ADMIN checks and starts an extraction; nothing exists before.
     assert (await client.post(f"{BASE}/{doc_id}/extract", headers=staff)).status_code == 403
+    assert (
+        await client.get(f"{BASE}/{doc_id}/extraction-preview", headers=staff)
+    ).status_code == 403
     missing = await client.get(f"{BASE}/{doc_id}/extraction", headers=staff)
     assert missing.status_code == 404 and missing.json()["detail"]["code"] == "no_extraction"
+
+    check = (await client.get(f"{BASE}/{doc_id}/extraction-preview", headers=admin)).json()
+    assert [page["category"] for page in check["pages"]] == ["text", "unreadable", "empty"]
+    assert check["counts"] == {"text": 1, "unreadable": 1, "empty": 1}
+    assert check["suggested_mode"] == "auto" and check["suggested_vlm_pages"] == [2]
+    assert check["allowed_modes"] == ["auto", "parser_only", "by_page"]
+    assert check["needs_confirmation"] is False
+    bad = await client.post(
+        f"{BASE}/{doc_id}/extract", json={"mode": "by_page", "vlm_pages": [9]}, headers=admin
+    )
+    assert bad.status_code == 422 and bad.json()["detail"]["reason"] == "page_out_of_range"
 
     accepted = await client.post(f"{BASE}/{doc_id}/extract", headers=admin)
     assert accepted.status_code == 202, accepted.text
     body = accepted.json()
     assert body["version"]["version_no"] == 1
+    assert body["version"]["mode"] == "auto" and body["version"]["vlm_pages"] == []
     assert body["job"]["status"] == "queued" and body["job"]["stage"] == "extract"
     assert body["document"]["extraction_status"] == "extracting"
     assert body["document"]["processing_status"] == "processing"
@@ -97,17 +112,24 @@ async def test_admin_extracts_a_pdf_and_reads_the_draft(docs_api) -> None:
     [job] = (await client.get(f"{BASE}/{doc_id}/jobs", headers=staff)).json()
     assert job["status"] == "succeeded" and job["done"] == job["total"] == 3
     messages = [entry["message"] for entry in job["log"]]
-    assert "Trang 2: lớp chữ bị lỗi mã hóa, chờ Gemini đọc lại" in messages
+    assert "Trang 2: lớp chữ bị lỗi mã hóa, chờ Gemini đọc" in messages
     assert not any("học bổng" in message for message in messages)  # no document text in logs
 
     queue = (await client.get(f"{BASE}/jobs", headers=staff)).json()
     assert queue["active"] == [] and queue["recent"][0]["document_title"] == "Quy chế 1019"
 
-    # Extracting again makes version 2; deleting removes both Markdown files.
-    assert (await client.post(f"{BASE}/{doc_id}/reprocess", headers=admin)).status_code == 202
+    # Extracting again without Gemini makes version 2: the broken page is skipped with a warning.
+    again = await client.post(
+        f"{BASE}/{doc_id}/reprocess", json={"mode": "parser_only"}, headers=admin
+    )
+    assert again.status_code == 202
     assert await worker.run_once() is True
     versions = (await client.get(f"{BASE}/{doc_id}/versions", headers=staff)).json()
-    assert [v["version_no"] for v in versions] == [2, 1]
+    assert [(v["version_no"], v["mode"]) for v in versions] == [(2, "parser_only"), (1, "auto")]
+    assert versions[0]["extraction_status"] == "extracted"
+    v2 = (await client.get(f"{BASE}/{doc_id}/extraction", headers=staff)).json()
+    assert v2["pages"][1]["status"] == "skipped"
+    assert v2["pages"][1]["warnings"] == ["unreadable_text_layer", "vlm_not_selected"]
     assert (await client.delete(f"{BASE}/{doc_id}", headers=admin)).status_code == 204
     assert not storage.markdown.objects
 

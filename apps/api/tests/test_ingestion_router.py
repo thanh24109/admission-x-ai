@@ -12,17 +12,25 @@ from PIL import Image
 
 from app.ai.ingestion.image import UnreadableImage
 from app.ai.ingestion.models import (
+    WARN_IMAGES_NOT_READ,
     WARN_MERGED_CELLS,
     WARN_NEEDS_VLM,
     WARN_UNREADABLE_TEXT_LAYER,
+    WARN_VLM_NOT_SELECTED,
+    ExtractionMode,
+    ExtractionPlan,
+    PageCategory,
 )
 from app.ai.ingestion.router import (
     EmptyDocument,
+    InvalidPlan,
     UnsupportedForExtraction,
     build_markdown,
     count_pages,
+    make_plan,
     open_source,
     overall_status,
+    preview,
     warning_counts,
 )
 from app.ai.ingestion.text_quality import is_readable_vietnamese, vietnamese_ratio
@@ -78,10 +86,13 @@ def _docx(merged: bool) -> bytes:
     return buffer.getvalue()
 
 
-def _extract(file_type: str, data: bytes):
+AUTO = ExtractionPlan()
+
+
+def _extract(file_type: str, data: bytes, plan: ExtractionPlan = AUTO):
     source = open_source(file_type, data)
     try:
-        return [source.extract_page(n) for n in range(1, source.page_count + 1)]
+        return [source.extract_page(n, plan) for n in range(1, source.page_count + 1)]
     finally:
         source.close()
 
@@ -161,3 +172,84 @@ def test_only_pdf_docx_jpg_png_are_extracted() -> None:
 def test_a_document_without_content_is_empty() -> None:
     with pytest.raises(EmptyDocument):
         overall_status(_extract("pdf", _pdf("", "")))
+
+
+def _text_with_picture() -> bytes:
+    """A readable text page whose lower half is a screenshot."""
+    doc = pymupdf.open(stream=_pdf(VIETNAMESE), filetype="pdf")
+    doc[0].insert_image(pymupdf.Rect(50, 300, 550, 800), stream=_png((500, 500)))
+    return doc.tobytes()
+
+
+def test_the_pre_check_classifies_pages_and_suggests_a_mode() -> None:
+    mixed = preview("pdf", _pdf(VIETNAMESE, BROKEN, "IMAGE", ""))
+    assert [c.category for c in mixed.checks] == [
+        PageCategory.TEXT,
+        PageCategory.UNREADABLE,
+        PageCategory.SCAN,
+        PageCategory.EMPTY,
+    ]
+    assert mixed.suggested_mode == ExtractionMode.AUTO
+    assert mixed.suggested_vlm_pages == [2, 3]  # never the empty page
+
+    text_only = preview("pdf", _pdf(VIETNAMESE, LONG_ARTICLE))
+    assert text_only.suggested_mode == ExtractionMode.PARSER_ONLY
+    assert text_only.suggested_vlm_pages == []
+
+    screenshots = preview("pdf", _text_with_picture())
+    assert screenshots.checks[0].category == PageCategory.TEXT_WITH_IMAGES
+    assert screenshots.suggested_mode == ExtractionMode.BY_PAGE
+    assert screenshots.suggested_vlm_pages == [1]
+
+    assert preview("docx", _docx(merged=False)).allowed_modes == (
+        ExtractionMode.AUTO,
+        ExtractionMode.PARSER_ONLY,
+    )
+    image = preview("png", _png())
+    assert image.allowed_modes == (ExtractionMode.AUTO,)
+    assert image.suggested_vlm_pages == [1]
+
+
+def test_parser_only_never_sends_pages_to_gemini() -> None:
+    plan = ExtractionPlan(ExtractionMode.PARSER_ONLY)
+    text, broken, scan, blank = _extract("pdf", _pdf(VIETNAMESE, BROKEN, "IMAGE", ""), plan)
+    assert text.status == PageStatus.EXTRACTED
+    assert (broken.status, broken.markdown) == (PageStatus.SKIPPED, "")  # broken text never kept
+    assert broken.warnings == [WARN_UNREADABLE_TEXT_LAYER, WARN_VLM_NOT_SELECTED]
+    assert (scan.status, scan.warnings) == (PageStatus.SKIPPED, [WARN_VLM_NOT_SELECTED])
+    assert blank.status == PageStatus.SKIPPED and blank.warnings == []
+    # Skipped pages keep their warning; the version is extracted from the readable page.
+    assert overall_status([text, broken, scan, blank]) == ExtractionStatus.EXTRACTED
+
+
+def test_by_page_sends_only_the_listed_pages_to_gemini() -> None:
+    plan = ExtractionPlan(ExtractionMode.BY_PAGE, frozenset({1, 3}))
+    text, broken, scan = _extract("pdf", _pdf(VIETNAMESE, BROKEN, "IMAGE"), plan)
+    # A readable page chosen by the ADMIN goes to Gemini too (e.g. a complex table).
+    assert (text.kind, text.status, text.warnings) == (
+        PageKind.TEXT,
+        PageStatus.NEEDS_VLM,
+        [WARN_NEEDS_VLM],
+    )
+    assert broken.status == PageStatus.SKIPPED
+    assert broken.warnings == [WARN_UNREADABLE_TEXT_LAYER, WARN_VLM_NOT_SELECTED]
+    assert scan.status == PageStatus.NEEDS_VLM
+
+    [shot] = _extract(
+        "pdf", _text_with_picture(), ExtractionPlan(ExtractionMode.BY_PAGE, frozenset({2}))
+    )
+    assert shot.status == PageStatus.EXTRACTED and shot.warnings == [WARN_IMAGES_NOT_READ]
+
+
+def test_the_plan_must_fit_the_file() -> None:
+    assert make_plan("pdf", ExtractionMode.BY_PAGE, [3, 1, 3], 5).vlm_pages == {1, 3}
+    assert make_plan("docx", ExtractionMode.PARSER_ONLY, [], 1).mode == ExtractionMode.PARSER_ONLY
+    for file_type, mode, pages, reason in (
+        ("png", ExtractionMode.PARSER_ONLY, [], "mode_not_allowed"),
+        ("docx", ExtractionMode.BY_PAGE, [1], "mode_not_allowed"),
+        ("pdf", ExtractionMode.BY_PAGE, [], "no_pages_selected"),
+        ("pdf", ExtractionMode.BY_PAGE, [0, 2], "page_out_of_range"),
+        ("pdf", ExtractionMode.BY_PAGE, [6], "page_out_of_range"),
+    ):
+        with pytest.raises(InvalidPlan, match=reason):
+            make_plan(file_type, mode, pages, 5)

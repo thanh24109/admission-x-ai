@@ -11,6 +11,7 @@ import { ApiError, NETWORK_ERROR_MESSAGE, readError } from "../lib/apiClient.ts"
 import { toKnowledgeDocument } from "../lib/knowledgeDocuments.ts";
 import type { ApiKnowledgeDocument } from "../lib/knowledgeDocuments.ts";
 import {
+  toExtractionPreview,
   toPipelineExtraction,
   toPipelineJob,
   toPipelineVersion,
@@ -18,9 +19,12 @@ import {
 } from "../lib/ingestion.ts";
 import type {
   ApiExtraction,
+  ApiExtractionPreview,
   ApiJob,
   ApiProcessingQueue,
   ApiVersion,
+  ExtractionMode,
+  ExtractionPreview,
   PipelineExtraction,
   PipelineJob,
   PipelineVersion,
@@ -37,9 +41,19 @@ export interface ExtractionStarted {
   version: PipelineVersion;
 }
 
+export interface ExtractionChoice {
+  mode: ExtractionMode;
+  /** Pages Gemini reads, for mode "by_page". */
+  vlmPages?: number[];
+  /** Needed for documents longer than the page limit. */
+  confirmLarge?: boolean;
+}
+
 export interface IngestionService {
-  /** Queue an extraction as a new version (ADMIN). `confirmLarge` for long documents. */
-  extract(id: string, confirmLarge?: boolean): Promise<ExtractionStarted>;
+  /** Pre-check of the pages and suggested mode (ADMIN); extracts nothing. */
+  preview(id: string): Promise<ExtractionPreview>;
+  /** Queue an extraction in the chosen mode, as a new version (ADMIN). */
+  extract(id: string, choice: ExtractionChoice): Promise<ExtractionStarted>;
   jobs(id: string): Promise<PipelineJob[]>;
   versions(id: string): Promise<PipelineVersion[]>;
   /** Current version by default; null when the document was never extracted. */
@@ -72,10 +86,19 @@ export function createIngestionService(authFetch: AuthFetch): IngestionService {
   }
 
   return {
-    async extract(id, confirmLarge = false) {
+    async preview(id) {
+      return toExtractionPreview(await request<ApiExtractionPreview>(`${BASE}/${id}/extraction-preview`));
+    },
+
+    async extract(id, choice) {
+      const payload = {
+        mode: choice.mode,
+        vlm_pages: choice.mode === "by_page" ? choice.vlmPages ?? [] : [],
+        confirm_large: choice.confirmLarge ?? false,
+      };
       const body = await request<{ document: ApiKnowledgeDocument; job: ApiJob; version: ApiVersion }>(
         `${BASE}/${id}/extract`,
-        { method: "POST", body: JSON.stringify({ confirm_large: confirmLarge }) }
+        { method: "POST", body: JSON.stringify(payload) }
       );
       return {
         document: toKnowledgeDocument(body.document),

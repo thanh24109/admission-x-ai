@@ -9,7 +9,12 @@ import io
 
 from PIL import Image, UnidentifiedImageError
 
-from app.ai.ingestion.models import WARN_NEEDS_VLM, PageResult
+from app.ai.ingestion.models import (
+    WARN_NEEDS_VLM,
+    WARN_VLM_NOT_SELECTED,
+    ExtractionPlan,
+    PageResult,
+)
 from app.db.models import PageKind, PageMethod, PageStatus
 
 
@@ -28,8 +33,12 @@ def inspect_image(data: bytes) -> tuple[int, int]:
         raise UnreadableImage(str(type(exc).__name__)) from exc
 
 
-def extract_image(data: bytes) -> PageResult:
+def extract_image(data: bytes, plan: ExtractionPlan) -> PageResult:
     inspect_image(data)
+    if plan.uses_vlm(1, parser_can_read=False):
+        return PageResult(
+            1, PageKind.IMAGE, PageMethod.NONE, PageStatus.NEEDS_VLM, warnings=[WARN_NEEDS_VLM]
+        )
     return PageResult(
-        1, PageKind.IMAGE, PageMethod.NONE, PageStatus.NEEDS_VLM, warnings=[WARN_NEEDS_VLM]
+        1, PageKind.IMAGE, PageMethod.NONE, PageStatus.SKIPPED, warnings=[WARN_VLM_NOT_SELECTED]
     )

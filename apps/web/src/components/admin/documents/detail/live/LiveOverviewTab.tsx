@@ -6,7 +6,7 @@ import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { DocumentDetailTab } from "@/types/documentPipeline";
 import { formatFileSize } from "@/data/knowledgeDocumentsMock";
 import { PIPELINE_STAGE_META } from "@/components/admin/knowledge/KnowledgeStatusBadge";
-import { pipelineStage } from "@/lib/ingestion";
+import { EXTRACTION_MODE_TEXT, formatPageRanges, pipelineStage } from "@/lib/ingestion";
 import { cn } from "@/lib/utils";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "../detailStyles";
 import type { DocumentPipelineData } from "./useDocumentPipeline";
@@ -190,6 +190,14 @@ export function LiveOverviewTab({
                           {version.createdBy ?? "Không rõ"} · {version.createdAt}
                           {version.pageCount ? ` · ${version.pageCount} trang` : ""}
                         </p>
+                        {version.mode && (
+                          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                            Kiểu: {EXTRACTION_MODE_TEXT[version.mode].label}
+                            {version.mode === "by_page" && version.vlmPages.length > 0
+                              ? ` (Gemini: trang ${formatPageRanges(version.vlmPages)})`
+                              : ""}
+                          </p>
+                        )}
                       </div>
                       <span className={cn(BADGE, PIPELINE_STAGE_META[versionStage].badge)}>
                         {PIPELINE_STAGE_META[versionStage].label}

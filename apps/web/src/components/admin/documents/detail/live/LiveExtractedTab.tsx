@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Eye, FileText } from "lucide-react";
 import {
+  EXTRACTION_MODE_TEXT,
   PAGE_KIND_LABELS,
   PAGE_METHOD_LABELS,
   PipelineExtraction,
@@ -101,7 +102,9 @@ export function LiveExtractedTab({ extraction, error, onOpenOriginal }: LiveExtr
     <div className="space-y-4">
       <div className={`${DETAIL_CARD} p-4 flex flex-wrap items-center justify-between gap-3`}>
         <p className="text-xs text-slate-700 dark:text-slate-300">
-          Phiên bản <strong>v{extraction.version.versionNo}</strong> · {pages.length} trang ·{" "}
+          Phiên bản <strong>v{extraction.version.versionNo}</strong>
+          {extraction.version.mode ? ` · ${EXTRACTION_MODE_TEXT[extraction.version.mode].label}` : ""} ·{" "}
+          {pages.length} trang ·{" "}
           <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{counts.extracted} đã trích xuất</span>
           {counts.needs_vlm > 0 && (
             <>

@@ -1,65 +1,82 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { ApiError } from "@/lib/apiClient";
-import { confirmationNeeded, ExtractionStarted, IngestionService } from "@/services/ingestionService";
-import { ExtractConfirmDialog } from "./ExtractConfirmDialog";
+import { EXTRACTION_MODE_TEXT, ExtractionPreview } from "@/lib/ingestion";
+import { ExtractionChoice, ExtractionStarted, IngestionService } from "@/services/ingestionService";
+import { ExtractDialog } from "./ExtractDialog";
 
 type Notify = (message: string, type?: "success" | "error" | "warning") => void;
 
 /**
- * "Trích xuất" of a document: asks the API, and when it answers confirmation_required (more
- * than 30 pages) shows ExtractConfirmDialog and asks again with confirm_large.
- * Render `dialog` once in the page.
+ * "Trích xuất" of a document: opens ExtractDialog, loads the pre-check of its pages, and queues
+ * the extraction in the mode the ADMIN picks. Render `dialog` once in the page.
  */
 export function useDocumentExtraction(
   service: IngestionService,
   notify: Notify,
   onStarted: (started: ExtractionStarted) => void
 ) {
-  const [pending, setPending] = useState<{
-    document: KnowledgeDocument;
-    pageCount: number;
-    maxPages: number;
-  } | null>(null);
+  const [target, setTarget] = useState<KnowledgeDocument | null>(null);
+  const [preview, setPreview] = useState<ExtractionPreview | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Ignore a pre-check that arrives after the dialog was closed or opened for another document.
+  const requestRef = useRef(0);
 
-  const run = useCallback(
-    async (document: KnowledgeDocument, confirmLarge: boolean) => {
-      setBusyId(document.id);
+  const start = useCallback(
+    async (document: KnowledgeDocument) => {
+      const request = ++requestRef.current;
+      setTarget(document);
+      setPreview(null);
+      setPreviewError(null);
       try {
-        const started = await service.extract(document.id, confirmLarge);
-        setPending(null);
-        notify(`Đã đưa "${getDocumentTitle(document)}" vào hàng đợi trích xuất (phiên bản ${started.version.versionNo}).`);
+        const result = await service.preview(document.id);
+        if (request === requestRef.current) setPreview(result);
+      } catch (error) {
+        if (request === requestRef.current) {
+          setPreviewError(error instanceof ApiError ? error.message : "Không kiểm tra được tài liệu.");
+        }
+      }
+    },
+    [service]
+  );
+
+  const close = useCallback(() => {
+    requestRef.current += 1;
+    setTarget(null);
+  }, []);
+
+  const submit = useCallback(
+    async (choice: ExtractionChoice) => {
+      if (!target) return;
+      setBusyId(target.id);
+      try {
+        const started = await service.extract(target.id, choice);
+        notify(
+          `Đã đưa "${getDocumentTitle(target)}" vào hàng đợi trích xuất (phiên bản ${started.version.versionNo}, ${EXTRACTION_MODE_TEXT[choice.mode].label}).`
+        );
+        close();
         onStarted(started);
       } catch (error) {
-        const confirmation = confirmationNeeded(error);
-        if (confirmation && !confirmLarge) {
-          setPending({ document, ...confirmation });
-        } else {
-          setPending(null);
-          notify(error instanceof ApiError ? error.message : "Không gửi được yêu cầu trích xuất.", "error");
-        }
+        notify(error instanceof ApiError ? error.message : "Không gửi được yêu cầu trích xuất.", "error");
       } finally {
         setBusyId(null);
       }
     },
-    [service, notify, onStarted]
+    [target, service, notify, close, onStarted]
   );
 
-  const start = useCallback((document: KnowledgeDocument) => run(document, false), [run]);
-  const close = useCallback(() => setPending(null), []);
-
   const dialog = (
-    <ExtractConfirmDialog
-      document={pending?.document ?? null}
-      pageCount={pending?.pageCount ?? 0}
-      maxPages={pending?.maxPages ?? 0}
-      isSubmitting={pending !== null && busyId === pending.document.id}
+    <ExtractDialog
+      document={target}
+      preview={preview}
+      previewError={previewError}
+      isSubmitting={target !== null && busyId === target.id}
       onClose={close}
-      onConfirm={() => pending && run(pending.document, true)}
+      onSubmit={submit}
     />
   );
 

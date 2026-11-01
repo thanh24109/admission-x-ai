@@ -8,6 +8,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.ai.ingestion.models import ExtractionMode, PageCategory
 from app.db.models import (
     DocumentFileType,
     ExtractionStatus,
@@ -157,13 +158,46 @@ class DownloadLink(BaseModel):
 # --- document pipeline (docs/ingestion/01-audit.md §7) -----------------------------------------
 
 
+MAX_VLM_PAGES = 1000
+
+
 class ExtractionRequestIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    mode: ExtractionMode = Field(
+        default=ExtractionMode.AUTO,
+        description=(
+            "auto: readable pages with PyMuPDF/MarkItDown, scans with Gemini; parser_only: no "
+            "Gemini; by_page: Gemini for `vlm_pages`, PyMuPDF for the others."
+        ),
+    )
+    vlm_pages: list[int] = Field(
+        default_factory=list,
+        max_length=MAX_VLM_PAGES,
+        description="Pages (from 1) Gemini reads, for mode by_page.",
+    )
     confirm_large: bool = Field(
         default=False,
         description="Required for documents longer than INGESTION_MAX_PAGES_WITHOUT_CONFIRMATION.",
     )
+
+
+class PreviewPage(BaseModel):
+    page_no: int
+    category: PageCategory
+
+
+class ExtractionPreviewOut(BaseModel):
+    """Pre-check before extraction: what each page is and the suggested mode."""
+
+    page_count: int
+    max_pages: int
+    needs_confirmation: bool
+    counts: dict[PageCategory, int]
+    pages: list[PreviewPage]
+    allowed_modes: list[ExtractionMode]
+    suggested_mode: ExtractionMode
+    suggested_vlm_pages: list[int]
 
 
 class JobLogEntry(BaseModel):
@@ -206,6 +240,9 @@ class VersionOut(BaseModel):
     index_status: IndexStatus
     page_count: int | None
     warnings: list[VersionWarning]
+    # How the ADMIN chose to extract it (null if its job is gone).
+    mode: ExtractionMode | None
+    vlm_pages: list[int]
     created_by: UserRef | None
     created_at: datetime
     updated_at: datetime

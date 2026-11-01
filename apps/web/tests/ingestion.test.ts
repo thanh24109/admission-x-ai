@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import {
   canStartExtraction,
   extractActionLabel,
+  formatPageRanges,
+  parsePageRanges,
+  toExtractionPreview,
   lifecycleFromPipeline,
   pipelineStage,
   splitMarkdownPages,
@@ -146,6 +149,8 @@ describe("document pipeline mapping", () => {
         index_status: "not_indexed",
         page_count: 3,
         warnings: [{ code: "unreadable_text_layer", pages: [2], count: 1 }],
+        mode: "by_page",
+        vlm_pages: [2],
         created_by: { id: "u", full_name: "Quản trị viên" },
         created_at: "2026-11-01T03:15:00Z",
         updated_at: "2026-11-01T03:15:00Z",
@@ -160,6 +165,8 @@ describe("document pipeline mapping", () => {
     assert.equal(extraction.pages[0].markdown, "## Chương I\n\n### Điều 1. Phạm vi");
     assert.equal(extraction.version.warnings[0].label, "Lớp chữ bị lỗi mã hóa");
     assert.equal(extraction.version.createdBy, "Quản trị viên");
+    assert.equal(extraction.version.mode, "by_page");
+    assert.deepEqual(extraction.version.vlmPages, [2]);
   });
 
   it("draws the lifecycle: upload, extraction, review, curation, index", () => {
@@ -204,8 +211,48 @@ describe("ingestion service", () => {
       return new Response(JSON.stringify({ detail: { code: "forbidden", message: "Không có quyền." } }), { status: 403 });
     });
     assert.equal(await service.extraction("doc-1"), null);
-    await assert.rejects(service.extract("doc-1", true), { code: "forbidden" });
+    await assert.rejects(
+      service.extract("doc-1", { mode: "by_page", vlmPages: [3, 4], confirmLarge: true }),
+      { code: "forbidden" }
+    );
     assert.equal(calls[1].path, "/api/v1/knowledge-documents/doc-1/extract");
-    assert.equal(calls[1].body, JSON.stringify({ confirm_large: true }));
+    assert.deepEqual(JSON.parse(calls[1].body ?? ""), { mode: "by_page", vlm_pages: [3, 4], confirm_large: true });
+    // Pages are only sent with the "by page" mode.
+    await assert.rejects(service.extract("doc-1", { mode: "auto", vlmPages: [3] }));
+    assert.deepEqual(JSON.parse(calls[2].body ?? ""), { mode: "auto", vlm_pages: [], confirm_large: false });
+  });
+});
+
+describe("extraction choice", () => {
+  it("reads and writes page lists", () => {
+    assert.deepEqual(parsePageRanges("3-5, 12; 4", 20), { pages: [3, 4, 5, 12] });
+    assert.deepEqual(parsePageRanges("3 – 5 7", 20), { pages: [3, 4, 5, 7] });
+    assert.ok("error" in parsePageRanges("", 20));
+    assert.ok("error" in parsePageRanges("5-3", 20));
+    assert.ok("error" in parsePageRanges("abc", 20));
+    assert.deepEqual(parsePageRanges("19-21", 20), { error: "Tài liệu chỉ có 20 trang." });
+    assert.equal(formatPageRanges([12, 3, 4, 5, 7, 4]), "3–5, 7, 12");
+    assert.equal(formatPageRanges([]), "");
+  });
+
+  it("groups the pre-check pages by category", () => {
+    const preview = toExtractionPreview({
+      page_count: 4,
+      max_pages: 30,
+      needs_confirmation: false,
+      counts: { text: 2, scan: 1, empty: 1 },
+      pages: [
+        { page_no: 1, category: "text" },
+        { page_no: 2, category: "scan" },
+        { page_no: 3, category: "text" },
+        { page_no: 4, category: "empty" },
+      ],
+      allowed_modes: ["auto", "parser_only", "by_page"],
+      suggested_mode: "auto",
+      suggested_vlm_pages: [2],
+    });
+    assert.deepEqual(preview.pagesByCategory, { text: [1, 3], scan: [2], empty: [4] });
+    assert.equal(preview.suggestedMode, "auto");
+    assert.deepEqual(preview.suggestedVlmPages, [2]);
   });
 });
