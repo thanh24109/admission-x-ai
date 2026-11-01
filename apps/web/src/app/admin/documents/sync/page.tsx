@@ -1,7 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
-import { ProcessingQueueContent } from "@/components/admin/knowledge/queue/ProcessingQueueContent";
-import { SAMPLE_PROCESSING_QUEUE } from "@/data/processingQueueMock";
+import { ProcessingQueueView } from "@/components/admin/knowledge/queue/ProcessingQueueView";
 
 export const metadata: Metadata = {
   title: "Hàng đợi xử lý – Quản trị | Trường Đại học Điện lực (EPU)",
@@ -9,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProcessingQueuePage() {
-  return <ProcessingQueueContent queue={SAMPLE_PROCESSING_QUEUE} />;
+  return <ProcessingQueueView />;
 }

@@ -110,9 +110,12 @@ export function createKnowledgeDocumentService(authFetch: AuthFetch): KnowledgeD
     },
 
     async reprocess(id) {
-      return toKnowledgeDocument(
-        await request<ApiKnowledgeDocument>(`${BASE}/${id}/reprocess`, { method: "POST" })
+      // Queues a new extraction (ADMIN only); the response also carries the version and job.
+      const accepted = await request<{ document: ApiKnowledgeDocument }>(
+        `${BASE}/${id}/reprocess`,
+        { method: "POST" }
       );
+      return toKnowledgeDocument(accepted.document);
     },
 
     async fileUrl(id, inline = false) {

@@ -1,0 +1,553 @@
+/**
+ * Document pipeline (extraction) as shown on /admin/documents, /admin/documents/[id] and
+ * /admin/documents/sync: API shapes, mapping and labels.
+ *
+ * API contract: apps/api/app/schemas/knowledge_documents.py (ExtractionOut, JobOut, VersionOut,
+ * ProcessingQueue) and docs/ingestion/01-audit.md.
+ * Plain TypeScript with relative imports so `node --test --experimental-strip-types` can run it.
+ */
+
+import { formatDateTime, formatTime } from "./adminUsers.ts";
+import type {
+  DocumentPipelineState,
+  ExtractionStatus,
+  IndexStatus,
+  KnowledgeDocumentFileType,
+  ReviewStatus,
+} from "../types/knowledgeDocument.ts";
+import type { LifecycleStep } from "../types/documentPipeline.ts";
+
+// --- API shapes -------------------------------------------------------------------------------
+
+export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
+export type JobStage = "extract" | "curate_suggest" | "index" | "reindex";
+export type PageKind = "text" | "scan" | "empty" | "image" | "document";
+export type PageMethod = "pymupdf" | "markitdown" | "gemini" | "none";
+export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
+/** How the ADMIN chose to extract a document (docs/ingestion/01-audit.md §6). */
+export type ExtractionMode = "auto" | "parser_only" | "by_page";
+/** Outcome of the pre-check of a page, before extraction. */
+export type PageCategory =
+  | "text"
+  | "text_with_images"
+  | "unreadable"
+  | "scan"
+  | "empty"
+  | "image"
+  | "document";
+
+export interface ApiJobLogEntry {
+  at: string;
+  level: string;
+  message: string;
+}
+
+export interface ApiJob {
+  id: string;
+  document_id: string;
+  version_id: string | null;
+  stage: JobStage;
+  status: JobStatus;
+  attempts: number;
+  max_attempts: number;
+  done: number | null;
+  total: number | null;
+  step: string | null;
+  log: ApiJobLogEntry[];
+  error_code: string | null;
+  error: string | null;
+  run_after: string;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface ApiVersion {
+  id: string;
+  version_no: number;
+  extraction_status: ExtractionStatus;
+  review_status: ReviewStatus;
+  index_status: IndexStatus;
+  page_count: number | null;
+  warnings: { code: string; pages: number[]; count: number }[];
+  mode: ExtractionMode | null;
+  vlm_pages: number[];
+  created_by: { id: string; full_name: string } | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiPage {
+  page_no: number;
+  kind: PageKind;
+  method: PageMethod;
+  model: string | null;
+  char_count: number;
+  status: PageStatus;
+  warnings: string[];
+}
+
+export interface ApiExtraction {
+  version: ApiVersion;
+  pages: ApiPage[];
+  markdown: string | null;
+}
+
+export interface ApiExtractionPreview {
+  page_count: number;
+  max_pages: number;
+  needs_confirmation: boolean;
+  counts: Partial<Record<PageCategory, number>>;
+  pages: { page_no: number; category: PageCategory }[];
+  allowed_modes: ExtractionMode[];
+  suggested_mode: ExtractionMode;
+  suggested_vlm_pages: number[];
+}
+
+export interface ApiQueueJob extends ApiJob {
+  document_title: string;
+  file_type: KnowledgeDocumentFileType | null;
+  version_no: number | null;
+}
+
+export interface ApiProcessingQueue {
+  active: ApiQueueJob[];
+  recent: ApiQueueJob[];
+}
+
+// --- UI shapes --------------------------------------------------------------------------------
+
+export interface PipelineJob {
+  id: string;
+  documentId: string;
+  status: JobStatus;
+  stage: JobStage;
+  attempts: number;
+  maxAttempts: number;
+  done: number | null;
+  total: number | null;
+  /** 0–100 once the page count is known. */
+  percent: number | null;
+  step: string | null;
+  log: { time: string; level: string; message: string }[];
+  error: string | null;
+  errorCode: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  /** "Thử lại lúc 10:42" for a queued job waiting for its retry. */
+  retryAt: string | null;
+}
+
+export interface PipelineVersion {
+  id: string;
+  versionNo: number;
+  extractionStatus: ExtractionStatus;
+  reviewStatus: ReviewStatus;
+  indexStatus: IndexStatus;
+  pageCount: number | null;
+  warnings: { code: string; label: string; pages: number[] }[];
+  mode: ExtractionMode | null;
+  vlmPages: number[];
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface ExtractionPreview {
+  pageCount: number;
+  maxPages: number;
+  needsConfirmation: boolean;
+  counts: Partial<Record<PageCategory, number>>;
+  /** Page numbers per category, e.g. scan → [3, 4, 5]. */
+  pagesByCategory: Partial<Record<PageCategory, number[]>>;
+  allowedModes: ExtractionMode[];
+  suggestedMode: ExtractionMode;
+  suggestedVlmPages: number[];
+}
+
+export interface PipelinePage {
+  pageNo: number;
+  kind: PageKind;
+  method: PageMethod;
+  model: string | null;
+  charCount: number;
+  status: PageStatus;
+  warnings: string[];
+  /** Draft Markdown of the page, from the `<!-- page: N -->` markers. */
+  markdown: string;
+}
+
+export interface PipelineExtraction {
+  version: PipelineVersion;
+  pages: PipelinePage[];
+  /** Whole draft (title heading included); null while the job has not written it. */
+  markdown: string | null;
+}
+
+export interface QueueJob extends PipelineJob {
+  documentTitle: string;
+  fileType: KnowledgeDocumentFileType | null;
+  versionNo: number | null;
+}
+
+// --- mapping ----------------------------------------------------------------------------------
+
+function percentOf(done: number | null, total: number | null): number | null {
+  if (done === null || total === null || total <= 0) return null;
+  return Math.min(100, Math.round((done / total) * 100));
+}
+
+export function toPipelineJob(api: ApiJob, now: Date = new Date()): PipelineJob {
+  const waitingRetry =
+    api.status === "queued" && api.attempts > 0 && new Date(api.run_after).getTime() > now.getTime();
+  return {
+    id: api.id,
+    documentId: api.document_id,
+    status: api.status,
+    stage: api.stage,
+    attempts: api.attempts,
+    maxAttempts: api.max_attempts,
+    done: api.done,
+    total: api.total,
+    percent: api.status === "succeeded" ? 100 : percentOf(api.done, api.total),
+    step: api.step,
+    log: api.log.map((entry) => ({ time: formatTime(entry.at), level: entry.level, message: entry.message })),
+    error: api.error,
+    errorCode: api.error_code,
+    createdAt: formatDateTime(api.created_at),
+    startedAt: api.started_at ? formatDateTime(api.started_at) : null,
+    finishedAt: api.finished_at ? formatDateTime(api.finished_at) : null,
+    retryAt: waitingRetry ? formatTime(api.run_after) : null,
+  };
+}
+
+export function toPipelineVersion(api: ApiVersion): PipelineVersion {
+  return {
+    id: api.id,
+    versionNo: api.version_no,
+    extractionStatus: api.extraction_status,
+    reviewStatus: api.review_status,
+    indexStatus: api.index_status,
+    pageCount: api.page_count,
+    warnings: api.warnings.map((warning) => ({
+      code: warning.code,
+      label: warningLabel(warning.code),
+      pages: warning.pages,
+    })),
+    mode: api.mode,
+    vlmPages: api.vlm_pages,
+    createdBy: api.created_by?.full_name ?? null,
+    createdAt: formatDateTime(api.created_at),
+  };
+}
+
+export function toExtractionPreview(api: ApiExtractionPreview): ExtractionPreview {
+  const pagesByCategory: Partial<Record<PageCategory, number[]>> = {};
+  for (const page of api.pages) {
+    (pagesByCategory[page.category] ??= []).push(page.page_no);
+  }
+  return {
+    pageCount: api.page_count,
+    maxPages: api.max_pages,
+    needsConfirmation: api.needs_confirmation,
+    counts: api.counts,
+    pagesByCategory,
+    allowedModes: api.allowed_modes,
+    suggestedMode: api.suggested_mode,
+    suggestedVlmPages: api.suggested_vlm_pages,
+  };
+}
+
+// --- page lists ("3-7, 12") -------------------------------------------------------------------
+
+/** [3, 4, 5, 6, 7, 12] → "3–7, 12". */
+export function formatPageRanges(pages: readonly number[]): string {
+  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  let index = 0;
+  while (index < sorted.length) {
+    const start = sorted[index];
+    let end = start;
+    while (index + 1 < sorted.length && sorted[index + 1] === end + 1) {
+      index += 1;
+      end = sorted[index];
+    }
+    parts.push(start === end ? String(start) : `${start}–${end}`);
+    index += 1;
+  }
+  return parts.join(", ");
+}
+
+/**
+ * "3-7, 12" → [3, 4, 5, 6, 7, 12], or an error message in Vietnamese. Accepts "-" or "–",
+ * commas, semicolons or spaces between items.
+ */
+export function parsePageRanges(
+  input: string,
+  pageCount: number
+): { pages: number[] } | { error: string } {
+  const pages = new Set<number>();
+  // "3 - 7" is one range: drop spaces around dashes before splitting.
+  const items = input.replace(/\s*[-–]\s*/g, "-").split(/[,;\s]+/).filter(Boolean);
+  if (items.length === 0) return { error: "Nhập ít nhất một trang, ví dụ 3-7, 12." };
+  for (const item of items) {
+    const match = /^(\d+)(?:[-–](\d+))?$/.exec(item);
+    if (!match) return { error: `"${item}" không phải số trang hoặc khoảng trang hợp lệ.` };
+    const start = Number(match[1]);
+    const end = match[2] === undefined ? start : Number(match[2]);
+    if (start < 1 || end < start) return { error: `Khoảng "${item}" không hợp lệ.` };
+    if (end > pageCount) return { error: `Tài liệu chỉ có ${pageCount} trang.` };
+    for (let page = start; page <= end; page += 1) pages.add(page);
+  }
+  return { pages: [...pages].sort((a, b) => a - b) };
+}
+
+const PAGE_MARKER = /^<!--\s*page:\s*(\d+)[^>]*-->\s*$/;
+
+/** Markdown of each page of a draft, keyed by page number (the title heading is dropped). */
+export function splitMarkdownPages(markdown: string): Map<number, string> {
+  const pages = new Map<number, string>();
+  let current: number | null = null;
+  let lines: string[] = [];
+  const flush = () => {
+    if (current !== null) pages.set(current, lines.join("\n").trim());
+  };
+  for (const line of markdown.split(/\r?\n/)) {
+    const marker = PAGE_MARKER.exec(line.trim());
+    if (marker) {
+      flush();
+      current = Number(marker[1]);
+      lines = [];
+    } else if (current !== null) {
+      lines.push(line);
+    }
+  }
+  flush();
+  return pages;
+}
+
+export function toPipelineExtraction(api: ApiExtraction): PipelineExtraction {
+  const byPage = api.markdown ? splitMarkdownPages(api.markdown) : new Map<number, string>();
+  return {
+    version: toPipelineVersion(api.version),
+    pages: api.pages.map((page) => ({
+      pageNo: page.page_no,
+      kind: page.kind,
+      method: page.method,
+      model: page.model,
+      charCount: page.char_count,
+      status: page.status,
+      warnings: page.warnings,
+      markdown: byPage.get(page.page_no) ?? "",
+    })),
+    markdown: api.markdown,
+  };
+}
+
+export function toQueueJob(api: ApiQueueJob, now: Date = new Date()): QueueJob {
+  return {
+    ...toPipelineJob(api, now),
+    documentTitle: api.document_title,
+    fileType: api.file_type,
+    versionNo: api.version_no,
+  };
+}
+
+// --- labels -----------------------------------------------------------------------------------
+
+/**
+ * One status for lists and badges, picked from the three groups (extraction, review, index):
+ * the step the document is at, or the reason it stopped.
+ */
+export type PipelineStageKey =
+  | "uploaded"
+  | "extracting"
+  | "needs_vlm"
+  | "extraction_failed"
+  | "needs_extraction_review"
+  | "extraction_approved"
+  | "needs_curation_review"
+  | "curation_approved"
+  | "rejected"
+  | "indexing"
+  | "indexed"
+  | "index_failed";
+
+export function pipelineStage(state: DocumentPipelineState): PipelineStageKey {
+  if (state.indexStatus !== "not_indexed") return state.indexStatus;
+  if (state.extractionStatus !== "extracted") return state.extractionStatus;
+  if (state.reviewStatus === "not_reviewed") return "needs_extraction_review";
+  return state.reviewStatus;
+}
+
+export const PIPELINE_STAGE_TEXT: Record<PipelineStageKey, { label: string; note: string }> = {
+  uploaded: { label: "Chưa trích xuất", note: "ADMIN bấm Trích xuất để bắt đầu" },
+  extracting: { label: "Đang trích xuất", note: "Worker đang đọc từng trang" },
+  needs_vlm: { label: "Chờ Gemini", note: "Có trang scan hoặc ảnh, chờ Gemini đọc" },
+  extraction_failed: { label: "Lỗi trích xuất", note: "Xem nhật ký và trích xuất lại" },
+  needs_extraction_review: { label: "Chờ duyệt trích xuất", note: "ADMIN đối chiếu bản nháp với file gốc" },
+  extraction_approved: { label: "Đã duyệt trích xuất", note: "Chờ sàng lọc nội dung" },
+  needs_curation_review: { label: "Chờ duyệt sàng lọc", note: "ADMIN duyệt đề xuất giữ/loại" },
+  curation_approved: { label: "Đã duyệt sàng lọc", note: "Sẵn sàng index" },
+  rejected: { label: "Bị từ chối", note: "Bản trích xuất bị từ chối, cần trích xuất lại" },
+  indexing: { label: "Đang index", note: "Đang tạo chunk và embedding" },
+  indexed: { label: "Đã index", note: "Sẵn sàng phục vụ RAG" },
+  index_failed: { label: "Lỗi index", note: "Xem nhật ký và index lại" },
+};
+
+export const WARNING_LABELS: Record<string, string> = {
+  needs_vlm: "Chờ Gemini đọc",
+  vlm_not_selected: "Không chọn Gemini nên chưa được đọc",
+  unreadable_text_layer: "Lớp chữ bị lỗi mã hóa",
+  images_not_read: "Có hình ảnh chưa được đọc",
+  table_shape_irregular: "Bảng có ô gộp hoặc thiếu ô",
+  merged_cells: "Bảng có ô gộp",
+  embedded_images: "Có hình ảnh nhúng chưa được đọc",
+};
+
+export function warningLabel(code: string): string {
+  return WARNING_LABELS[code] ?? code;
+}
+
+export const PAGE_KIND_LABELS: Record<PageKind, string> = {
+  text: "Có chữ",
+  scan: "Bản scan",
+  empty: "Trang trống",
+  image: "Ảnh",
+  document: "Văn bản DOCX",
+};
+
+export const PAGE_METHOD_LABELS: Record<PageMethod, string> = {
+  pymupdf: "PyMuPDF",
+  markitdown: "MarkItDown",
+  gemini: "Gemini",
+  none: "—",
+};
+
+export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {
+  extracted: "Đã trích xuất",
+  needs_vlm: "Chờ Gemini",
+  skipped: "Bỏ qua",
+  failed: "Lỗi",
+};
+
+export const EXTRACTION_MODE_TEXT: Record<ExtractionMode, { label: string; description: string }> = {
+  auto: {
+    label: "Tự động (kết hợp)",
+    description: "Trang có chữ tốt đọc bằng PyMuPDF/MarkItDown; trang scan, lớp chữ hỏng và ảnh gửi Gemini.",
+  },
+  parser_only: {
+    label: "Chỉ MarkItDown/PyMuPDF",
+    description: "Không gửi trang nào cho Gemini. Trang scan hoặc lớp chữ hỏng để trống và được đánh dấu.",
+  },
+  by_page: {
+    label: "Chọn trang cho Gemini",
+    description: "Chỉ các trang bạn nhập được gửi Gemini; các trang còn lại đọc bằng PyMuPDF.",
+  },
+};
+
+export const PAGE_CATEGORY_LABELS: Record<PageCategory, string> = {
+  text: "Có chữ tốt",
+  text_with_images: "Có chữ, nhiều hình ảnh",
+  unreadable: "Lớp chữ bị lỗi mã hóa",
+  scan: "Bản scan",
+  empty: "Trang trống",
+  image: "Ảnh",
+  document: "Văn bản DOCX",
+};
+
+export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
+  queued: "Đang chờ",
+  running: "Đang chạy",
+  succeeded: "Hoàn tất",
+  failed: "Thất bại",
+  cancelled: "Đã hủy",
+};
+
+export const JOB_STAGE_LABELS: Record<JobStage, string> = {
+  extract: "Trích xuất",
+  curate_suggest: "Đề xuất sàng lọc",
+  index: "Index",
+  reindex: "Index lại",
+};
+
+// --- rules ------------------------------------------------------------------------------------
+
+/** File types the pipeline extracts (docs/ingestion/01-audit.md §6.1). */
+export const EXTRACTABLE_FILE_TYPES: readonly KnowledgeDocumentFileType[] = ["pdf", "docx", "jpg", "png"];
+
+export function isExtractable(fileType: KnowledgeDocumentFileType | null): boolean {
+  return fileType !== null && EXTRACTABLE_FILE_TYPES.includes(fileType);
+}
+
+/** Whether "Trích xuất" can be offered now (ADMIN only; the API checks again). */
+export function canStartExtraction(
+  fileType: KnowledgeDocumentFileType | null,
+  state: DocumentPipelineState | undefined
+): boolean {
+  return isExtractable(fileType) && state !== undefined && state.extractionStatus !== "extracting";
+}
+
+export function extractActionLabel(state: DocumentPipelineState | undefined): string {
+  return state && state.currentVersionId ? "Trích xuất lại" : "Trích xuất";
+}
+
+/** Strip under the title: upload → extraction → review (HITL 1) → curation (HITL 2) → index. */
+export function lifecycleFromPipeline(state: DocumentPipelineState, uploadedAt: string): LifecycleStep[] {
+  const extraction: LifecycleStep = (() => {
+    switch (state.extractionStatus) {
+      case "uploaded":
+        return { label: "Trích xuất", detail: "Chưa chạy", state: "current", tone: "warning" };
+      case "extracting":
+        return { label: "Trích xuất", detail: "Đang chạy", state: "current", tone: "info" };
+      case "needs_vlm":
+        return { label: "Trích xuất", detail: "Chờ Gemini", state: "current", tone: "warning" };
+      case "extraction_failed":
+        return { label: "Trích xuất", detail: "Lỗi", state: "failed" };
+      case "extracted":
+        return {
+          label: "Trích xuất",
+          detail: state.pageCount ? `${state.pageCount} trang` : undefined,
+          state: "done",
+        };
+    }
+  })();
+  const extracted = state.extractionStatus === "extracted";
+  const review = state.reviewStatus;
+  const reviewDone = ["extraction_approved", "needs_curation_review", "curation_approved"].includes(review);
+  const curationDone = review === "curation_approved";
+  const indexed = state.indexStatus === "indexed";
+  return [
+    { label: "Đã tải lên", detail: uploadedAt, state: "done" },
+    extraction,
+    {
+      label: "Duyệt trích xuất",
+      state:
+        review === "rejected"
+          ? "failed"
+          : reviewDone
+            ? "done"
+            : extracted
+              ? "current"
+              : "upcoming",
+      tone: "warning",
+    },
+    {
+      label: "Sàng lọc",
+      state: curationDone ? "done" : reviewDone ? "current" : "upcoming",
+      tone: "warning",
+    },
+    {
+      label: "Đã index",
+      state:
+        state.indexStatus === "index_failed"
+          ? "failed"
+          : indexed
+            ? "current"
+            : state.indexStatus === "indexing"
+              ? "current"
+              : "upcoming",
+      tone: indexed ? "success" : "info",
+    },
+  ];
+}

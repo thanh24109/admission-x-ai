@@ -10,6 +10,18 @@ services:
     volumes:
       - .:/app
 
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["python", "-m", "workers.ingestion.worker"]
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - api
+
   web:
     build:
       context: .

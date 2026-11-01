@@ -27,6 +27,14 @@ class Settings(BaseSettings):
     # Private bucket; `npm run storage:setup -- --apply` creates or updates it.
     storage_bucket: str = "knowledge-documents"
     storage_signed_url_ttl_seconds: int = 5 * 60
+    # Separate private bucket for the Markdown of the pipeline (extracted/reviewed/curated .md).
+    storage_markdown_bucket: str = "knowledge-markdown"
+
+    # Document pipeline worker (docs/ingestion/01-audit.md §2.6): `npm run dev:worker`.
+    ingestion_poll_seconds: float = 5.0
+    ingestion_lease_seconds: float = 120.0
+    # Documents with more pages need an ADMIN confirmation before extraction.
+    ingestion_max_pages_without_confirmation: int = 30
 
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5

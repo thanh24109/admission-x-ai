@@ -28,6 +28,11 @@ const API_DOCUMENT: ApiKnowledgeDocument = {
   size_bytes: 1468006,
   processing_status: "pending",
   processing_error: null,
+  extraction_status: "uploaded",
+  review_status: "not_reviewed",
+  index_status: "not_indexed",
+  page_count: null,
+  current_version_id: null,
   uploaded_by: { id: "u1", full_name: "Quản trị viên" },
   created_at: "2026-10-25T13:00:00Z",
   updated_at: "2026-10-25T13:00:00Z",
@@ -271,6 +276,8 @@ describe("knowledge document writes", () => {
       }
       if (path.includes("/bulk/")) return json(200, { affected: 2 });
       if (init?.method === "DELETE") return json(204, null);
+      // POST /reprocess queues an extraction and answers with the document, version and job.
+      if (path.endsWith("/reprocess")) return json(202, { document: API_DOCUMENT, version: {}, job: {} });
       return json(200, { ...API_DOCUMENT, title: "Mới" });
     });
 
@@ -291,7 +298,7 @@ describe("knowledge document writes", () => {
     });
     assert.equal(updated.title, "Mới");
     assert.equal(await service.bulkChangeCategory(["a", "b"], "cat-2"), 2);
-    await service.reprocess("a");
+    assert.equal((await service.reprocess("a")).id, API_DOCUMENT.id);
     assert.deepEqual(await service.fileUrl("a", true), {
       url: "https://signed",
       fileName: "Quy chế.pdf",

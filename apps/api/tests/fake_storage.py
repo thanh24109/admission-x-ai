@@ -17,6 +17,12 @@ class FakeStorage:
         self.fail_remove = False
         self.signed: list[tuple[str, int, str | None]] = []
 
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc) -> None:
+        return None
+
     async def upload(self, key: str, data: bytes, content_type: str, *, upsert: bool = False):
         if self.fail_upload:
             raise StorageError("upload failed", 500)

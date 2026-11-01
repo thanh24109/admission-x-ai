@@ -1,5 +1,6 @@
 import React from "react";
 import { KnowledgeDocumentStatus, SampleStage } from "@/types/knowledgeDocument";
+import { PIPELINE_STAGE_TEXT, PipelineStageKey } from "@/lib/ingestion";
 import { cn } from "@/lib/utils";
 
 interface StatusMeta {
@@ -66,15 +67,44 @@ export const SAMPLE_STAGE_META: Record<SampleStage, StatusMeta> = {
   },
 };
 
+const PIPELINE_TONE: Record<PipelineStageKey, { badge: string; dot: string }> = {
+  uploaded: { badge: "bg-slate-100 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700", dot: "bg-slate-400" },
+  extracting: { badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/40", dot: "bg-blue-500 animate-pulse" },
+  needs_vlm: { badge: "bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300 border-violet-200 dark:border-violet-800/40", dot: "bg-violet-500" },
+  extraction_failed: { badge: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40", dot: "bg-rose-500" },
+  needs_extraction_review: { badge: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/40", dot: "bg-amber-500" },
+  extraction_approved: { badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/40", dot: "bg-blue-500" },
+  needs_curation_review: { badge: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/40", dot: "bg-amber-500" },
+  curation_approved: { badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/40", dot: "bg-blue-500" },
+  rejected: { badge: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40", dot: "bg-rose-500" },
+  indexing: { badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800/40", dot: "bg-blue-500 animate-pulse" },
+  indexed: { badge: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40", dot: "bg-emerald-500" },
+  index_failed: { badge: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/40", dot: "bg-rose-500" },
+};
+
+/** Pipeline stages of documents from the API (lib/ingestion.ts pipelineStage). */
+export const PIPELINE_STAGE_META = Object.fromEntries(
+  (Object.keys(PIPELINE_TONE) as PipelineStageKey[]).map((key) => [
+    key,
+    { ...PIPELINE_STAGE_TEXT[key], ...PIPELINE_TONE[key] },
+  ])
+) as Record<PipelineStageKey, StatusMeta>;
+
 interface KnowledgeStatusBadgeProps {
   status: KnowledgeDocumentStatus;
   /** Sample stage of the design, shown instead of the status. */
   stage?: SampleStage;
+  /** Pipeline stage of a document from the API, shown instead of the status. */
+  pipelineStage?: PipelineStageKey;
   className?: string;
 }
 
-export function KnowledgeStatusBadge({ status, stage, className }: KnowledgeStatusBadgeProps) {
-  const meta = stage ? SAMPLE_STAGE_META[stage] : KNOWLEDGE_STATUS_META[status];
+export function KnowledgeStatusBadge({ status, stage, pipelineStage, className }: KnowledgeStatusBadgeProps) {
+  const meta = pipelineStage
+    ? PIPELINE_STAGE_META[pipelineStage]
+    : stage
+      ? SAMPLE_STAGE_META[stage]
+      : KNOWLEDGE_STATUS_META[status];
   return (
     <span
       className={cn(

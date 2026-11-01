@@ -4,10 +4,12 @@
  */
 import type { KnowledgeDocument } from "../types/knowledgeDocument.ts";
 import type { LifecycleStep } from "../types/documentPipeline.ts";
+import { lifecycleFromPipeline } from "./ingestion.ts";
 
 export function lifecycleFromStatus(
-  document: Pick<KnowledgeDocument, "status" | "uploadedAt">
+  document: Pick<KnowledgeDocument, "status" | "uploadedAt" | "pipeline">
 ): LifecycleStep[] {
+  if (document.pipeline) return lifecycleFromPipeline(document.pipeline, document.uploadedAt);
   const uploaded: LifecycleStep = { label: "Đã tải lên", detail: document.uploadedAt, state: "done" };
   switch (document.status) {
     case "pending":

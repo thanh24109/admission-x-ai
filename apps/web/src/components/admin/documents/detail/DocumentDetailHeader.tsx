@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Download, Eye, MoreVertical, Pencil, RotateCw, Trash2 } from "lucide-react";
+import { ChevronRight, Download, Eye, MoreVertical, Pencil, RotateCw, ScanText, Trash2 } from "lucide-react";
 import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { DocumentPipelineDetails } from "@/types/documentPipeline";
 import { KnowledgeStatusBadge } from "@/components/admin/knowledge/KnowledgeStatusBadge";
 import { FileTypeIconTile } from "@/components/admin/knowledge/FileTypeTile";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
 import { lifecycleFromStatus } from "@/lib/documentLifecycle";
+import { pipelineStage } from "@/lib/ingestion";
 import { cn } from "@/lib/utils";
 import { DocumentLifecycleStrip } from "./DocumentLifecycleStrip";
 import { ACTIVE_STATE_TONE, activeStateLabel } from "./activeStateMeta";
@@ -27,6 +28,11 @@ interface DocumentDetailHeaderProps {
   canDelete?: boolean;
   /** Replaces the default actions, e.g. while a run is in progress or needs review. */
   actions?: React.ReactNode;
+  /**
+   * Documents from the API: the main action starts an extraction ("Trích xuất" /
+   * "Trích xuất lại"); absent when the user cannot start one.
+   */
+  extractLabel?: string;
 }
 
 const SECONDARY_BUTTON =
@@ -43,6 +49,7 @@ export function DocumentDetailHeader({
   isReprocessing = false,
   canDelete = true,
   actions,
+  extractLabel,
 }: DocumentDetailHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const title = getDocumentTitle(document);
@@ -50,11 +57,15 @@ export function DocumentDetailHeader({
   const currentVersion = pipeline?.versions.find((version) => version.isCurrent);
   const active = pipeline?.active;
   const tone = active ? ACTIVE_STATE_TONE[active.kind] : null;
-  const canReprocess = document.status === "indexed" || document.status === "failed";
+  const livePipeline = document.pipeline;
+  const canReprocess = livePipeline
+    ? extractLabel !== undefined
+    : document.status === "indexed" || document.status === "failed";
+  const pageCount = facts?.pageCount ?? livePipeline?.pageCount;
   const fileFacts = [
     document.fileType?.toUpperCase(),
     formatFileSize(document.fileSizeBytes),
-    facts ? `${facts.pageCount} trang` : null,
+    pageCount ? `${pageCount} trang` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -99,7 +110,11 @@ export function DocumentDetailHeader({
                     {activeStateLabel(active)}
                   </span>
                 ) : (
-                  <KnowledgeStatusBadge status={document.status} stage={document.sample?.stage} />
+                  <KnowledgeStatusBadge
+                    status={document.status}
+                    stage={document.sample?.stage}
+                    pipelineStage={livePipeline ? pipelineStage(livePipeline) : undefined}
+                  />
                 )}
                 <span className="px-2.5 py-0.5 rounded-full border border-blue-100 dark:border-blue-900/40 bg-blue-50 dark:bg-blue-950/40 text-[#0866F5] dark:text-blue-300 text-xs font-semibold">
                   {facts ? `${facts.docType} · ${document.categoryName}` : document.categoryName}
@@ -163,8 +178,12 @@ export function DocumentDetailHeader({
                     disabled={isReprocessing}
                     className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-60"
                   >
-                    <RotateCw className={`w-4 h-4 ${isReprocessing ? "animate-spin" : ""}`} />
-                    {isReprocessing ? "Đang gửi yêu cầu..." : "Chạy lại pipeline"}
+                    {livePipeline ? (
+                      <ScanText className={`w-4 h-4 ${isReprocessing ? "animate-pulse" : ""}`} />
+                    ) : (
+                      <RotateCw className={`w-4 h-4 ${isReprocessing ? "animate-spin" : ""}`} />
+                    )}
+                    {isReprocessing ? "Đang gửi yêu cầu..." : extractLabel ?? "Chạy lại pipeline"}
                   </button>
                 )}
               </>

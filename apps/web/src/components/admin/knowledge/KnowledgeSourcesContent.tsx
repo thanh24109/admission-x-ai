@@ -21,6 +21,7 @@ import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
 import type { DocumentEditData } from "@/lib/knowledgeDocuments";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
+import { createIngestionService } from "@/services/ingestionService";
 import { DemoBulkAction, demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
 import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
@@ -36,6 +37,7 @@ import { EditDocumentDialog } from "./EditDocumentDialog";
 import { DeleteDocumentDialog } from "./DeleteDocumentDialog";
 import { BulkCategoryDialog } from "./BulkCategoryDialog";
 import { BulkDeleteDialog } from "./BulkDeleteDialog";
+import { useDocumentExtraction } from "./useDocumentExtraction";
 
 // The list artboard shows 7 rows a page ("Hiển thị 1–7 trong 45 tài liệu").
 const PAGE_SIZE = KNOWLEDGE_DEMO_MODE ? 7 : 5;
@@ -45,6 +47,8 @@ const DEMO_REPLACE_OPTIONS = INITIAL_KNOWLEDGE_DOCUMENTS.filter(
   (doc) => !doc.sample?.hiddenFromList && doc.sample?.stage !== "attachment"
 ).map(getDocumentTitle);
 const SEARCH_DEBOUNCE_MS = 300;
+// While a document of the page is being extracted, the list refreshes itself this often.
+const EXTRACTION_POLL_MS = 4000;
 
 const DEFAULT_FILTERS: KnowledgeFilterState = {
   search: "",
@@ -71,6 +75,7 @@ export function KnowledgeSourcesContent() {
     [authFetch]
   );
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
+  const ingestionService = useMemo(() => createIngestionService(authFetch), [authFetch]);
   const isAdmin = user?.role === "ADMIN";
 
   // Toast notification
@@ -132,9 +137,9 @@ export function KnowledgeSourcesContent() {
 
   // Filtering, sorting and paging run on the server; a late response for an older query is dropped.
   const latestRequest = useRef(0);
-  const loadDocuments = useCallback(async () => {
+  const loadDocuments = useCallback(async (silent = false) => {
     const requestId = ++latestRequest.current;
-    setIsLoading(true);
+    if (!silent) setIsLoading(true);
     setLoadError(null);
     try {
       const page = await service.list(queryFilters, currentPage, PAGE_SIZE);
@@ -234,6 +239,21 @@ export function KnowledgeSourcesContent() {
     loadDocuments();
     loadStats();
   }, [loadDocuments, loadStats]);
+
+  // Follow running extractions without a loading flash; stops once none is left on the page.
+  const hasRunningExtraction = documents.some(
+    (doc) => doc.pipeline?.extractionStatus === "extracting"
+  );
+  useEffect(() => {
+    if (KNOWLEDGE_DEMO_MODE || !hasRunningExtraction) return;
+    const timer = setInterval(() => {
+      loadDocuments(true);
+      loadStats();
+    }, EXTRACTION_POLL_MS);
+    return () => clearInterval(timer);
+  }, [hasRunningExtraction, loadDocuments, loadStats]);
+
+  const extraction = useDocumentExtraction(ingestionService, showToast, refresh);
 
   const actionError = (error: unknown) =>
     showToast(errorMessage(error, "Thao tác không thành công. Vui lòng thử lại."), "error");
@@ -478,7 +498,10 @@ export function KnowledgeSourcesContent() {
           canDelete={isAdmin}
           isLoading={isLoading}
           error={loadError}
-          onRetry={loadDocuments}
+          onRetry={() => loadDocuments()}
+          canExtract={isAdmin && !KNOWLEDGE_DEMO_MODE}
+          onExtract={extraction.start}
+          extractingId={extraction.busyId}
         />
 
         <KnowledgePagination
@@ -535,6 +558,8 @@ export function KnowledgeSourcesContent() {
         onClose={() => setIsBulkCategoryOpen(false)}
         onConfirm={handleBulkChangeCategoryConfirm}
       />
+
+      {extraction.dialog}
 
       <BulkDeleteDialog
         isOpen={isBulkDeleteOpen}

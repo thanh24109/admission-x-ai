@@ -76,6 +76,20 @@ def documents_bucket_spec(bucket_id: str) -> BucketSpec:
     )
 
 
+# Markdown produced by the pipeline (extracted / reviewed / curated) and its JSON sidecars.
+MARKDOWN_CONTENT_TYPE = "text/markdown"  # always UTF-8; the bucket matches the bare type
+MAX_MARKDOWN_BYTES = 10 * 1024 * 1024
+
+
+def markdown_bucket_spec(bucket_id: str) -> BucketSpec:
+    return BucketSpec(
+        id=bucket_id,
+        public=False,
+        file_size_limit=MAX_MARKDOWN_BYTES,
+        allowed_mime_types=("application/json", "text/markdown"),
+    )
+
+
 class StorageError(RuntimeError):
     def __init__(self, message: str, status_code: int | None = None) -> None:
         super().__init__(message)
@@ -103,6 +117,11 @@ def document_object_key(document_id: UUID, file_name: str) -> str:
     return f"documents/{document_id}/{stem}.{ext}"
 
 
+def markdown_object_key(document_id: UUID, version_no: int, name: str = "extracted.md") -> str:
+    """Key in the Markdown bucket: documents/<document uuid>/v<version>/<name>."""
+    return f"documents/{document_id}/v{version_no}/{name}"
+
+
 class SupabaseStorage:
     """Minimal async client for the Supabase Storage REST API (/storage/v1)."""
 
@@ -124,13 +143,16 @@ class SupabaseStorage:
         )
 
     @classmethod
-    def from_settings(cls, settings: Settings, **kwargs: Any) -> SupabaseStorage:
+    def from_settings(
+        cls, settings: Settings, *, bucket: str | None = None, **kwargs: Any
+    ) -> SupabaseStorage:
+        """Client of the documents bucket, or of `bucket` (e.g. the Markdown bucket)."""
         key = settings.effective_secret_key
         if not settings.supabase_url or not key:
             raise StorageNotConfigured(
                 "SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) are required."
             )
-        return cls(settings.supabase_url, key, settings.storage_bucket, **kwargs)
+        return cls(settings.supabase_url, key, bucket or settings.storage_bucket, **kwargs)
 
     async def __aenter__(self) -> Self:
         return self

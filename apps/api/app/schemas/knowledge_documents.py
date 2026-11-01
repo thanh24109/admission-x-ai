@@ -8,7 +8,19 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.db.models import DocumentFileType, ProcessingStatus
+from app.ai.ingestion.models import ExtractionMode, PageCategory
+from app.db.models import (
+    DocumentFileType,
+    ExtractionStatus,
+    IndexStatus,
+    JobStage,
+    JobStatus,
+    PageKind,
+    PageMethod,
+    PageStatus,
+    ProcessingStatus,
+    ReviewStatus,
+)
 
 TITLE_MAX_LENGTH = 255
 DESCRIPTION_MAX_LENGTH = 2000
@@ -49,6 +61,12 @@ class KnowledgeDocumentOut(BaseModel):
     size_bytes: int | None
     processing_status: ProcessingStatus
     processing_error: str | None
+    # The three status groups of the current extraction version (docs/ingestion/01-audit.md).
+    extraction_status: ExtractionStatus
+    review_status: ReviewStatus
+    index_status: IndexStatus
+    page_count: int | None
+    current_version_id: uuid.UUID | None
     uploaded_by: UserRef | None
     created_at: datetime
     updated_at: datetime
@@ -135,3 +153,131 @@ class DownloadLink(BaseModel):
     url: str
     expires_in: int
     file_name: str
+
+
+# --- document pipeline (docs/ingestion/01-audit.md §7) -----------------------------------------
+
+
+MAX_VLM_PAGES = 1000
+
+
+class ExtractionRequestIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: ExtractionMode = Field(
+        default=ExtractionMode.AUTO,
+        description=(
+            "auto: readable pages with PyMuPDF/MarkItDown, scans with Gemini; parser_only: no "
+            "Gemini; by_page: Gemini for `vlm_pages`, PyMuPDF for the others."
+        ),
+    )
+    vlm_pages: list[int] = Field(
+        default_factory=list,
+        max_length=MAX_VLM_PAGES,
+        description="Pages (from 1) Gemini reads, for mode by_page.",
+    )
+    confirm_large: bool = Field(
+        default=False,
+        description="Required for documents longer than INGESTION_MAX_PAGES_WITHOUT_CONFIRMATION.",
+    )
+
+
+class PreviewPage(BaseModel):
+    page_no: int
+    category: PageCategory
+
+
+class ExtractionPreviewOut(BaseModel):
+    """Pre-check before extraction: what each page is and the suggested mode."""
+
+    page_count: int
+    max_pages: int
+    needs_confirmation: bool
+    counts: dict[PageCategory, int]
+    pages: list[PreviewPage]
+    allowed_modes: list[ExtractionMode]
+    suggested_mode: ExtractionMode
+    suggested_vlm_pages: list[int]
+
+
+class JobLogEntry(BaseModel):
+    at: datetime
+    level: str
+    message: str
+
+
+class JobOut(BaseModel):
+    id: uuid.UUID
+    document_id: uuid.UUID
+    version_id: uuid.UUID | None
+    stage: JobStage
+    status: JobStatus
+    attempts: int
+    max_attempts: int
+    done: int | None
+    total: int | None
+    step: str | None
+    log: list[JobLogEntry]
+    error_code: str | None
+    error: str | None
+    run_after: datetime
+    created_at: datetime
+    started_at: datetime | None
+    finished_at: datetime | None
+
+
+class VersionWarning(BaseModel):
+    code: str
+    pages: list[int]
+    count: int
+
+
+class VersionOut(BaseModel):
+    id: uuid.UUID
+    version_no: int
+    extraction_status: ExtractionStatus
+    review_status: ReviewStatus
+    index_status: IndexStatus
+    page_count: int | None
+    warnings: list[VersionWarning]
+    # How the ADMIN chose to extract it (null if its job is gone).
+    mode: ExtractionMode | None
+    vlm_pages: list[int]
+    created_by: UserRef | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class PageOut(BaseModel):
+    page_no: int
+    kind: PageKind
+    method: PageMethod
+    model: str | None
+    char_count: int
+    status: PageStatus
+    warnings: list[str]
+
+
+class ExtractionOut(BaseModel):
+    """A version with its pages and draft Markdown (null while the job has not finished)."""
+
+    version: VersionOut
+    pages: list[PageOut]
+    markdown: str | None
+
+
+class ExtractionAccepted(BaseModel):
+    document: KnowledgeDocumentOut
+    version: VersionOut
+    job: JobOut
+
+
+class QueueJobOut(JobOut):
+    document_title: str
+    file_type: DocumentFileType | None
+    version_no: int | None
+
+
+class ProcessingQueue(BaseModel):
+    active: list[QueueJobOut]
+    recent: list[QueueJobOut]

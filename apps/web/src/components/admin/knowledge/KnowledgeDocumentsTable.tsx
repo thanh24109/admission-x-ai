@@ -22,6 +22,11 @@ interface KnowledgeDocumentsTableProps {
   isFiltered: boolean;
   /** Deleting is shown only to administrators. */
   canDelete?: boolean;
+  /** Starting an extraction is shown only to administrators. */
+  canExtract?: boolean;
+  onExtract?: (doc: KnowledgeDocument) => void;
+  /** Row whose extraction request is being sent. */
+  extractingId?: string | null;
   isLoading?: boolean;
   /** Message of the last failed load; shown instead of the rows. */
   error?: string | null;
@@ -43,6 +48,9 @@ export function KnowledgeDocumentsTable({
   onResetFilters,
   isFiltered,
   canDelete = true,
+  canExtract = false,
+  onExtract,
+  extractingId = null,
   isLoading = false,
   error = null,
   onRetry,
@@ -137,6 +145,9 @@ export function KnowledgeDocumentsTable({
                 onDelete={onDelete}
                 onReprocess={onReprocess}
                 canDelete={canDelete}
+                canExtract={canExtract}
+                onExtract={onExtract}
+                isExtracting={extractingId === doc.id}
                 withSample={withSample}
               />
             ))

@@ -15,10 +15,18 @@ import {
   Activity,
   Boxes,
   Link2,
+  Loader2,
+  ScanText,
 } from "lucide-react";
 import { KnowledgeDocument, ValidityTone } from "@/types/knowledgeDocument";
 import { formatFileSize, getDocumentTitle } from "@/data/knowledgeDocumentsMock";
-import { KNOWLEDGE_STATUS_META, KnowledgeStatusBadge, SAMPLE_STAGE_META } from "./KnowledgeStatusBadge";
+import {
+  KNOWLEDGE_STATUS_META,
+  KnowledgeStatusBadge,
+  PIPELINE_STAGE_META,
+  SAMPLE_STAGE_META,
+} from "./KnowledgeStatusBadge";
+import { canStartExtraction, extractActionLabel, pipelineStage } from "@/lib/ingestion";
 import { FileTypeLabelTile } from "./FileTypeTile";
 
 const VALIDITY_TONE: Record<ValidityTone, string> = {
@@ -42,6 +50,11 @@ interface KnowledgeDocumentRowProps {
   onDelete: (doc: KnowledgeDocument) => void;
   onReprocess: (doc: KnowledgeDocument) => void;
   canDelete: boolean;
+  /** Starting an extraction is ADMIN only (documents from the API). */
+  canExtract?: boolean;
+  onExtract?: (doc: KnowledgeDocument) => void;
+  /** The extraction request of this row is being sent. */
+  isExtracting?: boolean;
   /** Show the sample columns (type, validity, chunks) of the design. */
   withSample?: boolean;
 }
@@ -57,9 +70,18 @@ export function KnowledgeDocumentRow({
   onDelete,
   onReprocess,
   canDelete,
+  canExtract = false,
+  onExtract,
+  isExtracting = false,
   withSample = false,
 }: KnowledgeDocumentRowProps) {
-  const canReprocess = document.status === "indexed" || document.status === "failed";
+  const pipeline = document.pipeline;
+  const stage = pipeline ? pipelineStage(pipeline) : undefined;
+  // Documents from the API run the extraction pipeline; sample documents keep "Xử lý lại".
+  const canReprocess = !pipeline && (document.status === "indexed" || document.status === "failed");
+  const showExtract =
+    canExtract && onExtract !== undefined && canStartExtraction(document.fileType, pipeline);
+  const extractLabel = extractActionLabel(pipeline);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<React.CSSProperties | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -112,16 +134,20 @@ export function KnowledgeDocumentRow({
           document.title ? document.filename : null,
           document.fileType?.toUpperCase(),
           formatFileSize(document.fileSizeBytes),
+          pipeline?.pageCount ? `${pipeline.pageCount} trang` : null,
         ]
   )
     .filter(Boolean)
     .join(" · ");
+  const isFailure = stage ? stage.endsWith("failed") || stage === "rejected" : document.status === "failed";
   const statusNote =
-    document.status === "failed" && document.errorMessage
+    isFailure && document.errorMessage
       ? document.errorMessage
-      : sample?.progress?.note ??
-        sample?.statusNote ??
-        (sample?.stage ? SAMPLE_STAGE_META[sample.stage] : KNOWLEDGE_STATUS_META[document.status]).note;
+      : stage
+        ? PIPELINE_STAGE_META[stage].note
+        : sample?.progress?.note ??
+          sample?.statusNote ??
+          (sample?.stage ? SAMPLE_STAGE_META[sample.stage] : KNOWLEDGE_STATUS_META[document.status]).note;
 
   return (
     <tr
@@ -206,7 +232,7 @@ export function KnowledgeDocumentRow({
             className="hover:opacity-85 transition-opacity"
             title="Xem tiến trình xử lý"
           >
-            <KnowledgeStatusBadge status={document.status} stage={sample?.stage} />
+            <KnowledgeStatusBadge status={document.status} stage={sample?.stage} pipelineStage={stage} />
           </Link>
           {sample?.progress && (
             <div
@@ -222,14 +248,29 @@ export function KnowledgeDocumentRow({
           )}
           <p
             className={`text-[11px] leading-snug ${
-              document.status === "failed"
+              isFailure
                 ? "font-medium text-rose-600 dark:text-rose-400"
                 : "text-[#64748B] dark:text-[#94A3B8]"
             }`}
           >
             {statusNote}
           </p>
-          {document.status === "failed" && (
+          {showExtract && (stage === "uploaded" || isFailure) && (
+            <button
+              type="button"
+              onClick={() => onExtract?.(document)}
+              disabled={isExtracting}
+              className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                isFailure
+                  ? "border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#071328] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  : "border-blue-200 dark:border-blue-900/60 bg-white dark:bg-[#071328] text-[#0866F5] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+              }`}
+            >
+              {isExtracting ? <Loader2 className="w-3 h-3 animate-spin" /> : <ScanText className="w-3 h-3" />}
+              {extractLabel}
+            </button>
+          )}
+          {!pipeline && document.status === "failed" && (
             <button
               type="button"
               onClick={() => onReprocess(document)}
@@ -360,6 +401,20 @@ export function KnowledgeDocumentRow({
                     <FolderSync className="w-3.5 h-3.5 text-amber-500" />
                     <span>Thay đổi danh mục</span>
                   </button>
+
+                  {showExtract && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        onExtract?.(document);
+                      }}
+                      className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors cursor-pointer"
+                    >
+                      <ScanText className="w-3.5 h-3.5 text-[#0866F5]" />
+                      <span>{extractLabel}</span>
+                    </button>
+                  )}
 
                   {canReprocess && (
                     <button

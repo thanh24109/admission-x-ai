@@ -26,11 +26,18 @@ BASE = "/api/v1/knowledge-documents"
 async def docs_api(api):
     client, db = api
     storage = FakeStorage()
+    markdown = FakeStorage()
+    markdown.bucket = "knowledge-markdown"
 
     async def fake_storage():
         yield storage
 
+    async def fake_markdown_storage():
+        yield markdown
+
     app.dependency_overrides[deps.get_storage] = fake_storage
+    app.dependency_overrides[deps.get_markdown_storage] = fake_markdown_storage
+    storage.markdown = markdown
     yield client, db, storage
 
 

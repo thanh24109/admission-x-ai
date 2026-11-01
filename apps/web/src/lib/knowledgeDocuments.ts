@@ -7,11 +7,14 @@
 
 import { formatDateTime } from "./adminUsers.ts";
 import type {
+  ExtractionStatus,
+  IndexStatus,
   KnowledgeDocument,
   KnowledgeDocumentFileType,
   KnowledgeDocumentStatus,
   KnowledgeFilterState,
   KnowledgeStatsData,
+  ReviewStatus,
 } from "../types/knowledgeDocument.ts";
 
 export interface ApiKnowledgeDocument {
@@ -26,6 +29,11 @@ export interface ApiKnowledgeDocument {
   size_bytes: number | null;
   processing_status: KnowledgeDocumentStatus;
   processing_error: string | null;
+  extraction_status: ExtractionStatus;
+  review_status: ReviewStatus;
+  index_status: IndexStatus;
+  page_count: number | null;
+  current_version_id: string | null;
   uploaded_by: { id: string; full_name: string } | null;
   created_at: string;
   updated_at: string;
@@ -74,6 +82,13 @@ export function toKnowledgeDocument(api: ApiKnowledgeDocument): KnowledgeDocumen
     errorMessage: api.processing_error ?? undefined,
     keywords: api.keywords,
     uploadedBy: api.uploaded_by?.full_name,
+    pipeline: {
+      extractionStatus: api.extraction_status,
+      reviewStatus: api.review_status,
+      indexStatus: api.index_status,
+      pageCount: api.page_count,
+      currentVersionId: api.current_version_id,
+    },
   };
 }
 
