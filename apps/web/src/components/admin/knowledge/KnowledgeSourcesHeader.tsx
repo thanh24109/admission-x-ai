@@ -57,7 +57,7 @@ export function KnowledgeSourcesHeader({
             <span>Hàng đợi xử lý</span>
             {processingCount > 0 && (
               <span className="px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800/40 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-semibold">
-                {processingCount.toLocaleString("vi-VN")} đang chạy
+                {processingCount.toLocaleString("vi-VN")} đang xử lý
               </span>
             )}
           </Link>

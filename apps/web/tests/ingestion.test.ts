@@ -1,0 +1,211 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  canStartExtraction,
+  extractActionLabel,
+  lifecycleFromPipeline,
+  pipelineStage,
+  splitMarkdownPages,
+  toPipelineExtraction,
+  toPipelineJob,
+} from "../src/lib/ingestion.ts";
+import type { ApiExtraction, ApiJob } from "../src/lib/ingestion.ts";
+import { toKnowledgeDocument } from "../src/lib/knowledgeDocuments.ts";
+import type { ApiKnowledgeDocument } from "../src/lib/knowledgeDocuments.ts";
+import { ApiError, readError } from "../src/lib/apiClient.ts";
+import { confirmationNeeded, createIngestionService } from "../src/services/ingestionService.ts";
+import type { DocumentPipelineState } from "../src/types/knowledgeDocument.ts";
+
+const STATE: DocumentPipelineState = {
+  extractionStatus: "uploaded",
+  reviewStatus: "not_reviewed",
+  indexStatus: "not_indexed",
+  pageCount: null,
+  currentVersionId: null,
+};
+
+const JOB: ApiJob = {
+  id: "job-1",
+  document_id: "doc-1",
+  version_id: "ver-1",
+  stage: "extract",
+  status: "running",
+  attempts: 1,
+  max_attempts: 3,
+  done: 3,
+  total: 12,
+  step: "Trang 3",
+  log: [{ at: "2026-11-01T03:15:42Z", level: "INFO", message: "Trang 3: bản scan, chờ Gemini đọc" }],
+  error_code: null,
+  error: null,
+  run_after: "2026-11-01T03:15:00Z",
+  created_at: "2026-11-01T03:15:00Z",
+  started_at: "2026-11-01T03:15:05Z",
+  finished_at: null,
+};
+
+const DRAFT = [
+  "# Quy chế 1019",
+  "",
+  "<!-- page: 1 -->",
+  "",
+  "## Chương I",
+  "",
+  "### Điều 1. Phạm vi",
+  "",
+  "<!-- page: 2 | needs_vlm -->",
+  "",
+  "<!-- page: 3 -->",
+  "",
+  "| A | B |",
+  "",
+].join("\n");
+
+describe("document pipeline mapping", () => {
+  it("picks one stage from the three status groups", () => {
+    assert.equal(pipelineStage(STATE), "uploaded");
+    assert.equal(pipelineStage({ ...STATE, extractionStatus: "needs_vlm" }), "needs_vlm");
+    assert.equal(
+      pipelineStage({ ...STATE, extractionStatus: "extracted", reviewStatus: "needs_extraction_review" }),
+      "needs_extraction_review"
+    );
+    assert.equal(
+      pipelineStage({ ...STATE, extractionStatus: "extracted", reviewStatus: "curation_approved", indexStatus: "indexed" }),
+      "indexed"
+    );
+  });
+
+  it("offers extraction for PDF, DOCX and images only, never twice at once", () => {
+    assert.ok(canStartExtraction("pdf", STATE));
+    assert.ok(canStartExtraction("png", { ...STATE, extractionStatus: "extraction_failed" }));
+    assert.ok(!canStartExtraction("xlsx", STATE));
+    assert.ok(!canStartExtraction("pdf", { ...STATE, extractionStatus: "extracting" }));
+    assert.ok(!canStartExtraction("pdf", undefined));
+    assert.equal(extractActionLabel(STATE), "Trích xuất");
+    assert.equal(extractActionLabel({ ...STATE, currentVersionId: "v1" }), "Trích xuất lại");
+  });
+
+  it("maps documents with their pipeline state", () => {
+    const api = {
+      id: "6f1c1b7e-8b1a-4b43-9e8b-3f7a0f0c2d11",
+      title: "QĐ 543",
+      description: "",
+      keywords: [],
+      category: { id: "c", name: "Quy chế" },
+      file_name: "543.pdf",
+      file_type: "pdf",
+      mime_type: "application/pdf",
+      size_bytes: 1024,
+      processing_status: "processing",
+      processing_error: null,
+      extraction_status: "needs_vlm",
+      review_status: "not_reviewed",
+      index_status: "not_indexed",
+      page_count: 10,
+      current_version_id: "v1",
+      uploaded_by: null,
+      created_at: "2026-10-30T02:00:00Z",
+      updated_at: "2026-10-30T02:00:00Z",
+    } satisfies ApiKnowledgeDocument;
+    const doc = toKnowledgeDocument(api);
+    assert.deepEqual(doc.pipeline, {
+      extractionStatus: "needs_vlm",
+      reviewStatus: "not_reviewed",
+      indexStatus: "not_indexed",
+      pageCount: 10,
+      currentVersionId: "v1",
+    });
+  });
+
+  it("maps a job with its progress and Vietnam-time log", () => {
+    const job = toPipelineJob(JOB, new Date("2026-11-01T03:16:00Z"));
+    assert.equal(job.percent, 25);
+    assert.equal(job.log[0].time, "10:15");
+    assert.equal(job.retryAt, null);
+    assert.equal(toPipelineJob({ ...JOB, status: "succeeded" }).percent, 100);
+    const retrying = toPipelineJob(
+      { ...JOB, status: "queued", run_after: "2026-11-01T03:20:00Z" },
+      new Date("2026-11-01T03:16:00Z")
+    );
+    assert.equal(retrying.retryAt, "10:20");
+  });
+
+  it("splits the draft by page markers and joins it to the pages", () => {
+    const pages = splitMarkdownPages(DRAFT);
+    assert.deepEqual([...pages.keys()], [1, 2, 3]);
+    assert.equal(pages.get(1), "## Chương I\n\n### Điều 1. Phạm vi");
+    assert.equal(pages.get(2), "");
+
+    const api: ApiExtraction = {
+      version: {
+        id: "v1",
+        version_no: 1,
+        extraction_status: "needs_vlm",
+        review_status: "not_reviewed",
+        index_status: "not_indexed",
+        page_count: 3,
+        warnings: [{ code: "unreadable_text_layer", pages: [2], count: 1 }],
+        created_by: { id: "u", full_name: "Quản trị viên" },
+        created_at: "2026-11-01T03:15:00Z",
+        updated_at: "2026-11-01T03:15:00Z",
+      },
+      pages: [
+        { page_no: 1, kind: "text", method: "pymupdf", model: null, char_count: 30, status: "extracted", warnings: [] },
+        { page_no: 2, kind: "scan", method: "none", model: null, char_count: 0, status: "needs_vlm", warnings: ["unreadable_text_layer", "needs_vlm"] },
+      ],
+      markdown: DRAFT,
+    };
+    const extraction = toPipelineExtraction(api);
+    assert.equal(extraction.pages[0].markdown, "## Chương I\n\n### Điều 1. Phạm vi");
+    assert.equal(extraction.version.warnings[0].label, "Lớp chữ bị lỗi mã hóa");
+    assert.equal(extraction.version.createdBy, "Quản trị viên");
+  });
+
+  it("draws the lifecycle: upload, extraction, review, curation, index", () => {
+    const steps = lifecycleFromPipeline({ ...STATE, extractionStatus: "needs_vlm" }, "30/10/2026 09:00");
+    assert.deepEqual(
+      steps.map((step) => [step.label, step.state]),
+      [
+        ["Đã tải lên", "done"],
+        ["Trích xuất", "current"],
+        ["Duyệt trích xuất", "upcoming"],
+        ["Sàng lọc", "upcoming"],
+        ["Đã index", "upcoming"],
+      ]
+    );
+    const extracted = lifecycleFromPipeline(
+      { ...STATE, extractionStatus: "extracted", reviewStatus: "needs_extraction_review", pageCount: 23 },
+      "30/10/2026 09:00"
+    );
+    assert.equal(extracted[1].detail, "23 trang");
+    assert.equal(extracted[2].state, "current");
+  });
+});
+
+describe("ingestion service", () => {
+  it("keeps the extra fields of an API error", async () => {
+    const response = new Response(
+      JSON.stringify({ detail: { code: "confirmation_required", message: "Cần xác nhận.", page_count: 43, max_pages: 30 } }),
+      { status: 409 }
+    );
+    const error = await readError(response);
+    assert.deepEqual(confirmationNeeded(error), { pageCount: 43, maxPages: 30 });
+    assert.equal(confirmationNeeded(new ApiError(409, "extraction_in_progress", "x")), null);
+  });
+
+  it("sends confirm_large and treats no_extraction as no draft", async () => {
+    const calls: { path: string; body?: string }[] = [];
+    const service = createIngestionService(async (path, init) => {
+      calls.push({ path, body: init?.body as string | undefined });
+      if (path.endsWith("/extraction")) {
+        return new Response(JSON.stringify({ detail: { code: "no_extraction", message: "Chưa có." } }), { status: 404 });
+      }
+      return new Response(JSON.stringify({ detail: { code: "forbidden", message: "Không có quyền." } }), { status: 403 });
+    });
+    assert.equal(await service.extraction("doc-1"), null);
+    await assert.rejects(service.extract("doc-1", true), { code: "forbidden" });
+    assert.equal(calls[1].path, "/api/v1/knowledge-documents/doc-1/extract");
+    assert.equal(calls[1].body, JSON.stringify({ confirm_large: true }));
+  });
+});

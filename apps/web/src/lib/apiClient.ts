@@ -39,12 +39,15 @@ export interface AuthSession {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
+  /** Other fields of the error detail, e.g. `page_count` of confirmation_required. */
+  readonly details: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string) {
+  constructor(status: number, code: string, message: string, details: Record<string, unknown> = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -85,19 +88,22 @@ export interface AuthClient {
 export async function readError(response: Response): Promise<ApiError> {
   let code = "http_error";
   let message = `Yêu cầu thất bại (${response.status}).`;
+  let details: Record<string, unknown> = {};
   try {
     const body = await response.json();
     const detail = body?.detail;
-    if (detail && typeof detail === "object") {
-      if (typeof detail.code === "string") code = detail.code;
-      if (typeof detail.message === "string") message = detail.message;
+    if (detail && typeof detail === "object" && !Array.isArray(detail)) {
+      const { code: detailCode, message: detailMessage, ...rest } = detail;
+      if (typeof detailCode === "string") code = detailCode;
+      if (typeof detailMessage === "string") message = detailMessage;
+      details = rest;
     } else if (typeof detail === "string") {
       message = detail;
     }
   } catch {
     // Non-JSON error body: keep the generic message.
   }
-  return new ApiError(response.status, code, message);
+  return new ApiError(response.status, code, message, details);
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

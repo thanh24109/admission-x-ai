@@ -8,6 +8,26 @@ export type KnowledgeDocumentFileType =
   | "png";
 export type KnowledgeDocumentStatus = "indexed" | "processing" | "pending" | "failed";
 
+/** The three status groups of the document pipeline (docs/ingestion/01-audit.md §2.3). */
+export type ExtractionStatus = "uploaded" | "extracting" | "needs_vlm" | "extracted" | "extraction_failed";
+export type ReviewStatus =
+  | "not_reviewed"
+  | "needs_extraction_review"
+  | "extraction_approved"
+  | "needs_curation_review"
+  | "curation_approved"
+  | "rejected";
+export type IndexStatus = "not_indexed" | "indexing" | "indexed" | "index_failed";
+
+/** State of the current extraction version of a document from the API. */
+export interface DocumentPipelineState {
+  extractionStatus: ExtractionStatus;
+  reviewStatus: ReviewStatus;
+  indexStatus: IndexStatus;
+  pageCount: number | null;
+  currentVersionId: string | null;
+}
+
 export interface KnowledgeDocument {
   id: string;
   /** Tiêu đề nhập tay khi tải lên; tài liệu cũ không có thì hiển thị tên tệp. */
@@ -28,6 +48,8 @@ export interface KnowledgeDocument {
   uploadedBy?: string;
   /** Fields of the design the API does not store yet; only sample documents have them. */
   sample?: KnowledgeDocumentSampleInfo;
+  /** Pipeline state; only documents from the API have it. */
+  pipeline?: DocumentPipelineState;
 }
 
 /** "ok": in force, "warning": ends within 14 days, "expired", "missing": metadata incomplete. */

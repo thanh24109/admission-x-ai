@@ -38,6 +38,14 @@ import { isApiDocumentId } from "@/lib/knowledgeDocuments";
 import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
 import { demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
 import { useAuth } from "@/lib/authContext";
+import { canStartExtraction, extractActionLabel } from "@/lib/ingestion";
+import { createIngestionService } from "@/services/ingestionService";
+import { useDocumentExtraction } from "@/components/admin/knowledge/useDocumentExtraction";
+import { PipelineUnavailable } from "@/components/admin/documents/detail/PipelineUnavailable";
+import { useDocumentPipeline } from "@/components/admin/documents/detail/live/useDocumentPipeline";
+import { LiveOverviewTab } from "@/components/admin/documents/detail/live/LiveOverviewTab";
+import { LiveProcessingTab } from "@/components/admin/documents/detail/live/LiveProcessingTab";
+import { LiveExtractedTab } from "@/components/admin/documents/detail/live/LiveExtractedTab";
 
 function apiMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
@@ -62,6 +70,7 @@ export function DocumentDetailClient({
   const { authFetch, user } = useAuth();
   const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
+  const ingestionService = useMemo(() => createIngestionService(authFetch), [authFetch]);
   const isLive = isApiDocumentId(initialDoc.id);
   // In demo mode, edits made on the list page (in the browser) apply here too.
   const isDemo = KNOWLEDGE_DEMO_MODE && !isLive;
@@ -77,8 +86,8 @@ export function DocumentDetailClient({
   const [categories, setCategories] = useState<CategoryOption[]>(KNOWLEDGE_CATEGORIES);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  const loadLiveDocument = useCallback(async () => {
-    setLiveState("loading");
+  const loadLiveDocument = useCallback(async (silent = false) => {
+    if (!silent) setLiveState("loading");
     try {
       setDocument(await service.get(initialDoc.id));
       setLiveState("ready");
@@ -100,6 +109,18 @@ export function DocumentDetailClient({
       .then((items) => setCategories(items.map(({ id, name }) => ({ id, name }))))
       .catch(() => setCategories([]));
   }, [isLive, loadLiveDocument, categoryService]);
+
+  // Jobs, versions and draft of a document from the API; the document state is reloaded
+  // when a job finishes so the header and the lifecycle strip follow.
+  const reloadDocumentQuietly = useCallback(() => {
+    loadLiveDocument(true);
+  }, [loadLiveDocument]);
+  const livePipeline = useDocumentPipeline(
+    ingestionService,
+    initialDoc.id,
+    isLive && liveState === "ready",
+    reloadDocumentQuietly
+  );
 
   useEffect(() => {
     if (!isDemo) return;
@@ -143,8 +164,23 @@ export function DocumentDetailClient({
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  const reloadPipeline = livePipeline.reload;
+  const onExtractionStarted = useCallback(
+    (started: { document: KnowledgeDocument }) => {
+      setDocument(started.document);
+      reloadPipeline();
+    },
+    [reloadPipeline]
+  );
+  const extraction = useDocumentExtraction(ingestionService, showToast, onExtractionStarted);
+  const canExtract = isLive && isAdmin && canStartExtraction(document.fileType, document.pipeline);
+
   // Reprocess action
   const handleReprocess = async () => {
+    if (isLive && document.pipeline) {
+      if (canExtract) extraction.start(document);
+      return;
+    }
     if (isLive) {
       setIsReprocessing(true);
       try {
@@ -257,6 +293,7 @@ export function DocumentDetailClient({
     window.open(`${document.fileUrl || "/asset/sample-academic-document.pdf"}#page=${page}`, "_blank", "noopener");
   };
 
+  const liveData = livePipeline.data;
   const latestRun = pipeline?.runs[0];
   const runWarnings = latestRun?.stages.filter((stage) => stage.status === "warning").length ?? 0;
   const tabBadges: Partial<Record<DocumentDetailTabKey, DocumentTabBadge>> = {};
@@ -266,6 +303,10 @@ export function DocumentDetailClient({
   const tabLabels: Partial<Record<DocumentDetailTabKey, string>> =
     pipeline?.active?.kind === "needs_review" ? { extracted: "Nội dung trích xuất · đối chiếu" } : {};
   if (pipeline?.insights) tabBadges.chunks = { label: String(pipeline.insights.chunks.count), tone: "neutral" };
+  if (isLive && livePipeline.active) tabBadges.processing = { label: "Đang chạy", tone: "info" };
+  if (isLive && liveData?.jobs[0]?.status === "failed") tabBadges.processing = { label: "Lỗi", tone: "warning" };
+  const waitingPages = liveData?.extraction?.pages.filter((page) => page.status === "needs_vlm").length ?? 0;
+  if (isLive && waitingPages > 0) tabBadges.extracted = { label: `${waitingPages} chờ Gemini`, tone: "warning" };
 
   if (liveState !== "ready") {
     return (
@@ -292,7 +333,7 @@ export function DocumentDetailClient({
               {liveState === "error" && (
                 <button
                   type="button"
-                  onClick={loadLiveDocument}
+                  onClick={() => loadLiveDocument()}
                   className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   Thử lại
@@ -344,8 +385,9 @@ export function DocumentDetailClient({
         onReprocess={handleReprocess}
         onDownload={isLive ? handleLiveDownload : handleSampleDownload}
         onDelete={() => setIsDeleteDialogOpen(true)}
-        isReprocessing={isReprocessing}
+        isReprocessing={isReprocessing || extraction.busyId === document.id}
         canDelete={!isLive || isAdmin}
+        extractLabel={canExtract ? extractActionLabel(document.pipeline) : undefined}
         actions={
           pipeline?.active ? <StateHeaderActions state={pipeline.active} onNavigateTab={handleTabChange} /> : undefined
         }
@@ -355,7 +397,50 @@ export function DocumentDetailClient({
 
       {/* 3. DYNAMIC TAB CONTENT */}
       <div>
-        {activeTab === "overview" && (
+        {isLive && activeTab === "overview" && (
+          <div className="animate-in fade-in duration-150">
+            <LiveOverviewTab
+              document={document}
+              data={liveData}
+              onNavigateTab={handleTabChange}
+              onEdit={() => setIsEditDialogOpen(true)}
+              onExtract={canExtract ? () => extraction.start(document) : undefined}
+              extractLabel={extractActionLabel(document.pipeline)}
+              isExtracting={extraction.busyId === document.id}
+            />
+          </div>
+        )}
+
+        {isLive && activeTab === "processing" && (
+          <div className="animate-in fade-in duration-150">
+            <LiveProcessingTab
+              jobs={liveData?.jobs ?? null}
+              error={livePipeline.error}
+              onReload={livePipeline.reload}
+            />
+          </div>
+        )}
+
+        {isLive && activeTab === "extracted" && (
+          <div className="animate-in fade-in duration-150">
+            <LiveExtractedTab
+              extraction={liveData?.extraction}
+              error={livePipeline.error}
+              onOpenOriginal={() => openDocumentPage(1)}
+            />
+          </div>
+        )}
+
+        {isLive && (activeTab === "chunks" || activeTab === "config") && (
+          <div className="animate-in fade-in duration-150">
+            <PipelineUnavailable
+              title={activeTab === "chunks" ? "Chưa có chunk" : "Chưa có cấu hình pipeline"}
+              description="Chunking, embedding và cấu hình index được xây ở Task 7, sau khi bản trích xuất được duyệt."
+            />
+          </div>
+        )}
+
+        {!isLive && activeTab === "overview" && (
           <div className="animate-in fade-in duration-150">
             <DocumentOverviewTab
               document={document}
@@ -368,13 +453,13 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {activeTab === "processing" && (
+        {!isLive && activeTab === "processing" && (
           <div className="animate-in fade-in duration-150">
             <DocumentProcessingTab pipeline={pipeline} />
           </div>
         )}
 
-        {activeTab === "chunks" && (
+        {!isLive && activeTab === "chunks" && (
           <div className="animate-in fade-in duration-150">
             <DocumentChunksTab
               pipeline={pipeline}
@@ -386,7 +471,7 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {activeTab === "extracted" && (
+        {!isLive && activeTab === "extracted" && (
           <div className="animate-in fade-in duration-150">
             <DocumentExtractedTab
               pipeline={pipeline}
@@ -399,12 +484,14 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {activeTab === "config" && (
+        {!isLive && activeTab === "config" && (
           <div className="animate-in fade-in duration-150">
             <DocumentConfigTab pipeline={pipeline} />
           </div>
         )}
       </div>
+
+      {extraction.dialog}
 
       {/* Edit Metadata Dialog */}
       <EditDocumentDialog
