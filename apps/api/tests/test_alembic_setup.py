@@ -36,6 +36,7 @@ ALL_UPGRADE_SQL = (
     UPGRADE_SQL_0003,
     UPGRADE_SQL_0004,
     UPGRADE_SQL_0005,
+    API_DIR / "migrations" / "sql" / "0006_vlm_stage.sql",
 )
 
 
@@ -47,7 +48,8 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0005_document_ingestion"]
+    assert script.get_heads() == ["0006_vlm_stage"]
+    assert script.get_revision("0006_vlm_stage").down_revision == "0005_document_ingestion"
     assert (
         script.get_revision("0005_document_ingestion").down_revision
         == "0004_knowledge_documents_files"

@@ -20,7 +20,7 @@ import type { LifecycleStep } from "../types/documentPipeline.ts";
 // --- API shapes -------------------------------------------------------------------------------
 
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
-export type JobStage = "extract" | "curate_suggest" | "index" | "reindex";
+export type JobStage = "extract" | "vlm" | "curate_suggest" | "index" | "reindex";
 export type PageKind = "text" | "scan" | "empty" | "image" | "document";
 export type PageMethod = "pymupdf" | "markitdown" | "gemini" | "none";
 export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
@@ -383,7 +383,7 @@ export function pipelineStage(state: DocumentPipelineState): PipelineStageKey {
 export const PIPELINE_STAGE_TEXT: Record<PipelineStageKey, { label: string; note: string }> = {
   uploaded: { label: "Chưa trích xuất", note: "ADMIN bấm Trích xuất để bắt đầu" },
   extracting: { label: "Đang trích xuất", note: "Worker đang đọc từng trang" },
-  needs_vlm: { label: "Chờ Gemini", note: "Có trang scan hoặc ảnh, chờ Gemini đọc" },
+  needs_vlm: { label: "Chờ Gemini", note: "Có trang scan hoặc ảnh, Gemini đọc ở bước tiếp theo" },
   extraction_failed: { label: "Lỗi trích xuất", note: "Xem nhật ký và trích xuất lại" },
   needs_extraction_review: { label: "Chờ duyệt trích xuất", note: "ADMIN đối chiếu bản nháp với file gốc" },
   extraction_approved: { label: "Đã duyệt trích xuất", note: "Chờ sàng lọc nội dung" },
@@ -403,6 +403,9 @@ export const WARNING_LABELS: Record<string, string> = {
   table_shape_irregular: "Bảng có ô gộp hoặc thiếu ô",
   merged_cells: "Bảng có ô gộp",
   embedded_images: "Có hình ảnh nhúng chưa được đọc",
+  vlm_unclear_text: "Gemini có chỗ không đọc rõ ([?])",
+  vlm_no_text: "Gemini không thấy chữ trên trang",
+  vlm_failed: "Gemini không đọc được trang",
 };
 
 export function warningLabel(code: string): string {
@@ -466,6 +469,7 @@ export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
 
 export const JOB_STAGE_LABELS: Record<JobStage, string> = {
   extract: "Trích xuất",
+  vlm: "Gemini đọc trang",
   curate_suggest: "Đề xuất sàng lọc",
   index: "Index",
   reindex: "Index lại",
@@ -486,6 +490,19 @@ export function canStartExtraction(
   state: DocumentPipelineState | undefined
 ): boolean {
   return isExtractable(fileType) && state !== undefined && state.extractionStatus !== "extracting";
+}
+
+/**
+ * Pages of the version Gemini still has to read (waiting or failed), while the version is not
+ * reviewed yet. Empty when there is nothing to send (the API checks again).
+ */
+export function pagesForGemini(extraction: PipelineExtraction | null | undefined): number[] {
+  if (!extraction) return [];
+  const { reviewStatus } = extraction.version;
+  if (reviewStatus !== "not_reviewed" && reviewStatus !== "needs_extraction_review") return [];
+  return extraction.pages
+    .filter((page) => page.status === "needs_vlm" || page.status === "failed")
+    .map((page) => page.pageNo);
 }
 
 export function extractActionLabel(state: DocumentPipelineState | undefined): string {

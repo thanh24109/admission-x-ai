@@ -99,6 +99,12 @@ class PdfSource:
         )
 
 
+def render_page(data: bytes, page_no: int, dpi: int) -> bytes:
+    """PNG of one page, for Gemini (architecture doc §3: "render ảnh từng trang")."""
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        return doc[page_no - 1].get_pixmap(dpi=dpi).tobytes("png")
+
+
 def page_count(data: bytes) -> int:
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         return doc.page_count

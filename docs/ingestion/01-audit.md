@@ -1,6 +1,6 @@
 # Task 1: Audit hiện trạng trước khi xây pipeline trích xuất tài liệu
 
-Tài liệu kiến trúc: [ADMISSION_X_AI_DOCUMENT_EXTRACTION_ARCHITECTURE.md](../../ADMISSION_X_AI_DOCUMENT_EXTRACTION_ARCHITECTURE.md) (§12, Task 1).
+Tài liệu kiến trúc: [ADMISSION_X_AI_DOCUMENT_EXTRACTION_ARCHITECTURE.md](../ADMISSION_X_AI_DOCUMENT_EXTRACTION_ARCHITECTURE.md) (§12, Task 1).
 Ngày audit: 30/10/2026. Nhánh: `feat/document-ingestion`.
 
 Báo cáo chỉ ghi những gì đã kiểm tra trực tiếp trong code, trong database đang cấu hình ở `.env` (chỉ đọc) và trong tập file mẫu `data/crawled/sv_epu`. Task này không sửa code.

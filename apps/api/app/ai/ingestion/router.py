@@ -8,6 +8,7 @@ Only PDF, DOCX, JPG and PNG are extracted (docs/ingestion/01-audit.md §6.1). Be
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -170,6 +171,19 @@ def build_markdown(title: str, pages: Sequence[PageResult]) -> str:
         if page.markdown:
             parts.append(page.markdown)
     return "\n\n".join(parts) + "\n"
+
+
+_MARKER = re.compile(r"^<!-- page: (\d+)(?: \| [a-z_]+)? -->$", re.MULTILINE)
+
+
+def split_draft(markdown: str) -> dict[int, str]:
+    """Page number -> Markdown of that page, from a draft written by `build_markdown`."""
+    pages: dict[int, str] = {}
+    matches = list(_MARKER.finditer(markdown))
+    for i, match in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(markdown)
+        pages[int(match.group(1))] = markdown[match.end() : end].strip()
+    return pages
 
 
 def overall_status(pages: Sequence[PageResult]) -> ExtractionStatus:

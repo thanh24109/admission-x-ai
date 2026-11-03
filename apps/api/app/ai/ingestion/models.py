@@ -20,6 +20,9 @@ WARN_MERGED_CELLS = "merged_cells"  # DOCX table with merged cells: check the Ma
 WARN_EMBEDDED_IMAGES = "embedded_images"  # DOCX with pictures that were not read
 WARN_NEEDS_VLM = "needs_vlm"  # Gemini reads this page (Task 3)
 WARN_VLM_NOT_SELECTED = "vlm_not_selected"  # only Gemini could read it, but it was not chosen
+WARN_VLM_UNCLEAR = "vlm_unclear_text"  # Gemini could not read some text ([?] in the draft)
+WARN_VLM_NO_TEXT = "vlm_no_text"  # Gemini found no text on the page
+WARN_VLM_FAILED = "vlm_failed"  # Gemini could not read the page (bad output, refused)
 
 
 class ExtractionMode(StrEnum):

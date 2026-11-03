@@ -19,21 +19,31 @@ from app.core.config import settings
 from app.core.roles import RoleCode
 from app.services.extraction_service import ExtractStage
 from app.services.ingestion_worker import IngestionWorker
+from app.services.vlm_service import VlmStage
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
 __all__ = ["docs_api"]  # fixture re-exported for pytest
 
 
-def worker_for(db, storage) -> IngestionWorker:
+def worker_for(db, storage, readers=None) -> IngestionWorker:
+    """Worker with both stages; `readers` is the Gemini reader factory (None: no API key)."""
     buckets = {storage.bucket: storage, storage.markdown.bucket: storage.markdown}
     stage = ExtractStage(
         buckets.__getitem__,
         documents_bucket=storage.bucket,
         markdown_bucket=storage.markdown.bucket,
     )
+    vlm = VlmStage(
+        buckets.__getitem__,
+        readers,
+        documents_bucket=storage.bucket,
+        markdown_bucket=storage.markdown.bucket,
+        render_dpi=40,
+        models=["flash", "pro"],
+    )
     factory = async_sessionmaker(db.engine, expire_on_commit=False)
-    return IngestionWorker(factory, {"extract": stage}, worker_id="test-worker")
+    return IngestionWorker(factory, {"extract": stage, "vlm": vlm}, worker_id="test-worker")
 
 
 async def uploaded_pdf(client, db, headers, title: str, data: bytes) -> str:
@@ -109,14 +119,26 @@ async def test_admin_extracts_a_pdf_and_reads_the_draft(docs_api) -> None:
     key = f"documents/{doc_id}/v1/extracted.md"
     assert storage.markdown.objects[key][1] == "text/markdown"
 
-    [job] = (await client.get(f"{BASE}/{doc_id}/jobs", headers=staff)).json()
+    # The extract job queued the Gemini stage for page 2.
+    vlm_job, job = (await client.get(f"{BASE}/{doc_id}/jobs", headers=staff)).json()
     assert job["status"] == "succeeded" and job["done"] == job["total"] == 3
+    assert (vlm_job["stage"], vlm_job["status"]) == ("vlm", "queued")
     messages = [entry["message"] for entry in job["log"]]
     assert "Trang 2: lớp chữ bị lỗi mã hóa, chờ Gemini đọc" in messages
     assert not any("học bổng" in message for message in messages)  # no document text in logs
 
     queue = (await client.get(f"{BASE}/jobs", headers=staff)).json()
-    assert queue["active"] == [] and queue["recent"][0]["document_title"] == "Quy chế 1019"
+    assert [row["stage"] for row in queue["active"]] == ["vlm"]
+    busy = await client.post(f"{BASE}/{doc_id}/reprocess", headers=admin)
+    assert busy.status_code == 409 and busy.json()["detail"]["code"] == "extraction_in_progress"
+
+    # No GEMINI_API_KEY: the Gemini job fails for good, the page keeps waiting with a message.
+    assert await worker.run_once() is True
+    document = (await client.get(f"{BASE}/{doc_id}", headers=staff)).json()
+    assert document["extraction_status"] == "needs_vlm"
+    assert "GEMINI_API_KEY" in document["processing_error"]
+    vlm_job = (await client.get(f"{BASE}/{doc_id}/jobs", headers=staff)).json()[0]
+    assert (vlm_job["status"], vlm_job["error_code"]) == ("failed", "gemini_not_configured")
 
     # Extracting again without Gemini makes version 2: the broken page is skipped with a warning.
     again = await client.post(

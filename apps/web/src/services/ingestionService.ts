@@ -1,6 +1,6 @@
 /**
- * Document pipeline API client: extraction requests, jobs, versions, the draft and the queue
- * (/api/v1/knowledge-documents/{id}/extract|jobs|versions|extraction and /jobs).
+ * Document pipeline API client: extraction requests, Gemini runs, jobs, versions, the draft and
+ * the queue (/api/v1/knowledge-documents/{id}/extract|vlm|jobs|versions|extraction and /jobs).
  *
  * Takes the `authFetch` of useAuth(). A document longer than the page limit is refused with
  * ApiError code `confirmation_required` (`details.page_count`, `details.max_pages`).
@@ -54,6 +54,8 @@ export interface IngestionService {
   preview(id: string): Promise<ExtractionPreview>;
   /** Queue an extraction in the chosen mode, as a new version (ADMIN). */
   extract(id: string, choice: ExtractionChoice): Promise<ExtractionStarted>;
+  /** Let Gemini read the pages of the current version still waiting or failed (ADMIN). */
+  sendToGemini(id: string): Promise<{ document: KnowledgeDocument; job: PipelineJob }>;
   jobs(id: string): Promise<PipelineJob[]>;
   versions(id: string): Promise<PipelineVersion[]>;
   /** Current version by default; null when the document was never extracted. */
@@ -105,6 +107,13 @@ export function createIngestionService(authFetch: AuthFetch): IngestionService {
         job: toPipelineJob(body.job),
         version: toPipelineVersion(body.version),
       };
+    },
+
+    async sendToGemini(id) {
+      const body = await request<{ document: ApiKnowledgeDocument; job: ApiJob }>(`${BASE}/${id}/vlm`, {
+        method: "POST",
+      });
+      return { document: toKnowledgeDocument(body.document), job: toPipelineJob(body.job) };
     },
 
     async jobs(id) {

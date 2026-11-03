@@ -9,7 +9,6 @@ from sqlalchemy.exc import SQLAlchemyError
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
-
 class Settings(BaseSettings):
     app_env: str = "development"
     log_level: str = "INFO"
@@ -35,6 +34,18 @@ class Settings(BaseSettings):
     ingestion_lease_seconds: float = 120.0
     # Documents with more pages need an ADMIN confirmation before extraction.
     ingestion_max_pages_without_confirmation: int = 30
+
+    # Gemini reads scanned pages and images (Task 3, docs/ingestion/03-gemini-vlm.md).
+    # Without a key, pages sent to Gemini wait (`needs_vlm`) until it is set.
+    gemini_api_key: str | None = None
+    # Ordered, comma-separated: when a model hits its quota (429) the next one is used.
+    gemini_vlm_models: str = "gemini-3.5-flash,gemini-3.8-flash,gemini-3.5-flash-lite"
+    gemini_api_base: str = "https://generativelanguage.googleapis.com/v1beta"
+    gemini_timeout_seconds: float = 180.0
+    # Resolution PDF pages are rendered at before they are sent to Gemini.
+    vlm_render_dpi: int = 200
+    # Regions Gemini marked as hard to read are cropped and read again, at most this many a page.
+    vlm_max_rereads_per_page: int = 4
 
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
@@ -77,6 +88,12 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+
+    @property
+    def vlm_models(self) -> list[str]:
+        return list(
+            dict.fromkeys(m.strip() for m in self.gemini_vlm_models.split(",") if m.strip())
+        )
 
     @field_validator("refresh_cookie_secure", mode="before")
     @classmethod
@@ -122,7 +139,7 @@ class Settings(BaseSettings):
                 break
         if not prefix:
             return url
-        rest = url[len(prefix):]
+        rest = url[len(prefix) :]
         if "@" in rest:
             userinfo, hostinfo = rest.rsplit("@", 1)
             if ":" in userinfo:
@@ -153,8 +170,6 @@ class Settings(BaseSettings):
             rest = f"{userinfo}@{hostinfo}"
         return "postgresql+asyncpg://" + rest
 
-
-
     @property
     def masked_database_url(self) -> str:
         """Return database URL with password masked to prevent credential leaks in logs."""
@@ -169,6 +184,4 @@ class Settings(BaseSettings):
             return re.sub(r"://([^:]+):([^@]+)@", r"://\1:***@", self.database_url)
 
 
-
 settings = Settings()
-

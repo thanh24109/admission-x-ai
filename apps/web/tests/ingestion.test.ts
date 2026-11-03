@@ -8,6 +8,7 @@ import {
   parsePageRanges,
   toExtractionPreview,
   lifecycleFromPipeline,
+  pagesForGemini,
   pipelineStage,
   splitMarkdownPages,
   toPipelineExtraction,
@@ -167,6 +168,14 @@ describe("document pipeline mapping", () => {
     assert.equal(extraction.version.createdBy, "Quản trị viên");
     assert.equal(extraction.version.mode, "by_page");
     assert.deepEqual(extraction.version.vlmPages, [2]);
+
+    // Page 2 waits for Gemini; a failed page can be sent again too, until the review is done.
+    assert.deepEqual(pagesForGemini(extraction), [2]);
+    const failed = { ...extraction, pages: [{ ...extraction.pages[1], status: "failed" as const }] };
+    assert.deepEqual(pagesForGemini(failed), [2]);
+    const approved = { ...failed, version: { ...failed.version, reviewStatus: "extraction_approved" as const } };
+    assert.deepEqual(pagesForGemini(approved), []);
+    assert.deepEqual(pagesForGemini(null), []);
   });
 
   it("draws the lifecycle: upload, extraction, review, curation, index", () => {
@@ -220,6 +229,8 @@ describe("ingestion service", () => {
     // Pages are only sent with the "by page" mode.
     await assert.rejects(service.extract("doc-1", { mode: "auto", vlmPages: [3] }));
     assert.deepEqual(JSON.parse(calls[2].body ?? ""), { mode: "auto", vlm_pages: [], confirm_large: false });
+    await assert.rejects(service.sendToGemini("doc-1"), { code: "forbidden" });
+    assert.equal(calls[3].path, "/api/v1/knowledge-documents/doc-1/vlm");
   });
 });
 

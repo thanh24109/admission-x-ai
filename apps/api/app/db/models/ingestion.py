@@ -69,6 +69,8 @@ class PageStatus(StrEnum):
 
 class JobStage(StrEnum):
     EXTRACT = "extract"
+    # Gemini reads the pages the extract stage left as needs_vlm (Task 3).
+    VLM = "vlm"
     CURATE_SUGGEST = "curate_suggest"
     INDEX = "index"
     REINDEX = "reindex"

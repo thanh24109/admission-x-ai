@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Eye, FileText } from "lucide-react";
+import { Eye, FileText, Loader2, Sparkles } from "lucide-react";
 import {
   EXTRACTION_MODE_TEXT,
   PAGE_KIND_LABELS,
   PAGE_METHOD_LABELS,
   PipelineExtraction,
   PipelinePage,
+  formatPageRanges,
+  pagesForGemini,
   warningLabel,
 } from "@/lib/ingestion";
 import { cn } from "@/lib/utils";
@@ -20,6 +22,14 @@ interface LiveExtractedTabProps {
   error: string | null;
   /** Opens the original file (the preview dialog cannot jump to a page). */
   onOpenOriginal: () => void;
+  /** A Gemini job is queued or running for the document. */
+  geminiRunning?: boolean;
+  /** The Gemini job waits before trying again (HH:MM) and why, e.g. every model over quota. */
+  geminiRetryAt?: string | null;
+  geminiNote?: string | null;
+  /** ADMIN only: send the waiting or failed pages to Gemini again. */
+  onSendToGemini?: () => void;
+  sendingToGemini?: boolean;
 }
 
 type PageFilter = "all" | "extracted" | "needs_vlm" | "warnings";
@@ -27,7 +37,7 @@ type PageFilter = "all" | "extracted" | "needs_vlm" | "warnings";
 const FILTERS: { key: PageFilter; label: string }[] = [
   { key: "all", label: "Tất cả" },
   { key: "extracted", label: "Đã trích xuất" },
-  { key: "needs_vlm", label: "Chờ Gemini" },
+  { key: "needs_vlm", label: "Chờ Gemini / lỗi" },
   { key: "warnings", label: "Có cảnh báo" },
 ];
 
@@ -38,6 +48,7 @@ function pageWarnings(page: PipelinePage): string[] {
 function matches(page: PipelinePage, filter: PageFilter): boolean {
   if (filter === "all") return true;
   if (filter === "warnings") return pageWarnings(page).length > 0;
+  if (filter === "needs_vlm") return page.status === "needs_vlm" || page.status === "failed";
   return page.status === filter;
 }
 
@@ -45,11 +56,17 @@ function PagePlaceholder({ page }: { page: PipelinePage }) {
   const text =
     page.status === "needs_vlm"
       ? page.warnings.includes("unreadable_text_layer")
-        ? "Lớp chữ của trang bị lỗi mã hóa nên không được dùng. Gemini sẽ đọc lại trang này từ ảnh (Task 3)."
-        : `Trang ${page.kind === "image" ? "ảnh" : "scan"} không có lớp chữ. Gemini sẽ đọc trang này (Task 3).`
-      : page.status === "skipped"
-        ? "Trang trống, không có nội dung để trích xuất."
-        : "Trang chưa có nội dung.";
+        ? "Lớp chữ của trang bị lỗi mã hóa nên không được dùng. Trang chờ Gemini đọc lại từ ảnh."
+        : `Trang ${page.kind === "image" ? "ảnh" : "scan"} không có lớp chữ. Trang chờ Gemini đọc.`
+      : page.status === "failed"
+        ? "Gemini không đọc được trang này (kết quả sai cấu trúc hoặc bị từ chối). ADMIN có thể gửi lại cho Gemini."
+        : page.warnings.includes("vlm_no_text")
+          ? "Gemini không thấy chữ nào trên trang này."
+          : page.warnings.includes("vlm_not_selected")
+            ? "Trang chỉ Gemini đọc được nhưng không được chọn gửi Gemini khi trích xuất."
+            : page.status === "skipped"
+              ? "Trang trống, không có nội dung để trích xuất."
+              : "Trang chưa có nội dung.";
   return (
     <div className="flex flex-col items-center justify-center text-center gap-2 py-16 px-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
       <FileText className="w-6 h-6 text-slate-300 dark:text-slate-600" />
@@ -59,7 +76,16 @@ function PagePlaceholder({ page }: { page: PipelinePage }) {
 }
 
 /** Pages of the current version with their provenance, and the draft Markdown of each page. */
-export function LiveExtractedTab({ extraction, error, onOpenOriginal }: LiveExtractedTabProps) {
+export function LiveExtractedTab({
+  extraction,
+  error,
+  onOpenOriginal,
+  geminiRunning = false,
+  geminiRetryAt = null,
+  geminiNote = null,
+  onSendToGemini,
+  sendingToGemini = false,
+}: LiveExtractedTabProps) {
   const [filter, setFilter] = useState<PageFilter>("all");
   const [selected, setSelected] = useState<number | null>(null);
   const pages = useMemo(() => extraction?.pages ?? [], [extraction]);
@@ -96,10 +122,42 @@ export function LiveExtractedTab({ extraction, error, onOpenOriginal }: LiveExtr
   const counts = {
     extracted: pages.filter((item) => item.status === "extracted").length,
     needs_vlm: pages.filter((item) => item.status === "needs_vlm").length,
+    failed: pages.filter((item) => item.status === "failed").length,
   };
+  const forGemini = pagesForGemini(extraction);
 
   return (
     <div className="space-y-4">
+      {(geminiRunning || forGemini.length > 0) && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-violet-200 dark:border-violet-800/50 bg-violet-50 dark:bg-violet-950/30"
+        >
+          <p className="flex items-center gap-2 text-xs text-violet-800 dark:text-violet-200">
+            {geminiRunning ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
+            ) : (
+              <Sparkles className="w-4 h-4 shrink-0" aria-hidden />
+            )}
+            {geminiRunning && geminiRetryAt
+              ? `Gemini tạm dừng${geminiNote ? `: ${geminiNote}` : ""} Tự thử lại lúc ${geminiRetryAt}; các trang đã đọc vẫn được giữ.`
+              : geminiRunning
+              ? "Đang xử lý: Gemini đọc lần lượt các trang, nội dung cập nhật sau mỗi trang. Xem tiến độ ở tab Xử lý & nhật ký."
+              : `Trang ${formatPageRanges(forGemini)} chưa được Gemini đọc${counts.failed > 0 ? " hoặc bị lỗi" : ""}.`}
+          </p>
+          {!geminiRunning && onSendToGemini && (
+            <button
+              type="button"
+              onClick={onSendToGemini}
+              disabled={sendingToGemini}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            >
+              {sendingToGemini ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden /> : <Sparkles className="w-3.5 h-3.5" aria-hidden />}
+              Gửi Gemini đọc {forGemini.length} trang
+            </button>
+          )}
+        </div>
+      )}
       <div className={`${DETAIL_CARD} p-4 flex flex-wrap items-center justify-between gap-3`}>
         <p className="text-xs text-slate-700 dark:text-slate-300">
           Phiên bản <strong>v{extraction.version.versionNo}</strong>
@@ -110,6 +168,12 @@ export function LiveExtractedTab({ extraction, error, onOpenOriginal }: LiveExtr
             <>
               {" · "}
               <span className="text-violet-600 dark:text-violet-300 font-semibold">{counts.needs_vlm} chờ Gemini</span>
+            </>
+          )}
+          {counts.failed > 0 && (
+            <>
+              {" · "}
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">{counts.failed} Gemini lỗi</span>
             </>
           )}
         </p>

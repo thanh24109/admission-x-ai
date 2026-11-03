@@ -7,7 +7,8 @@
   `document_versions` row and an `extract` job carrying the plan are created in one transaction.
 - `ExtractStage` (worker): downloads the original, extracts page by page under the plan,
   writes the provenance of every page, stores the draft Markdown in the Markdown bucket and moves
-  the version to `extracted` (waiting for the ADMIN review) or `needs_vlm` (Gemini, Task 3).
+  the version to `extracted` (waiting for the ADMIN review) or `needs_vlm`, queueing the Gemini
+  stage (`vlm` job, app/services/vlm_service.py) for the pages it has to read.
 
 Job logs and errors carry codes, page numbers and short messages only, never document text.
 """
@@ -15,6 +16,7 @@ Job logs and errors carry codes, page numbers and short messages only, never doc
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import uuid
 from collections.abc import Callable
@@ -240,8 +242,10 @@ async def request_extraction(
             select(KnowledgeDocument).where(KnowledgeDocument.id == document_id).with_for_update()
         )
     )
-    if await jobs.active_job(db, document.id, JobStage.EXTRACT) is not None:
-        raise ExtractionInProgress()
+    # Gemini still reading the previous version counts as an extraction in progress.
+    for stage in (JobStage.EXTRACT, JobStage.VLM):
+        if await jobs.active_job(db, document.id, stage) is not None:
+            raise ExtractionInProgress()
 
     if document.page_count is None:
         document.page_count = (await _preview_file(document, storage)).page_count
@@ -380,7 +384,7 @@ class ExtractStage:
         await ctx.progress(
             step="Hoàn tất",
             message=(
-                f"Đã lưu Markdown nháp; {waiting} trang chờ Gemini"
+                f"Đã lưu Markdown nháp; {waiting} trang chuyển sang bước Gemini đọc"
                 if waiting
                 else "Đã lưu Markdown nháp, chờ ADMIN kiểm tra"
             ),
@@ -449,6 +453,16 @@ class ExtractStage:
                 if status == ExtractionStatus.EXTRACTED
                 else ReviewStatus.NOT_REVIEWED.value
             )
+            if status == ExtractionStatus.NEEDS_VLM:
+                # The Gemini stage (app/services/vlm_service.py) reads the waiting pages.
+                with contextlib.suppress(JobAlreadyActive):
+                    await jobs.enqueue_job(
+                        db,
+                        document_id,
+                        JobStage.VLM,
+                        version_id=version_id,
+                        created_by=ctx.job.created_by,
+                    )
             if document.current_version_id == version.id:
                 sync_document_state(document, version)
             await db.commit()

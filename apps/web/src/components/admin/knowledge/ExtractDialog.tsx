@@ -256,7 +256,7 @@ export function ExtractDialog({
           <div className="mt-4 space-y-2 text-[11px] leading-relaxed">
             <p className="text-slate-600 dark:text-slate-300">
               {vlmCount > 0
-                ? `${vlmCount} trang sẽ được gửi cho Gemini (Task 3 xử lý; trước đó các trang này ở trạng thái Chờ Gemini).`
+                ? `${vlmCount} trang sẽ được gửi cho Gemini, đọc lần lượt ngay sau bước trích xuất (khoảng 10 giây đến vài phút mỗi trang).`
                 : "Không trang nào được gửi cho Gemini."}
             </p>
             {skipped.length > 0 && (

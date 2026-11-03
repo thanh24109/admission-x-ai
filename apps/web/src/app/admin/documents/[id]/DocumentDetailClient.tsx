@@ -175,6 +175,22 @@ export function DocumentDetailClient({
   const extraction = useDocumentExtraction(ingestionService, showToast, onExtractionStarted);
   const canExtract = isLive && isAdmin && canStartExtraction(document.fileType, document.pipeline);
 
+  // Send the pages still waiting for Gemini (or failed) to Gemini again (ADMIN).
+  const [sendingToGemini, setSendingToGemini] = useState(false);
+  const sendToGemini = async () => {
+    setSendingToGemini(true);
+    try {
+      const started = await ingestionService.sendToGemini(document.id);
+      setDocument(started.document);
+      reloadPipeline();
+      showToast("Đã đưa các trang vào hàng chờ Gemini đọc.", "success");
+    } catch (error) {
+      showToast(apiMessage(error, "Không gửi được các trang cho Gemini."), "error");
+    } finally {
+      setSendingToGemini(false);
+    }
+  };
+
   // Reprocess action
   const handleReprocess = async () => {
     if (isLive && document.pipeline) {
@@ -306,7 +322,13 @@ export function DocumentDetailClient({
   if (isLive && livePipeline.active) tabBadges.processing = { label: "Đang chạy", tone: "info" };
   if (isLive && liveData?.jobs[0]?.status === "failed") tabBadges.processing = { label: "Lỗi", tone: "warning" };
   const waitingPages = liveData?.extraction?.pages.filter((page) => page.status === "needs_vlm").length ?? 0;
+  const failedPages = liveData?.extraction?.pages.filter((page) => page.status === "failed").length ?? 0;
   if (isLive && waitingPages > 0) tabBadges.extracted = { label: `${waitingPages} chờ Gemini`, tone: "warning" };
+  else if (isLive && failedPages > 0) tabBadges.extracted = { label: `${failedPages} Gemini lỗi`, tone: "warning" };
+  const geminiJob = liveData?.jobs.find(
+    (job) => job.stage === "vlm" && (job.status === "queued" || job.status === "running")
+  );
+  const geminiRunning = geminiJob !== undefined;
 
   if (liveState !== "ready") {
     return (
@@ -427,6 +449,11 @@ export function DocumentDetailClient({
               extraction={liveData?.extraction}
               error={livePipeline.error}
               onOpenOriginal={() => openDocumentPage(1)}
+              geminiRunning={geminiRunning}
+              geminiRetryAt={geminiJob?.status === "queued" ? geminiJob.retryAt : null}
+              geminiNote={geminiJob?.status === "queued" ? geminiJob.error : null}
+              onSendToGemini={isAdmin && !livePipeline.active ? sendToGemini : undefined}
+              sendingToGemini={sendingToGemini}
             />
           </div>
         )}

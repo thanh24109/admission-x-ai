@@ -272,6 +272,11 @@ class ExtractionAccepted(BaseModel):
     job: JobOut
 
 
+class VlmAccepted(BaseModel):
+    document: KnowledgeDocumentOut
+    job: JobOut
+
+
 class QueueJobOut(JobOut):
     document_title: str
     file_type: DocumentFileType | None

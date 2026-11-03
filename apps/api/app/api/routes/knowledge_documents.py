@@ -4,7 +4,8 @@ ADMIN and ACADEMIC_STAFF can list, read, upload and edit; deleting needs ADMIN. 
 no access here. Design: docs/knowledge-sources/01-audit.md §3.2.
 
 Document pipeline (docs/ingestion/01-audit.md §6–7): only ADMIN starts an extraction
-(`POST /{id}/extract`); ADMIN and ACADEMIC_STAFF can follow jobs, versions and the draft.
+(`POST /{id}/extract`) and sends waiting pages to Gemini again (`POST /{id}/vlm`); ADMIN and
+ACADEMIC_STAFF can follow jobs, versions and the draft.
 """
 
 from __future__ import annotations
@@ -63,9 +64,10 @@ from app.schemas.knowledge_documents import (
     UserRef,
     VersionOut,
     VersionWarning,
+    VlmAccepted,
     clean_keywords,
 )
-from app.services import extraction_service
+from app.services import extraction_service, vlm_service
 from app.services import knowledge_document_service as service
 from app.services.knowledge_document_service import DocumentError, DocumentRow
 from app.services.storage import MAX_FILE_BYTES, SupabaseStorage
@@ -401,6 +403,30 @@ async def reprocess_document(
 ) -> ExtractionAccepted:
     """Extract again from the original file, as a new version (same rules as /extract)."""
     return await extract_document(document_id, payload, admin, db, storage)
+
+
+@router.post(
+    "/{document_id}/vlm",
+    response_model=VlmAccepted,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def send_pages_to_gemini(
+    document_id: uuid.UUID,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> VlmAccepted:
+    """Let Gemini read the pages of the current version that wait for it or failed (ADMIN).
+
+    For instance after GEMINI_API_KEY was set or a model came back. 409 nothing_for_gemini when
+    no page waits (or the version is already reviewed), 409 extraction_in_progress while an
+    extraction or a Gemini run is queued or running.
+    """
+    try:
+        job = await vlm_service.request_vlm(db, document_id, actor_id=admin.id)
+        row = await service.get_document(db, document_id)
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+    return VlmAccepted(document=_out(row), job=_job_out(job))
 
 
 @router.get("/{document_id}/jobs", response_model=list[JobOut])

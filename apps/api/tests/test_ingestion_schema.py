@@ -22,6 +22,11 @@ SQL = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0005_document_ingestion.sql"
 ).read_text(encoding="utf-8")
 LOWER = re.sub(r"--[^\n]*", "", SQL).lower()
+# 0006 replaces the stage CHECK of ingestion_jobs (adds 'vlm').
+SQL_0006 = (
+    Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0006_vlm_stage.sql"
+).read_text(encoding="utf-8")
+LOWER_0006 = re.sub(r"--[^\n]*", "", SQL_0006).lower()
 
 
 def _table_columns(table: str) -> set[str]:
@@ -35,8 +40,8 @@ def _table_columns(table: str) -> set[str]:
     return names
 
 
-def _check_values(constraint: str) -> set[str]:
-    block = re.search(rf"add constraint {constraint}\s+check \((.*?)\);", LOWER, re.DOTALL)
+def _check_values(constraint: str, sql: str = LOWER) -> set[str]:
+    block = re.search(rf"add constraint {constraint}\s+check \((.*?)\);", sql, re.DOTALL)
     assert block, constraint
     return set(re.findall(r"'(\w+)'", block.group(1)))
 
@@ -71,7 +76,7 @@ def test_checks_match_the_enums() -> None:
     assert _check_values("document_pages_kind_chk") == {k.value for k in PageKind}
     assert _check_values("document_pages_method_chk") == {m.value for m in PageMethod}
     assert _check_values("document_pages_status_chk") == {s.value for s in PageStatus}
-    assert _check_values("ingestion_jobs_stage_chk") == {s.value for s in JobStage}
+    assert _check_values("ingestion_jobs_stage_chk", LOWER_0006) == {s.value for s in JobStage}
     assert _check_values("ingestion_jobs_status_chk") == {s.value for s in JobStatus}
 
 

@@ -20,17 +20,35 @@ from app.db.models import JobStage
 from app.services.extraction_service import ExtractStage
 from app.services.ingestion_worker import IngestionWorker, StageHandler
 from app.services.storage import SupabaseStorage
+from app.services.vlm_service import VlmStage, gemini_reader_factory
 
 logger = logging.getLogger("workers.ingestion")
 
 
 def build_handlers() -> dict[str, StageHandler]:
     """Stage name -> handler (later tasks add curation suggestions and indexing)."""
+
+    def storage_for(bucket: str) -> SupabaseStorage:
+        return SupabaseStorage.from_settings(settings, bucket=bucket)
+
+    readers = gemini_reader_factory(settings)
+    if readers is None:
+        logger.warning(
+            "GEMINI_API_KEY is not set: pages sent to Gemini will wait (needs_vlm)."
+        )
     return {
         JobStage.EXTRACT.value: ExtractStage(
-            lambda bucket: SupabaseStorage.from_settings(settings, bucket=bucket),
+            storage_for,
             documents_bucket=settings.storage_bucket,
             markdown_bucket=settings.storage_markdown_bucket,
+        ),
+        JobStage.VLM.value: VlmStage(
+            storage_for,
+            readers,
+            documents_bucket=settings.storage_bucket,
+            markdown_bucket=settings.storage_markdown_bucket,
+            render_dpi=settings.vlm_render_dpi,
+            models=settings.vlm_models,
         ),
     }
 
