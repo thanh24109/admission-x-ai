@@ -494,3 +494,16 @@ describe("Frontend Chat API Contract & Error Handling Tests", () => {
   });
 });
 
+
+describe("RAG citation passage", () => {
+  it("keeps the retrieved excerpt, page and relevance of a citation", () => {
+    const citation = formatSafeCitation(
+      { title: "Quy định học bổng", source: "Phân loại học bổng · trang 1", excerpt: "GPA >= 3,2", page: "Trang 1", relevance: 61.6 },
+      0
+    );
+    assert.equal(citation?.excerpt, "GPA >= 3,2");
+    assert.equal(citation?.page, "Trang 1");
+    assert.equal(citation?.relevanceScore, 62);
+    assert.equal(formatSafeCitation({ title: "A", source: "B", relevance: "90" }, 1)?.relevanceScore, undefined);
+  });
+});

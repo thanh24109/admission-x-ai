@@ -4,6 +4,10 @@ from pydantic import BaseModel, Field
 class Citation(BaseModel):
     title: str
     source: str
+    # RAG answers only: the retrieved passage, its pages and its similarity (percent).
+    excerpt: str | None = None
+    page: str | None = None
+    relevance: int | None = None
 
 
 class ChatRequest(BaseModel):

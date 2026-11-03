@@ -7,36 +7,33 @@ import {
   ChevronRight,
   Headphones,
   ArrowRight,
-  ExternalLink,
   FileText,
   X,
 } from "lucide-react";
 import { ChatCitation } from "@/types/chat";
-import {
-  academicReferenceCitations,
-  academicSuggestedQuestionSets,
-} from "@/data/chatMockData";
+import { academicSuggestedQuestionSets } from "@/data/chatMockData";
 
 interface AcademicCitationPanelProps {
-  selectedCitation?: ChatCitation;
+  /** Source the user clicked in an answer; nothing is shown until then. */
+  selectedCitation?: ChatCitation | null;
+  /** Sources of the answer the selected one belongs to. */
   citationsCount?: number;
   onSelectQuestion: (question: string) => void;
+  /** Hides the source again. */
+  onClearCitation?: () => void;
   onCloseMobile?: () => void;
   className?: string;
 }
 
 export function AcademicCitationPanel({
-  selectedCitation,
-  citationsCount = 3,
+  selectedCitation = null,
+  citationsCount = 0,
   onSelectQuestion,
+  onClearCitation,
   onCloseMobile,
   className = "",
 }: AcademicCitationPanelProps) {
-  const [activeTab, setActiveTab] = useState<"page" | "relevance" | "chunk">("page");
   const [suggestionSetIdx, setSuggestionSetIdx] = useState(0);
-
-  // Fallback to default reference citation if none selected
-  const citation: ChatCitation = selectedCitation || academicReferenceCitations[0];
 
   const currentQuestions =
     academicSuggestedQuestionSets[
@@ -47,14 +44,9 @@ export function AcademicCitationPanel({
     setSuggestionSetIdx((prev) => prev + 1);
   };
 
-  const isPdf = citation.fileType === "pdf";
-  const isDoc = citation.fileType === "docx";
-
-  const pageLabel = citation.page || "Trang 1";
-  const relevanceLabel = citation.relevanceScore
-    ? `Liên quan ${citation.relevanceScore}%`
-    : "Liên quan 79%";
-  const chunkLabel = citation.chunkId || "Đoạn #73";
+  const citation = selectedCitation;
+  const isPdf = citation?.fileType === "pdf";
+  const isDoc = citation?.fileType === "docx";
 
   return (
     <div
@@ -64,11 +56,12 @@ export function AcademicCitationPanel({
       {onCloseMobile && (
         <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800 xl:hidden">
           <span className="text-xs font-bold text-[#07164F] dark:text-white uppercase tracking-wider">
-            Nguồn trích dẫn & gợi ý
+            {citation ? "Nguồn trích dẫn & gợi ý" : "Câu hỏi gợi ý"}
           </span>
           <button
             type="button"
             onClick={onCloseMobile}
+            aria-label="Đóng"
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           >
             <X className="w-4 h-4" />
@@ -77,115 +70,89 @@ export function AcademicCitationPanel({
       )}
 
       {/* ========================================================= */}
-      {/* Section A: Nguồn trích dẫn                                 */}
+      {/* Section A: Nguồn trích dẫn — only after the user clicks a */}
+      {/* source of an answer                                       */}
       {/* ========================================================= */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#07164F] dark:text-white">
-            Nguồn trích dẫn
-          </h2>
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF3FE] text-[#0866F5] dark:bg-[#122A4E] dark:text-[#3B82F6]">
-            {citationsCount} tài liệu liên quan
-          </span>
-        </div>
+      {citation && (
+        <section className="space-y-3 animate-in fade-in duration-150" aria-label="Nguồn trích dẫn">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-bold text-[#07164F] dark:text-white">Nguồn trích dẫn</h2>
+            <div className="flex items-center gap-1.5">
+              {citationsCount > 1 && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF3FE] text-[#0866F5] dark:bg-[#122A4E] dark:text-[#3B82F6]">
+                  {citationsCount} nguồn
+                </span>
+              )}
+              {onClearCitation && (
+                <button
+                  type="button"
+                  onClick={onClearCitation}
+                  aria-label="Ẩn nguồn trích dẫn"
+                  title="Ẩn nguồn trích dẫn"
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
 
-        {/* Selected Document Card */}
-        <div className="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250]">
-          {/* File icon */}
-          {isPdf ? (
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#EF4444] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
-              PDF
+          {/* Selected Document Card */}
+          <div className="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250]">
+            {isPdf ? (
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#EF4444] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
+                PDF
+              </div>
+            ) : isDoc ? (
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0866F5] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
+                DOCX
+              </div>
+            ) : (
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0866F5] shrink-0 mt-0.5">
+                <FileText className="w-4 h-4" />
+              </div>
+            )}
+            <div className="flex flex-col min-w-0 flex-1">
+              <h3 className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">{citation.title}</h3>
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{citation.source}</p>
+              {(citation.issuingYear || citation.effectivePeriod) && (
+                <p className="text-[10px] text-[#94A3B8] dark:text-slate-400 mt-0.5">
+                  {[citation.issuingYear, citation.effectivePeriod].filter(Boolean).join(" • ")}
+                </p>
+              )}
             </div>
-          ) : isDoc ? (
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0866F5] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
-              DOCX
-            </div>
-          ) : (
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0866F5] shrink-0 mt-0.5">
-              <FileText className="w-4 h-4" />
+          </div>
+
+          {(citation.page || citation.relevanceScore !== undefined) && (
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              {citation.page && (
+                <span className="px-2 py-0.5 rounded-md bg-[#EBF3FE] text-[#0866F5] dark:bg-[#122A4E] dark:text-[#3B82F6]">
+                  {citation.page}
+                </span>
+              )}
+              {citation.relevanceScore !== undefined && (
+                <span
+                  className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  title="Mức gần nghĩa giữa câu hỏi và đoạn nguồn"
+                >
+                  Liên quan {citation.relevanceScore}%
+                </span>
+              )}
             </div>
           )}
 
-          <div className="flex flex-col min-w-0 flex-1">
-            <h3 className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white truncate">
-              {citation.title}
-            </h3>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] truncate mt-0.5">
-              {citation.issuingOrg || citation.source}
-            </p>
-            <p className="text-[10px] text-[#94A3B8] dark:text-slate-400 mt-0.5">
-              {citation.issuingYear || "Ban hành năm 2023"} •{" "}
-              {citation.effectivePeriod || "Hiệu lực: 2023–nay"}
-            </p>
-          </div>
-        </div>
-
-        {/* ========================================================= */}
-        {/* Section B: Citation Tabs & Excerpt Box                   */}
-        {/* ========================================================= */}
-        <div className="space-y-2 pt-1">
-          {/* Tabs row */}
-          <div className="flex items-center gap-4 border-b border-slate-200 dark:border-slate-800 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab("page")}
-              className={`pb-2 font-semibold transition-colors relative cursor-pointer ${
-                activeTab === "page"
-                  ? "text-[#0866F5] dark:text-[#3B82F6]"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white"
-              }`}
-            >
-              <span>{pageLabel}</span>
-              {activeTab === "page" && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0866F5] dark:bg-[#3B82F6]" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("relevance")}
-              className={`pb-2 font-semibold transition-colors relative cursor-pointer ${
-                activeTab === "relevance"
-                  ? "text-[#0866F5] dark:text-[#3B82F6]"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white"
-              }`}
-            >
-              <span>{relevanceLabel}</span>
-              {activeTab === "relevance" && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0866F5] dark:bg-[#3B82F6]" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("chunk")}
-              className={`pb-2 font-semibold transition-colors relative cursor-pointer ${
-                activeTab === "chunk"
-                  ? "text-[#0866F5] dark:text-[#3B82F6]"
-                  : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white"
-              }`}
-            >
-              <span>{chunkLabel}</span>
-              {activeTab === "chunk" && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0866F5] dark:bg-[#3B82F6]" />
-              )}
-            </button>
-          </div>
-
-          {/* Highlighted Excerpt Box */}
-          <div className="p-3.5 rounded-r-xl bg-[#F5F8FD] dark:bg-[#0E1B33] border-y border-r border-[#E3ECF8] dark:border-[#1E3250] border-l-4 border-l-[#0866F5] text-xs leading-relaxed text-[#07164F] dark:text-slate-100 space-y-1.5 shadow-2xs">
+          {/* Retrieved passage */}
+          <div className="p-3.5 rounded-r-xl bg-[#F5F8FD] dark:bg-[#0E1B33] border-y border-r border-[#E3ECF8] dark:border-[#1E3250] border-l-4 border-l-[#0866F5] text-xs leading-relaxed text-[#07164F] dark:text-slate-100 shadow-2xs">
             {citation.excerpt ? (
-              <div className="whitespace-pre-line text-[11.5px] sm:text-xs">
+              <div className="whitespace-pre-line text-[11.5px] sm:text-xs max-h-[420px] overflow-y-auto">
                 {citation.excerpt}
               </div>
             ) : (
-              <p className="text-[#64748B] dark:text-[#94A3B8] italic">
-                Chưa có trích đoạn chi tiết cho mục này.
-              </p>
+              <p className="text-[#64748B] dark:text-[#94A3B8] italic">Nguồn này không kèm trích đoạn.</p>
             )}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
 
       {/* ========================================================= */}
       {/* Section C: Câu hỏi gợi ý                                   */}

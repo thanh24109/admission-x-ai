@@ -357,6 +357,15 @@ export function formatSafeCitation(
     fileType, // Undefined if omitted by backend; NEVER defaulted to 'pdf'
     page: typeof record.page === "string" && record.page.trim() ? record.page.trim() : undefined,
     fileSize: typeof record.fileSize === "string" && record.fileSize.trim() ? record.fileSize.trim() : undefined,
+    // Retrieved passage shown in the source panel (plain text, length-capped).
+    excerpt:
+      typeof record.excerpt === "string" && record.excerpt.trim()
+        ? record.excerpt.trim().slice(0, 4000)
+        : undefined,
+    relevanceScore:
+      typeof record.relevance === "number" && Number.isFinite(record.relevance)
+        ? Math.min(100, Math.max(0, Math.round(record.relevance)))
+        : undefined,
     isVerifiedDestination: isAuthoritativeVerified, // Invariant: NEVER true solely from URL allowlist or raw boolean!
     isAllowedDestination: isAllowedDest,
     provenance,

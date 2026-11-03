@@ -11,7 +11,6 @@ import { AcademicCitationPanel } from "./AcademicCitationPanel";
 import { AcademicConversation, ChatCitation, ChatMessage } from "@/types/chat";
 import {
   initialAcademicConversations,
-  academicReferenceCitations,
 } from "@/data/chatMockData";
 import { useAuth } from "@/lib/authContext";
 import { RotateCw, X } from "lucide-react";
@@ -31,9 +30,8 @@ export function AcademicChatWorkspace() {
     initialAcademicConversations
   );
   const [activeConversationId, setActiveConversationId] = useState<string>("conv-1");
-  const [selectedCitation, setSelectedCitation] = useState<ChatCitation>(
-    academicReferenceCitations[0]
-  );
+  // Hidden until the user clicks a source of an answer.
+  const [selectedCitation, setSelectedCitation] = useState<ChatCitation | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [failedMessage, setFailedMessage] = useState<string | null>(null);
 
@@ -51,11 +49,7 @@ export function AcademicChatWorkspace() {
   const handleSelectConversation = (id: string) => {
     setActiveConversationId(id);
     setIsMobileConversationsOpen(false);
-    const conv = conversations.find((c) => c.id === id);
-    if (conv?.selectedCitationId) {
-      const cite = academicReferenceCitations.find((c) => c.id === conv.selectedCitationId);
-      if (cite) setSelectedCitation(cite);
-    }
+    setSelectedCitation(null);
   };
 
   const handleNewConversation = () => {
@@ -73,13 +67,12 @@ export function AcademicChatWorkspace() {
       title: "Hội thoại mới",
       messageCount: 0,
       updatedAt: "Vừa xong",
-      selectedCitationId: "cite-qc-2023",
       messages: [],
     };
 
     setConversations((prev) => [newConv, ...prev]);
     setActiveConversationId(newId);
-    setSelectedCitation(academicReferenceCitations[0]);
+    setSelectedCitation(null);
     setIsMobileConversationsOpen(false);
   };
 
@@ -157,9 +150,10 @@ export function AcademicChatWorkspace() {
     setIsGenerating(true);
     setFailedMessage(null);
 
+    // Retrieval + the answer model can take a while; give up after 45 s.
     const timeoutId = setTimeout(() => {
       controller.abort();
-    }, 15000);
+    }, 45000);
 
     try {
       // Identity travels only in the access token (authFetch); the API ignores client IDs.
@@ -186,10 +180,6 @@ export function AcademicChatWorkspace() {
           citations: parsed.citations.length > 0 ? parsed.citations : undefined,
           feedback: null,
         };
-
-        if (parsed.citations.length > 0) {
-          setSelectedCitation(parsed.citations[0]);
-        }
 
         setConversations((prev) =>
           prev.map((conv) =>
@@ -264,9 +254,10 @@ export function AcademicChatWorkspace() {
   };
 
   const messagesToRender = activeConversation ? activeConversation.messages : [];
-  const citationsCount =
-    messagesToRender.find((m) => m.role === "assistant" && m.citations?.length)?.citations?.length ||
-    academicReferenceCitations.length;
+  // Sources of the answer the selected source belongs to.
+  const citationsCount = selectedCitation
+    ? messagesToRender.find((m) => m.citations?.includes(selectedCitation))?.citations?.length ?? 1
+    : 0;
 
   return (
     <div className="flex w-full h-full min-h-0 overflow-hidden bg-white dark:bg-[#071328]">
@@ -381,6 +372,7 @@ export function AcademicChatWorkspace() {
           selectedCitation={selectedCitation}
           citationsCount={citationsCount}
           onSelectQuestion={handleSelectQuestion}
+          onClearCitation={() => setSelectedCitation(null)}
           className="w-full"
         />
       </aside>
@@ -437,6 +429,7 @@ export function AcademicChatWorkspace() {
               selectedCitation={selectedCitation}
               citationsCount={citationsCount}
               onSelectQuestion={handleSelectQuestion}
+              onClearCitation={() => setSelectedCitation(null)}
               onCloseMobile={() => setIsMobileCitationsOpen(false)}
               className="w-full flex-1"
             />
