@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test --experimental-strip-types tests/chatClient.test.ts tests/homepageI18n.test.ts tests/academicStaffAuth.test.ts tests/adminUserManagement.test.ts tests/authClient.test.ts tests/documentCategories.test.ts tests/knowledgeDocuments.test.ts tests/documentLifecycle.test.ts tests/mockKnowledgeDocumentService.test.ts tests/ingestion.test.ts"
+    "test": "node --test --experimental-strip-types tests/chatClient.test.ts tests/homepageI18n.test.ts tests/academicStaffAuth.test.ts tests/adminUserManagement.test.ts tests/authClient.test.ts tests/documentCategories.test.ts tests/knowledgeDocuments.test.ts tests/documentLifecycle.test.ts tests/mockKnowledgeDocumentService.test.ts tests/ingestion.test.ts tests/review.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

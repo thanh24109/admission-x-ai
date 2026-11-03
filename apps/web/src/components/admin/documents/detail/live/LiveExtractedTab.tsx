@@ -277,7 +277,7 @@ export function LiveExtractedTab({
             <PagePlaceholder page={page} />
           )}
           <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-            Bản nháp chưa được duyệt. Chỉnh sửa và phê duyệt sẽ làm ở màn duyệt trích xuất (HITL 1, Task 4).
+            Chỉnh sửa và duyệt nội dung ở tab Duyệt &amp; sàng lọc.
           </p>
         </section>
       </div>

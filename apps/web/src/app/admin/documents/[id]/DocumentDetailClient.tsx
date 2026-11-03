@@ -32,6 +32,9 @@ import { EditDocumentDialog } from "@/components/admin/knowledge/EditDocumentDia
 import { DocumentPreviewDialog } from "@/components/admin/knowledge/DocumentPreviewDialog";
 import { documentDetailService } from "@/services/documentDetailService";
 import { createKnowledgeDocumentService } from "@/services/knowledgeDocumentService";
+import { createReviewService } from "@/services/reviewService";
+import { LiveReviewTab } from "@/components/admin/documents/detail/live/LiveReviewTab";
+import { LiveChunksTab } from "@/components/admin/documents/detail/live/LiveChunksTab";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { ApiError } from "@/lib/apiClient";
 import { isApiDocumentId } from "@/lib/knowledgeDocuments";
@@ -71,6 +74,7 @@ export function DocumentDetailClient({
   const service = useMemo(() => createKnowledgeDocumentService(authFetch), [authFetch]);
   const categoryService = useMemo(() => createDocumentCategoryService(authFetch), [authFetch]);
   const ingestionService = useMemo(() => createIngestionService(authFetch), [authFetch]);
+  const reviewService = useMemo(() => createReviewService(authFetch), [authFetch]);
   const isLive = isApiDocumentId(initialDoc.id);
   // In demo mode, edits made on the list page (in the browser) apply here too.
   const isDemo = KNOWLEDGE_DEMO_MODE && !isLive;
@@ -165,6 +169,21 @@ export function DocumentDetailClient({
   };
 
   const reloadPipeline = livePipeline.reload;
+
+  // Signed URL of an image original, shown next to the Markdown in the review tab.
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const isImage = document.fileType === "jpg" || document.fileType === "png";
+  useEffect(() => {
+    if (!isLive || liveState !== "ready" || !isImage) return;
+    let cancelled = false;
+    service
+      .fileUrl(document.id, true)
+      .then((link) => !cancelled && setImageUrl(link.url))
+      .catch(() => !cancelled && setImageUrl(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [isLive, liveState, isImage, service, document.id]);
   const onExtractionStarted = useCallback(
     (started: { document: KnowledgeDocument }) => {
       setDocument(started.document);
@@ -329,6 +348,18 @@ export function DocumentDetailClient({
     (job) => job.stage === "vlm" && (job.status === "queued" || job.status === "running")
   );
   const geminiRunning = geminiJob !== undefined;
+  // The review tab reloads when the pipeline moves (approvals, index job).
+  const reviewRefreshKey = [
+    document.pipeline?.reviewStatus,
+    document.pipeline?.indexStatus,
+    document.pipeline?.currentVersionId,
+    liveData?.jobs[0]?.id,
+    liveData?.jobs[0]?.status,
+  ].join(":");
+  const reviewPending =
+    document.pipeline?.reviewStatus === "needs_extraction_review" ||
+    document.pipeline?.reviewStatus === "needs_curation_review";
+  if (isLive && reviewPending) tabBadges.review = { label: "Cần duyệt", tone: "warning" };
 
   if (liveState !== "ready") {
     return (
@@ -458,11 +489,49 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {isLive && (activeTab === "chunks" || activeTab === "config") && (
+        {isLive && activeTab === "review" && (
+          <div className="animate-in fade-in duration-150">
+            <LiveReviewTab
+              documentId={document.id}
+              service={reviewService}
+              isAdmin={isAdmin}
+              imageUrl={imageUrl}
+              onOpenOriginal={() => openDocumentPage(1)}
+              refreshKey={reviewRefreshKey}
+              onChanged={() => {
+                reloadDocumentQuietly();
+                reloadPipeline();
+              }}
+              showToast={showToast}
+            />
+          </div>
+        )}
+
+        {!isLive && activeTab === "review" && (
           <div className="animate-in fade-in duration-150">
             <PipelineUnavailable
-              title={activeTab === "chunks" ? "Chưa có chunk" : "Chưa có cấu hình pipeline"}
-              description="Chunking, embedding và cấu hình index được xây ở Task 7, sau khi bản trích xuất được duyệt."
+              title="Không có dữ liệu duyệt"
+              description="Tài liệu mẫu không có bước duyệt. Duyệt và sàng lọc chỉ có với tài liệu thật từ API."
+            />
+          </div>
+        )}
+
+        {isLive && activeTab === "chunks" && (
+          <div className="animate-in fade-in duration-150">
+            <LiveChunksTab
+              documentId={document.id}
+              service={reviewService}
+              refreshKey={reviewRefreshKey}
+              onOpenReview={() => handleTabChange("review")}
+            />
+          </div>
+        )}
+
+        {isLive && activeTab === "config" && (
+          <div className="animate-in fade-in duration-150">
+            <PipelineUnavailable
+              title="Chưa có cấu hình pipeline"
+              description="Màn cấu hình pipeline chưa được xây. Model và tham số hiện đặt trong .env (GEMINI_VLM_MODELS, OPENAI_EMBEDDING_MODEL, OPENAI_CHAT_MODELS, RAG_TOP_K, RAG_MIN_SIMILARITY)."
             />
           </div>
         )}

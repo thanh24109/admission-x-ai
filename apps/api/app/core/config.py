@@ -47,6 +47,18 @@ class Settings(BaseSettings):
     # Regions Gemini marked as hard to read are cropped and read again, at most this many a page.
     vlm_max_rereads_per_page: int = 4
 
+    # Embeddings and answers of the RAG chat (docs/ingestion/04-review-index-chat.md).
+    openai_api_key: str | None = None
+    openai_api_base: str = "https://api.openai.com/v1"
+    openai_timeout_seconds: float = 60.0
+    # Embedding model (OpenAI only). Changing it means indexing the documents again.
+    openai_embedding_model: str = "text-embedding-3-small"
+    # Ordered, comma-separated chat models (the next one is used on 429/5xx/404).
+    openai_chat_models: str = "gpt-4o-mini"
+    # Retrieval: chunks sent to the answer model, and the lowest cosine similarity kept.
+    rag_top_k: int = 6
+    rag_min_similarity: float = 0.3
+
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
     db_max_overflow: int = 10
@@ -88,6 +100,12 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
+
+    @property
+    def chat_models(self) -> list[str]:
+        return list(
+            dict.fromkeys(m.strip() for m in self.openai_chat_models.split(",") if m.strip())
+        )
 
     @property
     def vlm_models(self) -> list[str]:

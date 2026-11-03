@@ -37,9 +37,13 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 const NEXT_STEP: Partial<Record<ReturnType<typeof pipelineStage>, string>> = {
   uploaded: "Bấm Trích xuất để worker đọc tài liệu và tạo Markdown nháp.",
   extracting: "Worker đang đọc từng trang; trang này tự cập nhật.",
-  needs_vlm: "Các trang scan/ảnh chờ Gemini đọc (Task 3). Trang có chữ đã có Markdown nháp.",
+  needs_vlm: "Các trang scan/ảnh đang chờ Gemini đọc. Trang có chữ đã có Markdown nháp.",
   extraction_failed: "Xem nhật ký ở tab Xử lý & nhật ký, rồi trích xuất lại.",
-  needs_extraction_review: "Bản nháp đã sẵn sàng: đối chiếu với file gốc ở tab Nội dung trích xuất (màn duyệt HITL 1 ở Task 4).",
+  needs_extraction_review: "Bản nháp đã sẵn sàng: đối chiếu với file gốc, sửa và duyệt ở tab Duyệt & sàng lọc.",
+  needs_curation_review: "Nội dung đã duyệt: chọn giữ hoặc loại từng phần ở tab Duyệt & sàng lọc, rồi duyệt để index.",
+  indexing: "Đang chia chunk và tạo embedding; trang này tự cập nhật.",
+  indexed: "Tài liệu đã được index và dùng được trong Chat AI học vụ.",
+  index_failed: "Xem lý do ở tab Xử lý & nhật ký.",
 };
 
 export function LiveOverviewTab({
@@ -152,6 +156,16 @@ export function LiveOverviewTab({
                 >
                   {isExtracting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ScanText className="w-3.5 h-3.5" />}
                   {extractLabel}
+                </button>
+              )}
+              {(stage === "needs_extraction_review" || stage === "needs_curation_review") && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("review")}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Đi tới Duyệt &amp; sàng lọc
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
               <button type="button" onClick={() => onNavigateTab("processing")} className={DETAIL_SECONDARY_BUTTON}>

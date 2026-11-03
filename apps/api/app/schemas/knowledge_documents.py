@@ -287,3 +287,101 @@ class QueueJobOut(JobOut):
 class ProcessingQueue(BaseModel):
     active: list[QueueJobOut]
     recent: list[QueueJobOut]
+
+
+# --- reviews (HITL 1 and HITL 2) ------------------------------------------------------------
+
+
+class ReviewEventOut(BaseModel):
+    stage: str
+    action: str
+    note: str | None
+    chars_before: int | None
+    chars_after: int | None
+    actor: UserRef | None
+    created_at: datetime
+
+
+class SectionOut(BaseModel):
+    id: uuid.UUID
+    section_no: int
+    heading: str
+    level: int
+    parents: list[str]
+    content: str
+    source_pages: list[int]
+    char_count: int
+    decision: str
+    decided_at: datetime | None
+
+
+class ReviewOut(BaseModel):
+    """Current version with its draft, the ADMIN's reviewed Markdown, sections and audit."""
+
+    document_id: uuid.UUID
+    version_id: uuid.UUID
+    version_no: int
+    extraction_status: ExtractionStatus
+    review_status: ReviewStatus
+    index_status: IndexStatus
+    extracted_markdown: str | None
+    reviewed_markdown: str | None
+    sections: list[SectionOut]
+    events: list[ReviewEventOut]
+    chunk_count: int
+
+
+class ReviewSaveIn(BaseModel):
+    version_id: uuid.UUID
+    markdown: str = Field(min_length=1, max_length=500_000)
+
+
+class ReviewApproveIn(BaseModel):
+    version_id: uuid.UUID
+    # Saved first when given (edit and approve in one click).
+    markdown: str | None = Field(default=None, max_length=500_000)
+
+
+class ReviewRejectIn(BaseModel):
+    version_id: uuid.UUID
+    note: str = Field(min_length=3, max_length=2000)
+
+
+class VersionRefIn(BaseModel):
+    version_id: uuid.UUID
+
+
+class SectionDecisionIn(BaseModel):
+    id: uuid.UUID
+    decision: str = Field(pattern="^(keep|exclude)$")
+
+
+class SectionDecisionsIn(BaseModel):
+    version_id: uuid.UUID
+    decisions: list[SectionDecisionIn] = Field(min_length=1, max_length=2000)
+
+
+class ChunkOut(BaseModel):
+    id: uuid.UUID
+    chunk_no: int
+    heading_path: str
+    content: str
+    source_pages: list[int]
+    char_count: int
+    provider: str
+    model: str
+    dimensions: int
+    created_at: datetime
+    # Only in search results: cosine similarity with the question (0..1).
+    similarity: float | None = None
+
+
+class ChunkSearchIn(BaseModel):
+    query: str = Field(min_length=2, max_length=1000)
+
+
+class ChunkSearchOut(BaseModel):
+    query: str
+    # Lowest similarity the chat keeps (RAG_MIN_SIMILARITY): results below it are not used.
+    min_similarity: float
+    results: list[ChunkOut]

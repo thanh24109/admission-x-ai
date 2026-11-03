@@ -14,10 +14,12 @@ import logging
 import signal
 import sys
 
+from app.ai.embeddings import embedding_provider_from_settings
 from app.core.config import settings
 from app.db import session as db_session
 from app.db.models import JobStage
 from app.services.extraction_service import ExtractStage
+from app.services.index_service import IndexStage
 from app.services.ingestion_worker import IngestionWorker, StageHandler
 from app.services.storage import SupabaseStorage
 from app.services.vlm_service import VlmStage, gemini_reader_factory
@@ -49,6 +51,9 @@ def build_handlers() -> dict[str, StageHandler]:
             markdown_bucket=settings.storage_markdown_bucket,
             render_dpi=settings.vlm_render_dpi,
             models=settings.vlm_models,
+        ),
+        JobStage.INDEX.value: IndexStage(
+            lambda: embedding_provider_from_settings(settings)
         ),
     }
 

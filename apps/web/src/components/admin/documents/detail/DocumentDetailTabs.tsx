@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Activity, Boxes, FileText, Layers, Sliders } from "lucide-react";
+import { Activity, Boxes, ClipboardCheck, FileText, Layers, Sliders } from "lucide-react";
 import { DocumentDetailTab } from "@/types/documentPipeline";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ export const DOCUMENT_DETAIL_TABS: DocumentDetailTabKey[] = [
   "overview",
   "processing",
   "extracted",
+  "review",
   "chunks",
   "config",
 ];
@@ -41,6 +42,7 @@ const TAB_META: Record<DocumentDetailTabKey, { label: string; icon: React.Elemen
   overview: { label: "Tổng quan", icon: Layers },
   processing: { label: "Xử lý & Nhật ký", icon: Activity },
   extracted: { label: "Nội dung trích xuất", icon: FileText },
+  review: { label: "Duyệt & sàng lọc", icon: ClipboardCheck },
   chunks: { label: "Chunk & Kiểm thử", icon: Boxes },
   config: { label: "Cấu hình pipeline", icon: Sliders },
 };

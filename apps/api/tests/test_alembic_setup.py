@@ -13,7 +13,10 @@ from app.db.base import Base
 from app.db.models import (
     AuthSession,
     DocumentCategory,
+    DocumentChunk,
     DocumentPage,
+    DocumentReviewEvent,
+    DocumentSection,
     DocumentVersion,
     IngestionJob,
     KnowledgeDocument,
@@ -37,6 +40,7 @@ ALL_UPGRADE_SQL = (
     UPGRADE_SQL_0004,
     UPGRADE_SQL_0005,
     API_DIR / "migrations" / "sql" / "0006_vlm_stage.sql",
+    API_DIR / "migrations" / "sql" / "0007_review_and_index.sql",
 )
 
 
@@ -48,7 +52,8 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0006_vlm_stage"]
+    assert script.get_heads() == ["0007_review_and_index"]
+    assert script.get_revision("0007_review_and_index").down_revision == "0006_vlm_stage"
     assert script.get_revision("0006_vlm_stage").down_revision == "0005_document_ingestion"
     assert (
         script.get_revision("0005_document_ingestion").down_revision
@@ -112,6 +117,9 @@ def test_metadata_contains_only_auth_tables() -> None:
         "knowledge_documents",
         "document_versions",
         "document_pages",
+        "document_review_events",
+        "document_sections",
+        "document_chunks",
         "ingestion_jobs",
     }
 
@@ -119,7 +127,8 @@ def test_metadata_contains_only_auth_tables() -> None:
 def test_model_index_names_exist_in_migration() -> None:
     sql = "\n".join(path.read_text(encoding="utf-8") for path in ALL_UPGRADE_SQL).lower()
     models = (Role, User, AuthSession, UserActivityLog, DocumentCategory, KnowledgeDocument)
-    for model in (*models, DocumentVersion, DocumentPage, IngestionJob):
+    pipeline = (DocumentVersion, DocumentPage, IngestionJob, DocumentReviewEvent, DocumentSection)
+    for model in (*models, *pipeline, DocumentChunk):
         for index in model.__table__.indexes:
             assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
                 index.name

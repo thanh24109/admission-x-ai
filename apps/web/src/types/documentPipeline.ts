@@ -78,7 +78,7 @@ export interface DocumentInsights {
   citations30d: { count: number; topChunk: string };
 }
 
-export type DocumentDetailTab = "overview" | "processing" | "extracted" | "chunks" | "config";
+export type DocumentDetailTab = "overview" | "processing" | "extracted" | "review" | "chunks" | "config";
 
 export interface QualityWarning {
   title: string;

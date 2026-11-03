@@ -18,6 +18,7 @@ from test_knowledge_documents_upload_live import BASE, docs_api, upload
 from app.core.config import settings
 from app.core.roles import RoleCode
 from app.services.extraction_service import ExtractStage
+from app.services.index_service import IndexStage
 from app.services.ingestion_worker import IngestionWorker
 from app.services.vlm_service import VlmStage
 
@@ -26,8 +27,9 @@ pytestmark = [pytest.mark.anyio, requires_test_db]
 __all__ = ["docs_api"]  # fixture re-exported for pytest
 
 
-def worker_for(db, storage, readers=None) -> IngestionWorker:
-    """Worker with both stages; `readers` is the Gemini reader factory (None: no API key)."""
+def worker_for(db, storage, readers=None, embeddings=None) -> IngestionWorker:
+    """Worker with the pipeline stages; `readers` is the Gemini reader factory (None: no API
+    key), `embeddings` the embedding provider factory of the index stage."""
     buckets = {storage.bucket: storage, storage.markdown.bucket: storage.markdown}
     stage = ExtractStage(
         buckets.__getitem__,
@@ -42,8 +44,11 @@ def worker_for(db, storage, readers=None) -> IngestionWorker:
         render_dpi=40,
         models=["flash", "pro"],
     )
+    handlers = {"extract": stage, "vlm": vlm}
+    if embeddings is not None:
+        handlers["index"] = IndexStage(embeddings)
     factory = async_sessionmaker(db.engine, expire_on_commit=False)
-    return IngestionWorker(factory, {"extract": stage, "vlm": vlm}, worker_id="test-worker")
+    return IngestionWorker(factory, handlers, worker_id="test-worker")
 
 
 async def uploaded_pdf(client, db, headers, title: str, data: bytes) -> str:
