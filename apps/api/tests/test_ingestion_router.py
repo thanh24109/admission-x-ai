@@ -206,7 +206,8 @@ def test_the_pre_check_classifies_pages_and_suggests_a_mode() -> None:
         ExtractionMode.PARSER_ONLY,
     )
     image = preview("png", _png())
-    assert image.allowed_modes == (ExtractionMode.AUTO,)
+    assert image.allowed_modes == (ExtractionMode.VLM,)
+    assert image.suggested_mode == ExtractionMode.VLM
     assert image.suggested_vlm_pages == [1]
 
 
@@ -253,3 +254,14 @@ def test_the_plan_must_fit_the_file() -> None:
     ):
         with pytest.raises(InvalidPlan, match=reason):
             make_plan(file_type, mode, pages, 5)
+
+
+def test_images_only_take_the_gemini_vlm_mode() -> None:
+    assert make_plan("png", ExtractionMode.VLM, [], 1) == ExtractionPlan(ExtractionMode.VLM)
+    for mode in (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY, ExtractionMode.BY_PAGE):
+        with pytest.raises(InvalidPlan, match="mode_not_allowed"):
+            make_plan("jpg", mode, [1], 1)
+    with pytest.raises(InvalidPlan, match="mode_not_allowed"):
+        make_plan("pdf", ExtractionMode.VLM, [], 3)
+    page = open_source("png", _png()).extract_page(1, ExtractionPlan(ExtractionMode.VLM))
+    assert page.status == PageStatus.NEEDS_VLM

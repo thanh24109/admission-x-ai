@@ -330,7 +330,8 @@ STORAGE_MARKDOWN_BUCKET=knowledge-markdown
      - **Tự động (kết hợp):** trang có chữ tốt đọc bằng PyMuPDF/MarkItDown; trang scan, lớp chữ hỏng và ảnh gửi Gemini.
      - **Chỉ MarkItDown/PyMuPDF:** không gửi Gemini; trang chỉ Gemini đọc được để trống, kèm cảnh báo `vlm_not_selected`.
      - **Chọn trang cho Gemini:** ADMIN nhập trang hoặc khoảng trang (ví dụ `3-7, 12`); các trang còn lại đọc bằng PyMuPDF.
-   - DOCX chỉ có Tự động hoặc Chỉ MarkItDown (hai kiểu cho kết quả như nhau). Ảnh chỉ có Tự động.
+   - DOCX chỉ có Tự động hoặc Chỉ MarkItDown (hai kiểu cho kết quả như nhau).
+   - Ảnh JPG/PNG có kiểu riêng **Gemini VLM đọc ảnh** (`vlm`, bổ sung 03/11/2026): luôn được chọn sẵn, ba kiểu còn lại bị khóa. Với PDF/DOCX, kiểu này bị khóa.
    - Không có kiểu "Gemini toàn bộ".
    - Kiểu đã chọn được lưu theo phiên bản.
 4. **Giới hạn 30 trang mỗi tài liệu.**

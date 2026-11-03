@@ -25,7 +25,6 @@ from fastapi import (
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.ingestion.models import ExtractionMode
 from app.api.deps import (
     auth_error,
     get_auth_db,
@@ -370,7 +369,7 @@ async def extract_document(
             storage,
             document_id,
             actor_id=admin.id,
-            mode=payload.mode if payload else ExtractionMode.AUTO,
+            mode=payload.mode if payload else None,
             vlm_pages=payload.vlm_pages if payload else [],
             confirm_large=bool(payload and payload.confirm_large),
             max_pages=settings.ingestion_max_pages_without_confirmation,

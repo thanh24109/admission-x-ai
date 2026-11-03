@@ -27,7 +27,9 @@ interface ExtractDialogProps {
   onSubmit: (choice: ExtractionChoice) => void;
 }
 
-const MODES: ExtractionMode[] = ["auto", "parser_only", "by_page"];
+const DOCUMENT_MODES: ExtractionMode[] = ["auto", "parser_only", "by_page", "vlm"];
+// An image has its own mode (Gemini VLM), shown first; the others stay visible but disabled.
+const IMAGE_MODES: ExtractionMode[] = ["vlm", "auto", "parser_only", "by_page"];
 
 const CATEGORY_ORDER: { category: PageCategory; tone: string }[] = [
   { category: "text", tone: "text-emerald-600 dark:text-emerald-400" },
@@ -92,7 +94,9 @@ export function ExtractDialog({
   const skipped = preview && mode === "parser_only" ? vlmOnlyPages(preview) : [];
   const vlmCount = !preview
     ? 0
-    : mode === "auto"
+    : mode === "vlm"
+      ? preview.pageCount
+      : mode === "auto"
       ? vlmOnlyPages(preview).length
       : mode === "by_page" && parsed && "pages" in parsed
         ? parsed.pages.length
@@ -184,7 +188,7 @@ export function ExtractDialog({
         {/* Modes */}
         <fieldset className="mt-4 space-y-2" disabled={!preview || isSubmitting}>
           <legend className="text-xs font-bold text-[#07164F] dark:text-white mb-2">Kiểu trích xuất</legend>
-          {MODES.map((option) => {
+          {(document.fileType === "jpg" || document.fileType === "png" ? IMAGE_MODES : DOCUMENT_MODES).map((option) => {
             const allowed = !preview || preview.allowedModes.includes(option);
             const checked = mode === option;
             return (
@@ -218,7 +222,7 @@ export function ExtractDialog({
                     )}
                     {!allowed && (
                       <span className="text-[10px] font-medium text-[#64748B]">
-                        · không dùng được cho {document.fileType?.toUpperCase()}
+                        · {option === "vlm" ? "chỉ dùng cho ảnh JPG/PNG" : `không dùng được cho ${document.fileType?.toUpperCase()}`}
                       </span>
                     )}
                   </span>

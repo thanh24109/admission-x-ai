@@ -34,6 +34,8 @@ class ExtractionMode(StrEnum):
     PARSER_ONLY = "parser_only"
     # Gemini for the pages the ADMIN lists, PyMuPDF for the others.
     BY_PAGE = "by_page"
+    # JPG/PNG: Gemini (VLM) reads the whole image. The only mode for images.
+    VLM = "vlm"
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,8 @@ class ExtractionPlan:
 
     def uses_vlm(self, page_no: int, *, parser_can_read: bool) -> bool:
         """Whether Gemini reads this page under the plan."""
+        if self.mode == ExtractionMode.VLM:
+            return True
         if self.mode == ExtractionMode.PARSER_ONLY:
             return False
         if self.mode == ExtractionMode.BY_PAGE:

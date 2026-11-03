@@ -40,6 +40,7 @@ from app.ai.ingestion.router import (
     InvalidPlan,
     Preview,
     build_markdown,
+    default_mode,
     make_plan,
     open_source,
     overall_status,
@@ -130,6 +131,7 @@ MODE_LABELS = {
     ExtractionMode.AUTO: "Tự động",
     ExtractionMode.PARSER_ONLY: "Chỉ MarkItDown/PyMuPDF",
     ExtractionMode.BY_PAGE: "Chọn trang cho Gemini",
+    ExtractionMode.VLM: "Gemini VLM đọc ảnh",
 }
 
 
@@ -231,7 +233,7 @@ async def request_extraction(
     document_id: uuid.UUID,
     *,
     actor_id: uuid.UUID,
-    mode: ExtractionMode = ExtractionMode.AUTO,
+    mode: ExtractionMode | None = None,
     vlm_pages: list[int] | None = None,
     confirm_large: bool,
     max_pages: int,
@@ -250,7 +252,12 @@ async def request_extraction(
     if document.page_count is None:
         document.page_count = (await _preview_file(document, storage)).page_count
     try:
-        plan = make_plan(document.file_type, mode, vlm_pages or [], document.page_count)
+        plan = make_plan(
+            document.file_type,
+            mode or default_mode(document.file_type),
+            vlm_pages or [],
+            document.page_count,
+        )
     except InvalidPlan as exc:
         reason = str(exc)
         raise InvalidExtractionPlan(PLAN_MESSAGES.get(reason), reason=reason) from exc

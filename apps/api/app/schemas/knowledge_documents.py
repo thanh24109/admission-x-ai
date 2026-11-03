@@ -164,11 +164,12 @@ MAX_VLM_PAGES = 1000
 class ExtractionRequestIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    mode: ExtractionMode = Field(
-        default=ExtractionMode.AUTO,
+    mode: ExtractionMode | None = Field(
+        default=None,
         description=(
             "auto: readable pages with PyMuPDF/MarkItDown, scans with Gemini; parser_only: no "
-            "Gemini; by_page: Gemini for `vlm_pages`, PyMuPDF for the others."
+            "Gemini; by_page: Gemini for `vlm_pages`, PyMuPDF for the others; vlm: Gemini reads "
+            "the whole image (JPG/PNG only). Default: vlm for images, auto otherwise."
         ),
     )
     vlm_pages: list[int] = Field(

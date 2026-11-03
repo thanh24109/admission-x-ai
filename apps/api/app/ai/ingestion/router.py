@@ -28,12 +28,12 @@ from app.db.models import ExtractionStatus, PageStatus
 EXTRACTABLE_FILE_TYPES = frozenset({"pdf", "docx", "jpg", "png"})
 
 # Modes that make sense per file type. A DOCX has no pages Gemini could read separately; an
-# image can only be read by Gemini, so "parser only" or a page list would give nothing.
+# image can only be read by Gemini: it has its own mode, Gemini VLM, and nothing else.
 ALLOWED_MODES: dict[str, tuple[ExtractionMode, ...]] = {
     "pdf": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY, ExtractionMode.BY_PAGE),
     "docx": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY),
-    "jpg": (ExtractionMode.AUTO,),
-    "png": (ExtractionMode.AUTO,),
+    "jpg": (ExtractionMode.VLM,),
+    "png": (ExtractionMode.VLM,),
 }
 
 
@@ -130,13 +130,20 @@ def preview(file_type: str | None, data: bytes) -> Preview:
     allowed = ALLOWED_MODES[file_type or ""]
     needs_vlm = [check.page_no for check in checks if check.category.needs_vlm]
     with_images = [c.page_no for c in checks if c.category == PageCategory.TEXT_WITH_IMAGES]
-    if file_type in ("jpg", "png") or needs_vlm:
+    if file_type in ("jpg", "png"):
+        suggested = ExtractionMode.VLM
+    elif needs_vlm:
         suggested = ExtractionMode.AUTO
     elif file_type == "pdf" and with_images:
         suggested = ExtractionMode.BY_PAGE
     else:
         suggested = ExtractionMode.PARSER_ONLY
     return Preview(len(checks), checks, allowed, suggested, sorted({*needs_vlm, *with_images}))
+
+
+def default_mode(file_type: str | None) -> ExtractionMode:
+    """Mode used when the request names none: Gemini VLM for images, auto otherwise."""
+    return ExtractionMode.VLM if file_type in ("jpg", "png") else ExtractionMode.AUTO
 
 
 def make_plan(

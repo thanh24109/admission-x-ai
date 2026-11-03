@@ -25,7 +25,7 @@ export type PageKind = "text" | "scan" | "empty" | "image" | "document";
 export type PageMethod = "pymupdf" | "markitdown" | "gemini" | "none";
 export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
 /** How the ADMIN chose to extract a document (docs/ingestion/01-audit.md §6). */
-export type ExtractionMode = "auto" | "parser_only" | "by_page";
+export type ExtractionMode = "auto" | "parser_only" | "by_page" | "vlm";
 /** Outcome of the pre-check of a page, before extraction. */
 export type PageCategory =
   | "text"
@@ -446,6 +446,10 @@ export const EXTRACTION_MODE_TEXT: Record<ExtractionMode, { label: string; descr
   by_page: {
     label: "Chọn trang cho Gemini",
     description: "Chỉ các trang bạn nhập được gửi Gemini; các trang còn lại đọc bằng PyMuPDF.",
+  },
+  vlm: {
+    label: "Gemini VLM đọc ảnh",
+    description: "Gemini đọc toàn bộ ảnh theo từng khối nội dung (tiêu đề, đoạn, danh sách, bảng). Dành riêng cho ảnh JPG/PNG.",
   },
 };
 
