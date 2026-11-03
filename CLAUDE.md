@@ -17,7 +17,7 @@ npm run setup            # npm install + uv sync + apps/web install
 npm run dev              # API (:8000) + web (:3000) via concurrently
 npm run dev:api          # uv run uvicorn app.main:app --reload --port 8000
 npm run dev:web          # next dev in apps/web
-npm run dev:worker       # document pipeline worker (polls ingestion_jobs; part of npm run dev)
+npm run dev:worker       # document pipeline worker (polls ingestion_jobs; part of npm run dev; restarted by watchfiles on .py changes in apps/api/app and workers)
 
 npm test                 # pytest apps/api/tests + evals/harness/tests
 npm run test:api

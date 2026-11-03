@@ -8,7 +8,7 @@ dev-web:
 	npm --prefix apps/web run dev
 
 dev-worker:
-	uv run python -m workers.ingestion.worker
+	uv run watchfiles --filter python workers.ingestion.worker.run apps/api/app workers
 
 dev:
 	npm run dev
