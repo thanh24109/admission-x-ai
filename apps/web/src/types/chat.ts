@@ -52,6 +52,9 @@ export interface ChatMessage {
   extraSources?: string[];
   chips?: string[];
   feedback?: "like" | "dislike" | null;
+  /** faq | rag | handover | unavailable (saved answers). */
+  source?: string | null;
+  handover?: boolean;
 }
 
 export type SuggestionTabKey = "popular" | "by_major" | "admissions" | "tuition";
@@ -78,4 +81,6 @@ export interface AcademicConversation {
   updatedAt: string;
   messages: ChatMessage[];
   selectedCitationId?: string;
+  /** Whether `messages` were fetched (the list only brings the titles). */
+  loaded?: boolean;
 }

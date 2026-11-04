@@ -137,6 +137,11 @@ export function AcademicChatMessageList({
                   <span className="text-[10px] font-semibold text-[#0866F5] dark:text-[#3B82F6] bg-[#EBF3FE] dark:bg-[#122A4E] px-1.5 py-0.5 rounded-md">
                     Ebot
                   </span>
+                  {message.source === "faq" && (
+                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-md">
+                      Câu hỏi thường gặp
+                    </span>
+                  )}
                   <span className="text-[11px] text-[#94A3B8]">
                     {message.timestamp}
                   </span>

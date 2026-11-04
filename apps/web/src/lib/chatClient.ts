@@ -17,6 +17,12 @@ export interface ParsedChatSuccess {
   handover: boolean;
   intent?: string;
   confidence?: number;
+  /** faq | rag | handover | unavailable */
+  source?: string;
+  /** Only for a turn saved in a conversation. */
+  conversationTitle?: string;
+  userMessageId?: string;
+  messageId?: string;
 }
 
 /**
@@ -408,6 +414,10 @@ export function parseChatResponse(data: unknown): ParsedChatSuccess {
     handover,
     intent,
     confidence,
+    source: typeof record.source === "string" ? record.source : undefined,
+    conversationTitle: typeof record.conversation_title === "string" ? record.conversation_title : undefined,
+    userMessageId: typeof record.user_message_id === "string" ? record.user_message_id : undefined,
+    messageId: typeof record.message_id === "string" ? record.message_id : undefined,
   };
 }
 

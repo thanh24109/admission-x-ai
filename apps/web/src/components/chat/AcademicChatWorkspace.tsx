@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ConversationSidebar } from "./ConversationSidebar";
@@ -9,27 +9,41 @@ import { AcademicChatMessageList } from "./AcademicChatMessageList";
 import { AcademicChatComposer } from "./AcademicChatComposer";
 import { AcademicCitationPanel } from "./AcademicCitationPanel";
 import { AcademicConversation, ChatCitation, ChatMessage } from "@/types/chat";
-import {
-  initialAcademicConversations,
-} from "@/data/chatMockData";
 import { useAuth } from "@/lib/authContext";
-import { RotateCw, X } from "lucide-react";
-import {
-  createSafeErrorAssistantMessage,
-  parseChatResponse,
-} from "@/lib/chatClient";
+import { ApiError } from "@/lib/apiClient";
+import { createSafeErrorAssistantMessage } from "@/lib/chatClient";
+import { DEFAULT_CONVERSATION_TITLE, isSavedMessage } from "@/lib/chatConversations";
+import { createChatService } from "@/services/chatService";
+import { Bot, Loader2, RotateCw, X } from "lucide-react";
+
+/** Retrieval + the answer model can take a while; give up after this long. */
+const SEND_TIMEOUT_MS = 45_000;
+
+const clock = (now: Date) =>
+  `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+const errorText = (error: unknown, fallback: string) => (error instanceof ApiError ? error.message : fallback);
 
 export function AcademicChatWorkspace() {
   const pathname = usePathname();
   const isAdminChat = pathname?.startsWith("/admin");
   const searchParams = useSearchParams();
   const initialQuery = searchParams?.get("q");
+  const initialConversation = searchParams?.get("conversation");
   const queryHandledRef = useRef(false);
 
-  const [conversations, setConversations] = useState<AcademicConversation[]>(
-    initialAcademicConversations
-  );
-  const [activeConversationId, setActiveConversationId] = useState<string>("conv-1");
+  const { authFetch } = useAuth();
+  const service = useMemo(() => createChatService(authFetch), [authFetch]);
+
+  // Saved conversations of the signed-in user; `activeConversationId` null is a new, unsaved one.
+  const [conversations, setConversations] = useState<AcademicConversation[]>([]);
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(initialConversation ?? null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [isLoadingList, setIsLoadingList] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   // Hidden until the user clicks a source of an answer.
   const [selectedCitation, setSelectedCitation] = useState<ChatCitation | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -41,198 +55,263 @@ export function AcademicChatWorkspace() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const conversationResetIdRef = useRef<number>(0);
-  const { authFetch } = useAuth();
+  // Local error bubble of the last failure, removed when the question is sent again.
+  const failedBubbleRef = useRef<string | null>(null);
 
-  const activeConversation =
-    conversations.find((c) => c.id === activeConversationId) || conversations[0];
+  const activeConversation = conversations.find((c) => c.id === activeConversationId) ?? null;
+  const messagesToRender = activeConversation ? activeConversation.messages : [];
+
+  const updateConversation = useCallback(
+    (id: string, change: (conversation: AcademicConversation) => AcademicConversation) => {
+      setConversations((prev) => prev.map((c) => (c.id === id ? change(c) : c)));
+    },
+    []
+  );
+
+  /** Load the messages of a conversation once. */
+  const loadMessages = useCallback(
+    async (id: string) => {
+      setIsLoadingMessages(true);
+      try {
+        const detail = await service.getConversation(id);
+        setConversations((prev) =>
+          prev.some((c) => c.id === id) ? prev.map((c) => (c.id === id ? detail : c)) : [detail, ...prev]
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.code === "conversation_not_found") {
+          setActiveConversationId((current) => (current === id ? null : current));
+          setNotice("Không tìm thấy cuộc trò chuyện này.");
+        } else {
+          setNotice(errorText(error, "Không tải được tin nhắn của cuộc trò chuyện."));
+        }
+      } finally {
+        setIsLoadingMessages(false);
+      }
+    },
+    [service]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    service
+      .listConversations()
+      .then((page) => {
+        if (cancelled) return;
+        // Keep what was opened or started while the list was loading.
+        setConversations((prev) => [
+          ...prev,
+          ...page.items.filter((item) => !prev.some((c) => c.id === item.id)),
+        ]);
+        setNextCursor(page.nextCursor);
+      })
+      .catch((error) => {
+        if (!cancelled) setNotice(errorText(error, "Không tải được danh sách cuộc trò chuyện."));
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingList(false);
+      });
+    service
+      .suggestions()
+      .then((questions) => {
+        if (!cancelled) setSuggestions(questions);
+      })
+      .catch(() => undefined); // suggestions are optional
+    return () => {
+      cancelled = true;
+    };
+  }, [service]);
+
+  // A link to one conversation (?conversation=<id> from the history page).
+  useEffect(() => {
+    if (initialConversation) loadMessages(initialConversation);
+  }, [initialConversation, loadMessages]);
+
+  const handleLoadMore = async () => {
+    if (!nextCursor) return;
+    setIsLoadingMore(true);
+    try {
+      const page = await service.listConversations(nextCursor);
+      setConversations((prev) => [
+        ...prev,
+        ...page.items.filter((item) => !prev.some((c) => c.id === item.id)),
+      ]);
+      setNextCursor(page.nextCursor);
+    } catch (error) {
+      setNotice(errorText(error, "Không tải được thêm cuộc trò chuyện."));
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const handleSelectConversation = (id: string) => {
     setActiveConversationId(id);
     setIsMobileConversationsOpen(false);
     setSelectedCitation(null);
+    setFailedMessage(null);
+    setNotice(null);
+    if (!conversations.find((c) => c.id === id)?.loaded) loadMessages(id);
   };
 
   const handleNewConversation = () => {
     conversationResetIdRef.current += 1;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      abortControllerRef.current = null;
-    }
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
     setIsGenerating(false);
     setFailedMessage(null);
-
-    const newId = `conv-${Date.now()}`;
-    const newConv: AcademicConversation = {
-      id: newId,
-      title: "Hội thoại mới",
-      messageCount: 0,
-      updatedAt: "Vừa xong",
-      messages: [],
-    };
-
-    setConversations((prev) => [newConv, ...prev]);
-    setActiveConversationId(newId);
+    setNotice(null);
+    setActiveConversationId(null);
     setSelectedCitation(null);
     setIsMobileConversationsOpen(false);
   };
 
-  const handleRenameConversation = (id: string, newTitle: string) => {
-    setConversations((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, title: newTitle } : c))
-    );
+  const handleRenameConversation = async (id: string, newTitle: string) => {
+    const before = conversations.find((c) => c.id === id)?.title;
+    updateConversation(id, (c) => ({ ...c, title: newTitle }));
+    try {
+      await service.renameConversation(id, newTitle);
+    } catch (error) {
+      if (before !== undefined) updateConversation(id, (c) => ({ ...c, title: before }));
+      setNotice(errorText(error, "Không đổi được tên cuộc trò chuyện."));
+    }
   };
 
-  const handleDeleteConversation = (id: string) => {
-    setConversations((prev) => {
-      const remaining = prev.filter((c) => c.id !== id);
-      if (activeConversationId === id && remaining.length > 0) {
-        setActiveConversationId(remaining[0].id);
-      }
-      return remaining;
-    });
+  const handleDeleteConversation = async (id: string) => {
+    try {
+      await service.deleteConversation(id);
+    } catch (error) {
+      setNotice(errorText(error, "Không xóa được cuộc trò chuyện."));
+      return;
+    }
+    setConversations((prev) => prev.filter((c) => c.id !== id));
+    if (activeConversationId === id) {
+      setActiveConversationId(null);
+      setSelectedCitation(null);
+      setFailedMessage(null);
+    }
   };
 
-  const handleClearMessages = () => {
+  const handleClearMessages = async () => {
     if (!activeConversation) return;
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === activeConversation.id
-          ? { ...c, messages: [], messageCount: 0, updatedAt: "Vừa xong" }
-          : c
-      )
-    );
+    try {
+      await service.clearMessages(activeConversation.id);
+    } catch (error) {
+      setNotice(errorText(error, "Không xóa được nội dung cuộc trò chuyện."));
+      return;
+    }
+    updateConversation(activeConversation.id, (c) => ({ ...c, messages: [], messageCount: 0 }));
+    setSelectedCitation(null);
+    setFailedMessage(null);
+  };
+
+  const handleFeedback = async (messageId: string, type: "like" | "dislike") => {
+    if (!activeConversation || !isSavedMessage(messageId)) return;
+    const conversationId = activeConversation.id;
+    const before = activeConversation.messages.find((m) => m.id === messageId)?.feedback ?? null;
+    const next = before === type ? null : type;
+    const setValue = (feedback: "like" | "dislike" | null) =>
+      updateConversation(conversationId, (c) => ({
+        ...c,
+        messages: c.messages.map((m) => (m.id === messageId ? { ...m, feedback } : m)),
+      }));
+    setValue(next);
+    try {
+      await service.setFeedback(conversationId, messageId, next);
+    } catch (error) {
+      setValue(before);
+      setNotice(errorText(error, "Không lưu được đánh giá."));
+    }
   };
 
   const handleSendMessage = async (text: string, isRetry: boolean = false) => {
     const trimmed = text.trim();
     if (!trimmed || isGenerating) return;
 
-    const currentResetId = conversationResetIdRef.current;
-    const targetConversationId = activeConversationId;
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    const resetId = conversationResetIdRef.current;
+    abortControllerRef.current?.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(
-      now.getMinutes()
-    ).padStart(2, "0")}`;
-
-    // Add user message to active conversation
-    if (!isRetry) {
-      const userMessage: ChatMessage = {
-        id: `msg-u-${Date.now()}`,
-        role: "user",
-        content: trimmed,
-        timestamp: timeStr,
-      };
-
-      setConversations((prev) =>
-        prev.map((conv) => {
-          if (conv.id === targetConversationId) {
-            const isFirst = conv.messages.length === 0;
-            return {
-              ...conv,
-              title: isFirst ? trimmed.slice(0, 45) : conv.title,
-              messageCount: conv.messageCount + 1,
-              updatedAt: "Vừa xong",
-              messages: [...conv.messages, userMessage],
-            };
-          }
-          return conv;
-        })
-      );
-    }
-
     setIsGenerating(true);
     setFailedMessage(null);
+    setNotice(null);
 
-    // Retrieval + the answer model can take a while; give up after 45 s.
-    const timeoutId = setTimeout(() => {
-      controller.abort();
-    }, 45000);
-
-    try {
-      // Identity travels only in the access token (authFetch); the API ignores client IDs.
-      const response = await authFetch("/api/v1/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (conversationResetIdRef.current !== currentResetId) return;
-
-      if (response.ok) {
-        const rawJson = await response.json();
-        const parsed = parseChatResponse(rawJson);
-
-        const assistantMessage: ChatMessage = {
-          id: `msg-a-${Date.now()}`,
-          role: "assistant",
-          content: parsed.answer,
-          timestamp: timeStr,
-          citations: parsed.citations.length > 0 ? parsed.citations : undefined,
-          feedback: null,
-        };
-
-        setConversations((prev) =>
-          prev.map((conv) =>
-            conv.id === targetConversationId
-              ? {
-                  ...conv,
-                  messageCount: conv.messageCount + 1,
-                  updatedAt: "Vừa xong",
-                  messages: [...conv.messages, assistantMessage],
-                }
-              : conv
-          )
-        );
-        setFailedMessage(null);
+    // The first question of a new conversation creates it.
+    let conversationId = activeConversationId;
+    if (!conversationId) {
+      try {
+        const created = await service.createConversation();
+        if (conversationResetIdRef.current !== resetId) return;
+        conversationId = created.id;
+        setConversations((prev) => [created, ...prev]);
+        setActiveConversationId(created.id);
+      } catch (error) {
+        if (conversationResetIdRef.current === resetId) {
+          setIsGenerating(false);
+          setNotice(errorText(error, "Không tạo được cuộc trò chuyện. Vui lòng thử lại."));
+        }
         return;
       }
+    }
+    const targetId = conversationId;
 
-      // Backend error response
-      const errorMsg = createSafeErrorAssistantMessage();
-      setConversations((prev) =>
-        prev.map((conv) =>
-          conv.id === targetConversationId
-            ? {
-                ...conv,
-                messageCount: conv.messageCount + 1,
-                messages: [...conv.messages, errorMsg],
-              }
-            : conv
-        )
-      );
-      setFailedMessage(trimmed);
+    const now = new Date();
+    const tempUserId = `msg-u-${now.getTime()}`;
+    updateConversation(targetId, (c) => {
+      const messages = c.messages.filter((m) => m.id !== failedBubbleRef.current);
+      if (isRetry) return { ...c, messages };
+      const userMessage: ChatMessage = { id: tempUserId, role: "user", content: trimmed, timestamp: clock(now) };
+      return { ...c, messages: [...messages, userMessage], updatedAt: "Vừa xong" };
+    });
+    failedBubbleRef.current = null;
+
+    const timeoutId = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+    try {
+      const reply = await service.send(trimmed, {
+        conversationId: targetId,
+        retry: isRetry,
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (conversationResetIdRef.current !== resetId) return;
+
+      const assistantMessage: ChatMessage = {
+        id: reply.messageId ?? `msg-a-${now.getTime()}`,
+        role: "assistant",
+        content: reply.answer,
+        timestamp: clock(new Date()),
+        citations: reply.citations.length > 0 ? reply.citations : undefined,
+        feedback: null,
+        source: reply.source ?? null,
+        handover: reply.handover,
+      };
+      setConversations((prev) => {
+        const current = prev.find((c) => c.id === targetId);
+        if (!current) return prev;
+        const updated: AcademicConversation = {
+          ...current,
+          title: reply.conversationTitle ?? current.title,
+          messageCount: current.messages.filter((m) => m.id !== tempUserId).length + 2,
+          updatedAt: "Vừa xong",
+          messages: [
+            ...current.messages.map((m) =>
+              m.id === tempUserId && reply.userMessageId ? { ...m, id: reply.userMessageId } : m
+            ),
+            assistantMessage,
+          ],
+        };
+        // The conversation with the latest message goes first.
+        return [updated, ...prev.filter((c) => c.id !== targetId)];
+      });
     } catch {
       clearTimeout(timeoutId);
-      if (conversationResetIdRef.current !== currentResetId) return;
-
-      // Safe static error message (guaranteed no fake facts)
+      if (conversationResetIdRef.current !== resetId) return;
+      // Safe static error message (guaranteed no fake facts); not saved.
       const errorMsg = createSafeErrorAssistantMessage();
-      setConversations((prev) =>
-        prev.map((conv) =>
-          conv.id === targetConversationId
-            ? {
-                ...conv,
-                messageCount: conv.messageCount + 1,
-                messages: [...conv.messages, errorMsg],
-              }
-            : conv
-        )
-      );
+      failedBubbleRef.current = errorMsg.id;
+      updateConversation(targetId, (c) => ({ ...c, messages: [...c.messages, errorMsg] }));
       setFailedMessage(trimmed);
     } finally {
-      if (conversationResetIdRef.current === currentResetId) {
-        setIsGenerating(false);
-      }
+      if (conversationResetIdRef.current === resetId) setIsGenerating(false);
     }
   };
 
@@ -241,6 +320,7 @@ export function AcademicChatWorkspace() {
       queryHandledRef.current = true;
       handleSendMessage(initialQuery);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the ?q= of the first render
   }, [initialQuery]);
 
   const handleSelectCitation = (citation: ChatCitation) => {
@@ -253,11 +333,11 @@ export function AcademicChatWorkspace() {
     setIsMobileCitationsOpen(false);
   };
 
-  const messagesToRender = activeConversation ? activeConversation.messages : [];
   // Sources of the answer the selected source belongs to.
   const citationsCount = selectedCitation
     ? messagesToRender.find((m) => m.citations?.includes(selectedCitation))?.citations?.length ?? 1
     : 0;
+  const isEmpty = messagesToRender.length === 0 && !isGenerating && !isLoadingMessages;
 
   return (
     <div className="flex w-full h-full min-h-0 overflow-hidden bg-white dark:bg-[#071328]">
@@ -273,6 +353,10 @@ export function AcademicChatWorkspace() {
           onNewConversation={handleNewConversation}
           onRenameConversation={handleRenameConversation}
           onDeleteConversation={handleDeleteConversation}
+          isLoading={isLoadingList}
+          hasMore={Boolean(nextCursor)}
+          isLoadingMore={isLoadingMore}
+          onLoadMore={handleLoadMore}
           className="w-full"
         />
       </aside>
@@ -283,13 +367,15 @@ export function AcademicChatWorkspace() {
       <main className="flex-1 flex flex-col min-w-0 h-full bg-[#F5F8FD] dark:bg-[#071328]">
         {/* Header */}
         <AcademicChatHeader
-          title={activeConversation?.title || "Hội thoại học vụ"}
-          onRenameTitle={(newTitle) =>
-            activeConversation && handleRenameConversation(activeConversation.id, newTitle)
+          title={activeConversation?.title || DEFAULT_CONVERSATION_TITLE}
+          onRenameTitle={
+            activeConversation
+              ? (newTitle) => handleRenameConversation(activeConversation.id, newTitle)
+              : undefined
           }
           onToggleMobileConversations={() => setIsMobileConversationsOpen(true)}
           onToggleMobileCitations={() => setIsMobileCitationsOpen(true)}
-          onClearMessages={handleClearMessages}
+          onClearMessages={activeConversation ? handleClearMessages : undefined}
         />
 
         {/* Thanh chuyển nhanh qua Kho tri thức RAG trong trang quản trị */}
@@ -316,27 +402,49 @@ export function AcademicChatWorkspace() {
           </div>
         )}
 
+        {notice && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-200 shrink-0"
+          >
+            <span className="min-w-0">{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Đóng thông báo"
+              className="p-0.5 rounded shrink-0 hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Message Stream */}
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#F5F8FD] dark:bg-[#071328]">
-          <AcademicChatMessageList
-            messages={messagesToRender}
-            isGenerating={isGenerating}
-            onSelectCitation={handleSelectCitation}
-            onFeedback={(msgId, type) => {
-              setConversations((prev) =>
-                prev.map((c) =>
-                  c.id === activeConversationId
-                    ? {
-                        ...c,
-                        messages: c.messages.map((m) =>
-                          m.id === msgId ? { ...m, feedback: m.feedback === type ? null : type } : m
-                        ),
-                      }
-                    : c
-                )
-              );
-            }}
-          />
+          {isLoadingMessages && messagesToRender.length === 0 ? (
+            <div role="status" className="flex-1 flex items-center justify-center gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Đang tải tin nhắn...
+            </div>
+          ) : isEmpty ? (
+            <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866F5] dark:text-[#3B82F6]">
+                <Bot className="w-6 h-6" />
+              </div>
+              <h2 className="text-base font-bold text-[#07164F] dark:text-white">Bạn muốn hỏi gì về học vụ?</h2>
+              <p className="max-w-md text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                Trợ lý trả lời từ câu hỏi thường gặp và tài liệu học vụ đã được duyệt, kèm nguồn trích dẫn. Nếu chưa có
+                thông tin, trợ lý sẽ gợi ý bạn liên hệ cán bộ học vụ.
+              </p>
+            </div>
+          ) : (
+            <AcademicChatMessageList
+              messages={messagesToRender}
+              isGenerating={isGenerating}
+              onSelectCitation={handleSelectCitation}
+              onFeedback={handleFeedback}
+            />
+          )}
 
           {/* Retry notification banner on failure */}
           {failedMessage && !isGenerating && (
@@ -371,6 +479,7 @@ export function AcademicChatWorkspace() {
         <AcademicCitationPanel
           selectedCitation={selectedCitation}
           citationsCount={citationsCount}
+          suggestions={suggestions}
           onSelectQuestion={handleSelectQuestion}
           onClearCitation={() => setSelectedCitation(null)}
           className="w-full"
@@ -395,6 +504,7 @@ export function AcademicChatWorkspace() {
               <button
                 type="button"
                 onClick={() => setIsMobileConversationsOpen(false)}
+                aria-label="Đóng"
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <X className="w-5 h-5" />
@@ -408,6 +518,10 @@ export function AcademicChatWorkspace() {
                 onNewConversation={handleNewConversation}
                 onRenameConversation={handleRenameConversation}
                 onDeleteConversation={handleDeleteConversation}
+                isLoading={isLoadingList}
+                hasMore={Boolean(nextCursor)}
+                isLoadingMore={isLoadingMore}
+                onLoadMore={handleLoadMore}
               />
             </div>
           </div>
@@ -428,6 +542,7 @@ export function AcademicChatWorkspace() {
             <AcademicCitationPanel
               selectedCitation={selectedCitation}
               citationsCount={citationsCount}
+              suggestions={suggestions}
               onSelectQuestion={handleSelectQuestion}
               onClearCitation={() => setSelectedCitation(null)}
               onCloseMobile={() => setIsMobileCitationsOpen(false)}

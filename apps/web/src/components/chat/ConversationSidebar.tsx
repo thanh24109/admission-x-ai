@@ -14,11 +14,16 @@ import {
 
 interface ConversationSidebarProps {
   conversations: AcademicConversation[];
-  activeConversationId: string;
+  /** Null: a new conversation, not saved yet. */
+  activeConversationId: string | null;
   onSelectConversation: (id: string) => void;
   onNewConversation: () => void;
   onRenameConversation: (id: string, newTitle: string) => void;
   onDeleteConversation: (id: string) => void;
+  isLoading?: boolean;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  onLoadMore?: () => void;
   className?: string;
 }
 
@@ -29,6 +34,10 @@ export function ConversationSidebar({
   onNewConversation,
   onRenameConversation,
   onDeleteConversation,
+  isLoading = false,
+  hasMore = false,
+  isLoadingMore = false,
+  onLoadMore,
   className = "",
 }: ConversationSidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -89,7 +98,7 @@ export function ConversationSidebar({
         <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60 no-scrollbar">
           {conversations.length === 0 ? (
             <div className="p-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
-              Chưa có đoạn hội thoại nào. Nhấn &quot;+ Hội thoại mới&quot; để bắt đầu trao đổi.
+              {isLoading ? "Đang tải cuộc trò chuyện..." : "Chưa có cuộc trò chuyện nào. Đặt câu hỏi để bắt đầu."}
             </div>
           ) : (
             conversations.map((conv) => {
@@ -188,6 +197,18 @@ export function ConversationSidebar({
                 </div>
               );
             })
+          )}
+          {hasMore && (
+            <div className="p-3">
+              <button
+                type="button"
+                onClick={onLoadMore}
+                disabled={isLoadingMore}
+                className="w-full h-8 rounded-lg text-xs font-semibold text-[#0866F5] dark:text-[#3B82F6] hover:bg-[#F4F8FD] dark:hover:bg-[#10213B] disabled:opacity-60 cursor-pointer"
+              >
+                {isLoadingMore ? "Đang tải..." : "Tải thêm"}
+              </button>
+            </div>
           )}
         </div>
       </div>

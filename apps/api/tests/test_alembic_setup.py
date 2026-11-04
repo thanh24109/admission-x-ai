@@ -12,12 +12,15 @@ from alembic.script import ScriptDirectory
 from app.db.base import Base
 from app.db.models import (
     AuthSession,
+    ChatConversation,
+    ChatMessage,
     DocumentCategory,
     DocumentChunk,
     DocumentPage,
     DocumentReviewEvent,
     DocumentSection,
     DocumentVersion,
+    Faq,
     IngestionJob,
     KnowledgeDocument,
     Role,
@@ -41,6 +44,8 @@ ALL_UPGRADE_SQL = (
     UPGRADE_SQL_0005,
     API_DIR / "migrations" / "sql" / "0006_vlm_stage.sql",
     API_DIR / "migrations" / "sql" / "0007_review_and_index.sql",
+    API_DIR / "migrations" / "sql" / "0008_chat_and_faq.sql",
+    API_DIR / "migrations" / "sql" / "0009_faq_metadata.sql",
 )
 
 
@@ -52,7 +57,9 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0007_review_and_index"]
+    assert script.get_heads() == ["0009_faq_metadata"]
+    assert script.get_revision("0009_faq_metadata").down_revision == "0008_chat_and_faq"
+    assert script.get_revision("0008_chat_and_faq").down_revision == "0007_review_and_index"
     assert script.get_revision("0007_review_and_index").down_revision == "0006_vlm_stage"
     assert script.get_revision("0006_vlm_stage").down_revision == "0005_document_ingestion"
     assert (
@@ -120,6 +127,9 @@ def test_metadata_contains_only_auth_tables() -> None:
         "document_review_events",
         "document_sections",
         "document_chunks",
+        "chat_conversations",
+        "chat_messages",
+        "faqs",
         "ingestion_jobs",
     }
 
@@ -128,7 +138,7 @@ def test_model_index_names_exist_in_migration() -> None:
     sql = "\n".join(path.read_text(encoding="utf-8") for path in ALL_UPGRADE_SQL).lower()
     models = (Role, User, AuthSession, UserActivityLog, DocumentCategory, KnowledgeDocument)
     pipeline = (DocumentVersion, DocumentPage, IngestionJob, DocumentReviewEvent, DocumentSection)
-    for model in (*models, *pipeline, DocumentChunk):
+    for model in (*models, *pipeline, DocumentChunk, ChatConversation, ChatMessage, Faq):
         for index in model.__table__.indexes:
             assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
                 index.name

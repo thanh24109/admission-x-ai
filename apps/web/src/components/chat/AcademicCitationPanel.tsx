@@ -11,13 +11,15 @@ import {
   X,
 } from "lucide-react";
 import { ChatCitation } from "@/types/chat";
-import { academicSuggestedQuestionSets } from "@/data/chatMockData";
+import { suggestionPage } from "@/lib/chatConversations";
 
 interface AcademicCitationPanelProps {
   /** Source the user clicked in an answer; nothing is shown until then. */
   selectedCitation?: ChatCitation | null;
   /** Sources of the answer the selected one belongs to. */
   citationsCount?: number;
+  /** Published FAQ questions; the section is hidden when there are none. */
+  suggestions?: string[];
   onSelectQuestion: (question: string) => void;
   /** Hides the source again. */
   onClearCitation?: () => void;
@@ -28,6 +30,7 @@ interface AcademicCitationPanelProps {
 export function AcademicCitationPanel({
   selectedCitation = null,
   citationsCount = 0,
+  suggestions = [],
   onSelectQuestion,
   onClearCitation,
   onCloseMobile,
@@ -35,10 +38,7 @@ export function AcademicCitationPanel({
 }: AcademicCitationPanelProps) {
   const [suggestionSetIdx, setSuggestionSetIdx] = useState(0);
 
-  const currentQuestions =
-    academicSuggestedQuestionSets[
-      suggestionSetIdx % academicSuggestedQuestionSets.length
-    ] || academicSuggestedQuestionSets[0];
+  const currentQuestions = suggestionPage(suggestions, suggestionSetIdx);
 
   const handleRotateSuggestions = () => {
     setSuggestionSetIdx((prev) => prev + 1);
@@ -115,6 +115,16 @@ export function AcademicCitationPanel({
             <div className="flex flex-col min-w-0 flex-1">
               <h3 className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">{citation.title}</h3>
               <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{citation.source}</p>
+              {citation.url && citation.isAllowedDestination && (
+                <a
+                  href={citation.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 text-[11px] font-semibold text-[#0866F5] dark:text-[#3B82F6] hover:underline"
+                >
+                  Mở trang nguồn
+                </a>
+              )}
               {(citation.issuingYear || citation.effectivePeriod) && (
                 <p className="text-[10px] text-[#94A3B8] dark:text-slate-400 mt-0.5">
                   {[citation.issuingYear, citation.effectivePeriod].filter(Boolean).join(" • ")}
@@ -157,11 +167,13 @@ export function AcademicCitationPanel({
       {/* ========================================================= */}
       {/* Section C: Câu hỏi gợi ý                                   */}
       {/* ========================================================= */}
+      {currentQuestions.length > 0 && (
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#07164F] dark:text-white">
-            Câu hỏi gợi ý
+            Câu hỏi thường gặp
           </h3>
+          {suggestions.length > currentQuestions.length && (
           <button
             type="button"
             onClick={handleRotateSuggestions}
@@ -170,6 +182,7 @@ export function AcademicCitationPanel({
             <RotateCw className="w-3 h-3" />
             <span>Đổi gợi ý</span>
           </button>
+          )}
         </div>
 
         {/* Suggested Questions List */}
@@ -189,6 +202,7 @@ export function AcademicCitationPanel({
           ))}
         </div>
       </div>
+      )}
 
       {/* ========================================================= */}
       {/* Section D: Cần hỗ trợ thêm? Card                           */}

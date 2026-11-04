@@ -1,4 +1,7 @@
-from pydantic import BaseModel, Field
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, Field, field_validator
 
 
 class Citation(BaseModel):
@@ -8,6 +11,8 @@ class Citation(BaseModel):
     excerpt: str | None = None
     page: str | None = None
     relevance: int | None = None
+    # Where the passage can be checked (FAQ source).
+    url: str | None = None
 
 
 class ChatRequest(BaseModel):
@@ -15,6 +20,10 @@ class ChatRequest(BaseModel):
     # Deprecated: accepted for backward compatibility but ignored; identity comes from the
     # access token.
     candidate_id: str | None = None
+    # Saves the turn in this conversation of the signed-in user; without it nothing is saved.
+    conversation_id: uuid.UUID | None = None
+    # The same question sent again after a failure: no second copy of the message is saved.
+    retry: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -23,3 +32,119 @@ class ChatResponse(BaseModel):
     confidence: float
     handover: bool
     citations: list[Citation] = []
+    # faq | rag | handover | unavailable; null from the scaffold without models.
+    source: str | None = None
+    # Only for a saved turn.
+    conversation_id: uuid.UUID | None = None
+    conversation_title: str | None = None
+    user_message_id: uuid.UUID | None = None
+    message_id: uuid.UUID | None = None
+    created_at: datetime | None = None
+
+
+def _title(value: str) -> str:
+    title = " ".join(value.split())
+    if not title:
+        raise ValueError("title is empty")
+    return title
+
+
+class ConversationCreate(BaseModel):
+    title: str | None = Field(default=None, max_length=200)
+
+    @field_validator("title")
+    @classmethod
+    def _clean(cls, value: str | None) -> str | None:
+        return _title(value) if value is not None else None
+
+
+class ConversationRename(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+    @field_validator("title")
+    @classmethod
+    def _clean(cls, value: str) -> str:
+        return _title(value)
+
+
+class ConversationOut(BaseModel):
+    id: uuid.UUID
+    title: str
+    message_count: int
+    created_at: datetime
+    last_message_at: datetime
+
+
+class ConversationPage(BaseModel):
+    items: list[ConversationOut]
+    next_cursor: str | None
+
+
+class MessageOut(BaseModel):
+    id: uuid.UUID
+    role: str
+    content: str
+    citations: list[Citation]
+    source: str | None
+    handover: bool
+    feedback: str | None
+    created_at: datetime
+
+
+class ConversationDetail(ConversationOut):
+    messages: list[MessageOut]
+
+
+class FeedbackIn(BaseModel):
+    # null removes the feedback.
+    feedback: str | None = Field(default=None, pattern="^(like|dislike)$")
+
+
+class FaqCreate(BaseModel):
+    question: str = Field(min_length=5, max_length=500)
+    answer: str = Field(min_length=1, max_length=10_000)
+    is_published: bool = True
+
+    @field_validator("question", "answer")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("empty")
+        return stripped
+
+
+class FaqUpdate(BaseModel):
+    question: str | None = Field(default=None, min_length=5, max_length=500)
+    answer: str | None = Field(default=None, min_length=1, max_length=10_000)
+    is_published: bool | None = None
+
+    @field_validator("question", "answer")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("empty")
+        return stripped
+
+
+class FaqOut(BaseModel):
+    id: uuid.UUID
+    question: str
+    answer: str
+    is_published: bool
+    use_count: int
+    category: str | None
+    keywords: list[str]
+    source_url: str | None
+    # Whether similar questions can match it (false: only the exact wording does).
+    has_embedding: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class FaqSuggestion(BaseModel):
+    id: uuid.UUID
+    question: str

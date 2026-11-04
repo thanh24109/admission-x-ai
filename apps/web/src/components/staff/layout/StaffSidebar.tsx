@@ -68,6 +68,7 @@ export function StaffSidebar({
         { title: "Nguồn tri thức", href: "/staff/documents" },
         { title: "Kiểm duyệt tài liệu", href: "/staff/documents/review" },
         { title: "Danh mục", href: "/admin/documents/categories" },
+        { title: "Câu hỏi thường gặp", href: "/staff/faq" },
         { title: "Đồng bộ & Indexing", href: "/admin/documents/sync" },
         { title: "Lịch sử cập nhật", href: "/admin/documents/history" },
       ],
@@ -199,10 +200,10 @@ export function StaffSidebar({
         {/* Chat AI học vụ (Test Chatbot) */}
         <div>
           <Link
-            href="/admin/chat"
+            href="/staff/chat"
             className={cn(
               "flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
-              pathname.startsWith("/admin/chat")
+              pathname.startsWith("/staff/chat")
                 ? "bg-[#0866F5] text-white shadow-sm font-semibold"
                 : "text-[#667DAA] dark:text-[#9CB1D3] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F0F5FD] dark:hover:bg-[#142640]"
             )}
@@ -216,7 +217,7 @@ export function StaffSidebar({
               <span
                 className={cn(
                   "text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0",
-                  pathname.startsWith("/admin/chat")
+                  pathname.startsWith("/staff/chat")
                     ? "bg-white/20 text-white"
                     : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 )}

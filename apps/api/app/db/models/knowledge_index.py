@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text, cast, func, text
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text, cast, func, text, type_coerce
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import UserDefinedType
@@ -46,7 +46,8 @@ class Vector(UserDefinedType):
         return process
 
     def column_expression(self, column):  # type: ignore[no-untyped-def]
-        return cast(column, Text)
+        # Keep this type on the expression, so result_processor still turns the text into floats.
+        return type_coerce(cast(column, Text), self)
 
     def result_processor(self, dialect, coltype):  # type: ignore[no-untyped-def]
         def process(value: str | None) -> list[float] | None:

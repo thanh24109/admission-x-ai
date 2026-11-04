@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     # Retrieval: chunks sent to the answer model, and the lowest cosine similarity kept.
     rag_top_k: int = 6
     rag_min_similarity: float = 0.3
+    # Published FAQs this close to a question are candidates: the answer model picks the one whose
+    # approved answer really answers it, if any. Below it no model call is spent on the FAQ.
+    faq_min_similarity: float = 0.45
 
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
