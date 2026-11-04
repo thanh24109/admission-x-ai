@@ -21,6 +21,7 @@ from app.core.security import (
 )
 from app.main import app
 from app.schemas.auth import LoginRequest
+from app.services import chat_service
 from app.services.auth_service import ClientInfo
 
 SECRET = "unit-test-secret-" + "x" * 32
@@ -210,6 +211,11 @@ def test_bearer_token_without_jwt_secret_reports_auth_unavailable(
 
 
 def test_chat_stays_open_to_guests(client: TestClient) -> None:
+    # No database: the deterministic scaffold, so no model is called wherever the test runs.
+    async def no_factory():
+        return None
+
+    app.dependency_overrides[deps.get_session_factory] = no_factory
     assert client.post("/api/v1/chat", json={"message": "xin chào"}).status_code == 200
 
 
@@ -225,7 +231,18 @@ def test_chat_stays_open_to_guests(client: TestClient) -> None:
         (RoleCode.STUDENT, "/api/v1/conversations", 200),
     ],
 )
-def test_rbac_matrix(client: TestClient, role: RoleCode, path: str, expected: int) -> None:
+def test_rbac_matrix(
+    client: TestClient, monkeypatch, role: RoleCode, path: str, expected: int
+) -> None:
+    # Only the access rule is under test: no database behind the conversation list.
+    async def no_session():
+        yield None
+
+    async def no_conversations(db, user_id, *, limit=30, cursor=None):
+        return [], None
+
+    monkeypatch.setattr(chat_service, "list_conversations", no_conversations)
+    app.dependency_overrides[deps.get_auth_db] = no_session
     app.dependency_overrides[deps.get_current_user] = lambda: _fake_user(role)
     response = client.get(path)
     assert response.status_code == expected
@@ -306,6 +323,7 @@ def test_demo_accounts_listed_when_active(client: TestClient, monkeypatch) -> No
         {"role": "ACADEMIC_STAFF", "email": "cb@dev.epu.local"},
         {"role": "STUDENT", "email": settings.dev_student_email},
     ]
+
     # Hermetic: without a database the DB dependency would answer 503 before body validation.
     async def fake_db():
         yield None
