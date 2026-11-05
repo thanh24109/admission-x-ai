@@ -69,11 +69,9 @@ export function AdminSidebar({
       icon: Database,
       children: [
         { title: "Nguồn tri thức", href: "/admin/documents" },
-        { title: "Kiểm duyệt tài liệu", href: "/admin/documents/moderation" },
         { title: "Danh mục", href: "/admin/documents/categories" },
         { title: "Câu hỏi thường gặp", href: "/admin/documents/faq" },
-        { title: "Đồng bộ & Indexing", href: "/admin/documents/sync" },
-        { title: "Lịch sử cập nhật", href: "/admin/documents/history" },
+        { title: "Hàng đợi xử lý", href: "/admin/documents/queue" },
       ],
     },
     {

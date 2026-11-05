@@ -1,5 +1,5 @@
 /**
- * SAMPLE DATA (dữ liệu minh họa) for /admin/documents/sync, after the "Hàng đợi xử lý" artboard.
+ * SAMPLE DATA (dữ liệu minh họa) for /admin/documents/queue, after the "Hàng đợi xử lý" artboard.
  * There is no job queue on the API yet; replace with it when it exists.
  */
 import { ProcessingQueueSnapshot } from "@/types/processingQueue";

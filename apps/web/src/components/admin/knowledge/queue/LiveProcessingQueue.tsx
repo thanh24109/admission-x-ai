@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AlertCircle, Clock3, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { ApiError } from "@/lib/apiClient";
-import { JOB_STAGE_LABELS, QueueJob } from "@/lib/ingestion";
+import { JOB_FILTERS, JOB_STAGE_LABELS, JobFilter, jobsMatching, QueueJob } from "@/lib/ingestion";
 import { createIngestionService } from "@/services/ingestionService";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "@/components/admin/documents/detail/detailStyles";
 import { BADGE, JOB_STATUS_META } from "@/components/admin/documents/detail/live/liveMeta";
@@ -41,13 +41,14 @@ function JobTitle({ job }: { job: QueueJob }) {
   );
 }
 
-/** /admin/documents/sync from GET /knowledge-documents/jobs: what the worker is doing. */
+/** /admin/documents/queue from GET /knowledge-documents/jobs: what the worker is doing. */
 export function LiveProcessingQueue() {
   const { authFetch } = useAuth();
   const service = useMemo(() => createIngestionService(authFetch), [authFetch]);
   const [queue, setQueue] = useState<{ active: QueueJob[]; recent: QueueJob[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string>("");
+  const [filter, setFilter] = useState<JobFilter>("all");
 
   const load = useCallback(async () => {
     try {
@@ -66,9 +67,10 @@ export function LiveProcessingQueue() {
     return () => clearInterval(timer);
   }, [load, hasActive]);
 
-  const running = queue?.active.filter((job) => job.status === "running") ?? [];
-  const waiting = queue?.active.filter((job) => job.status === "queued") ?? [];
-  const recent = queue?.recent ?? [];
+  const active = jobsMatching(queue?.active ?? [], filter);
+  const running = active.filter((job) => job.status === "running");
+  const waiting = active.filter((job) => job.status === "queued");
+  const recent = jobsMatching(queue?.recent ?? [], filter);
   const failedRecent = recent.filter((job) => job.status === "failed");
 
   return (
@@ -93,7 +95,7 @@ export function LiveProcessingQueue() {
               Hàng đợi xử lý
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">
-              Job trích xuất của toàn kho · tự cập nhật{updatedAt ? ` · lần cuối ${updatedAt}` : ""}
+              Job xử lý của toàn kho · tự cập nhật{updatedAt ? ` · lần cuối ${updatedAt}` : ""}
             </p>
           </div>
           <button type="button" onClick={load} className={`${DETAIL_SECONDARY_BUTTON} h-10`}>
@@ -109,6 +111,25 @@ export function LiveProcessingQueue() {
           {error}
         </div>
       )}
+
+      <div role="group" aria-label="Lọc theo loại job" className="flex flex-wrap gap-2">
+        {JOB_FILTERS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={filter === option.value}
+            onClick={() => setFilter(option.value)}
+            className={cn(
+              "h-9 px-3.5 rounded-xl border text-xs font-semibold transition-colors",
+              filter === option.value
+                ? "border-[#0866F5] bg-[#0866F5] text-white"
+                : "border-[#E3ECF8] dark:border-[#1E3250] bg-white dark:bg-[#0A1730] text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866F5] dark:hover:text-blue-400"
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
 
       <section
         aria-label="Thống kê hàng đợi"
@@ -135,7 +156,7 @@ export function LiveProcessingQueue() {
             <span className={cn(VALUE, "text-emerald-600 dark:text-emerald-400")}>
               {queue ? recent.filter((job) => job.status === "succeeded").length : "—"}
             </span>
-            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Job trích xuất thành công</span>
+            <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Job xử lý thành công</span>
           </div>
         </div>
       </section>
@@ -144,13 +165,15 @@ export function LiveProcessingQueue() {
         <h2 className={DETAIL_CARD_TITLE}>Đang chạy và đang chờ</h2>
         {!queue ? (
           <p className={DETAIL_MUTED}>Đang tải hàng đợi...</p>
-        ) : queue.active.length === 0 ? (
+        ) : active.length === 0 ? (
           <p className={DETAIL_MUTED}>
-            Không có job nào đang chạy hoặc đang chờ. ADMIN bấm Trích xuất ở danh sách Nguồn tri thức để thêm job.
+            {filter === "all"
+              ? "Không có job nào đang chạy hoặc đang chờ. ADMIN bấm Trích xuất ở danh sách Nguồn tri thức để thêm job."
+              : "Không có job loại này đang chạy hoặc đang chờ."}
           </p>
         ) : (
           <ul className="divide-y divide-[#E3ECF8] dark:divide-[#1E3250]">
-            {queue.active.map((job) => {
+            {active.map((job) => {
               const meta = JOB_STATUS_META[job.status];
               return (
                 <li key={job.id} className="py-3.5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px] gap-3 items-center">

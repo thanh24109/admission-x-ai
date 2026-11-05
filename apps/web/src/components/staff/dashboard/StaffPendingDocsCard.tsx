@@ -39,7 +39,7 @@ export function StaffPendingDocsCard() {
         {PENDING_DOCUMENTS.map((doc: StaffPendingDoc) => (
           <Link
             key={doc.id}
-            href={`/admin/documents/moderation`}
+            href="/staff/documents/review"
             className="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 dark:border-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group cursor-pointer"
           >
             {/* File Icon + Info */}

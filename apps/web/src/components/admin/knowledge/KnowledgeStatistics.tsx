@@ -154,7 +154,7 @@ export function KnowledgeStatistics({ stats, onShowFailed, onShowStatus }: Knowl
             <span className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">{stats.processingStages}</span>
           )}
           <Link
-            href="/admin/documents/sync"
+            href="/admin/documents/queue"
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0866F5] dark:text-blue-400 hover:underline self-start"
           >
             Xem hàng đợi <ArrowRight className="w-3 h-3" />

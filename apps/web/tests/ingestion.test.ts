@@ -5,6 +5,7 @@ import {
   canStartExtraction,
   extractActionLabel,
   formatPageRanges,
+  jobsMatching,
   parsePageRanges,
   toExtractionPreview,
   lifecycleFromPipeline,
@@ -231,6 +232,15 @@ describe("ingestion service", () => {
     assert.deepEqual(JSON.parse(calls[2].body ?? ""), { mode: "auto", vlm_pages: [], confirm_large: false });
     await assert.rejects(service.sendToGemini("doc-1"), { code: "forbidden" });
     assert.equal(calls[3].path, "/api/v1/knowledge-documents/doc-1/vlm");
+  });
+});
+
+describe("queue filter", () => {
+  it("shows one kind of job, with re-indexing under Index", () => {
+    const jobs = [{ stage: "extract" }, { stage: "vlm" }, { stage: "index" }, { stage: "reindex" }] as const;
+    assert.equal(jobsMatching([...jobs], "all").length, 4);
+    assert.deepEqual(jobsMatching([...jobs], "vlm"), [{ stage: "vlm" }]);
+    assert.deepEqual(jobsMatching([...jobs], "index"), [{ stage: "index" }, { stage: "reindex" }]);
   });
 });
 

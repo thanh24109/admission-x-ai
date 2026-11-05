@@ -26,7 +26,7 @@ function HintText({ text }: { text: string }) {
   return (
     <>
       {text.slice(0, index)}
-      <Link href="/admin/documents/sync" className="font-semibold text-[#0866F5] dark:text-blue-400 hover:underline">
+      <Link href="/admin/documents/queue" className="font-semibold text-[#0866F5] dark:text-blue-400 hover:underline">
         {marker}
       </Link>
       {text.slice(index + marker.length)}

@@ -1,4 +1,4 @@
-/** Ingestion jobs of the whole knowledge base, as shown on /admin/documents/sync. */
+/** Ingestion jobs of the whole knowledge base, as shown on /admin/documents/queue. */
 
 export interface QueueAttentionItem {
   kind: "error" | "awaiting_approval";

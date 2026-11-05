@@ -69,8 +69,6 @@ export function StaffSidebar({
         { title: "Kiểm duyệt tài liệu", href: "/staff/documents/review" },
         { title: "Danh mục", href: "/admin/documents/categories" },
         { title: "Câu hỏi thường gặp", href: "/staff/faq" },
-        { title: "Đồng bộ & Indexing", href: "/admin/documents/sync" },
-        { title: "Lịch sử cập nhật", href: "/admin/documents/history" },
       ],
     },
     {

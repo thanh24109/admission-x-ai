@@ -28,7 +28,7 @@ const DIVIDER = "border-l border-[#E3ECF8] dark:border-[#1E3250]";
 const LABEL = "text-xs font-medium text-[#64748B] dark:text-[#94A3B8]";
 const VALUE = "text-[30px] leading-none font-bold tracking-tight text-[#07164F] dark:text-white";
 
-/** /admin/documents/sync: every ingestion job of the knowledge base (artboard 09). */
+/** /admin/documents/queue: every ingestion job of the knowledge base (artboard 09). */
 export function ProcessingQueueContent({ queue }: ProcessingQueueContentProps) {
   const errors = queue.attention.filter((item) => item.kind === "error").length;
   const approvals = queue.attention.length - errors;

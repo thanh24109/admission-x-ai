@@ -1,6 +1,6 @@
 /**
  * Document pipeline (extraction) as shown on /admin/documents, /admin/documents/[id] and
- * /admin/documents/sync: API shapes, mapping and labels.
+ * /admin/documents/queue: API shapes, mapping and labels.
  *
  * API contract: apps/api/app/schemas/knowledge_documents.py (ExtractionOut, JobOut, VersionOut,
  * ProcessingQueue) and docs/ingestion/01-audit.md.
@@ -478,6 +478,22 @@ export const JOB_STAGE_LABELS: Record<JobStage, string> = {
   index: "Index",
   reindex: "Index lại",
 };
+
+/** The kinds of job the queue page can show on their own. */
+export type JobFilter = "all" | "extract" | "vlm" | "index";
+
+export const JOB_FILTERS: readonly { value: JobFilter; label: string }[] = [
+  { value: "all", label: "Tất cả" },
+  { value: "extract", label: "Trích xuất" },
+  { value: "vlm", label: "Gemini" },
+  { value: "index", label: "Index" },
+];
+
+export function jobsMatching<T extends { stage: JobStage }>(jobs: T[], filter: JobFilter): T[] {
+  if (filter === "all") return jobs;
+  if (filter === "index") return jobs.filter((job) => job.stage === "index" || job.stage === "reindex");
+  return jobs.filter((job) => job.stage === filter);
+}
 
 // --- rules ------------------------------------------------------------------------------------
 
