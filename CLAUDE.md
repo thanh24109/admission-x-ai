@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Monorepo for an EPU (Electric Power University, Vietnam) RAG chatbot. It started as **Admission X AI** (an admissions/tuyển sinh assistant) and is being moved to an **academic affairs (học vụ) document Q&A** system. Expect admissions-era names to remain on purpose: `run_admission_graph`, `AdmissionState`, `/candidate/*` routes, `golden_admission*.jsonl`, and Vietnamese admissions copy in fallbacks. Don't rename these as a side effect of other work; renames need their own planned refactor (see README §12). The admissions datasets and crawler output are **not** valid academic-affairs knowledge.
 
-User-facing strings are mostly Vietnamese. Product intent lives in `PRODUCT.md` and `README_ACADEMIC_RAG_AI.md`.
+User-facing strings are mostly Vietnamese. Product intent lives in `docs/PRODUCT.md` and `docs/README_ACADEMIC_RAG_AI.md`.
 
 ## Commands
 

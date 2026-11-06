@@ -336,11 +336,10 @@ Theo README gốc, các mục sau đã được đánh dấu hoàn thành trong 
 
 Các tài liệu sau được giữ nguyên đường dẫn từ README gốc. **Nội dung có thể vẫn thuộc đề tài tuyển sinh** và cần rà soát khi hoàn tất chuyển đổi:
 
-- [Đề bài EDU-12 gốc](docs/EDU-12-DE-BAI.md)
 - [Định hướng sản phẩm gốc](PRODUCT.md)
-- [Kiến trúc hệ thống](docs/architecture.md)
-- [Agent-Harness](docs/agent-harness.md)
-- [Tiêu chí đánh giá & Metrics](docs/evaluation.md)
+- [Kiến trúc hệ thống](architecture.md)
+- [Agent-Harness](agent-harness.md)
+- [Tiêu chí đánh giá & Metrics](evaluation.md)
 
 ---
 

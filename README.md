@@ -450,9 +450,8 @@ Tài liệu chi tiết từng endpoint có tại `/docs` khi API đang chạy. L
 
 ## 11. Tài liệu liên quan
 
-- [Định hướng sản phẩm (PRODUCT.md)](PRODUCT.md)
-- [Đặc tả chi tiết đề tài Học vụ RAG (README_ACADEMIC_RAG_AI.md)](README_ACADEMIC_RAG_AI.md)
-- [Đề bài EDU-12 tuyển sinh gốc](docs/EDU-12-DE-BAI.md)
+- [Định hướng sản phẩm (PRODUCT.md)](docs/PRODUCT.md)
+- [Đặc tả chi tiết đề tài Học vụ RAG (README_ACADEMIC_RAG_AI.md)](docs/README_ACADEMIC_RAG_AI.md)
 - [Kiến trúc hệ thống](docs/architecture.md)
 - [Tài liệu Agent-Harness](docs/agent-harness.md)
 - [Tiêu chí đánh giá & Metrics](docs/evaluation.md)
