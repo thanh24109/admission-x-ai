@@ -10,6 +10,7 @@ import {
   ExtractionMode,
   ExtractionPreview,
   formatPageRanges,
+  needsGemini,
   PAGE_CATEGORY_LABELS,
   PageCategory,
   parsePageRanges,
@@ -101,7 +102,8 @@ export function ExtractDialog({
       : mode === "by_page" && parsed && "pages" in parsed
         ? parsed.pages.length
         : 0;
-  const canSubmit = preview !== null && !isSubmitting && !(parsed && "error" in parsed);
+  const wouldFindNothing = preview !== null && mode === "parser_only" && needsGemini(preview);
+  const canSubmit = preview !== null && !isSubmitting && !wouldFindNothing && !(parsed && "error" in parsed);
 
   const submit = () => {
     if (!preview || !canSubmit) return;
@@ -263,7 +265,13 @@ export function ExtractDialog({
                 ? `${vlmCount} trang sẽ được gửi cho Gemini, đọc lần lượt ngay sau bước trích xuất (khoảng 10 giây đến vài phút mỗi trang).`
                 : "Không trang nào được gửi cho Gemini."}
             </p>
-            {skipped.length > 0 && (
+            {wouldFindNothing ? (
+              <p role="alert" className="flex items-start gap-1.5 font-medium text-rose-600 dark:text-rose-400">
+                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                Không trang nào đọc được nếu không dùng Gemini, nên kiểu này sẽ không trích xuất được gì. Hãy chọn{" "}
+                {EXTRACTION_MODE_TEXT.auto.label}.
+              </p>
+            ) : skipped.length > 0 && (
               <p className="flex items-start gap-1.5 text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                 Trang {formatPageRanges(skipped)} chỉ Gemini đọc được; với kiểu này chúng sẽ để trống trong bản nháp.

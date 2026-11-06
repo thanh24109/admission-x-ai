@@ -46,6 +46,7 @@ ALL_UPGRADE_SQL = (
     API_DIR / "migrations" / "sql" / "0007_review_and_index.sql",
     API_DIR / "migrations" / "sql" / "0008_chat_and_faq.sql",
     API_DIR / "migrations" / "sql" / "0009_faq_metadata.sql",
+    API_DIR / "migrations" / "sql" / "0010_docling_page_method.sql",
 )
 
 
@@ -57,7 +58,8 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0009_faq_metadata"]
+    assert script.get_heads() == ["0010_docling_page_method"]
+    assert script.get_revision("0010_docling_page_method").down_revision == "0009_faq_metadata"
     assert script.get_revision("0009_faq_metadata").down_revision == "0008_chat_and_faq"
     assert script.get_revision("0008_chat_and_faq").down_revision == "0007_review_and_index"
     assert script.get_revision("0007_review_and_index").down_revision == "0006_vlm_stage"

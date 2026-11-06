@@ -167,7 +167,7 @@ class ExtractionRequestIn(BaseModel):
     mode: ExtractionMode | None = Field(
         default=None,
         description=(
-            "auto: readable pages with PyMuPDF/MarkItDown, scans with Gemini; parser_only: no "
+            "auto: readable pages with PyMuPDF/Docling, scans with Gemini; parser_only: no "
             "Gemini; by_page: Gemini for `vlm_pages`, PyMuPDF for the others; vlm: Gemini reads "
             "the whole image (JPG/PNG only). Default: vlm for images, auto otherwise."
         ),

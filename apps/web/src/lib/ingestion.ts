@@ -22,7 +22,7 @@ import type { LifecycleStep } from "../types/documentPipeline.ts";
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 export type JobStage = "extract" | "vlm" | "curate_suggest" | "index" | "reindex";
 export type PageKind = "text" | "scan" | "empty" | "image" | "document";
-export type PageMethod = "pymupdf" | "markitdown" | "gemini" | "none";
+export type PageMethod = "pymupdf" | "markitdown" | "docling" | "gemini" | "none";
 export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
 /** How the ADMIN chose to extract a document (docs/ingestion/01-audit.md §6). */
 export type ExtractionMode = "auto" | "parser_only" | "by_page" | "vlm";
@@ -261,6 +261,14 @@ export function toExtractionPreview(api: ApiExtractionPreview): ExtractionPrevie
 // --- page lists ("3-7, 12") -------------------------------------------------------------------
 
 /** [3, 4, 5, 6, 7, 12] → "3–7, 12". */
+/** No page can be read without Gemini: the "parser only" mode would fail on this document. */
+export function needsGemini(preview: Pick<ExtractionPreview, "pagesByCategory">): boolean {
+  const pages = preview.pagesByCategory;
+  const readable = [pages.text, pages.text_with_images, pages.document].some((list) => list?.length);
+  const onlyGemini = [pages.unreadable, pages.scan, pages.image].some((list) => list?.length);
+  return onlyGemini && !readable;
+}
+
 export function formatPageRanges(pages: readonly number[]): string {
   const sorted = [...new Set(pages)].sort((a, b) => a - b);
   const parts: string[] = [];
@@ -423,6 +431,7 @@ export const PAGE_KIND_LABELS: Record<PageKind, string> = {
 export const PAGE_METHOD_LABELS: Record<PageMethod, string> = {
   pymupdf: "PyMuPDF",
   markitdown: "MarkItDown",
+  docling: "Docling",
   gemini: "Gemini",
   none: "—",
 };
@@ -437,11 +446,11 @@ export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {
 export const EXTRACTION_MODE_TEXT: Record<ExtractionMode, { label: string; description: string }> = {
   auto: {
     label: "Tự động (kết hợp)",
-    description: "Trang có chữ tốt đọc bằng PyMuPDF/MarkItDown; trang scan, lớp chữ hỏng và ảnh gửi Gemini.",
+    description: "Trang có chữ tốt đọc bằng PyMuPDF/Docling; trang scan, lớp chữ hỏng và ảnh gửi Gemini.",
   },
   parser_only: {
-    label: "Chỉ MarkItDown/PyMuPDF",
-    description: "Không gửi trang nào cho Gemini. Trang scan hoặc lớp chữ hỏng để trống và được đánh dấu.",
+    label: "Không dùng Gemini",
+    description: "Chỉ đọc chữ có sẵn trong tệp (PDF bằng PyMuPDF, DOCX bằng Docling). Trang scan hoặc lớp chữ hỏng để trống và được đánh dấu.",
   },
   by_page: {
     label: "Chọn trang cho Gemini",

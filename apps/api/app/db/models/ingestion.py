@@ -55,7 +55,9 @@ class PageKind(StrEnum):
 
 class PageMethod(StrEnum):
     PYMUPDF = "pymupdf"
+    # No longer written (replaced by Docling); pages extracted before keep it as provenance.
     MARKITDOWN = "markitdown"
+    DOCLING = "docling"
     GEMINI = "gemini"
     NONE = "none"
 

@@ -6,6 +6,7 @@ import {
   extractActionLabel,
   formatPageRanges,
   jobsMatching,
+  needsGemini,
   parsePageRanges,
   toExtractionPreview,
   lifecycleFromPipeline,
@@ -275,5 +276,13 @@ describe("extraction choice", () => {
     assert.deepEqual(preview.pagesByCategory, { text: [1, 3], scan: [2], empty: [4] });
     assert.equal(preview.suggestedMode, "auto");
     assert.deepEqual(preview.suggestedVlmPages, [2]);
+  });
+
+  it("knows when nothing can be read without Gemini", () => {
+    assert.equal(needsGemini({ pagesByCategory: { scan: [1, 2], empty: [3] } }), true);
+    assert.equal(needsGemini({ pagesByCategory: { unreadable: [1] } }), true);
+    assert.equal(needsGemini({ pagesByCategory: { scan: [1], text: [2] } }), false);
+    assert.equal(needsGemini({ pagesByCategory: { document: [1] } }), false);
+    assert.equal(needsGemini({ pagesByCategory: { empty: [1] } }), false);
   });
 });

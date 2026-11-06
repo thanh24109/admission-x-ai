@@ -27,8 +27,8 @@ dependencies = [
   "argon2-cffi>=23.1,<26",
   "alembic>=1.13,<2",
   "pyjwt>=2.9,<3",
-  "markitdown[docx]>=0.1.2,<0.2",
   "pillow>=10",
+  "docling>=2,<3",
 ]
 
 [project.optional-dependencies]

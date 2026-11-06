@@ -23,10 +23,10 @@ Nguồn tài liệu thường dài **10–15 trang** (có thể ngắn hoặc d�
 
 1. Hỗ trợ đầu vào **PDF, DOCX, JPG, PNG** trong pipeline trích xuất. Các loại khác (DOC, PPTX, XLSX...) nếu giao diện quản lý file đang cho phép upload thì **không mặc định được hỗ trợ ingestion RAG**; cần thông báo rõ trạng thái/phạm vi.
 2. **Markdown (.md)** là định dạng nội dung thống nhất, dễ đọc và cho cán bộ sửa trước khi làm RAG.
-3. **MarkItDown** là lựa chọn trích xuất mặc định cho **DOCX và PDF có lớp text tốt**, tận dụng kết quả text đang đáp ứng nhu cầu.
+3. **Docling** là lựa chọn trích xuất cho **DOCX** (quyết định 06/11/2026, thay MarkItDown). **PDF có lớp text tốt** đi qua **PyMuPDF**. Những chỗ còn nhắc MarkItDown cho PDF trong tài liệu này là thiết kế ban đầu, không phải cách hệ thống đang chạy.
 4. **PyMuPDF** dùng để khảo sát **từng trang PDF**, lấy text/layout và render trang hoặc vùng có vấn đề.
 5. **Gemini VLM** dùng cho **JPG/PNG**, **PDF scan**, các vùng/bảng có cấu trúc phức tạp hoặc kết quả parser không đáng tin cậy. Không ép mọi tài liệu đi qua VLM.
-6. Với **DOCX**, ưu tiên MarkItDown kết hợp **python-docx** để kiểm tra đoạn, heading, bảng và ô gộp. Chỉ render thành ảnh/PDF để gửi VLM khi cần nhìn bố cục; không giả định gửi DOCX thô vào endpoint vision sẽ giữ layout chính xác.
+6. Với **DOCX**, ưu tiên Docling kết hợp **python-docx** để kiểm tra đoạn, heading, bảng và ô gộp. Chỉ render thành ảnh/PDF để gửi VLM khi cần nhìn bố cục; không giả định gửi DOCX thô vào endpoint vision sẽ giữ layout chính xác.
 7. Có **HITL 1 — sửa trích xuất** và **HITL 2 — sàng lọc tri thức**, có thể triển khai trong cùng một giao diện nhưng cần lưu trạng thái và lịch sử riêng.
 8. AI được phép **đề xuất** nội dung `KEEP`, `EXCLUDE`, `REVIEW`; `SUMMARIZE` là tùy chọn phát triển sau. **Cán bộ phê duyệt cuối cùng**.
 9. **JSON không phải đầu vào bắt buộc của embedding**: JSON/JSONB lưu cấu trúc, thông tin nguồn, quyết định HITL. **Chỉ text có ý nghĩa từ section/chunk** được embedding.
@@ -55,7 +55,7 @@ flowchart TD
     ROUTER -->|PDF| PDF["PyMuPDF: phân tích từng trang"]
     PDF -->|Trang text tốt| MD["MarkItDown / text + layout"]
     PDF -->|Trang scan / bảng hoặc layout khó| VLM["Gemini VLM"]
-    ROUTER -->|DOCX| DOCX["MarkItDown + python-docx"]
+    ROUTER -->|DOCX| DOCX["Docling + python-docx"]
     DOCX -->|Bảng/layout khó| RENDER["Render vùng/trang từ DOCX"]
     RENDER --> VLM
     ROUTER -->|JPG/PNG| VLM
@@ -92,8 +92,8 @@ flowchart TD
 | PDF native text | MarkItDown + PyMuPDF | Trang có bố cục khó, bảng sai cấu trúc, ảnh chứa thông tin, thứ tự đọc sai | Kiểm tra **theo trang/vùng**, không phán đoán cho cả file |
 | PDF scan | PyMuPDF render ảnh từng trang → Gemini | Các trang không có text hữu dụng / text layer lỗi | Giữ số trang và nguồn ảnh; soát bảng, số, điều khoản |
 | PDF hỗn hợp | Router theo từng trang; trộn kết quả đúng thứ tự | Chỉ trang/vùng scan hoặc layout khó | Không lặp nội dung native text và kết quả VLM |
-| DOCX thông thường | MarkItDown | Không cần nếu text/heading đạt chất lượng | Bảo toàn heading, danh sách, Điều/Khoản |
-| DOCX nhiều bảng | MarkItDown + python-docx | Chỉ bảng gộp ô/layout phức tạp mà parser không tái hiện được; render rồi VLM | Cấu trúc ô gộp, điểm số, header, footer bảng |
+| DOCX thông thường | Docling | Không cần nếu text/heading đạt chất lượng | Bảo toàn heading, danh sách, Điều/Khoản |
+| DOCX nhiều bảng | Docling + python-docx | Chỉ bảng gộp ô/layout phức tạp mà parser không tái hiện được; render rồi VLM | Cấu trúc ô gộp, điểm số, header, footer bảng |
 | JPG/PNG infographic | Gemini VLM theo block bố cục | Mặc định | Đúng quan hệ tiêu đề–nội dung; thứ tự đọc; chữ nhỏ |
 
 ### 3.1. Phân loại PDF theo trang
@@ -541,7 +541,7 @@ Các route dưới đây là **hợp đồng đề xuất**, không phải API �
 PDF native text ──> MarkItDown ───────────────┐
 PDF scan ──> render page ──> Gemini VLM ──────┤
 PDF bảng phức tạp ──> crop ──> Gemini VLM ────┤
-DOCX ──> MarkItDown + python-docx ────────────┤──> Markdown đầy đủ
+DOCX ──> Docling + python-docx ───────────────┤──> Markdown đầy đủ
 DOCX bảng/layout khó ──> render ──> Gemini ──┤
 JPG/PNG ──> Gemini (layout + blocks) ─────────┘
                                   │

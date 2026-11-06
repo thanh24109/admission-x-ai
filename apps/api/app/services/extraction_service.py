@@ -38,6 +38,7 @@ from app.ai.ingestion.router import (
     EXTRACTABLE_FILE_TYPES,
     EmptyDocument,
     InvalidPlan,
+    NothingReadableWithoutVlm,
     Preview,
     build_markdown,
     default_mode,
@@ -83,6 +84,10 @@ FAILURE_MESSAGES = {
     "source_changed": "Tệp gốc đã thay đổi so với lúc yêu cầu trích xuất.",
     "unreadable_file": "Không đọc được tệp (tệp hỏng hoặc sai định dạng).",
     "empty_document": "Tài liệu không có nội dung để trích xuất.",
+    "nothing_readable_without_vlm": (
+        "Các trang đều là ảnh scan hoặc có lớp chữ hỏng, nên kiểu không dùng Gemini không đọc "
+        "được. Hãy trích xuất lại và chọn kiểu Tự động."
+    ),
     "storage_unavailable": "Không truy cập được kho lưu trữ. Đã thử lại nhiều lần.",
     "lease_expired": "Tiến trình xử lý dừng giữa chừng nhiều lần.",
     "internal_error": "Lỗi nội bộ khi trích xuất.",
@@ -129,7 +134,7 @@ class InvalidExtractionPlan(DocumentError):
 
 MODE_LABELS = {
     ExtractionMode.AUTO: "Tự động",
-    ExtractionMode.PARSER_ONLY: "Chỉ MarkItDown/PyMuPDF",
+    ExtractionMode.PARSER_ONLY: "Không dùng Gemini",
     ExtractionMode.BY_PAGE: "Chọn trang cho Gemini",
     ExtractionMode.VLM: "Gemini VLM đọc ảnh",
 }
@@ -298,7 +303,12 @@ async def request_extraction(
     return ExtractionRequest(job=job, version=version)
 
 
-METHOD_NAMES = {"pymupdf": "PyMuPDF", "markitdown": "MarkItDown", "gemini": "Gemini"}
+METHOD_NAMES = {
+    "pymupdf": "PyMuPDF",
+    "markitdown": "MarkItDown",
+    "docling": "Docling",
+    "gemini": "Gemini",
+}
 
 
 def _page_log(page: PageResult) -> str:
@@ -382,6 +392,10 @@ class ExtractStage:
 
         try:
             status = overall_status(pages)
+        except NothingReadableWithoutVlm as exc:
+            raise JobError(
+                "nothing_readable_without_vlm", "Không trang nào đọc được nếu không dùng Gemini."
+            ) from exc
         except EmptyDocument as exc:
             raise JobError("empty_document", "Không trang nào có nội dung.") from exc
         key = markdown_object_key(document.id, version.version_no)

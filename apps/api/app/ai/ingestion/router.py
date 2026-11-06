@@ -17,6 +17,7 @@ from app.ai.ingestion import pdf
 from app.ai.ingestion.docx import extract_docx
 from app.ai.ingestion.image import extract_image, inspect_image
 from app.ai.ingestion.models import (
+    WARN_VLM_NOT_SELECTED,
     ExtractionMode,
     ExtractionPlan,
     PageCategory,
@@ -47,6 +48,10 @@ class InvalidPlan(ValueError):
 
 class EmptyDocument(ValueError):
     """No page has any content (nothing to review)."""
+
+
+class NothingReadableWithoutVlm(EmptyDocument):
+    """There are pages with content, but only Gemini could read them and the plan skipped them."""
 
 
 class SourceDocument(Protocol):
@@ -202,6 +207,8 @@ def overall_status(pages: Sequence[PageResult]) -> ExtractionStatus:
     if any(page.status == PageStatus.NEEDS_VLM for page in pages):
         return ExtractionStatus.NEEDS_VLM
     if not any(page.status == PageStatus.EXTRACTED for page in pages):
+        if any(WARN_VLM_NOT_SELECTED in page.warnings for page in pages):
+            raise NothingReadableWithoutVlm()
         raise EmptyDocument()
     return ExtractionStatus.EXTRACTED
 

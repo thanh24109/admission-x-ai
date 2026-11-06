@@ -12,6 +12,7 @@ from PIL import Image
 
 from app.ai.ingestion.image import UnreadableImage
 from app.ai.ingestion.models import (
+    WARN_EMBEDDED_IMAGES,
     WARN_IMAGES_NOT_READ,
     WARN_MERGED_CELLS,
     WARN_NEEDS_VLM,
@@ -24,6 +25,7 @@ from app.ai.ingestion.models import (
 from app.ai.ingestion.router import (
     EmptyDocument,
     InvalidPlan,
+    NothingReadableWithoutVlm,
     UnsupportedForExtraction,
     build_markdown,
     count_pages,
@@ -141,13 +143,41 @@ def test_docx_is_converted_and_merged_cells_are_flagged() -> None:
     [plain] = _extract("docx", _docx(merged=False))
     assert (plain.kind, plain.method, plain.status) == (
         PageKind.DOCUMENT,
-        PageMethod.MARKITDOWN,
+        PageMethod.DOCLING,
         PageStatus.EXTRACTED,
     )
-    assert "Đơn xin cấp học bổng" in plain.markdown and "| Họ và tên" in plain.markdown
+    assert "## Đơn xin cấp học bổng" in plain.markdown and "| Họ và tên" in plain.markdown
     assert plain.warnings == []
     [merged] = _extract("docx", _docx(merged=True))
     assert merged.warnings == [WARN_MERGED_CELLS]
+
+
+def test_docx_markdown_stays_clean_for_review_and_chunking() -> None:
+    document = docx.Document()
+    document.add_paragraph("Quỹ R&D, mã HB_01", style="List Bullet")
+    table = document.add_table(rows=2, cols=1)
+    table.cell(0, 0).text = "Mức"
+    table.cell(1, 0).text = "3,20"
+    picture = io.BytesIO(_png())
+    document.add_picture(picture)
+    buffer = io.BytesIO()
+    document.save(buffer)
+
+    [page] = _extract("docx", buffer.getvalue())
+    assert page.warnings == [WARN_EMBEDDED_IMAGES]
+    assert "R&D" in page.markdown and "HB_01" in page.markdown
+    assert "<!--" not in page.markdown
+    # The table is its own block, so a long one is cut by rows.
+    assert any(block.startswith("| Mức") for block in page.markdown.split("\n\n"))
+
+
+def test_empty_docx_is_skipped_and_a_broken_one_raises() -> None:
+    buffer = io.BytesIO()
+    docx.Document().save(buffer)
+    [page] = _extract("docx", buffer.getvalue())
+    assert page.status == PageStatus.SKIPPED and page.markdown == ""
+    with pytest.raises(Exception, match="(?i)not valid|conversion"):
+        _extract("docx", b"PK\x03\x04 broken")
 
 
 def test_images_wait_for_gemini_and_broken_images_are_rejected() -> None:
@@ -209,6 +239,16 @@ def test_the_pre_check_classifies_pages_and_suggests_a_mode() -> None:
     assert image.allowed_modes == (ExtractionMode.VLM,)
     assert image.suggested_mode == ExtractionMode.VLM
     assert image.suggested_vlm_pages == [1]
+
+
+def test_a_scan_without_gemini_is_not_reported_as_an_empty_document() -> None:
+    plan = ExtractionPlan(ExtractionMode.PARSER_ONLY)
+    with pytest.raises(NothingReadableWithoutVlm):
+        overall_status(_extract("pdf", _pdf("IMAGE", "IMAGE"), plan))
+    blank = _extract("pdf", _pdf("", ""), plan)
+    with pytest.raises(EmptyDocument) as raised:
+        overall_status(blank)
+    assert not isinstance(raised.value, NothingReadableWithoutVlm)
 
 
 def test_parser_only_never_sends_pages_to_gemini() -> None:

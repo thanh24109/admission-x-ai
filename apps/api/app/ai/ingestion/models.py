@@ -28,9 +28,9 @@ WARN_VLM_FAILED = "vlm_failed"  # Gemini could not read the page (bad output, re
 class ExtractionMode(StrEnum):
     """How the ADMIN asked to extract a document (docs/ingestion/01-audit.md §6)."""
 
-    # Readable text pages with PyMuPDF/MarkItDown, scanned/broken pages and images with Gemini.
+    # Readable text pages with PyMuPDF/Docling, scanned/broken pages and images with Gemini.
     AUTO = "auto"
-    # PyMuPDF/MarkItDown only: nothing is sent to Gemini, scanned pages stay empty.
+    # PyMuPDF/Docling only: nothing is sent to Gemini, scanned pages stay empty.
     PARSER_ONLY = "parser_only"
     # Gemini for the pages the ADMIN lists, PyMuPDF for the others.
     BY_PAGE = "by_page"

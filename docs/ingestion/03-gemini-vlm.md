@@ -5,7 +5,7 @@ Tham chiếu: `docs/ADMISSION_X_AI_DOCUMENT_EXTRACTION_ARCHITECTURE.md` §3.1, �
 ## 1. Luồng xử lý
 
 ```text
-ADMIN bấm Trích xuất (chọn kiểu) ──> job extract (PyMuPDF / MarkItDown)
+ADMIN bấm Trích xuất (chọn kiểu) ──> job extract (PyMuPDF / Docling)
         │  trang ADMIN gửi Gemini → status needs_vlm
         ▼
 version needs_vlm ──> job vlm (tự xếp hàng ngay sau extract)
@@ -17,7 +17,7 @@ version needs_vlm ──> job vlm (tự xếp hàng ngay sau extract)
 version extracted + needs_extraction_review ──> ADMIN đối chiếu (HITL 1, Task 4)
 ```
 
-- Gemini chỉ đọc những trang mà kiểu trích xuất đã gửi cho nó: Tự động gửi trang scan, trang có lớp chữ lỗi và ảnh; Chọn trang gửi các trang ADMIN nhập; Chỉ MarkItDown/PyMuPDF không gửi trang nào.
+- Gemini chỉ đọc những trang mà kiểu trích xuất đã gửi cho nó: Tự động gửi trang scan, trang có lớp chữ lỗi và ảnh; Chọn trang gửi các trang ADMIN nhập; Chỉ Docling/PyMuPDF không gửi trang nào.
 - Bước Gemini là một job riêng (`stage = vlm`, migration `0006_vlm_stage`), không nằm trong job `extract`. Nhờ vậy, khi mọi model hết hạn mức, job quay lại hàng đợi mà không phải trích xuất lại từ đầu.
 - Kết quả được lưu sau từng trang. Job bị dừng giữa chừng (do quota, worker khởi động lại hoặc mất lease) sẽ chỉ đọc tiếp các trang còn `needs_vlm` hoặc `failed`.
 
