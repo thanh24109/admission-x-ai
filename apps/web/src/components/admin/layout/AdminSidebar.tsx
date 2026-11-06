@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -36,6 +36,104 @@ interface NavGroup {
   children?: { title: string; href: string }[];
 }
 
+const navGroups: NavGroup[] = [
+  {
+    id: "rag",
+    title: "Kho tri thức RAG",
+    icon: Database,
+    children: [
+      { title: "Nguồn tri thức", href: "/admin/documents" },
+      { title: "Danh mục", href: "/admin/documents/categories" },
+      { title: "Câu hỏi thường gặp", href: "/admin/documents/faq" },
+      { title: "Hàng đợi xử lý", href: "/admin/documents/queue" },
+    ],
+  },
+  {
+    id: "cms",
+    title: "Quản lý nội dung CMS",
+    icon: BookOpen,
+    hasDividerAbove: true,
+    children: [
+      { title: "Bài viết & Tin tức", href: "/admin/cms/news" },
+      { title: "Thông tin ngành học", href: "/admin/cms/programs" },
+      { title: "Thông báo tuyển sinh", href: "/admin/cms/announcements" },
+      { title: "Banner & Trang tĩnh", href: "/admin/cms/banners" },
+    ],
+  },
+  {
+    id: "users",
+    title: "Người dùng",
+    icon: Users,
+    children: [
+      { title: "Danh sách người dùng", href: "/admin/users" },
+      { title: "Phân quyền", href: "/admin/users/permissions" },
+    ],
+  },
+  {
+    id: "consultation",
+    title: "Giám sát tư vấn",
+    icon: Headphones,
+    children: [
+      { title: "Handover từ AI", href: "/admin/handovers" },
+      { title: "Thống kê xử lý", href: "/admin/handovers/stats" },
+      { title: "Đánh giá chất lượng", href: "/admin/handovers/quality" },
+    ],
+  },
+  {
+    id: "rag_eval",
+    title: "Kiểm thử & Đánh giá RAG",
+    icon: FlaskConical,
+    children: [
+      { title: "Chat AI học vụ (Kiểm thử)", href: "/admin/chat" },
+      { title: "Kiểm thử truy vấn", href: "/admin/rag-eval/test" },
+      { title: "Bộ câu hỏi benchmark", href: "/admin/rag-eval/benchmark" },
+      { title: "Báo cáo độ chính xác", href: "/admin/rag-eval/reports" },
+    ],
+  },
+  {
+    id: "analytics",
+    title: "Phân tích & Báo cáo",
+    icon: PieChart,
+    children: [
+      { title: "Tổng quan", href: "/admin/reports" },
+      { title: "Xu hướng câu hỏi", href: "/admin/reports/questions" },
+      { title: "Hiệu suất AI", href: "/admin/reports/ai-performance" },
+    ],
+  },
+  {
+    id: "ai_config",
+    title: "Cấu hình chatbot",
+    icon: SlidersHorizontal,
+    children: [
+      { title: "Mô hình & tham số", href: "/admin/ai-config/models" },
+      { title: "Nguồn chuyên tư vấn", href: "/admin/ai-config/sources" },
+      { title: "Prompt & hướng dẫn", href: "/admin/ai-config/prompts" },
+    ],
+  },
+  {
+    id: "system_log",
+    title: "Nhật ký hệ thống",
+    icon: FileClock,
+    children: [
+      { title: "Lịch sử hoạt động", href: "/admin/logs/activities" },
+      { title: "Thao tác quản trị", href: "/admin/logs/admin-actions" },
+    ],
+  },
+];
+
+function groupHasPath(group: NavGroup, pathname: string | null): boolean {
+  if (!pathname) return false;
+  return (
+    group.children?.some(
+      (child) => pathname === child.href || pathname.startsWith(child.href + "/")
+    ) ?? false
+  );
+}
+
+function groupIdForPath(pathname: string | null): string | null {
+  return navGroups.find((group) => groupHasPath(group, pathname))?.id ?? null;
+}
+
 export function AdminSidebar({
   collapsed = false,
   onToggleCollapse,
@@ -43,110 +141,18 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
 
-  // State for expanded menu groups
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
-    rag: true,
-    cms: false,
-    users: pathname?.startsWith("/admin/users") ?? false,
-    consultation: false,
-    rag_eval: false,
-    analytics: false,
-    ai_config: pathname?.startsWith("/admin/ai-config") ?? false,
-    system_log: false,
-  }));
+  // One group is open at a time: at first the one holding the current page, if any.
+  const [openGroup, setOpenGroup] = useState<string | null>(() => groupIdForPath(pathname));
+
+  // The sidebar outlives navigation, so a new page closes the others and opens its own group. This
+  // runs on page changes only, so the user can still close the group of the current page.
+  useEffect(() => {
+    setOpenGroup(groupIdForPath(pathname));
+  }, [pathname]);
 
   const toggleGroup = (id: string) => {
-    setOpenGroups((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setOpenGroup((prev) => (prev === id ? null : id));
   };
-
-  const navGroups: NavGroup[] = [
-    {
-      id: "rag",
-      title: "Kho tri thức RAG",
-      icon: Database,
-      children: [
-        { title: "Nguồn tri thức", href: "/admin/documents" },
-        { title: "Danh mục", href: "/admin/documents/categories" },
-        { title: "Câu hỏi thường gặp", href: "/admin/documents/faq" },
-        { title: "Hàng đợi xử lý", href: "/admin/documents/queue" },
-      ],
-    },
-    {
-      id: "cms",
-      title: "Quản lý nội dung CMS",
-      icon: BookOpen,
-      hasDividerAbove: true,
-      children: [
-        { title: "Bài viết & Tin tức", href: "/admin/cms/news" },
-        { title: "Thông tin ngành học", href: "/admin/cms/programs" },
-        { title: "Thông báo tuyển sinh", href: "/admin/cms/announcements" },
-        { title: "Banner & Trang tĩnh", href: "/admin/cms/banners" },
-      ],
-    },
-    {
-      id: "users",
-      title: "Người dùng",
-      icon: Users,
-      children: [
-        { title: "Danh sách người dùng", href: "/admin/users" },
-        { title: "Phân quyền", href: "/admin/users/permissions" },
-      ],
-    },
-    {
-      id: "consultation",
-      title: "Giám sát tư vấn",
-      icon: Headphones,
-      children: [
-        { title: "Handover từ AI", href: "/admin/handovers" },
-        { title: "Thống kê xử lý", href: "/admin/handovers/stats" },
-        { title: "Đánh giá chất lượng", href: "/admin/handovers/quality" },
-      ],
-    },
-    {
-      id: "rag_eval",
-      title: "Kiểm thử & Đánh giá RAG",
-      icon: FlaskConical,
-      children: [
-        { title: "Chat AI học vụ (Kiểm thử)", href: "/admin/chat" },
-        { title: "Kiểm thử truy vấn", href: "/admin/rag-eval/test" },
-        { title: "Bộ câu hỏi benchmark", href: "/admin/rag-eval/benchmark" },
-        { title: "Báo cáo độ chính xác", href: "/admin/rag-eval/reports" },
-      ],
-    },
-    {
-      id: "analytics",
-      title: "Phân tích & Báo cáo",
-      icon: PieChart,
-      children: [
-        { title: "Tổng quan", href: "/admin/reports" },
-        { title: "Xu hướng câu hỏi", href: "/admin/reports/questions" },
-        { title: "Hiệu suất AI", href: "/admin/reports/ai-performance" },
-      ],
-    },
-    {
-      id: "ai_config",
-      title: "Cấu hình AI",
-      icon: SlidersHorizontal,
-      children: [
-        { title: "Mô hình & tham số", href: "/admin/ai-config/models" },
-        { title: "Nguồn chuyên tư vấn", href: "/admin/ai-config/sources" },
-        { title: "Prompt & hướng dẫn", href: "/admin/ai-config/prompts" },
-      ],
-    },
-    {
-      id: "system_log",
-      title: "Nhật ký hệ thống",
-      icon: FileClock,
-      children: [
-        { title: "Lịch sử hoạt động", href: "/admin/logs/activities" },
-        { title: "Thao tác quản trị", href: "/admin/logs/admin-actions" },
-      ],
-    },
-  ];
-
 
   return (
     <aside
@@ -258,10 +264,8 @@ export function AdminSidebar({
         {/* Collapsible Menu Groups */}
         {navGroups.map((group) => {
           const Icon = group.icon;
-          const isOpen = openGroups[group.id];
-          const isGroupActive = group.children?.some(
-            (child) => pathname === child.href || pathname.startsWith(child.href + "/")
-          );
+          const isOpen = openGroup === group.id;
+          const isGroupActive = groupHasPath(group, pathname);
 
           return (
             <React.Fragment key={group.id}>

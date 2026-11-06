@@ -103,7 +103,7 @@ export function StaffSidebar({
     },
     {
       id: "ai_config",
-      title: "Cấu hình AI",
+      title: "Cấu hình chatbot",
       icon: SlidersHorizontal,
       children: [
         { title: "Giới hạn tham số RAG", href: "/staff/ai-config" },

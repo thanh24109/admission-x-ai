@@ -247,7 +247,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: "ai_config",
     code: "ai_config",
-    name: "Cấu hình AI",
+    name: "Cấu hình chatbot",
     iconName: "Sliders",
     description: "Cấu hình hệ thống mô hình LLM, Prompt System và tham số RAG",
     supportedActions: { view: true, create: true, edit: true, delete: true },
@@ -255,7 +255,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       {
         id: "ai_config.view",
         code: "ai_config.view",
-        name: "Xem thông số cấu hình AI",
+        name: "Xem thông số cấu hình chatbot",
         supportedActions: { view: true, create: true, edit: true, delete: true },
       },
       {
@@ -532,7 +532,7 @@ export const MOCK_AUDIT_LOGS: RoleAuditLog[] = [
     action: "Cập nhật phân quyền",
     targetRole: "admin",
     targetRoleName: "Quản trị viên",
-    changedField: "Quyền: Cấu hình AI - Sửa",
+    changedField: "Quyền: Cấu hình chatbot - Sửa",
     previousValue: "Chưa cấp",
     newValue: "Đã cấp quyền",
   },

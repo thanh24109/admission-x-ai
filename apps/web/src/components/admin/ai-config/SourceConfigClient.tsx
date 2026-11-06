@@ -169,7 +169,7 @@ function SourceConfigContent() {
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-slate-600 dark:text-slate-400 font-medium">
-            Cấu hình AI
+            Cấu hình chatbot
           </span>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-slate-800 dark:text-slate-200 font-semibold">

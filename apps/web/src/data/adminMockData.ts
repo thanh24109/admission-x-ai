@@ -194,7 +194,7 @@ export const MOCK_RECENT_ACTIVITIES: RecentActivityItem[] = [
   },
   {
     id: "act-3",
-    title: "Cập nhật cấu hình AI",
+    title: "Cập nhật cấu hình chatbot",
     description: "Thay đổi ngưỡng confidence",
     timestamp: "11/10/2026 16:42",
     type: "ai_config",

@@ -297,7 +297,7 @@ export const QUICK_ACTIONS: StaffQuickAction[] = [
   {
     id: "action-6",
     title: "Cài đặt AI (giới hạn)",
-    description: "Tùy chỉnh cấu hình AI",
+    description: "Tùy chỉnh cấu hình chatbot",
     icon: "ai_settings",
     href: "/staff/ai-config",
   },
