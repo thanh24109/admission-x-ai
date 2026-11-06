@@ -51,7 +51,7 @@ export function AdminSidebar({
     consultation: false,
     rag_eval: false,
     analytics: false,
-    ai_config: false,
+    ai_config: pathname?.startsWith("/admin/ai-config") ?? false,
     system_log: false,
   }));
 
@@ -131,8 +131,8 @@ export function AdminSidebar({
       title: "Cấu hình AI",
       icon: SlidersHorizontal,
       children: [
-        { title: "Mô hình & tham số", href: "/admin/ai-config" },
-        { title: "Ngưỡng chuyển tư vấn", href: "/admin/ai-config/thresholds" },
+        { title: "Mô hình & tham số", href: "/admin/ai-config/models" },
+        { title: "Nguồn chuyên tư vấn", href: "/admin/ai-config/sources" },
         { title: "Prompt & hướng dẫn", href: "/admin/ai-config/prompts" },
       ],
     },
