@@ -17,7 +17,7 @@ from app.ai.embeddings import EmbeddingAuthError, EmbeddingError, embedding_prov
 from app.api.deps import auth_error, get_auth_db, get_markdown_storage, require_roles
 from app.core.config import settings
 from app.core.roles import RoleCode
-from app.db.models import DocumentChunk, KnowledgeDocument, SectionDecision, User
+from app.db.models import DocumentChunk, KnowledgeDocument, ReviewStage, SectionDecision, User
 from app.schemas.knowledge_documents import (
     ChunkOut,
     ChunkSearchIn,
@@ -26,6 +26,7 @@ from app.schemas.knowledge_documents import (
     ReviewEventOut,
     ReviewOut,
     ReviewRejectIn,
+    ReviewReopenIn,
     ReviewSaveIn,
     SectionDecisionsIn,
     SectionOut,
@@ -229,6 +230,28 @@ async def reopen_extraction(
     try:
         await review_service.reopen_extraction(
             db, document_id, actor_id=admin.id, version_id=payload.version_id
+        )
+        return await _review_out(db, storage, document_id)
+    except DocumentError as exc:
+        raise _http_error(exc) from exc
+
+
+@router.post("/{document_id}/review/reopen", response_model=ReviewOut)
+async def reopen_review(
+    document_id: uuid.UUID,
+    payload: ReviewReopenIn,
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+    storage: SupabaseStorage = Depends(get_markdown_storage),
+) -> ReviewOut:
+    """Reopen an approved document to fix it and index it again; it leaves the chat until then."""
+    try:
+        await review_service.reopen_approved(
+            db,
+            document_id,
+            actor_id=admin.id,
+            version_id=payload.version_id,
+            target=ReviewStage(payload.target),
         )
         return await _review_out(db, storage, document_id)
     except DocumentError as exc:

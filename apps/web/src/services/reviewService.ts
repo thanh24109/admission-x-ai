@@ -31,6 +31,8 @@ export interface ReviewService {
   approveCuration(id: string, versionId: string): Promise<DocumentReview>;
   /** Back from HITL 2 to HITL 1. */
   reopen(id: string, versionId: string): Promise<DocumentReview>;
+  /** Approved document back to a review, to index it again; it leaves the chat until then. */
+  reopenApproved(id: string, versionId: string, target: "extraction" | "curation"): Promise<DocumentReview>;
   /** Indexed chunks of the document, in order. */
   chunks(id: string): Promise<DocumentChunkView[]>;
   /** Try a question against the document's chunks (same embedding model as the chat). */
@@ -70,6 +72,7 @@ export function createReviewService(authFetch: AuthFetch): ReviewService {
       }),
     approveCuration: (id, versionId) => send(`${id}/curation/approve`, "POST", { version_id: versionId }),
     reopen: (id, versionId) => send(`${id}/curation/reopen`, "POST", { version_id: versionId }),
+    reopenApproved: (id, versionId, target) => send(`${id}/review/reopen`, "POST", { version_id: versionId, target }),
     chunks: async (id) => (await raw<ApiChunk[]>(`${id}/chunks`)).map(toChunkView),
     searchChunks: async (id, query) => {
       const body = await raw<{ query: string; min_similarity: number; results: ApiChunk[] }>(`${id}/chunks/search`, {

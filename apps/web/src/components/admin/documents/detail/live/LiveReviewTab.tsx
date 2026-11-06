@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Eye, Loader2, RotateCcw, Save, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, ListChecks, Loader2, PencilLine, RotateCcw, Save, ShieldCheck, XCircle } from "lucide-react";
 import { ApiError } from "@/lib/apiClient";
 import { curationSummary } from "@/lib/review";
 import type { DocumentReview, SectionDecision } from "@/lib/review";
@@ -30,6 +30,17 @@ const PRIMARY_BUTTON =
 const DANGER_BUTTON =
   "inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-60 cursor-pointer transition-colors";
 
+const REOPEN_TEXT = {
+  extraction: {
+    question: "Mở lại để sửa nội dung Markdown?",
+    success: "Đã mở lại. Sửa nội dung rồi duyệt để index lại.",
+  },
+  curation: {
+    question: "Mở lại để chọn lại các phần được giữ?",
+    success: "Đã mở lại. Chọn lại các phần rồi duyệt để index lại.",
+  },
+} as const;
+
 const STEP_TEXT: Record<DocumentReview["step"], { label: string; tone: string; note: string }> = {
   waiting: {
     label: "Chưa đến bước duyệt",
@@ -48,7 +59,11 @@ const STEP_TEXT: Record<DocumentReview["step"], { label: string; tone: string; n
   },
   indexing: { label: "Đang index", tone: TONE.info, note: "Đang chia chunk và tạo embedding cho các phần được giữ." },
   indexed: { label: "Đã index", tone: TONE.success, note: "Nội dung đã sẵn sàng cho Chat AI học vụ." },
-  index_failed: { label: "Lỗi index", tone: TONE.danger, note: "Xem tab Xử lý & nhật ký để biết lý do." },
+  index_failed: {
+    label: "Lỗi index",
+    tone: TONE.danger,
+    note: "Xem tab Xử lý & nhật ký để biết lý do, sau đó mở lại để index lại.",
+  },
   rejected: { label: "Đã từ chối", tone: TONE.danger, note: "Bản trích xuất bị từ chối. Bấm Trích xuất lại để tạo phiên bản mới." },
 };
 
@@ -74,6 +89,7 @@ export function LiveReviewTab({
   const [busy, setBusy] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
+  const [reopenTarget, setReopenTarget] = useState<keyof typeof REOPEN_TEXT | null>(null);
 
   const apply = useCallback((next: DocumentReview) => {
     setReview(next);
@@ -134,6 +150,7 @@ export function LiveReviewTab({
   const step = STEP_TEXT[review.step];
   const canEdit = isAdmin && review.step === "extraction";
   const canCurate = isAdmin && review.step === "curation";
+  const canReopen = isAdmin && (review.step === "indexed" || review.step === "index_failed");
 
   return (
     <div className="space-y-4">
@@ -153,6 +170,65 @@ export function LiveReviewTab({
           <Eye className="w-3.5 h-3.5" />
           Mở file gốc
         </button>
+        {canReopen && (
+          <div className="w-full space-y-3 border-t border-[#E3ECF8] dark:border-[#1E3250] pt-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={DETAIL_SECONDARY_BUTTON}
+                disabled={busy !== null}
+                aria-pressed={reopenTarget === "extraction"}
+                onClick={() => setReopenTarget((v) => (v === "extraction" ? null : "extraction"))}
+              >
+                <PencilLine className="w-3.5 h-3.5" />
+                Sửa nội dung & index lại
+              </button>
+              <button
+                type="button"
+                className={DETAIL_SECONDARY_BUTTON}
+                disabled={busy !== null}
+                aria-pressed={reopenTarget === "curation"}
+                onClick={() => setReopenTarget((v) => (v === "curation" ? null : "curation"))}
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                Chọn lại các phần & index lại
+              </button>
+            </div>
+            {reopenTarget && (
+              <div role="group" aria-label="Xác nhận mở lại" className="space-y-2 rounded-xl border border-amber-200 dark:border-amber-800/60 p-3">
+                <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{REOPEN_TEXT[reopenTarget].question}</p>
+                <p className="text-xs text-slate-700 dark:text-slate-300">
+                  {review.step === "indexed"
+                    ? `${review.chunkCount} chunk hiện có sẽ bị xóa và tài liệu ngừng được dùng trong Chat AI học vụ cho tới khi bạn duyệt và index xong.`
+                    : "Tài liệu chưa được dùng trong Chat AI học vụ và sẽ chỉ được dùng sau khi bạn duyệt và index xong."}{" "}
+                  Chỉnh sửa đã lưu được giữ nguyên và không cần gọi lại Gemini.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    className={PRIMARY_BUTTON}
+                    disabled={busy !== null}
+                    onClick={async () => {
+                      await run(
+                        "reopen",
+                        () => service.reopenApproved(documentId, review.versionId, reopenTarget),
+                        REOPEN_TEXT[reopenTarget].success,
+                        true
+                      );
+                      setReopenTarget(null);
+                    }}
+                  >
+                    {busy === "reopen" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+                    Xác nhận mở lại
+                  </button>
+                  <button type="button" className={DETAIL_SECONDARY_BUTTON} disabled={busy !== null} onClick={() => setReopenTarget(null)}>
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {(review.step === "extraction" || review.step === "waiting" || review.step === "rejected") && (

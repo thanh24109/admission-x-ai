@@ -90,7 +90,7 @@ const EVENT_LABELS: Record<string, string> = {
   "extraction:approve": "Duyệt trích xuất",
   "extraction:reject": "Từ chối bản trích xuất",
   "curation:approve": "Duyệt sàng lọc, gửi index",
-  "curation:reject": "Quay lại duyệt trích xuất",
+  "curation:reject": "Mở lại để chỉnh sửa",
 };
 
 export function reviewStep(api: Pick<ApiReview, "review_status" | "index_status">): ReviewStep {

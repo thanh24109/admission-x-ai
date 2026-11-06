@@ -225,3 +225,46 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
         )
     assert result.handover is True and result.citations == []
     assert result.answer == rag_service.HANDOVER_ANSWER
+
+    # --- reopen and index again -------------------------------------------------------------
+    reopen = {"version_id": version_id, "target": "curation"}
+    assert (
+        await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=staff)
+    ).status_code == 403
+    reopened = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
+    assert reopened.status_code == 200, reopened.text
+    review = reopened.json()
+    assert review["review_status"] == "needs_curation_review"
+    assert review["index_status"] == "not_indexed" and review["chunk_count"] == 0
+    # The choices are still there, and the document no longer answers.
+    assert [s["decision"] for s in review["sections"]] == ["keep", "exclude"]
+    async with sessions() as session:
+        result = await rag_service.answer_question(
+            session,
+            embeddings,
+            generate,
+            ModelPool(["gpt-x"]),
+            "Học bổng KKHT?",
+            min_similarity=0.1,
+        )
+    assert result.handover is True
+    again = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
+    assert again.status_code == 409 and again.json()["detail"]["code"] == "not_reviewable"
+
+    curated = await client.post(
+        f"{BASE}/{doc_id}/curation/approve", json={"version_id": version_id}, headers=admin
+    )
+    assert curated.status_code == 202, curated.text
+    assert await worker.run_once() is True
+    reopen["target"] = "extraction"
+    reopened = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
+    assert reopened.status_code == 200, reopened.text
+    review = reopened.json()
+    # Back to the editor: same version, the ADMIN's edit is kept, sections are cut again later.
+    assert review["version_id"] == version_id and review["version_no"] == 1
+    assert review["review_status"] == "needs_extraction_review"
+    assert "3,20" in review["reviewed_markdown"] and review["sections"] == []
+    assert review["chunk_count"] == 0
+    assert (await client.get(f"{BASE}/{doc_id}", headers=admin)).json()[
+        "processing_status"
+    ] == "processing"

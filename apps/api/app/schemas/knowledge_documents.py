@@ -351,6 +351,12 @@ class VersionRefIn(BaseModel):
     version_id: uuid.UUID
 
 
+class ReviewReopenIn(BaseModel):
+    version_id: uuid.UUID
+    # The review to go back to: edit the Markdown, or only keep/exclude sections again.
+    target: str = Field(pattern="^(extraction|curation)$")
+
+
 class SectionDecisionIn(BaseModel):
     id: uuid.UUID
     decision: str = Field(pattern="^(keep|exclude)$")

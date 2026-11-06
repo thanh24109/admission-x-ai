@@ -42,6 +42,7 @@ Markdown nằm trong bucket `knowledge-markdown`: `documents/<id>/v<n>/extracted
 | PUT | `…/sections` | Chọn giữ hoặc loại từng phần |
 | POST | `…/curation/approve` | Ghi `curated.md`, xếp hàng job `index` (trả về 202) |
 | POST | `…/curation/reopen` | Từ bước sàng lọc quay lại bước duyệt trích xuất |
+| POST | `…/review/reopen` | Tài liệu đã duyệt sàng lọc (đã index hoặc lỗi index) quay lại `target` = `extraction` (sửa Markdown, các phần được tách lại) hoặc `curation` (giữ nguyên lựa chọn). Vẫn là phiên bản cũ, giữ chỉnh sửa và không gọi Gemini. Chunk bị xóa ngay, nên tài liệu rời khỏi chat cho tới khi index lại. Đang có job index: 409 `extraction_in_progress` |
 | GET | `…/chunks` | Danh sách chunk đã index (xem được cả với cán bộ học vụ) |
 | POST | `…/chunks/search` | Thử một câu hỏi trên các chunk của tài liệu này: độ tương đồng từng chunk, ngưỡng `RAG_MIN_SIMILARITY` |
 

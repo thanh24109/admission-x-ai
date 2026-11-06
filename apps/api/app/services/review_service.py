@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.ingestion.sections import Section, curated_markdown, split_sections
 from app.db.models import (
+    DocumentChunk,
     DocumentReviewEvent,
     DocumentSection,
     DocumentVersion,
@@ -446,6 +447,42 @@ async def reopen_extraction(
             note="Quay lại duyệt trích xuất",
         )
     )
+    sync_document_state(document, version)
+    await db.commit()
+    return version
+
+
+async def reopen_approved(
+    db: AsyncSession,
+    document_id: uuid.UUID,
+    *,
+    actor_id: uuid.UUID,
+    version_id: uuid.UUID,
+    target: ReviewStage,
+) -> DocumentVersion:
+    """Approved curation → back to a review, to fix the document and index it again.
+
+    Also the way out of a failed index. The version stays the same, so the ADMIN's edits are kept
+    and Gemini is not called again. The chunks go in the same transaction: the document leaves the
+    chat until the next index. `curated_md_key` stays, because deleting the document removes the
+    file through it; the next approval overwrites that file.
+    """
+    document, version = await _for_action(
+        db, document_id, version_id, ReviewStatus.CURATION_APPROVED
+    )
+    if await jobs.active_job(db, document.id, JobStage.INDEX) is not None:
+        raise ExtractionInProgress("Tài liệu đang được index.")
+    await db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
+    if target == ReviewStage.EXTRACTION:
+        # The Markdown will change, so the sections are cut again on the next approval.
+        await db.execute(delete(DocumentSection).where(DocumentSection.version_id == version.id))
+        version.review_status = ReviewStatus.NEEDS_EXTRACTION_REVIEW.value
+        note = "Mở lại để sửa nội dung và index lại"
+    else:
+        version.review_status = ReviewStatus.NEEDS_CURATION_REVIEW.value
+        note = "Mở lại để chọn lại các phần và index lại"
+    version.index_status = IndexStatus.NOT_INDEXED.value
+    db.add(_event(version, ReviewStage.CURATION, ReviewAction.REJECT, actor_id, note=note))
     sync_document_state(document, version)
     await db.commit()
     return version

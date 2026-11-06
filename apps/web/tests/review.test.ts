@@ -90,6 +90,7 @@ describe("review service", () => {
     await service.approve("doc-1", "ver-1", "# Sửa");
     await service.decide("doc-1", "ver-1", { s2: "exclude" });
     await service.approveCuration("doc-1", "ver-1");
+    await service.reopenApproved("doc-1", "ver-1", "curation");
     assert.deepEqual(
       calls.map((c) => [c.method, c.path]),
       [
@@ -97,8 +98,10 @@ describe("review service", () => {
         ["POST", "/api/v1/knowledge-documents/doc-1/review/approve"],
         ["PUT", "/api/v1/knowledge-documents/doc-1/sections"],
         ["POST", "/api/v1/knowledge-documents/doc-1/curation/approve"],
+        ["POST", "/api/v1/knowledge-documents/doc-1/review/reopen"],
       ]
     );
+    assert.deepEqual(JSON.parse(calls[4].body ?? ""), { version_id: "ver-1", target: "curation" });
     assert.deepEqual(JSON.parse(calls[0].body ?? ""), { version_id: "ver-1" });
     assert.deepEqual(JSON.parse(calls[1].body ?? ""), { version_id: "ver-1", markdown: "# Sửa" });
     assert.deepEqual(JSON.parse(calls[2].body ?? ""), {
