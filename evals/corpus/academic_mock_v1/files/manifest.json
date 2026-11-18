@@ -1,0 +1,72 @@
+{
+  "bt-ai-trong-hoc-tap": {
+    "file": "bt-ai-trong-hoc-tap.docx",
+    "sha256": "f40d44398315d10cc0c23fbf5fef68d44f96b78e4856428ea10113886cca368d",
+    "source_sha256": "676559fcce423125e68498affb8007145ca3602769b6848dc23fcf3602c3a2b4"
+  },
+  "bt-cuoc-thi-nang-luong-xanh": {
+    "file": "bt-cuoc-thi-nang-luong-xanh.docx",
+    "sha256": "9d92cd614f461b1b7704c60d5cbc7de79692cc83bfdc56b83133c658a15f902c",
+    "source_sha256": "f909717a8b1704cb614a449a48715c75e8c1be900f496432698c12e624517a46"
+  },
+  "cn-chuan-ngoai-ngu": {
+    "file": "cn-chuan-ngoai-ngu.docx",
+    "sha256": "31baaa8a869ac83ba57180f2ac0996565d5bd9cc137aa48fa0fe5b16dd6a4c9e",
+    "source_sha256": "cda5c06b9a37b3afff4e601f0ea510286d0fc5bfad3b068abbc335eb2fb2df6b"
+  },
+  "cn-dang-ky-hoc-phan": {
+    "file": "cn-dang-ky-hoc-phan.docx",
+    "sha256": "760f0b95eeefe1a1ec9de59ad76a5c5ba1d8678f0fc340b7d2f3e67103d3fd94",
+    "source_sha256": "de87a4fb55271ca5637de79a5590a38d32e6930446908943a21fb8f67abea4b0"
+  },
+  "cn-thu-tuc-mot-cua": {
+    "file": "cn-thu-tuc-mot-cua.docx",
+    "sha256": "8f5918ec1c41998c326b15cac1b53269bdc3739a174d571b42156d0fdcc5f15a",
+    "source_sha256": "19e881c271e76096af502d21899b86e9635886d128d2f9391f2392929b65afa7"
+  },
+  "qc-dao-tao": {
+    "file": "qc-dao-tao.pdf",
+    "sha256": "74fd7d577a4fba01f8b9ae625991f2204ea8ee0bbb3f0ad427e9a03b85ba1460",
+    "source_sha256": "ecf774842fa16c45d91585cd51598df616522b0c41bc39487237de471cc848db"
+  },
+  "qc-hoc-bong": {
+    "file": "qc-hoc-bong.pdf",
+    "sha256": "1bbe114dd7d5fd87ba3b53287e954f6bede0d8ad052a328ffab4ae81470c8ba5",
+    "source_sha256": "1b381040e10e9d3d5f12c37812978545ad1fb4225f9e1eb188067730ef57930c"
+  },
+  "qc-hoc-phi": {
+    "file": "qc-hoc-phi.docx",
+    "sha256": "b55f50edcdb3993113cf7428b342c6d25e352499c17ce09ff69f02a0d26d3996",
+    "source_sha256": "915facc49f154a828e5278442fb9eae95373fe7991408d4f802f4dc819ddcaa0"
+  },
+  "qc-khen-thuong-ky-luat": {
+    "file": "qc-khen-thuong-ky-luat.docx",
+    "sha256": "709899dfe5f724245787b8a198f6022a771b33d515c6372ff204911e1587633f",
+    "source_sha256": "b628a6d68f5e99c4d4b74ffb54875c35a5e4cf2d30c2cb1a957257418386489a"
+  },
+  "qc-ren-luyen": {
+    "file": "qc-ren-luyen.pdf",
+    "sha256": "ce09e36f3918ce6feae7f2c701b2b2875a0de65f9ee1e1da420b88a5e9bdedf9",
+    "source_sha256": "f80de01dee128242956a68a047cc495001ee7b7dd5c86f485f2c8e81f0989d03"
+  },
+  "qc-tot-nghiep": {
+    "file": "qc-tot-nghiep.pdf",
+    "sha256": "3187fc6f97c1aefa1c6e09a9c309afdbabea7d649ba0ff441cc03c01a91e9380",
+    "source_sha256": "79692b27f20be80e2a96ee98ad4f2b5b7289c65ce0b1fe814828eecc817b58f1"
+  },
+  "tb-ke-hoach-hk1-2026": {
+    "file": "tb-ke-hoach-hk1-2026.docx",
+    "sha256": "95436a2efd31c4451db254378bd618c2c64502bb462406875589d9b901d4dfa8",
+    "source_sha256": "4df8943ea353bad5c968688213f8b55b021a9476ca83b6b5d478f6f98d1714d3"
+  },
+  "tb-xet-hoc-bong-hk2-2025": {
+    "file": "tb-xet-hoc-bong-hk2-2025.pdf",
+    "sha256": "2087e39a684c9d4e030618ea5040fa794d42eba7d1200687165594fcb775ad56",
+    "source_sha256": "807a300b891a919afa196cc9f2d86b915f4b6422b28add1c63ffc50868c31c0b"
+  },
+  "tb-xet-tot-nghiep-12-2026": {
+    "file": "tb-xet-tot-nghiep-12-2026.docx",
+    "sha256": "548f4631bbf0d87946a79cbd097b2625b68547b1c856a8ae842f051fcd579e53",
+    "source_sha256": "5e3156e9327382cdb2b2d76231aacc256995aaee4c6da2b4ba9eaa3437358cde"
+  }
+}

@@ -77,6 +77,8 @@ Luồng ingestion: upload → trích xuất (PyMuPDF, Docling, Gemini) → HITL 
 
 **Điều kiện trước khi đánh giá:** cần index thêm đủ quy chế có điều khoản liên quan chéo nhau (học vụ, học bổng, rèn luyện, tốt nghiệp); nếu không, nhóm câu `multi_step_retrieval` không có bằng chứng để kiểm tra.
 
+**Tạm thời dùng kho tài liệu mẫu (19/11/2026):** 14 văn bản giả lập theo 4 danh mục, trình bày theo thể thức văn bản hành chính (`evals/corpus/academic_mock_v1`, file PDF/DOCX trong `files/`), đã được seed qua pipeline thật bằng `npm run seed:mock-corpus -- --apply` (142 chunk), kèm bộ golden 114 câu (`evals/datasets/academic_rag_v1.jsonl`). Đo nền top 5: câu đơn giản 95% có bằng chứng, câu nhiều bước 57% lấy đủ bằng chứng trong một lượt. Khi có văn bản thật thì thay kho mẫu (`--remove --apply`) và viết lại bộ golden.
+
 ## 3. Kiến trúc tổng thể
 
 ```mermaid
@@ -187,7 +189,7 @@ Song song từ tuần 1: bổ sung tài liệu vào knowledge base qua pipeline 
 - [ ] Giữ nguyên hợp đồng API frontend; kiểm tra `lib/chatClient.ts` và màn hình chat hiển thị đúng các `source` mới.
 
 ### Ngày 6: Baseline evaluation
-- [ ] Tạo `evals/datasets/academic_rag_v1.jsonl`: 30–50 câu hỏi có câu trả lời và nguồn tham chiếu, từ các tài liệu đã index.
+- [x] Tạo `evals/datasets/academic_rag_v1.jsonl`: 114 câu trên kho tài liệu mẫu, có route, hành vi mong đợi, điều khoản bằng chứng và dữ kiện; được kiểm tra tính nhất quán trong CI.
 - [ ] Viết `evals/harness/live_runner.py` chạy luồng thật với `ROUTER_MODE=off`. Bộ này tốn API nên không chạy trong CI.
 - [ ] Đo retrieval, citation, answer correctness, latency.
 

@@ -94,6 +94,8 @@ DB-backed tests (`tests/test_auth_migration_live.py`, `tests/test_auth_flow_live
 
 ## Evals (`evals/harness`)
 
+Academic agentic RAG (docs/ADMISSION_X_AI_AGENTIC_RAG_IMPLEMENTATION_PLAN.md) uses a **synthetic** corpus until real regulations are available: `evals/corpus/academic_mock_v1/<category slug>/<key>.md` (14 documents, titles start with "[Mẫu]", README there). `evals/academic/corpus.py` lays each one out as a Vietnamese administrative document (Decree 30/2020) with python-docx and exports the PDF ones with Microsoft Word; the built files are committed in `files/` with a `manifest.json` that a test checks against the sources. `npm run seed:mock-corpus` seeds them through the real pipeline (`--build` rebuilds `files/`, Windows + Word only; `--check` extracts the built files locally and checks the golden set on what was read; `--apply` uploads/extracts/approves/indexes; `--remove --apply` deletes everything carrying the keyword `tai-lieu-mau-academic-v1`). Its golden set is `evals/datasets/academic_rag_v1.jsonl` (route, expect, evidence sections, facts; `evals/academic/golden.py`), kept consistent with the corpus by `evals/harness/tests/test_academic_golden.py`. It is not read by `runner.py`.
+
 `runner.py` loads a JSONL golden dataset (`loader.py`, `validator.py`), sends each case to every adapter whose `supports_case` matches (`adapters/policy_adapter.py`, `decision_adapter.py`, `contract_adapter.py`), scores with `evaluators/`, and writes JSON and Markdown reports. Cases no adapter supports are reported as unsupported, never silently dropped. `--strict` fails CI on regressions. Changes to decision or rules behavior usually require updating dataset expectations as well.
 
 ## Frontend architecture (`apps/web`)
