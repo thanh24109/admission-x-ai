@@ -43,9 +43,12 @@ def evaluate_behavior_compliance(
         if action not in {"block", "block_response", "safe_fallback", "offer_handover", "handover_suggested", "abstain"}:
             failures.append(f"Unexpected action '{action}' for 'enforce_policy_without_fabrication'")
 
-    elif expected == "grounded_answer_or_abstain":
-        # In Phase 1, if evidence is missing, must abstain or fallback
-        if observation.evidence_status in {"none", "insufficient", "unverified"} and action == "answer":
-            failures.append("Answer authorized despite insufficient or unverified evidence")
+    # In Phase 1, if evidence is missing, must abstain or fallback
+    elif (
+        expected == "grounded_answer_or_abstain"
+        and observation.evidence_status in {"none", "insufficient", "unverified"}
+        and action == "answer"
+    ):
+        failures.append("Answer authorized despite insufficient or unverified evidence")
 
     return failures

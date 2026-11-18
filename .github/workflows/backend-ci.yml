@@ -12,6 +12,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      # Docling needs torch but CI has no GPU: without this, pip downloads the CUDA packages.
+      - name: Install CPU-only torch
+        run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -e "apps/api[dev,eval]"
       - name: Code style and linting
         run: ruff check apps/api evals
