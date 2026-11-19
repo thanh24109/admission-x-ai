@@ -7,6 +7,7 @@ some models only accept the default. The key goes in the Authorization header on
 
 from __future__ import annotations
 
+import time
 from typing import Any, Self
 
 import httpx
@@ -31,6 +32,15 @@ class OpenAIChat:
             timeout=httpx.Timeout(timeout, connect=15.0),
             transport=transport,
         )
+        self.last_prompt_tokens: int = 0
+        self.last_completion_tokens: int = 0
+        self.last_total_tokens: int = 0
+        self.last_latency_ms: int = 0
+
+        self.total_prompt_tokens: int = 0
+        self.total_completion_tokens: int = 0
+        self.total_tokens: int = 0
+        self.total_latency_ms: int = 0
 
     async def __aenter__(self) -> Self:
         return self
@@ -52,18 +62,37 @@ class OpenAIChat:
                 "json_schema": {"name": name, "schema": schema, "strict": True},
             },
         }
+        start = time.perf_counter()
         try:
             response = await self._http.post("/chat/completions", json=body)
         except httpx.TimeoutException as exc:
             raise VlmModelUnavailable(f"{model}: hết thời gian chờ") from exc
         except httpx.HTTPError as exc:
             raise VlmModelUnavailable(f"{model}: lỗi kết nối ({type(exc).__name__})") from exc
+        finally:
+            call_ms = int((time.perf_counter() - start) * 1000)
+            self.last_latency_ms = call_ms
+            self.total_latency_ms += call_ms
+
         if response.status_code != 200:
             raise _error_for(model, response)
         try:
-            choice = response.json()["choices"][0]
+            res_data = response.json()
+            choice = res_data["choices"][0]
         except (ValueError, KeyError, IndexError) as exc:
             raise VlmModelUnavailable(f"{model}: phản hồi không hợp lệ") from exc
+
+        usage = res_data.get("usage") or {}
+        p = int(usage.get("prompt_tokens") or 0)
+        c = int(usage.get("completion_tokens") or 0)
+        t = int(usage.get("total_tokens") or (p + c))
+        self.last_prompt_tokens = p
+        self.last_completion_tokens = c
+        self.last_total_tokens = t
+        self.total_prompt_tokens += p
+        self.total_completion_tokens += c
+        self.total_tokens += t
+
         message = choice.get("message") or {}
         if message.get("refusal"):
             raise VlmRejected(f"{model}: từ chối trả lời")

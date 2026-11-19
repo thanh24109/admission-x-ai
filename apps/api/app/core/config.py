@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     # approved answer really answers it, if any. Below it no model call is spent on the FAQ.
     faq_min_similarity: float = 0.45
 
+    # Agentic RAG router configuration (PLAN.md §Giai đoạn 1)
+    router_mode: Literal["off", "rules", "phobert"] = "rules"
+    router_threshold: float = 0.75
+    phobert_model_path: str = "ml/phobert/artifacts/router"
+
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
     db_max_overflow: int = 10

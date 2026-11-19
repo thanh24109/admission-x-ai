@@ -29,6 +29,9 @@ class AnswerSource(StrEnum):
     RAG = "rag"  # written by the model from retrieved documents
     HANDOVER = "handover"  # nothing reliable found: offered to the academic staff
     UNAVAILABLE = "unavailable"  # embedding or answer model not reachable
+    AGENT = "agent"  # multi-step answer derived with tool calling
+    OUT_OF_SCOPE = "out_of_scope"  # out of academic affairs scope
+    CLARIFY = "clarify"  # clarification required from student
 
 
 class MessageFeedback(StrEnum):
@@ -130,4 +133,56 @@ class ChatMessage(Base):
         UUID(as_uuid=True), ForeignKey("faqs.id", ondelete="SET NULL")
     )
     feedback: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = _timestamp()
+
+
+class ChatTurnTrace(Base):
+    """Execution trace of one question turn (Alembic 0011_agentic_chat)."""
+
+    __tablename__ = "chat_turn_traces"
+    __table_args__ = (
+        Index("chat_turn_traces_conversation_idx", "conversation_id"),
+        Index("chat_turn_traces_created_at_idx", text("created_at desc")),
+    )
+
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("chat_conversations.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("chat_messages.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    route_decision: Mapped[str] = mapped_column(Text, nullable=False)
+    route_confidence: Mapped[float] = mapped_column(
+        nullable=False, server_default=text("1.0")
+    )
+    route_reason: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("''")
+    )
+    model: Mapped[str | None] = mapped_column(Text)
+    latency_ms: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    prompt_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    completion_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    total_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    tool_calls: Mapped[list[Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'::jsonb")
+    )
     created_at: Mapped[datetime] = _timestamp()

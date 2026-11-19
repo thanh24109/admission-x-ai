@@ -26,7 +26,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.embeddings import EmbeddingError, EmbeddingProvider, embedding_provider_from_settings
 from app.ai.graph.builder import run_admission_graph
+from app.ai.guardrails.injection import check_prompt_injection
+from app.ai.guardrails.pii import mask_pii
 from app.ai.llm.openai_chat import OpenAIChat
+from app.ai.routing.rules import RouteLabel, classify_route
 from app.ai.vlm.pool import ModelPool
 from app.core.config import settings
 from app.db.models import AnswerSource
@@ -53,6 +56,14 @@ class TurnAnswer:
     confidence: float
     citations: list[dict[str, Any]] = field(default_factory=list)
     faq_id: uuid.UUID | None = None
+    route_decision: str = "simple_retrieval"
+    route_confidence: float = 1.0
+    route_reason: str = ""
+    latency_ms: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
@@ -71,6 +82,9 @@ def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
             }
         ],
         faq_id=match.faq.id,
+        route_decision="faq",
+        route_confidence=1.0,
+        route_reason="Khớp câu hỏi thường gặp",
     )
 
 
@@ -81,35 +95,100 @@ async def answer_turn(
     pool: ModelPool,
     message: str,
     *,
+    user_id: uuid.UUID | None = None,
     history: list[tuple[str, str]] | None = None,
     top_k: int = 6,
     min_similarity: float = 0.3,
     faq_min_similarity: float = 0.45,
+    filters: dict[str, Any] | None = None,
 ) -> TurnAnswer:
     """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first."""
+    # 0. Input Guardrails: detect prompt injection
+    injection = check_prompt_injection(message)
+    if injection.is_injection:
+        return TurnAnswer(
+            "Yêu cầu của bạn chứa câu lệnh không hợp lệ hoặc cố gắng can thiệp vào quy tắc hệ thống. "
+            "Trợ lý chỉ hỗ trợ giải đáp quy chế và thủ tục học vụ chính thức của Trường Đại học Điện lực.",
+            AnswerSource.UNAVAILABLE,
+            False,
+            1.0,
+            route_decision="guardrail_blocked",
+            route_confidence=1.0,
+            route_reason=injection.reason or "Phát hiện chỉ thị prompt injection",
+        )
+
+    clean_message = mask_pii(message)
+
     # 1. Exact FAQ match on the message as typed.
-    match = await faq_service.match_exact(db, message)
+    match = await faq_service.match_exact(db, clean_message)
     if match is not None:
         await faq_service.count_use(db, match.faq.id)
-        return faq_answer(match)
+        ans = faq_answer(match)
+        ans.route_decision = "exact_faq"
+        ans.route_reason = "Khớp chính xác câu hỏi thường gặp"
+        return ans
 
     # 2. A follow-up becomes a standalone question.
-    question = message
+    question = clean_message
     if history:
-        question = await condense_question(generate, pool, history, message)
+        question = await condense_question(generate, pool, history, clean_message)
         match = await faq_service.match_exact(db, question)
         if match is not None:
             await faq_service.count_use(db, match.faq.id)
-            return faq_answer(match)
+            ans = faq_answer(match)
+            ans.route_decision = "exact_faq_condensed"
+            ans.route_reason = "Khớp chính xác câu hỏi thường gặp sau khi viết lại"
+            return ans
 
-    # 3. Closest FAQs; the model keeps the one that answers (close is not enough).
+    # 3. Router decision
+    route_decision = "simple_retrieval"
+    route_confidence = 1.0
+    route_reason = ""
+    if settings.router_mode == "rules":
+        decision = classify_route(question)
+        route_decision = decision.label.value
+        route_confidence = decision.confidence
+        route_reason = decision.reason
+
+        if decision.label == RouteLabel.OUT_OF_SCOPE:
+            return TurnAnswer(
+                "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
+                "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
+                "học phí hoặc xét tốt nghiệp nhé!",
+                AnswerSource.OUT_OF_SCOPE,
+                False,
+                decision.confidence,
+                route_decision=decision.label.value,
+                route_confidence=decision.confidence,
+                route_reason=decision.reason,
+            )
+
+        if decision.label == RouteLabel.UNCERTAIN:
+            return TurnAnswer(
+                "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
+                "hoặc quy chế mà bạn cần trợ giúp được không?",
+                AnswerSource.CLARIFY,
+                False,
+                decision.confidence,
+                route_decision=decision.label.value,
+                route_confidence=decision.confidence,
+                route_reason=decision.reason,
+            )
+
+        if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
+            if user_id is None:
+                route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
+            else:
+                route_reason = decision.reason
+
+    # 4. Closest FAQs; the model keeps the one that answers (close is not enough).
     vector: list[float] | None = None
     try:
         [vector] = await provider.embed([question], task="query")
     except EmbeddingError:
         # Step 5 reports the failure as "not available" (no FAQ can be matched either).
         vector = None
-    if vector is not None:
+    if vector is not None and route_decision != RouteLabel.MULTI_STEP_RETRIEVAL.value:
         candidates = await faq_service.semantic_candidates(
             db, provider, vector, min_similarity=faq_min_similarity
         )
@@ -122,9 +201,13 @@ async def answer_turn(
         )
         if chosen is not None:
             await faq_service.count_use(db, candidates[chosen].faq.id)
-            return faq_answer(candidates[chosen])
+            ans = faq_answer(candidates[chosen])
+            ans.route_decision = route_decision
+            ans.route_confidence = route_confidence
+            ans.route_reason = route_reason or "Khớp ngữ nghĩa câu hỏi thường gặp"
+            return ans
 
-    # 4-5. Retrieval and grounded answer (the embedding of step 3 is reused).
+    # 5. Retrieval and grounded answer (the embedding of step 4 is reused).
     result = await answer_question(
         db,
         provider,
@@ -134,6 +217,7 @@ async def answer_turn(
         top_k=top_k,
         min_similarity=min_similarity,
         vector=vector,
+        filters=filters,
     )
     return TurnAnswer(
         result.answer,
@@ -141,6 +225,9 @@ async def answer_turn(
         result.handover,
         result.confidence,
         citations=result.citations,
+        route_decision=route_decision,
+        route_confidence=route_confidence,
+        route_reason=route_reason or "Truy vấn tri thức quy chế (Standard RAG)",
     )
 
 
@@ -170,6 +257,9 @@ def scaffold_answer(message: str, user_id: uuid.UUID | None) -> TurnAnswer:
         AnswerSource.HANDOVER,
         bool(result["handover"]),
         float(result["confidence"]),
+        route_decision="scaffold",
+        route_confidence=float(result["confidence"]),
+        route_reason="Hệ thống chạy chế độ scaffold",
     )
 
 
@@ -179,6 +269,7 @@ async def run_turn(
     *,
     user_id: uuid.UUID | None,
     history: list[tuple[str, str]],
+    filters: dict[str, Any] | None = None,
 ) -> TurnAnswer:
     """The pipeline with the models from the settings, or its fallback without them."""
     if not models_configured():
@@ -194,16 +285,23 @@ async def run_turn(
             base_url=settings.openai_api_base,
             timeout=settings.openai_timeout_seconds,
         ) as llm:
-            return await answer_turn(
+            answer = await answer_turn(
                 db,
                 provider,
                 llm.generate_json,
                 _pool(),
                 message,
+                user_id=user_id,
                 history=history,
                 top_k=settings.rag_top_k,
                 min_similarity=settings.rag_min_similarity,
                 faq_min_similarity=settings.faq_min_similarity,
+                filters=filters,
             )
+            answer.prompt_tokens = llm.total_prompt_tokens
+            answer.completion_tokens = llm.total_completion_tokens
+            answer.total_tokens = llm.total_tokens
+            answer.latency_ms = llm.total_latency_ms
+            return answer
     finally:
         await provider.aclose()

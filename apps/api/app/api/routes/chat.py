@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ai.graph.nodes import intent_classifier
 from app.api.deps import auth_error, get_optional_user, get_session_factory
-from app.db.models import ChatConversation, ChatMessage, User
+from app.db.models import ChatConversation, ChatMessage, ChatTurnTrace, User
 from app.schemas.chat import ChatRequest, ChatResponse, Citation
 from app.services import chat_service
 from app.services.knowledge_document_service import DocumentError
@@ -75,7 +75,22 @@ async def chat(
     async with factory() as db:
         if payload.conversation_id is None or user is None:
             result = await run_turn(db, message, user_id=user.id if user else None, history=[])
-            await db.commit()  # the FAQ use counter
+            trace = ChatTurnTrace(
+                conversation_id=None,
+                user_id=user.id if user else None,
+                message_id=None,
+                question=message[:500],
+                route_decision=result.route_decision,
+                route_confidence=result.route_confidence,
+                route_reason=result.route_reason,
+                latency_ms=result.latency_ms,
+                prompt_tokens=result.prompt_tokens,
+                completion_tokens=result.completion_tokens,
+                total_tokens=result.total_tokens,
+                tool_calls=result.tool_calls,
+            )
+            db.add(trace)
+            await db.commit()  # the FAQ use counter and trace
             return _response(
                 message,
                 result.answer,

@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.embeddings import EmbeddingProvider
 
-_SEARCH = text(
-    """
-    select c.id, c.document_id, c.heading_path, c.content, c.source_pages, d.title, d.file_type,
+_SEARCH_BASE = """
+    select c.id, c.document_id, c.section_id, c.heading_path, c.content, c.source_pages, d.title, d.file_type,
            1 - (c.embedding operator(extensions.<=>) cast(cast(:query as text) as
                 extensions.vector)) as similarity
     from document_chunks c
@@ -29,10 +29,26 @@ _SEARCH = text(
     join document_versions v on v.id = c.version_id
     where c.provider = :provider and c.model = :model
       and v.review_status = 'curation_approved' and v.index_status = 'indexed'
-    order by c.embedding operator(extensions.<=>) cast(cast(:query as text) as extensions.vector)
-    limit :limit
-    """
-)
+      and d.status != 'archived'
+"""
+
+
+def _search_query(*, has_document_filter: bool = False, has_category_filter: bool = False) -> text:
+    extra: list[str] = []
+    if has_document_filter:
+        extra.append("and d.id = :document_id")
+    if has_category_filter:
+        extra.append("and d.category_id = :category_id")
+    filter_sql = "\n      ".join(extra)
+    return text(
+        f"""
+        {_SEARCH_BASE}
+        {filter_sql}
+        order by c.embedding operator(extensions.<=>) cast(cast(:query as text) as extensions.vector)
+        limit :limit
+        """
+    )
+
 
 _DOCUMENT_SEARCH = text(
     """
@@ -57,6 +73,7 @@ class Source:
     content: str
     pages: list[int]
     similarity: float
+    section_id: uuid.UUID | None = None
 
     @property
     def location(self) -> str:
@@ -79,19 +96,40 @@ async def retrieve(
     top_k: int,
     min_similarity: float,
     vector: list[float] | None = None,
+    filters: dict[str, Any] | None = None,
 ) -> list[Source]:
-    """Closest passages, best first. `vector`: the question's embedding if already computed."""
+    """Closest passages, best first. `vector`: the question's embedding if already computed.
+
+    `filters` may optionally contain `document_id` and/or `category_id`.
+    """
     if vector is None:
         [vector] = await provider.embed([question], task="query")
-    rows = await db.execute(
-        _SEARCH,
-        {
-            "query": _vector_literal(vector),
-            "provider": provider.name,
-            "model": provider.model,
-            "limit": top_k,
-        },
+
+    params: dict[str, Any] = {
+        "query": _vector_literal(vector),
+        "provider": provider.name,
+        "model": provider.model,
+        "limit": top_k,
+    }
+
+    doc_id = filters.get("document_id") if filters else None
+    cat_id = filters.get("category_id") if filters else None
+
+    if doc_id is not None:
+        params["document_id"] = (
+            uuid.UUID(str(doc_id)) if not isinstance(doc_id, uuid.UUID) else doc_id
+        )
+    if cat_id is not None:
+        params["category_id"] = (
+            uuid.UUID(str(cat_id)) if not isinstance(cat_id, uuid.UUID) else cat_id
+        )
+
+    query = _search_query(
+        has_document_filter=doc_id is not None,
+        has_category_filter=cat_id is not None,
     )
+
+    rows = await db.execute(query, params)
     sources = [
         Source(
             row.id,
@@ -101,6 +139,7 @@ async def retrieve(
             row.content,
             [int(p) for p in (row.source_pages or [])],
             float(row.similarity),
+            section_id=row.section_id,
         )
         for row in rows
     ]

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import (
     ChatConversation,
     ChatMessage,
+    ChatTurnTrace,
     MessageFeedback,
     MessageRole,
 )
@@ -253,6 +254,24 @@ async def save_answer(
         faq_id=answer.faq_id,
     )
     db.add(message)
+    await db.flush()
+
+    trace = ChatTurnTrace(
+        conversation_id=conversation.id,
+        user_id=conversation.user_id,
+        message_id=message.id,
+        question=answer.answer[:500],
+        route_decision=answer.route_decision,
+        route_confidence=answer.route_confidence,
+        route_reason=answer.route_reason,
+        latency_ms=answer.latency_ms,
+        prompt_tokens=answer.prompt_tokens,
+        completion_tokens=answer.completion_tokens,
+        total_tokens=answer.total_tokens,
+        tool_calls=answer.tool_calls,
+    )
+    db.add(trace)
+
     await db.execute(
         update(ChatConversation)
         .where(ChatConversation.id == conversation.id)

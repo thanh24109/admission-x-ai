@@ -65,10 +65,17 @@ async def answer_question(
     top_k: int = 6,
     min_similarity: float = 0.3,
     vector: list[float] | None = None,
+    filters: dict[str, Any] | None = None,
 ) -> RagAnswer:
     try:
         sources = await retrieve(
-            db, provider, question, top_k=top_k, min_similarity=min_similarity, vector=vector
+            db,
+            provider,
+            question,
+            top_k=top_k,
+            min_similarity=min_similarity,
+            vector=vector,
+            filters=filters,
         )
     except EmbeddingError as exc:
         logger.warning("RAG retrieval failed: %s", exc.code)

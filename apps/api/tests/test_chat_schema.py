@@ -11,6 +11,7 @@ from app.db.models import (
     AnswerSource,
     ChatConversation,
     ChatMessage,
+    ChatTurnTrace,
     Faq,
     MessageFeedback,
     MessageRole,
@@ -24,24 +25,29 @@ LOWER = re.sub(r"--[^\n]*", "", SQL).lower()
 SQL_0009 = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0009_faq_metadata.sql"
 ).read_text(encoding="utf-8")
+SQL_0011 = (
+    Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0011_agentic_chat.sql"
+).read_text(encoding="utf-8")
+LOWER_0011 = re.sub(r"--[^\n]*", "", SQL_0011).lower()
 
 
-def _table_columns(table: str) -> set[str]:
-    block = re.search(rf"create table if not exists {table} \((.*?)\n\);", LOWER, re.DOTALL)
+def _table_columns(table: str, sql: str = LOWER) -> set[str]:
+    block = re.search(rf"create table if not exists {table} \((.*?)\n\);", sql, re.DOTALL)
     assert block, table
     return {
         match.group(1)
         for line in block.group(1).splitlines()
         if (
             match := re.match(
-                r"\s+(\w+)\s+(?:uuid|int|text|jsonb|boolean|timestamptz|extensions)\b", line
+                r"\s+(\w+)\s+(?:uuid|int|integer|double precision|text|jsonb|boolean|timestamptz|extensions)\b",
+                line,
             )
         )
     }
 
 
-def _check_values(constraint: str) -> set[str]:
-    block = re.search(rf"add constraint {constraint}\s+check \((.*?)\);", LOWER, re.DOTALL)
+def _check_values(constraint: str, sql: str = LOWER) -> set[str]:
+    block = re.search(rf"add constraint {constraint}\s+check \((.*?)\);", sql, re.DOTALL)
     assert block, constraint
     return set(re.findall(r"'(\w+)'", block.group(1)))
 
@@ -52,6 +58,9 @@ def test_tables_match_the_models() -> None:
     added = set(re.findall(r"alter table faqs add column if not exists (\w+)", SQL_0009))
     assert added == {"external_id", "category", "keywords", "source_url"}
     assert _table_columns("faqs") | added == set(Faq.__table__.columns.keys())
+    assert _table_columns(ChatTurnTrace.__tablename__, sql=LOWER_0011) == set(
+        ChatTurnTrace.__table__.columns.keys()
+    )
 
 
 def test_the_seed_file_is_valid() -> None:
@@ -86,8 +95,18 @@ def test_the_seed_check_refuses_bad_files(tmp_path) -> None:
 
 def test_checks_match_the_enums() -> None:
     assert _check_values("chat_messages_role_chk") == {r.value for r in MessageRole}
-    assert _check_values("chat_messages_source_chk") == {s.value for s in AnswerSource}
+    assert _check_values("chat_messages_source_chk", sql=LOWER_0011) == {
+        s.value for s in AnswerSource
+    }
     assert _check_values("chat_messages_feedback_chk") == {f.value for f in MessageFeedback}
+
+
+def test_0011_is_additive_idempotent_and_closed_to_the_data_api() -> None:
+    for pattern in (r"\bdrop table\b", r"\btruncate\b", r"\bdelete from\b", r"\bdrop column\b"):
+        assert not re.search(pattern, LOWER_0011), pattern
+    for stmt in re.findall(r"create (?:unique )?(?:table|index) [^\n]*", LOWER_0011):
+        assert "if not exists" in stmt, stmt
+    assert "alter table chat_turn_traces enable row level security" in LOWER_0011
 
 
 def test_0008_is_additive_idempotent_and_closed_to_the_data_api() -> None:
