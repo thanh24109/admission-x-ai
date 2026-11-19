@@ -17,11 +17,11 @@ from test_admin_users_live import _token
 from test_image_flow_live import WordEmbeddings
 
 from app.ai.vlm.pool import VlmModelUnavailable
-from app.api.routes import chat as chat_route
 from app.api.routes import faqs as faq_route
 from app.core.config import settings
 from app.core.roles import RoleCode
 from app.db.models import Faq
+from app.services.rag import pipeline
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
@@ -68,9 +68,9 @@ def models(monkeypatch):
     monkeypatch.setattr(settings, "openai_api_key", "sk-test")
     monkeypatch.setattr(settings, "openai_chat_models", "gpt-x")
     monkeypatch.setattr(settings, "faq_min_similarity", 0.6)
-    monkeypatch.setattr(chat_route, "_chat_pool", None)
-    monkeypatch.setattr(chat_route, "OpenAIChat", FakeOpenAI)
-    monkeypatch.setattr(chat_route, "embedding_provider_from_settings", lambda s: embeddings)
+    monkeypatch.setattr(pipeline, "_chat_pool", None)
+    monkeypatch.setattr(pipeline, "OpenAIChat", FakeOpenAI)
+    monkeypatch.setattr(pipeline, "embedding_provider_from_settings", lambda s: embeddings)
     monkeypatch.setattr(faq_route, "embedding_provider_from_settings", lambda s: embeddings)
     return embeddings
 

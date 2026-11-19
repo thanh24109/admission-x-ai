@@ -33,8 +33,9 @@ from app.schemas.knowledge_documents import (
     UserRef,
     VersionRefIn,
 )
-from app.services import index_service, rag_service, review_service
+from app.services import index_service, review_service
 from app.services.knowledge_document_service import DocumentError, DocumentNotFound
+from app.services.rag.retrieval import search_document
 from app.services.storage import SupabaseStorage
 
 router = APIRouter(prefix="/knowledge-documents", tags=["knowledge-documents"])
@@ -313,7 +314,7 @@ async def search_chunks(
     except EmbeddingAuthError as exc:
         raise auth_error(503, "embedding_not_configured", exc.message) from exc
     try:
-        scores = await rag_service.search_document(db, provider, document_id, payload.query)
+        scores = await search_document(db, provider, document_id, payload.query)
     except EmbeddingError as exc:
         raise auth_error(
             503, exc.code, "Không tạo được embedding cho câu hỏi. Vui lòng thử lại sau."

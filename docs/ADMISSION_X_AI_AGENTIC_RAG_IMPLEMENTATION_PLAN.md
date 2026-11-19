@@ -23,12 +23,12 @@
 
 ### 2.1. Luồng chat đang chạy
 
-`POST /api/v1/chat` (`api/routes/chat.py`) → `chat_service.answer_question`:
+`POST /api/v1/chat` (`api/routes/chat.py`) → `rag/pipeline.answer_turn`:
 
 1. Khớp đúng câu hỏi FAQ theo `question_key`, không gọi API.
-2. Viết lại câu hỏi nối tiếp thành câu độc lập từ 6 tin gần nhất (`rag_service.condense_question`), rồi khớp FAQ lần nữa.
-3. Tạo embedding, lấy tối đa 3 FAQ có độ tương đồng từ `FAQ_MIN_SIMILARITY`; model chọn FAQ thực sự trả lời được (`rag_service.choose_faq`).
-4. RAG một lượt (`rag_service.answer_question`): top-k 6, ngưỡng `RAG_MIN_SIMILARITY` = 0,30, model trả JSON `{answerable, answer, sources}`.
+2. Viết lại câu hỏi nối tiếp thành câu độc lập từ 6 tin gần nhất (`rag/query.condense_question`), rồi khớp FAQ lần nữa.
+3. Tạo embedding, lấy tối đa 3 FAQ có độ tương đồng từ `FAQ_MIN_SIMILARITY`; model chọn FAQ thực sự trả lời được (`rag/faq_match.choose_faq`).
+4. RAG một lượt (`rag/generation.answer_question`): top-k 6, ngưỡng `RAG_MIN_SIMILARITY` = 0,30, model trả JSON `{answerable, answer, sources}`.
 5. Không đủ bằng chứng thì chuyển cho cán bộ (`handover`), không tạo ticket.
 
 Luồng ingestion: upload → trích xuất (PyMuPDF, Docling, Gemini) → HITL 1 → HITL 2 → job `index` → `document_chunks` (pgvector).
@@ -37,9 +37,9 @@ Luồng ingestion: upload → trích xuất (PyMuPDF, Docling, Gemini) → HITL 
 
 | Yêu cầu trong kế hoạch | Đã có trong repo | Việc còn lại |
 |---|---|---|
-| Retrieval Service dùng chung | `rag_service.retrieve` | Thêm `section_id` và `filters`; **không** tạo service mới |
-| Standard RAG | `rag_service.answer_question` | Thêm số liệu latency, token, chunk id |
-| Kiểm tra trích dẫn | Model chỉ trả số thứ tự nguồn; `_citations` chỉ nhận nguồn đã truy xuất | Tách dùng chung cho Agent |
+| Retrieval Service dùng chung | `rag/retrieval.retrieve` | Thêm `section_id` và `filters`; **không** tạo service mới |
+| Standard RAG | `rag/generation.answer_question` | Thêm số liệu latency, token, chunk id |
+| Kiểm tra trích dẫn | Model chỉ trả số thứ tự nguồn; `_citations` chỉ nhận nguồn đã truy xuất | Đã tách thành `services/rag/citations.py`; dùng chung cho Agent |
 | Hội thoại, session | `chat_conversations`, `chat_messages`, `conversations.py` | Không tạo API mới |
 | Lịch sử chat | `HISTORY_MESSAGES = 6` trong `chat_service.py` | Chuyển thành cấu hình |
 | Xoay vòng model, hết quota | `ai/vlm/pool.ModelPool` | Dùng lại cho Agent |
@@ -84,18 +84,18 @@ Luồng ingestion: upload → trích xuất (PyMuPDF, Docling, Gemini) → HITL 
 ```mermaid
 flowchart TD
     U[Chat Next.js - AcademicChatWorkspace] --> API[POST /api/v1/chat]
-    API --> CS[chat_service.answer_question]
+    API --> CS[rag/pipeline.answer_turn]
     CS --> GUARD[Guardrail injection / PII]
     GUARD --> EXACT[Khớp đúng FAQ + viết lại câu hỏi nối tiếp]
     EXACT -->|khớp| RESP
     EXACT -->|chưa khớp| ROUTER[Intent Router: Rules / PhoBERT]
     ROUTER -->|simple_retrieval| FAQ[FAQ theo ngữ nghĩa]
     FAQ -->|khớp| RESP
-    FAQ -->|không khớp| RAG[Standard RAG - rag_service]
+    FAQ -->|không khớp| RAG[Standard RAG - rag/generation]
     ROUTER -->|multi_step_retrieval| AGENT[Single Lightweight Agent - OpenAI tool calling]
     ROUTER -->|out_of_scope| OOS[Phản hồi giới hạn phạm vi]
     ROUTER -->|uncertain| CLARIFY[Hỏi làm rõ]
-    RAG <--> RET[rag_service.retrieve]
+    RAG <--> RET[rag/retrieval.retrieve]
     AGENT <--> TOOLS[Tool Registry - allowlist]
     TOOLS <--> RET
     TOOLS <--> DOC[document_sections / knowledge_documents]
@@ -122,15 +122,15 @@ flowchart TD
 
 | Thành phần | Vị trí | Trách nhiệm |
 |---|---|---|
-| Chat Orchestrator | `services/chat_service.answer_question` (mở rộng) | Guardrail, routing, xử lý lỗi, ghi trace. `api/routes/chat.py` giữ xác thực và session |
+| Chat Orchestrator | `services/rag/pipeline.answer_turn` (mở rộng) | Guardrail, routing, xử lý lỗi, ghi trace. `api/routes/chat.py` giữ xác thực và session |
 | Rule Router | `ai/routing/rules.py` (mới) | Routing MVP theo quy tắc, dễ debug |
 | PhoBERT Router | `ai/routing/phobert.py` (mới) | Dự đoán xác suất các lớp routing |
 | Routing Policy | `ai/routing/policy.py` (mới) | Áp ngưỡng confidence, trả `uncertain` |
-| Standard RAG | `services/rag_service.answer_question` (có sẵn) | Một lượt truy xuất chính, tạo câu trả lời có dẫn chứng |
+| Standard RAG | `services/rag/generation.answer_question` (có sẵn) | Một lượt truy xuất chính, tạo câu trả lời có dẫn chứng |
 | Lightweight Agent | `ai/agents/academic/agent.py` (mới, không truy cập DB) | LLM tự chọn tool, có thể truy xuất bổ sung |
 | Tool Registry | `services/agent_tools.py` (mới, có DB) | JSON schema, allowlist, validate, timeout |
-| Retrieval Service | `services/rag_service.retrieve` (mở rộng) | Embedding truy vấn, tìm kiếm pgvector, filter |
-| Citation Verifier | Tách từ `rag_service` thành `ai/citations.py` (hàm thuần) | Trích dẫn phải trỏ tới bằng chứng thực sự đã truy xuất |
+| Retrieval Service | `services/rag/retrieval.retrieve` (mở rộng) | Embedding truy vấn, tìm kiếm pgvector, filter |
+| Citation Verifier | `services/rag/citations.py` (đã tách riêng) | Trích dẫn phải trỏ tới bằng chứng thực sự đã truy xuất |
 | Evaluation | `evals/` (mở rộng) | Đo chất lượng, độ trễ, token và chi phí |
 
 ### 3.2. Nhãn routing
@@ -164,7 +164,7 @@ Song song từ tuần 1: bổ sung tài liệu vào knowledge base qua pipeline 
 - [x] Ghi lại API đang có để tránh tạo endpoint trùng (mục 9).
 
 ### Ngày 2: Chuẩn hóa Retrieval Service
-- [ ] Mở rộng `rag_service.retrieve(db, provider, question, top_k, min_similarity, vector, filters)`, với `filters` gồm `document_id`, `category_id`.
+- [ ] Mở rộng `rag/retrieval.retrieve(db, provider, question, top_k, min_similarity, vector, filters)`, với `filters` gồm `document_id`, `category_id`.
 - [ ] Thêm `section_id` vào `Source` và câu truy vấn `_SEARCH`.
 - [ ] Giữ các điều kiện hiện có: phiên bản hiện tại, `curation_approved`, `indexed`, cùng provider và model.
 - [ ] Áp dụng quyết định về trạng thái xuất bản (mục 15, quyết định 1).
@@ -174,7 +174,7 @@ Song song từ tuần 1: bổ sung tài liệu vào knowledge base qua pipeline 
 - [x] Truy xuất → xây dựng context → sinh câu trả lời → kiểm tra citation.
 - [x] Trường hợp thiếu bằng chứng: chuyển `handover`, không bịa.
 - [ ] `OpenAIChat` trả về `usage`; `RagAnswer` có thêm `latency_ms`, `tokens`, `retrieved_chunk_ids`.
-- [ ] Nối `ai/guardrails/injection` và `pii` vào đầu `chat_service.answer_question`; rà lại mẫu tiếng Việt và câu dễ chặn nhầm, vì bộ mẫu được viết cho đề tài tuyển sinh.
+- [ ] Nối `ai/guardrails/injection` và `pii` vào đầu `rag/pipeline.answer_turn`; rà lại mẫu tiếng Việt và câu dễ chặn nhầm, vì bộ mẫu được viết cho đề tài tuyển sinh.
 
 ### Ngày 4: Xây dựng bộ nhãn và Rule Router
 - [ ] Viết guideline phân loại có ví dụ và phản ví dụ tại `docs/agentic-rag/01-routing-guideline.md`.
@@ -182,7 +182,7 @@ Song song từ tuần 1: bổ sung tài liệu vào knowledge base qua pipeline 
 - [ ] Không chỉ dựa vào một từ khóa đơn lẻ như “nếu”, “so sánh”.
 
 ### Ngày 5: Chat Orchestrator
-- [ ] Thêm `RouteDecision` và nhánh route vào `chat_service.answer_question`; Agent là placeholder, tạm chuyển về Standard RAG.
+- [ ] Thêm `RouteDecision` và nhánh route vào `rag/pipeline.answer_turn`; Agent là placeholder, tạm chuyển về Standard RAG.
 - [ ] `api/routes/chat.py` truyền trạng thái đăng nhập vào Orchestrator; khách chưa đăng nhập không vào nhánh Agent, câu `multi_step_retrieval` của khách đi Standard RAG và trace ghi lý do `guest_no_agent`.
 - [ ] Thêm cấu hình `ROUTER_MODE=off|rules|phobert`; `off` giữ nguyên luồng hiện tại và là cấu hình Traditional RAG.
 - [ ] Alembic `0011_agentic_chat`: mở rộng `chat_messages_source_chk` thêm `agent`, `out_of_scope`, `clarify`; tạo bảng `chat_turn_traces` (mục 9.3).
@@ -206,7 +206,7 @@ Song song từ tuần 1: bổ sung tài liệu vào knowledge base qua pipeline 
 
 | Tool | Input | Output | Ghi chú |
 |---|---|---|---|
-| `search_documents` | `query`, `top_k` (tối đa 5), `filters` | chunks + similarity + `document_id`, `section_id`, tiêu đề, `heading_path`, trang | Gọi `rag_service.retrieve`, giữ ngưỡng `RAG_MIN_SIMILARITY` |
+| `search_documents` | `query`, `top_k` (tối đa 5), `filters` | chunks + similarity + `document_id`, `section_id`, tiêu đề, `heading_path`, trang | Gọi `rag/retrieval.retrieve`, giữ ngưỡng `RAG_MIN_SIMILARITY` |
 | `get_document_section` | `document_id`, `section_id` | nội dung đầy đủ + `heading_path` + trang | Đọc `document_sections`; chỉ phiên bản hiện tại đã index và `decision = keep`; giới hạn số ký tự trả về |
 | `get_document_metadata` | `document_id` | tiêu đề, danh mục, loại file, số phiên bản, trạng thái xuất bản, ngày cập nhật | Chưa có cột ngày hiệu lực; không suy đoán hiệu lực (mục 15, quyết định 3) |
 
@@ -417,7 +417,7 @@ admission-x-ai/
 │   │   └── evaluation.py                # mới: /evaluation/runs
 │   ├── services/
 │   │   ├── chat_service.py              # sửa: Chat Orchestrator
-│   │   ├── rag_service.py               # sửa: Retrieval dùng chung, Standard RAG
+│   │   ├── rag/                         # sửa: retrieval.py, generation.py, pipeline.py
 │   │   ├── agent_tools.py               # mới: Tool Registry và 3 tool
 │   │   └── chat_trace_service.py        # mới: ghi và đọc trace
 │   ├── ai/
@@ -522,7 +522,7 @@ Các giá trị là điểm bắt đầu; tuning trên validation/benchmark. `AG
 
 **Thứ tự thực hiện được chốt:** ~~Audit RAG~~ → Standard RAG baseline → Rule Router → 3 Agent Tools → Lightweight Agent → Dataset → Fine-tune PhoBERT → PhoBERT Router → End-to-end Evaluation → Báo cáo.
 
-**Bước tiếp theo:** Ngày 2, mở rộng `rag_service.retrieve`, sau khi chốt quyết định 1 ở mục 15.
+**Bước tiếp theo:** Ngày 2, mở rộng `rag/retrieval.retrieve`, sau khi chốt quyết định 1 ở mục 15.
 
 ## 15. Các quyết định cần chốt
 
@@ -538,7 +538,7 @@ Các giá trị là điểm bắt đầu; tuning trên validation/benchmark. `AG
 | Bản ban đầu | Bản này | Lý do |
 |---|---|---|
 | `session_id`, `/chat/sessions/{id}` | `conversation_id`, `/conversations/{id}` | API đã có và frontend đang dùng |
-| `services/standard_rag.py`, `retrieval_service.py` | `services/rag_service.py` | Tránh tạo bản trùng |
+| `services/standard_rag.py`, `retrieval_service.py` | `services/rag/retrieval.py`, `services/rag/generation.py` | Tránh tạo bản trùng |
 | `app/` ở gốc, `app/routing/`, `app/agents/` | `apps/api/app/ai/routing/`, `ai/agents/academic/` | Đúng cấu trúc monorepo |
 | `tests/` ở gốc | `apps/api/tests/` | `tests/` ở gốc chỉ dành cho crawler |
 | LLM Flash chung chung | `OPENAI_CHAT_MODELS`, mặc định `gpt-4o-mini` | Chat chạy bằng OpenAI; Gemini chỉ đọc tài liệu |

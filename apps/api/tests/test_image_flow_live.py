@@ -23,7 +23,8 @@ from test_vlm_live import FakeGemini, readers
 
 from app.ai.vlm.pool import ModelPool
 from app.core.roles import RoleCode
-from app.services import rag_service
+from app.services.rag import generation
+from app.services.rag.prompts import HANDOVER_ANSWER
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
@@ -198,7 +199,7 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
 
     sessions = async_sessionmaker(db.engine, expire_on_commit=False)
     async with sessions() as session:
-        result = await rag_service.answer_question(
+        result = await generation.answer_question(
             session,
             embeddings,
             generate,
@@ -220,11 +221,11 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
         return json.dumps({"answerable": False, "answer": "", "sources": []})
 
     async with sessions() as session:
-        result = await rag_service.answer_question(
+        result = await generation.answer_question(
             session, embeddings, cannot, ModelPool(["gpt-x"]), "Học bổng KKHT?", min_similarity=0.1
         )
     assert result.handover is True and result.citations == []
-    assert result.answer == rag_service.HANDOVER_ANSWER
+    assert result.answer == HANDOVER_ANSWER
 
     # --- reopen and index again -------------------------------------------------------------
     reopen = {"version_id": version_id, "target": "curation"}
@@ -239,7 +240,7 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     # The choices are still there, and the document no longer answers.
     assert [s["decision"] for s in review["sections"]] == ["keep", "exclude"]
     async with sessions() as session:
-        result = await rag_service.answer_question(
+        result = await generation.answer_question(
             session,
             embeddings,
             generate,

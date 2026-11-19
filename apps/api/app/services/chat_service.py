@@ -1,48 +1,37 @@
-"""Saved conversations and one chat turn (docs/chat/01-chat-and-faq.md).
+"""Saved conversations and their messages (docs/chat/01-chat-and-faq.md).
 
 Conversations belong to one signed-in user: anything else answers 404, so another user's
 conversation cannot even be detected. Guests chat without saving (no `conversation_id`).
 
-A turn: the question is rewritten as a standalone one when the conversation has earlier messages
-("thế loại giỏi thì sao?"), matched against the FAQ (exact text, then the closest ones checked by
-the model) and only then sent to RAG. The user's message is committed before the models are called, so a failure
-never loses it; `retry` sends the same question again without adding a second copy.
+A saved turn: `open_turn` commits the user's message before any model is called (so a failure
+never loses it) and returns the earlier messages; the answer comes from the question pipeline
+(`services/rag/pipeline.py`); `save_answer` stores it. `retry` sends the same question again
+without adding a second copy.
 """
 
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
 
 from sqlalchemy import delete, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.embeddings import EmbeddingError, EmbeddingProvider
-from app.ai.vlm.pool import ModelPool
 from app.db.models import (
-    AnswerSource,
     ChatConversation,
     ChatMessage,
     MessageFeedback,
     MessageRole,
 )
-from app.services import faq_service, rag_service
 from app.services.knowledge_document_service import DocumentError
+from app.services.rag.pipeline import TurnAnswer
 
 DEFAULT_TITLE = "Hội thoại mới"
 TITLE_MAX_CHARS = 60
 # Earlier messages read when rewriting a follow-up question.
 HISTORY_MESSAGES = 6
 MAX_MESSAGES_RETURNED = 200
-FAQ_CITATION_TITLE = "Câu hỏi thường gặp"
-
-RAG_REASON_SOURCE = {
-    "answered": AnswerSource.RAG,
-    "no_sources": AnswerSource.HANDOVER,
-    "not_answerable": AnswerSource.HANDOVER,
-}
 
 
 class ConversationNotFound(DocumentError):
@@ -194,102 +183,6 @@ async def set_feedback(
 
 
 # --- answering ----------------------------------------------------------------------------------
-
-
-@dataclass
-class TurnAnswer:
-    answer: str
-    source: AnswerSource
-    handover: bool
-    confidence: float
-    citations: list[dict[str, Any]] = field(default_factory=list)
-    faq_id: uuid.UUID | None = None
-
-
-def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
-    return TurnAnswer(
-        match.faq.answer,
-        AnswerSource.FAQ,
-        False,
-        match.similarity,
-        citations=[
-            {
-                "title": FAQ_CITATION_TITLE,
-                "source": match.faq.question,
-                "excerpt": match.faq.answer,
-                "relevance": round(match.similarity * 100),
-                "url": match.faq.source_url,
-            }
-        ],
-        faq_id=match.faq.id,
-    )
-
-
-async def answer_question(
-    db: AsyncSession,
-    provider: EmbeddingProvider,
-    generate,  # generate(model, *, system, user, schema, name) -> JSON text
-    pool: ModelPool,
-    message: str,
-    *,
-    history: list[tuple[str, str]] | None = None,
-    top_k: int = 6,
-    min_similarity: float = 0.3,
-    faq_min_similarity: float = 0.45,
-) -> TurnAnswer:
-    """FAQ first, then RAG. `history`: earlier (role, text) pairs, oldest first."""
-    match = await faq_service.match_exact(db, message)
-    if match is not None:
-        await faq_service.count_use(db, match.faq.id)
-        return faq_answer(match)
-
-    question = message
-    if history:
-        question = await rag_service.condense_question(generate, pool, history, message)
-        match = await faq_service.match_exact(db, question)
-        if match is not None:
-            await faq_service.count_use(db, match.faq.id)
-            return faq_answer(match)
-
-    vector: list[float] | None = None
-    try:
-        [vector] = await provider.embed([question], task="query")
-    except EmbeddingError:
-        # answer_question reports the failure as "not available" (no FAQ can be matched either).
-        vector = None
-    if vector is not None:
-        candidates = await faq_service.semantic_candidates(
-            db, provider, vector, min_similarity=faq_min_similarity
-        )
-        # Close is not enough: the model picks the answer that fits, it writes nothing.
-        chosen = (
-            await rag_service.choose_faq(
-                generate, pool, question, [(c.faq.question, c.faq.answer) for c in candidates]
-            )
-            if candidates
-            else None
-        )
-        if chosen is not None:
-            await faq_service.count_use(db, candidates[chosen].faq.id)
-            return faq_answer(candidates[chosen])
-
-    result = await rag_service.answer_question(
-        db,
-        provider,
-        generate,
-        pool,
-        question,
-        top_k=top_k,
-        min_similarity=min_similarity,
-        vector=vector,
-    )
-    return TurnAnswer(
-        result.answer,
-        RAG_REASON_SOURCE.get(result.reason, AnswerSource.UNAVAILABLE),
-        result.handover,
-        result.confidence,
-        citations=result.citations,
-    )
 
 
 @dataclass(frozen=True)

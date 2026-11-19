@@ -61,7 +61,9 @@ Mọi thao tác thay đổi đều phải kèm `version_id`:
   - Mỗi chunk ghi lại provider và model. Bước tìm kiếm chỉ so câu hỏi với các chunk cùng model, nên đổi model thì phải index lại.
 - **Ghi vào DB:** job `index` thay **toàn bộ** chunk cũ của tài liệu trong một transaction. Khi thiếu key, job thất bại với mã `embedding_not_configured`; khi gặp lỗi 429 thì job quay lại hàng chờ.
 
-## 5. Hỏi đáp (`app/services/rag_service.py`, `/api/v1/chat`)
+## 5. Hỏi đáp (`app/services/rag/`, `/api/v1/chat`)
+
+Cấu trúc chi tiết từng bước: [docs/chat/02-rag-pipeline.md](../chat/02-rag-pipeline.md).
 
 1. Câu hỏi được embedding (`task=query`). Lấy `RAG_TOP_K` chunk gần nhất, bỏ các chunk có độ tương đồng dưới `RAG_MIN_SIMILARITY`.
 2. Gửi các chunk làm nguồn được đánh số cho `OPENAI_CHAT_MODELS` (đi qua ModelPool, đổi model khi gặp 429, 404 hoặc 5xx). Câu trả lời phải là JSON đúng schema `{answerable, answer, sources}`.
