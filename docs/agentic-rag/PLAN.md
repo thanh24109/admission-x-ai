@@ -121,10 +121,10 @@ flowchart LR
    * Nếu không đủ dữ kiện, fallback an toàn sang `HANDOVER_ANSWER` (mời gặp cán bộ học vụ).
 
 #### Tiêu chí nghiệm thu Giai đoạn 2:
-- [ ] Agent tự động gọi `search_documents`, sau đó dùng `get_document_section` để đọc chi tiết điều khoản khi cần làm rõ.
-- [ ] Xử lý chính xác câu hỏi đối chiếu 2 điều khoản khác nhau (ví dụ: Quy chế học vụ kết hợp Quy định học bổng).
-- [ ] Kích hoạt fallback và dừng an toàn khi gặp vòng lặp hoặc hết quota token.
-- [ ] Câu trả lời có trích dẫn đúng số trang và tiêu đề điều khoản.
+- [x] Agent tự động gọi `search_documents`, sau đó dùng `get_document_section` để đọc chi tiết điều khoản khi cần làm rõ.
+- [x] Xử lý chính xác câu hỏi đối chiếu 2 điều khoản khác nhau (ví dụ: Quy chế học vụ kết hợp Quy định học bổng).
+- [x] Kích hoạt fallback và dừng an toàn khi gặp vòng lặp hoặc hết quota token.
+- [x] Câu trả lời có trích dẫn đúng số trang và tiêu đề điều khoản.
 
 ---
 

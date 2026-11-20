@@ -119,7 +119,9 @@ async def chat(
                 saved=saved,
             )
         result = await run_turn(db, message, user_id=user.id, history=turn.history)
-        saved = await chat_service.save_answer(db, conversation, result)
+        saved = await chat_service.save_answer(
+            db, conversation, result, question=turn.user_message.content
+        )
         return _response(
             message,
             result.answer,

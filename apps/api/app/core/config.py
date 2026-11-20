@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     router_threshold: float = 0.75
     phobert_model_path: str = "ml/phobert/artifacts/router"
 
+    # Academic ReAct Agent configuration (PLAN.md §Giai đoạn 2)
+    agent_max_steps: int = 3
+    agent_max_tool_calls: int = 4
+    agent_max_tokens: int = 6000
+    agent_tool_timeout_seconds: float = 10.0
+
     # Connection pooling configuration (SQLAlchemy + asyncpg)
     db_pool_size: int = 5
     db_max_overflow: int = 10

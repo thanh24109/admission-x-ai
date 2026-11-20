@@ -18,25 +18,29 @@ Saving the turn (conversation, messages) is the job of `chat_service`; this modu
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.agents.academic.agent import run_academic_agent
 from app.ai.embeddings import EmbeddingError, EmbeddingProvider, embedding_provider_from_settings
 from app.ai.graph.builder import run_admission_graph
 from app.ai.guardrails.injection import check_prompt_injection
 from app.ai.guardrails.pii import mask_pii
 from app.ai.llm.openai_chat import OpenAIChat
 from app.ai.routing.rules import RouteLabel, classify_route
-from app.ai.vlm.pool import ModelPool
+from app.ai.vlm.pool import ModelPool, VlmError
 from app.core.config import settings
 from app.db.models import AnswerSource
 from app.services import faq_service
 from app.services.rag.faq_match import choose_faq
 from app.services.rag.generation import answer_question
 from app.services.rag.query import condense_question
+
+logger = logging.getLogger(__name__)
 
 FAQ_CITATION_TITLE = "Câu hỏi thường gặp"
 
@@ -101,6 +105,7 @@ async def answer_turn(
     min_similarity: float = 0.3,
     faq_min_similarity: float = 0.45,
     filters: dict[str, Any] | None = None,
+    llm: OpenAIChat | None = None,
 ) -> TurnAnswer:
     """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first."""
     # 0. Input Guardrails: detect prompt injection
@@ -180,6 +185,36 @@ async def answer_turn(
                 route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
             else:
                 route_reason = decision.reason
+                if llm is not None:
+                    try:
+                        agent_res = await run_academic_agent(
+                            db,
+                            provider,
+                            llm,
+                            pool,
+                            question,
+                            history=history,
+                        )
+                        return TurnAnswer(
+                            answer=agent_res.answer,
+                            source=AnswerSource.AGENT if not agent_res.handover else AnswerSource.HANDOVER,
+                            handover=agent_res.handover,
+                            confidence=agent_res.confidence,
+                            citations=agent_res.citations,
+                            route_decision=route_decision,
+                            route_confidence=route_confidence,
+                            route_reason=route_reason or "Tác tử học vụ đa bước (Academic Agent)",
+                            tool_calls=agent_res.tool_calls,
+                            prompt_tokens=agent_res.prompt_tokens,
+                            completion_tokens=agent_res.completion_tokens,
+                            total_tokens=agent_res.total_tokens,
+                            latency_ms=agent_res.latency_ms,
+                        )
+                    except (RuntimeError, ValueError, TypeError, VlmError, OSError) as exc:
+                        logger.warning(
+                            "Academic agent error, falling back to Standard RAG: %s", exc
+                        )
+                        route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
 
     # 4. Closest FAQs; the model keeps the one that answers (close is not enough).
     vector: list[float] | None = None
@@ -297,6 +332,7 @@ async def run_turn(
                 min_similarity=settings.rag_min_similarity,
                 faq_min_similarity=settings.faq_min_similarity,
                 filters=filters,
+                llm=llm,
             )
             answer.prompt_tokens = llm.total_prompt_tokens
             answer.completion_tokens = llm.total_completion_tokens

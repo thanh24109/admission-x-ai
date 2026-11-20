@@ -242,7 +242,11 @@ async def open_turn(
 
 
 async def save_answer(
-    db: AsyncSession, conversation: ChatConversation, answer: TurnAnswer
+    db: AsyncSession,
+    conversation: ChatConversation,
+    answer: TurnAnswer,
+    *,
+    question: str | None = None,
 ) -> ChatMessage:
     message = ChatMessage(
         conversation_id=conversation.id,
@@ -260,7 +264,7 @@ async def save_answer(
         conversation_id=conversation.id,
         user_id=conversation.user_id,
         message_id=message.id,
-        question=answer.answer[:500],
+        question=(question or answer.answer)[:500],
         route_decision=answer.route_decision,
         route_confidence=answer.route_confidence,
         route_reason=answer.route_reason,

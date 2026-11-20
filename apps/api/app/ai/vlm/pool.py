@@ -15,6 +15,7 @@ from __future__ import annotations
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 # How long a model is left out when Gemini does not say.
 DEFAULT_QUOTA_COOLDOWN = 60.0
@@ -120,7 +121,7 @@ class Switch:
 
 @dataclass(frozen=True)
 class PoolReply:
-    text: str
+    text: Any
     model: str
     switches: tuple[Switch, ...] = ()
 
@@ -144,7 +145,7 @@ class ModelPool:
         self._resting_until[model] = self.clock() + max(seconds, 1.0)
         self._rest_reason[model] = reason
 
-    async def generate(self, call: Callable[[str], Awaitable[str]]) -> PoolReply:
+    async def generate(self, call: Callable[[str], Awaitable[Any]]) -> PoolReply:
         """Run `call(model)` on the first model that answers.
 
         Raises NoUsableModel when every model answered 404, AllModelsBusy when every model rests

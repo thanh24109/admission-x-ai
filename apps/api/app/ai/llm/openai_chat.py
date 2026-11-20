@@ -48,6 +48,9 @@ class OpenAIChat:
     async def __aexit__(self, *exc_info: object) -> None:
         await self._http.aclose()
 
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
     async def generate_json(
         self, model: str, *, system: str, user: str, schema: dict[str, Any], name: str
     ) -> str:
@@ -100,6 +103,59 @@ class OpenAIChat:
         if not content.strip():
             raise VlmRejected(f"{model}: kết quả rỗng")
         return content
+
+    async def generate_with_tools(
+        self,
+        model: str,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        tool_choice: str | dict[str, Any] = "auto",
+    ) -> tuple[str | None, list[dict[str, Any]]]:
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+        }
+        if tools:
+            body["tools"] = tools
+            body["tool_choice"] = tool_choice
+        start = time.perf_counter()
+        try:
+            response = await self._http.post("/chat/completions", json=body)
+        except httpx.TimeoutException as exc:
+            raise VlmModelUnavailable(f"{model}: hết thời gian chờ") from exc
+        except httpx.HTTPError as exc:
+            raise VlmModelUnavailable(f"{model}: lỗi kết nối ({type(exc).__name__})") from exc
+        finally:
+            call_ms = int((time.perf_counter() - start) * 1000)
+            self.last_latency_ms = call_ms
+            self.total_latency_ms += call_ms
+
+        if response.status_code != 200:
+            raise _error_for(model, response)
+        try:
+            res_data = response.json()
+            choice = res_data["choices"][0]
+        except (ValueError, KeyError, IndexError) as exc:
+            raise VlmModelUnavailable(f"{model}: phản hồi không hợp lệ") from exc
+
+        usage = res_data.get("usage") or {}
+        p = int(usage.get("prompt_tokens") or 0)
+        c = int(usage.get("completion_tokens") or 0)
+        t = int(usage.get("total_tokens") or (p + c))
+        self.last_prompt_tokens = p
+        self.last_completion_tokens = c
+        self.last_total_tokens = t
+        self.total_prompt_tokens += p
+        self.total_completion_tokens += c
+        self.total_tokens += t
+
+        message = choice.get("message") or {}
+        if message.get("refusal"):
+            raise VlmRejected(f"{model}: từ chối trả lời")
+        content = message.get("content")
+        tool_calls = message.get("tool_calls") or []
+        return content, tool_calls
 
 
 def _error_for(model: str, response: httpx.Response) -> Exception:
