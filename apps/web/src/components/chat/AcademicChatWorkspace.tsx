@@ -283,6 +283,7 @@ export function AcademicChatWorkspace() {
         feedback: null,
         source: reply.source ?? null,
         handover: reply.handover,
+        reasoning: reply.reasoning,
       };
       setConversations((prev) => {
         const current = prev.find((c) => c.id === targetId);

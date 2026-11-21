@@ -14,6 +14,10 @@ import {
 } from "lucide-react";
 import { ChatCitation, ChatMessage } from "@/types/chat";
 import { useAuth } from "@/lib/authContext";
+import { ChatReasoningAccordion } from "./ChatReasoningAccordion";
+import { LiveThinkingIndicator } from "./LiveThinkingIndicator";
+import { resolveReasoningTrace } from "@/lib/chatReasoning";
+import { SAFE_STATIC_ERROR_MESSAGE } from "@/lib/chatClient";
 
 interface AcademicChatMessageListProps {
   messages: ChatMessage[];
@@ -120,6 +124,20 @@ export function AcademicChatMessageList({
         const isAssistant = message.role === "assistant";
 
         if (isAssistant) {
+          const isWelcome = message.id.includes("welcome");
+          const isErrorMessage =
+            message.content === SAFE_STATIC_ERROR_MESSAGE ||
+            message.content.startsWith("Hệ thống tư vấn hiện chưa thể xử lý");
+          const trace = !isErrorMessage && !isWelcome
+            ? message.reasoning ||
+              resolveReasoningTrace({
+                source: message.source,
+                citations: message.citations,
+                handover: message.handover,
+                answer: message.content,
+              })
+            : null;
+
           return (
             <div key={message.id} className="flex items-start gap-3.5 max-w-3xl group">
               {/* Bot Avatar */}
@@ -146,6 +164,9 @@ export function AcademicChatMessageList({
                     {message.timestamp}
                   </span>
                 </div>
+
+                {/* Ebot Reasoning Accordion (Option B: Smart Expanded for multi-step, max-height controlled) */}
+                {trace && <ChatReasoningAccordion reasoning={trace} />}
 
                 {/* Structured Text Content */}
                 <div className="p-4 sm:p-5 rounded-2xl rounded-tl-sm bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] shadow-2xs space-y-4">
@@ -321,18 +342,8 @@ export function AcademicChatMessageList({
         );
       })}
 
-      {/* AI Generating Indicator */}
-      {isGenerating && (
-        <div className="flex items-start gap-3.5 max-w-3xl animate-in fade-in duration-200">
-          <div className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866F5] dark:text-[#3B82F6] shrink-0 shadow-2xs">
-            <Bot className="w-4 h-4 sm:w-5 sm:h-5" />
-          </div>
-          <div className="p-4 rounded-2xl rounded-tl-xs bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250] shadow-2xs text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#0866F5] animate-spin" />
-            <span>Trợ lý học vụ AI đang tra cứu quy chế và tài liệu chính thức EPU...</span>
-          </div>
-        </div>
-      )}
+      {/* AI Progressive Thinking Indicator */}
+      {isGenerating && <LiveThinkingIndicator />}
 
       <div ref={messagesEndRef} />
     </div>

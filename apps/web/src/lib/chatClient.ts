@@ -6,7 +6,8 @@
  * fake tuition figures, or synthetic document citations.
  */
 
-import type { ChatCitation, ChatMessage, CitationProvenanceMetadata } from "../types/chat.ts";
+import type { ChatCitation, ChatMessage, CitationProvenanceMetadata, ReasoningTrace } from "../types/chat.ts";
+import { resolveReasoningTrace } from "./chatReasoning.ts";
 
 export const SAFE_STATIC_ERROR_MESSAGE =
   "Hệ thống tư vấn hiện chưa thể xử lý yêu cầu. Vui lòng thử lại sau.";
@@ -23,6 +24,7 @@ export interface ParsedChatSuccess {
   conversationTitle?: string;
   userMessageId?: string;
   messageId?: string;
+  reasoning?: ReasoningTrace;
 }
 
 /**
@@ -408,6 +410,34 @@ export function parseChatResponse(data: unknown): ParsedChatSuccess {
     });
   }
 
+  const rawToolCalls = Array.isArray(record.tool_calls)
+    ? (record.tool_calls as Array<Record<string, unknown>>)
+    : [];
+
+  const toolCalls = rawToolCalls.map((tc) => ({
+    id: typeof tc.id === "string" ? tc.id : undefined,
+    name: typeof tc.name === "string" ? tc.name : "unknown_tool",
+    arguments:
+      (typeof tc.arguments === "object" && tc.arguments !== null) || typeof tc.arguments === "string"
+        ? (tc.arguments as Record<string, unknown> | string)
+        : undefined,
+    result_summary: typeof tc.result_summary === "string" ? tc.result_summary : undefined,
+  }));
+
+  const reasoning = resolveReasoningTrace({
+    intent,
+    confidence,
+    source: typeof record.source === "string" ? record.source : undefined,
+    citations,
+    answer,
+    handover,
+    routeDecision: typeof record.route_decision === "string" ? record.route_decision : undefined,
+    routeConfidence: typeof record.route_confidence === "number" ? record.route_confidence : undefined,
+    routeReason: typeof record.route_reason === "string" ? record.route_reason : undefined,
+    latencyMs: typeof record.latency_ms === "number" ? record.latency_ms : undefined,
+    toolCalls,
+  });
+
   return {
     answer,
     citations,
@@ -418,6 +448,7 @@ export function parseChatResponse(data: unknown): ParsedChatSuccess {
     conversationTitle: typeof record.conversation_title === "string" ? record.conversation_title : undefined,
     userMessageId: typeof record.user_message_id === "string" ? record.user_message_id : undefined,
     messageId: typeof record.message_id === "string" ? record.message_id : undefined,
+    reasoning,
   };
 }
 

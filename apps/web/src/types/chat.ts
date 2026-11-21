@@ -43,6 +43,30 @@ export interface ChatCitation {
   excerpt?: string; // e.g. verbatim citation excerpt
 }
 
+export type ReasoningStepStatus = "completed" | "in_progress" | "pending" | "skipped";
+
+export interface ReasoningStep {
+  id: string;
+  label: string;
+  detail?: string;
+  status: ReasoningStepStatus;
+  durationMs?: number;
+  badge?: string;
+  subSteps?: string[];
+  toolName?: string;
+  toolArgs?: Record<string, unknown> | string;
+}
+
+export interface ReasoningTrace {
+  routeDecision?: "simple_retrieval" | "multi_step_retrieval" | "out_of_scope" | "faq" | "uncertain" | string;
+  routeConfidence?: number;
+  routeReason?: string;
+  latencyMs?: number;
+  model?: string;
+  totalTokens?: number;
+  steps: ReasoningStep[];
+}
+
 export interface ChatMessage {
   id: string;
   role: ChatRole;
@@ -55,6 +79,7 @@ export interface ChatMessage {
   /** faq | rag | handover | unavailable (saved answers). */
   source?: string | null;
   handover?: boolean;
+  reasoning?: ReasoningTrace;
 }
 
 export type SuggestionTabKey = "popular" | "by_major" | "admissions" | "tuition";
