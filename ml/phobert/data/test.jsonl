@@ -1,0 +1,135 @@
+{"id": "TE_SIM_01_01", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Lịch thi kết thúc học phần được công bố trước ngày thi bao nhiêu tuần?"}
+{"id": "TE_SIM_01_02", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Xem lịch thi cá nhân và số báo danh ở đâu trên trang đào tạo?"}
+{"id": "TE_SIM_01_03", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Quy định sinh viên phải có mặt tại phòng thi trước giờ phát đề bao nhiêu phút?"}
+{"id": "TE_SIM_01_04", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Khi đi thi sinh viên bắt buộc phải mang theo những giấy tờ tùy thân gì?"}
+{"id": "TE_SIM_01_05", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Thẻ sinh viên bị mờ ảnh thì có được dùng căn cước công dân để vào phòng thi không?"}
+{"id": "TE_SIM_01_06", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Mang điện thoại di động vào phòng thi dù tắt nguồn có bị lập biên bản không?"}
+{"id": "TE_SIM_01_07", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Quy chế xử lý kỷ luật đối với hành vi gian lận thi cử?"}
+{"id": "TE_SIM_01_08", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Xem danh sách phòng thi và ca thi ở đâu tại các bảng tin của trường?"}
+{"id": "TE_SIM_01_09", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Trùng lịch thi hai môn trong cùng một ca thi thì báo cho đơn vị nào giải quyết?"}
+{"id": "TE_SIM_01_10", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Thời gian làm bài thi tự luận và trắc nghiệm thường kéo dài bao nhiêu phút?"}
+{"id": "TE_SIM_01_11", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Sinh viên đến muộn quá 15 phút sau khi phát đề có được vào phòng thi không?"}
+{"id": "TE_SIM_01_12", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Quy định về việc sử dụng tài liệu trong phòng thi môn đề mở?"}
+{"id": "TE_SIM_01_13", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Giám thị thu lại đề thi và giấy nháp sau khi hết giờ làm bài đúng không?"}
+{"id": "TE_SIM_01_14", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Lịch thi đợt phụ cho sinh viên hoãn thi được tổ chức vào khi nào?"}
+{"id": "TE_SIM_01_15", "group_id": "simp_exam_schedule", "label": "simple_retrieval", "question": "Địa điểm tổ chức thi kết thúc học phần tại cơ sở nào của trường?"}
+{"id": "TE_SIM_02_01", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Thủ tục làm đơn phúc khảo bài thi kết thúc học phần?"}
+{"id": "TE_SIM_02_02", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Thời hạn nộp đơn phúc khảo sau khi công bố điểm thi là bao nhiêu ngày?"}
+{"id": "TE_SIM_02_03", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Lệ phí phúc khảo mỗi bài thi là bao nhiêu tiền?"}
+{"id": "TE_SIM_02_04", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Nộp đơn phúc khảo bài thi tại phòng Khảo thí hay phòng Đào tạo?"}
+{"id": "TE_SIM_02_05", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Thời gian công bố kết quả chấm phúc khảo bài thi thường là bao lâu?"}
+{"id": "TE_SIM_02_06", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Điểm sau phúc khảo thay đổi tăng hoặc giảm thì được xử lý ra sao?"}
+{"id": "TE_SIM_02_07", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Nếu điểm phúc khảo tăng thì có được hoàn trả lệ phí không?"}
+{"id": "TE_SIM_02_08", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Có được phúc khảo đối với hình thức thi vấn đáp hoặc bảo vệ tiểu luận không?"}
+{"id": "TE_SIM_02_09", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Bài thi trắc nghiệm trên máy tính có được nộp đơn phúc khảo không?"}
+{"id": "TE_SIM_02_10", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Mẫu đơn xin phúc khảo bài thi tải về từ trang web nào của trường?"}
+{"id": "TE_SIM_02_11", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Quy trình chấm phúc khảo có sự tham gia của mấy giảng viên?"}
+{"id": "TE_SIM_02_12", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Điểm phúc khảo chênh lệch bao nhiêu điểm thì phải thành lập hội đồng đối chất?"}
+{"id": "TE_SIM_02_13", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Kết quả phúc khảo bài thi được cập nhật lên hệ thống điểm trong bao lâu?"}
+{"id": "TE_SIM_02_14", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Có được xem lại bài thi của mình trong quá trình giải quyết phúc khảo không?"}
+{"id": "TE_SIM_02_15", "group_id": "simp_regrade_request", "label": "simple_retrieval", "question": "Địa chỉ phòng Khảo thí và Đảm bảo chất lượng giáo dục EPU ở đâu?"}
+{"id": "TE_SIM_03_01", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Thời gian đi thực tập doanh nghiệp của sinh viên thường kéo dài bao nhiêu tuần?"}
+{"id": "TE_SIM_03_02", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Sinh viên được tự liên hệ nơi thực tập hay trường sẽ phân công cơ sở?"}
+{"id": "TE_SIM_03_03", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Điều kiện về số tín chỉ tích lũy để được đi thực tập tốt nghiệp là gì?"}
+{"id": "TE_SIM_03_04", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Hồ sơ xin giấy giới thiệu thực tập của trường gồm những giấy tờ nào?"}
+{"id": "TE_SIM_03_05", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Mẫu báo cáo thực tập tốt nghiệp và nhật ký thực tập lấy ở đâu?"}
+{"id": "TE_SIM_03_06", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Doanh nghiệp tiếp nhận thực tập phải có đánh giá và xác nhận mộc đỏ đúng không?"}
+{"id": "TE_SIM_03_07", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Thời hạn nộp quyển báo cáo thực tập tốt nghiệp về khoa?"}
+{"id": "TE_SIM_03_08", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Giảng viên hướng dẫn thực tập do khoa phân công vào thời điểm nào?"}
+{"id": "TE_SIM_03_09", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Có được thực tập tại doanh nghiệp ngoài tỉnh không?"}
+{"id": "TE_SIM_03_10", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Thực tập không đạt điểm yêu cầu có phải đi thực tập lại vào khóa sau không?"}
+{"id": "TE_SIM_03_11", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Sinh viên đi làm full-time đúng chuyên ngành có được xét miễn thực tập không?"}
+{"id": "TE_SIM_03_12", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Hội đồng chấm báo cáo thực tập tốt nghiệp gồm bao nhiêu thành viên?"}
+{"id": "TE_SIM_03_13", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Điểm thực tập tốt nghiệp chiếm bao nhiêu tín chỉ trong chương trình đào tạo?"}
+{"id": "TE_SIM_03_14", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Quy định an toàn lao động và bảo mật thông tin khi đi thực tập tại doanh nghiệp?"}
+{"id": "TE_SIM_03_15", "group_id": "simp_internship_program", "label": "simple_retrieval", "question": "Khoa có danh sách doanh nghiệp đối tác liên kết thực tập cho sinh viên không?"}
+{"id": "TE_MUL_01_01", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Nếu bị trượt môn học tiên quyết thì có được đăng ký học môn học sau trong kỳ tiếp theo không?"}
+{"id": "TE_MUL_01_02", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Học phần học trước và học phần tiên quyết khác nhau như thế nào trong quy chế đăng ký tín chỉ?"}
+{"id": "TE_MUL_01_03", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Trường hợp môn tiên quyết bị điểm F nhưng sinh viên đã đăng ký môn sau thì hệ thống có tự hủy môn không?"}
+{"id": "TE_MUL_01_04", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Làm thế nào để xin học song hành môn tiên quyết và môn kế tiếp nếu sắp hết thời gian đào tạo?"}
+{"id": "TE_MUL_01_05", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Quy định về việc đăng ký học phần thay thế khi môn tiên quyết bị hủy bỏ hoặc đổi tên chương trình?"}
+{"id": "TE_MUL_01_06", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Sinh viên nợ môn Toán cao cấp 1 thì có được đăng ký học môn Toán cao cấp 2 và Giải tích không?"}
+{"id": "TE_MUL_01_07", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Nếu không đạt điều kiện tiên quyết thì điểm quá trình của môn sau có bị hủy bỏ hoàn toàn không?"}
+{"id": "TE_MUL_01_08", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Cố vấn học tập có thẩm quyền ký xác nhận cho sinh viên nợ môn tiên quyết được học vượt môn sau không?"}
+{"id": "TE_MUL_01_09", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Danh mục các môn học có quan hệ tiên quyết và học trước của ngành Công nghệ thông tin tra cứu ở đâu?"}
+{"id": "TE_MUL_01_10", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Quy trình hủy đăng ký môn học tự động trên hệ thống khi sinh viên không đạt điều kiện học phần tiên quyết?"}
+{"id": "TE_MUL_01_11", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Sinh viên năm cuối được nợ tối đa bao nhiêu môn tiên quyết để làm đồ án tốt nghiệp?"}
+{"id": "TE_MUL_01_12", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Bị điểm D môn tiên quyết có được coi là đủ điều kiện để đăng ký học tiếp môn học sau không?"}
+{"id": "TE_MUL_01_13", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "So sánh quy định về học phần tiên quyết giữa hệ đào tạo niên chế cũ và hệ đào tạo tín chỉ?"}
+{"id": "TE_MUL_01_14", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Có được học trả nợ môn tiên quyết vào kỳ hè để kịp tiến độ học môn chuyên ngành vào kỳ thu không?"}
+{"id": "TE_MUL_01_15", "group_id": "multi_retake_prereq_dependency", "label": "multi_step_retrieval", "question": "Hệ thống phần mềm đào tạo cảnh báo lỗi vi phạm điều kiện tiên quyết như thế nào khi đăng ký tín chỉ?"}
+{"id": "TE_MUL_02_01", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Sinh viên xin nghỉ ốm dài hạn có giấy xác nhận viện có bị mất quyền xét học bổng khuyến khích không?"}
+{"id": "TE_MUL_02_02", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Nếu bảo lưu kết quả học kỳ 1 thì khi quay lại học kỳ 2 có được xét học bổng dựa trên điểm kỳ 1 không?"}
+{"id": "TE_MUL_02_03", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Quy định về việc tính điểm rèn luyện cho sinh viên nghỉ học điều trị bệnh trong nửa học kỳ?"}
+{"id": "TE_MUL_02_04", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Sinh viên có hoàn cảnh đặc biệt xin hoãn thi hết môn thì học bổng của kỳ đó được giải quyết ra sao?"}
+{"id": "TE_MUL_02_05", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Học bổng tài trợ doanh nghiệp có tiếp tục chi trả nếu sinh viên tạm ngừng học tập giữa năm không?"}
+{"id": "TE_MUL_02_06", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Điều kiện để sinh viên trở lại học sau thời gian điều trị bệnh được tiếp tục nhận trợ cấp xã hội?"}
+{"id": "TE_MUL_02_07", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Nếu hoãn thi và thi bù vào đợt phụ thì điểm thi đó có được tính để xét học bổng khuyến khích không?"}
+{"id": "TE_MUL_02_08", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Sinh viên nghỉ học quá số buổi quy định vì lý do nằm viện có được đặc cách không bị cấm thi không?"}
+{"id": "TE_MUL_02_09", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Thủ tục hoàn trả học bổng nếu sinh viên có quyết định nghỉ học hoặc chuyển trường sau khi đã nhận tiền?"}
+{"id": "TE_MUL_02_10", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Ảnh hưởng của việc tạm nghỉ học điều trị y tế đối với bảng điểm và thứ hạng xét khen thưởng cuối năm?"}
+{"id": "TE_MUL_02_11", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Có được bảo lưu chế độ học bổng sang học kỳ tiếp theo nếu sinh viên phải tạm dừng vì tai nạn không?"}
+{"id": "TE_MUL_02_12", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Quy trình xác minh hồ sơ bệnh án của trạm y tế trường để làm căn cứ miễn trừ các điều kiện kỷ luật?"}
+{"id": "TE_MUL_02_13", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Sinh viên diện chính sách bị ốm đau dài hạn được trường hỗ trợ những khoản tài chính nào?"}
+{"id": "TE_MUL_02_14", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Đối chiếu điều kiện xét học bổng giữa sinh viên học liên tục và sinh viên có thời gian gián đoạn vì lý do sức khỏe?"}
+{"id": "TE_MUL_02_15", "group_id": "multi_leave_absence_scholarship", "label": "multi_step_retrieval", "question": "Thời hạn nộp giấy ra viện và đơn xin khôi phục quyền lợi học tập sau khi kết thúc đợt điều trị?"}
+{"id": "TE_MUL_03_01", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Điều kiện để đạt danh hiệu Thủ khoa tốt nghiệp toàn khóa của ngành và của toàn trường?"}
+{"id": "TE_MUL_03_02", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Sinh viên tốt nghiệp loại Xuất sắc có được nhà trường giữ lại làm giảng viên hoặc trợ giảng không?"}
+{"id": "TE_MUL_03_03", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Điểm rèn luyện toàn khóa đóng vai trò gì trong việc xét danh hiệu sinh viên tiêu biểu và khen thưởng tốt nghiệp?"}
+{"id": "TE_MUL_03_04", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Nếu hai sinh viên có cùng điểm CPA Xuất sắc thì tiêu chí phụ nào được dùng để chọn thủ khoa?"}
+{"id": "TE_MUL_03_05", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Sinh viên có đề tài nghiên cứu khoa học đạt giải cấp Bộ có được ưu tiên nâng hạng danh hiệu tốt nghiệp không?"}
+{"id": "TE_MUL_03_06", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Quy định về mức tiền thưởng và giấy khen của Hiệu trưởng dành cho sinh viên tốt nghiệp loại Xuất sắc và Giỏi?"}
+{"id": "TE_MUL_03_07", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Bị trừ điểm rèn luyện do nộp học phí muộn có làm mất cơ hội đạt danh hiệu tốt nghiệp Xuất sắc không?"}
+{"id": "TE_MUL_03_08", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Hồ sơ đề nghị xét khen thưởng thủ khoa tốt nghiệp gồm những thành tích và xác nhận của đơn vị nào?"}
+{"id": "TE_MUL_03_09", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Sinh viên hoàn thành khóa học sớm hơn tiến độ chuẩn có được ưu tiên xét thủ khoa tốt nghiệp không?"}
+{"id": "TE_MUL_03_10", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Điều kiện để được vinh danh trong lễ trao bằng tốt nghiệp chính thức của trường Đại học Điện lực?"}
+{"id": "TE_MUL_03_11", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Bằng khen sinh viên 5 tốt cấp trường hoặc cấp thành phố có được tính điểm cộng khi xét tốt nghiệp không?"}
+{"id": "TE_MUL_03_12", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Quy chế xét chọn sinh viên xuất sắc tiêu biểu toàn khóa dựa trên những văn bản quy định nào của trường?"}
+{"id": "TE_MUL_03_13", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Sinh viên có bài báo khoa học đăng trên tạp chí uy tín được tính điểm thưởng tốt nghiệp như thế nào?"}
+{"id": "TE_MUL_03_14", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "Có tước danh hiệu thủ khoa nếu phát hiện vi phạm quy chế hoặc gian lận sau khi đã trao bằng không?"}
+{"id": "TE_MUL_03_15", "group_id": "multi_graduation_honors_criteria", "label": "multi_step_retrieval", "question": "So sánh tiêu chuẩn xét khen thưởng tốt nghiệp giữa hệ đại học chính quy và hệ chất lượng cao?"}
+{"id": "TE_OUT_01_01", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Cách chăm sóc cây kim tiền trong nhà để lá luôn xanh bóng và phát tài?"}
+{"id": "TE_OUT_01_02", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Mèo con bao nhiêu tháng tuổi thì có thể bắt đầu cho ăn thức ăn hạt và tiêm phòng?"}
+{"id": "TE_OUT_01_03", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Làm thế nào để trồng rau muống và xà lách sạch trong thùng xốp tại ban công?"}
+{"id": "TE_OUT_01_04", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Dấu hiệu nhận biết chó cưng bị sốt hoặc nhiễm virus Parvo nguy hiểm?"}
+{"id": "TE_OUT_01_05", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Bao nhiêu ngày thì nên tưới nước cho cây sen đá và xương rồng một lần?"}
+{"id": "TE_OUT_01_06", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Cách huấn luyện chó đi vệ sinh đúng chỗ vào khay cát trong nhà?"}
+{"id": "TE_OUT_01_07", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Những loại cây cảnh nào có tác dụng lọc không khí và hút bụi mịn tốt nhất?"}
+{"id": "TE_OUT_01_08", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Thức ăn hạt hay pate tươi tốt hơn cho dinh dưỡng của mèo Anh lông ngắn?"}
+{"id": "TE_OUT_01_09", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Tại sao lá cây trầu bà thủy sinh lại bị vàng và thối rễ?"}
+{"id": "TE_OUT_01_10", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Cách diệt rệp trắng và bọ trĩ bám trên lá hoa hồng tự nhiên không dùng hóa chất?"}
+{"id": "TE_OUT_01_11", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Nuôi cá cảnh thủy sinh mini trong bể để bàn cần trang bị những phụ kiện gì?"}
+{"id": "TE_OUT_01_12", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Nhiệt độ thích hợp trong phòng để nuôi chuột Hamster không bị sốc nhiệt?"}
+{"id": "TE_OUT_01_13", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Cách bón phân trùn quế cho cây cảnh giúp đất tơi xốp và giàu dinh dưỡng?"}
+{"id": "TE_OUT_01_14", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Thời điểm tỉa cành hoa mai và hoa đào để nở hoa đúng dịp Tết Nguyên Đán?"}
+{"id": "TE_OUT_01_15", "group_id": "out_gardening_pets", "label": "out_of_scope", "question": "Triệu chứng mèo bị búi lông trong dạ dày và cách cho ăn cỏ mèo hoặc gel tiêu lông?"}
+{"id": "TE_OUT_02_01", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Sao Hỏa có nước và có khả năng tồn tại sự sống trong quá khứ không?"}
+{"id": "TE_OUT_02_02", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Khoảng cách từ Trái Đất đến Mặt Trời là bao nhiêu triệu cây số?"}
+{"id": "TE_OUT_02_03", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Kích thước của Dải Ngân Hà (Milky Way) rộng bao nhiêu năm ánh sáng?"}
+{"id": "TE_OUT_02_04", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Mặt Trăng quay quanh Trái Đất mất thời gian bao nhiêu ngày một vòng?"}
+{"id": "TE_OUT_02_05", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Kính thiên văn Hubble đã hoạt động trên quỹ đạo được bao nhiêu năm?"}
+{"id": "TE_OUT_02_06", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Hành tinh nào có kích thước lớn nhất và có nhiều mặt trăng nhất trong Hệ Mặt Trời?"}
+{"id": "TE_OUT_02_07", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Hiện tượng mưa sao băng Perseids thường xuất hiện vào thời gian nào trong năm?"}
+{"id": "TE_OUT_02_08", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Sự khác biệt giữa sao chổi, tiểu hành tinh và thiên thạch rơi xuống Trái Đất?"}
+{"id": "TE_OUT_02_09", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Tại sao chúng ta chỉ luôn nhìn thấy một mặt duy nhất của Mặt Trăng?"}
+{"id": "TE_OUT_02_10", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Nhiệt độ bề mặt của Mặt Trời ước tính đạt khoảng bao nhiêu độ C?"}
+{"id": "TE_OUT_02_11", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Tàu thăm dò Voyager 1 hiện đang ở vị trí nào ngoài Hệ Mặt Trời?"}
+{"id": "TE_OUT_02_12", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Hố đen siêu khối lượng ở trung tâm thiên hà của chúng ta tên là gì?"}
+{"id": "TE_OUT_02_13", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Trạm Vũ trụ Quốc tế ISS bay quanh Trái Đất với tốc độ bao nhiêu km/h?"}
+{"id": "TE_OUT_02_14", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Hành tinh lùn Sao Diêm Vương (Pluto) bị tước tư cách hành tinh chính thức vào năm nào?"}
+{"id": "TE_OUT_02_15", "group_id": "out_space_astronomy", "label": "out_of_scope", "question": "Lực hấp dẫn của Mặt Trăng gây ra hiện tượng thủy triều trên các đại dương ra sao?"}
+{"id": "TE_OUT_03_01", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Phong cách thiết kế nội thất tối giản Minimalism có những đặc trưng gì?"}
+{"id": "TE_OUT_03_02", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Tỷ lệ vàng (Golden Ratio) được ứng dụng trong thiết kế đồ họa và kiến trúc ra sao?"}
+{"id": "TE_OUT_03_03", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Sự khác biệt giữa phong cách thiết kế hiện đại và phong cách Bắc Âu Scandinavian?"}
+{"id": "TE_OUT_03_04", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Quy tắc phối màu 60-30-10 trong thiết kế nội thất nhà ở được áp dụng như thế nào?"}
+{"id": "TE_OUT_03_05", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Những phần mềm thiết kế đồ họa 3D phổ biến nhất cho kiến trúc sư hiện nay?"}
+{"id": "TE_OUT_03_06", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Cách bố trí ánh sáng tự nhiên và thông gió đối lưu trong thiết kế nhà ống hẹp?"}
+{"id": "TE_OUT_03_07", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Vật liệu gỗ công nghiệp MDF chống ẩm và gỗ tự nhiên loại nào bền hơn?"}
+{"id": "TE_OUT_03_08", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Tiêu chuẩn chiều cao bậc cầu thang trong nhà ở dân dụng là bao nhiêu cm?"}
+{"id": "TE_OUT_03_09", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Phong cách kiến trúc cổ điển Gothic nổi bật với những chi tiết vòm nhọn nào?"}
+{"id": "TE_OUT_03_10", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Cách chọn màu sơn tường phòng ngủ giúp tạo cảm giác thư giãn và dễ ngủ?"}
+{"id": "TE_OUT_03_11", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Ý nghĩa của không gian mở (Open Concept) trong thiết kế căn hộ chung cư hiện đại?"}
+{"id": "TE_OUT_03_12", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Thiết kế công trình xanh bền vững đạt chứng chỉ LEED cần đáp ứng những tiêu chuẩn gì?"}
+{"id": "TE_OUT_03_13", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Bố trí phong thủy phòng bếp và cửa chính tránh những đại kỵ nào?"}
+{"id": "TE_OUT_03_14", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Vật liệu kính hộp cách âm cách nhiệt được cấu tạo gồm mấy lớp kính?"}
+{"id": "TE_OUT_03_15", "group_id": "out_architecture_design", "label": "out_of_scope", "question": "Cách thiết kế giếng trời lấy sáng cho ngôi nhà nhiều tầng giữa phố thị?"}

@@ -23,6 +23,11 @@ evals/reports/*
 !evals/reports/.gitkeep
 
 
+# large model weights (>100MB, excluded from git)
+*.safetensors
+*.onnx
+*.bin
+
 # editors/os
 .vscode/
 .idea/

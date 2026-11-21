@@ -1,0 +1,135 @@
+{"id": "VA_SIM_01_01", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Thang điểm đánh giá kết quả rèn luyện của sinh viên gồm những mức xếp loại nào?"}
+{"id": "VA_SIM_01_02", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Đạt từ bao nhiêu điểm rèn luyện thì được xếp loại Tốt?"}
+{"id": "VA_SIM_01_03", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Sinh viên xếp loại rèn luyện Xuất sắc cần đạt tối thiểu bao nhiêu điểm?"}
+{"id": "VA_SIM_01_04", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Điểm rèn luyện loại Khá nằm trong khung điểm từ bao nhiêu đến bao nhiêu?"}
+{"id": "VA_SIM_01_05", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Sinh viên bị xếp loại rèn luyện Yếu trong trường hợp nào?"}
+{"id": "VA_SIM_01_06", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Khung điểm đánh giá rèn luyện sinh viên theo thang điểm 100 gồm những tiêu chí gì?"}
+{"id": "VA_SIM_01_07", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Điểm rèn luyện học kỳ 1 được đánh giá vào thời gian nào?"}
+{"id": "VA_SIM_01_08", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Quy trình tự chấm điểm rèn luyện của sinh viên trên hệ thống online?"}
+{"id": "VA_SIM_01_09", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Ban cán sự lớp họp xét điểm rèn luyện vào tuần thứ mấy của kỳ học?"}
+{"id": "VA_SIM_01_10", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Điểm rèn luyện có được cộng khi tham gia hoạt động tình nguyện mùa hè xanh không?"}
+{"id": "VA_SIM_01_11", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Hiến máu nhân đạo được cộng bao nhiêu điểm vào điểm rèn luyện?"}
+{"id": "VA_SIM_01_12", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Thời hạn khiếu nại kết quả xếp loại rèn luyện là bao nhiêu ngày?"}
+{"id": "VA_SIM_01_13", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Điểm rèn luyện toàn khóa được tính theo công thức nào?"}
+{"id": "VA_SIM_01_14", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Không tham gia buổi sinh hoạt lớp định kỳ bị trừ bao nhiêu điểm rèn luyện?"}
+{"id": "VA_SIM_01_15", "group_id": "simp_ethics_point_scale", "label": "simple_retrieval", "question": "Bị xử lý kỷ luật khiển trách bị trừ bao nhiêu điểm rèn luyện?"}
+{"id": "VA_SIM_02_01", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Cố vấn học tập của lớp có vai trò và trách nhiệm gì?"}
+{"id": "VA_SIM_02_02", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Làm thế nào để biết thông tin liên hệ của thầy cô cố vấn học tập?"}
+{"id": "VA_SIM_02_03", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Sinh viên cần gặp cố vấn học tập trong những trường hợp nào?"}
+{"id": "VA_SIM_02_04", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Lịch sinh hoạt cố vấn học tập định kỳ diễn ra bao nhiêu lần một kỳ?"}
+{"id": "VA_SIM_02_05", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Cố vấn học tập có thẩm quyền duyệt đơn xin rút bớt học phần không?"}
+{"id": "VA_SIM_02_06", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Mẫu biên bản họp lớp với cố vấn học tập nộp cho khoa ở đâu?"}
+{"id": "VA_SIM_02_07", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Có thể xin đổi cố vấn học tập của lớp được không?"}
+{"id": "VA_SIM_02_08", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Cố vấn học tập có hỗ trợ sinh viên tư vấn định hướng chọn chuyên ngành không?"}
+{"id": "VA_SIM_02_09", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Sinh viên bị cảnh báo học tập có bắt buộc phải gặp cố vấn học tập không?"}
+{"id": "VA_SIM_02_10", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Giờ tiếp sinh viên của cố vấn học tập được thông báo ở đâu?"}
+{"id": "VA_SIM_02_11", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Khoa chủ quản quản lý công tác cố vấn học tập như thế nào?"}
+{"id": "VA_SIM_02_12", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Đánh giá mức độ hài lòng về cố vấn học tập được thực hiện khi nào?"}
+{"id": "VA_SIM_02_13", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Cố vấn học tập có ký xác nhận đơn xin bảo lưu kết quả học tập không?"}
+{"id": "VA_SIM_02_14", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Liên hệ ban chủ nhiệm khoa qua số điện thoại hoặc email nào?"}
+{"id": "VA_SIM_02_15", "group_id": "simp_advisor_contact", "label": "simple_retrieval", "question": "Địa chỉ văn phòng khoa Công nghệ thông tin ở tòa nhà nào?"}
+{"id": "VA_SIM_03_01", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Thủ tục xin cấp bảng điểm quá trình học tập tại trường?"}
+{"id": "VA_SIM_03_02", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Thời gian nhận bảng điểm sau khi đăng ký xin cấp là mấy ngày?"}
+{"id": "VA_SIM_03_03", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Lệ phí in sao bảng điểm tiếng Việt và tiếng Anh là bao nhiêu?"}
+{"id": "VA_SIM_03_04", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Đăng ký xin cấp giấy chứng nhận sinh viên online qua cổng nào?"}
+{"id": "VA_SIM_03_05", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Có thể yêu cầu cấp bảng điểm có chữ ký số điện tử không?"}
+{"id": "VA_SIM_03_06", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Phòng Đào tạo trả kết quả bảng điểm vào các ngày nào trong tuần?"}
+{"id": "VA_SIM_03_07", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Sinh viên đã tốt nghiệp có xin cấp lại bảng điểm toàn khóa được không?"}
+{"id": "VA_SIM_03_08", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Cần mang giấy tờ gì khi đến nhận bảng điểm và giấy xác nhận?"}
+{"id": "VA_SIM_03_09", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Giấy chứng nhận sinh viên có thể dùng để làm thủ tục vay vốn ngân hàng chính sách không?"}
+{"id": "VA_SIM_03_10", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Mẫu giấy xác nhận vay vốn sinh viên ngân hàng chính sách xã hội tải ở đâu?"}
+{"id": "VA_SIM_03_11", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Thời gian cấp giấy chứng nhận vay vốn sinh viên là bao lâu?"}
+{"id": "VA_SIM_03_12", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Có hỗ trợ gửi bảng điểm qua đường bưu điện về nhà không?"}
+{"id": "VA_SIM_03_13", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Xin cấp bản sao trích lục quyết định khen thưởng hoặc kỷ luật ở đâu?"}
+{"id": "VA_SIM_03_14", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Bảng điểm có hiển thị điểm của các môn học lại không?"}
+{"id": "VA_SIM_03_15", "group_id": "simp_certificate_issuance", "label": "simple_retrieval", "question": "Liên hệ phòng Đào tạo EPU qua email tiếp nhận hồ sơ nào?"}
+{"id": "VA_MUL_01_01", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Sinh viên tham gia chương trình trao đổi quốc tế được công nhận và chuyển đổi tín chỉ như thế nào?"}
+{"id": "VA_MUL_01_02", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Điều kiện về điểm GPA, trình độ ngoại ngữ và năm học để được tham gia trao đổi sinh viên nước ngoài?"}
+{"id": "VA_MUL_01_03", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Thời gian học tập tại trường đối tác nước ngoài có tính vào thời gian học tập chính khóa không?"}
+{"id": "VA_MUL_01_04", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Học phí trong thời gian đi trao đổi được thanh toán cho trường EPU hay trường tiếp nhận?"}
+{"id": "VA_MUL_01_05", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Học phần học tại nước ngoài có tên khác với CTĐT trong trường thì quy đổi tương đương ra sao?"}
+{"id": "VA_MUL_01_06", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Quy trình nộp hồ sơ xin đi học trao đổi và thủ tục bảo lưu chương trình học tại trường?"}
+{"id": "VA_MUL_01_07", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Điểm các môn học ở nước ngoài quy đổi sang thang điểm 4 của trường theo công thức nào?"}
+{"id": "VA_MUL_01_08", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Sinh viên đi trao đổi có được xét học bổng khuyến khích học tập tại trường trong kỳ đó không?"}
+{"id": "VA_MUL_01_09", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Nếu không đạt học phần tại trường đối tác nước ngoài thì về trường có phải học lại môn tương đương không?"}
+{"id": "VA_MUL_01_10", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Chương trình liên kết đào tạo 2+2 hoặc 3+1 cấp bằng của trường nào và điều kiện chuyển tiếp?"}
+{"id": "VA_MUL_01_11", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Hỗ trợ kinh phí và học bổng cho sinh viên xuất sắc đi trao đổi văn hóa quốc tế?"}
+{"id": "VA_MUL_01_12", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Thủ tục xin cấp thư giới thiệu và bảng điểm tiếng Anh để nộp hồ sơ xin visa du học trao đổi?"}
+{"id": "VA_MUL_01_13", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Sinh viên năm cuối có được phép tham gia chương trình trao đổi học thuật ở nước ngoài không?"}
+{"id": "VA_MUL_01_14", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Báo cáo kết quả học tập và nộp chứng chỉ sau khi kết thúc khóa học trao đổi về khoa?"}
+{"id": "VA_MUL_01_15", "group_id": "multi_exchange_study_abroad", "label": "multi_step_retrieval", "question": "Đối chiếu điều kiện công nhận tín chỉ giữa chương trình trao đổi trực tiếp và trao đổi online?"}
+{"id": "VA_MUL_02_01", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Quy chế học chương trình thứ hai (ngành phụ) để nhận chứng chỉ phụ chuyên môn tại trường?"}
+{"id": "VA_MUL_02_02", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Điều kiện về điểm trung bình tích lũy và số tín chỉ hoàn thành để được đăng ký ngành phụ?"}
+{"id": "VA_MUL_02_03", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Khác biệt giữa học song bằng nhận hai bằng đại học và học chương trình ngành phụ nhận chứng chỉ?"}
+{"id": "VA_MUL_02_04", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Khối lượng kiến thức và số tín chỉ tối thiểu của một chương trình ngành phụ là bao nhiêu?"}
+{"id": "VA_MUL_02_05", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Sinh viên ngành Điện có thể đăng ký ngành phụ Quản trị kinh doanh hoặc Công nghệ thông tin không?"}
+{"id": "VA_MUL_02_06", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Học phí các môn ngành phụ được thu theo đơn giá nào và thanh toán theo từng kỳ ra sao?"}
+{"id": "VA_MUL_02_07", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Nếu bỏ dở ngành phụ thì các môn đã học có được chuyển thành môn tự chọn tự do của ngành chính không?"}
+{"id": "VA_MUL_02_08", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Thời hạn tối đa để hoàn thành chương trình ngành phụ có được vượt quá thời gian tốt nghiệp ngành chính?"}
+{"id": "VA_MUL_02_09", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Bằng tốt nghiệp ngành chính có ghi chú thông tin về việc hoàn thành chương trình ngành phụ không?"}
+{"id": "VA_MUL_02_10", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Thủ tục đăng ký ngành phụ và danh mục các ngành phụ đang được trường mở đào tạo?"}
+{"id": "VA_MUL_02_11", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Quy định xếp loại tốt nghiệp chương trình ngành phụ theo tiêu chuẩn nào?"}
+{"id": "VA_MUL_02_12", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Sinh viên học ngành phụ có được miễn các môn kiến thức đại cương đã học ở ngành chính không?"}
+{"id": "VA_MUL_02_13", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Có được bảo lưu kết quả các môn ngành phụ nếu sinh viên tạm ngừng học tập ngành chính không?"}
+{"id": "VA_MUL_02_14", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "Đăng ký thời khóa biểu môn ngành phụ bị trùng lịch học môn ngành chính thì xử lý thế nào?"}
+{"id": "VA_MUL_02_15", "group_id": "multi_minor_program_rules", "label": "multi_step_retrieval", "question": "So sánh cơ hội nghề nghiệp giữa sinh viên tốt nghiệp song bằng và sinh viên có chứng chỉ ngành phụ?"}
+{"id": "VA_MUL_03_01", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Quy trình khiếu nại điểm thi khi sinh viên nghi ngờ có sự nhầm lẫn hoặc sai sót trong khâu nhập điểm?"}
+{"id": "VA_MUL_03_02", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Thời hạn nộp đơn khiếu nại và thời gian nhà trường phải có văn bản trả lời chính thức cho sinh viên?"}
+{"id": "VA_MUL_03_03", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Trường hợp giảng viên chấm thi sai lệch biểu điểm đáp án thì quyền lợi của sinh viên được khôi phục ra sao?"}
+{"id": "VA_MUL_03_04", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Thủ tục khiếu nại quyết định kỷ luật học vụ hoặc quyết định buộc thôi học lên cấp có thẩm quyền?"}
+{"id": "VA_MUL_03_05", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Hội đồng giải quyết khiếu nại của trường gồm những phòng ban và đại diện nào tham gia?"}
+{"id": "VA_MUL_03_06", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Sinh viên có quyền yêu cầu xem lại bài thi và phiếu chấm điểm chi tiết của giám khảo không?"}
+{"id": "VA_MUL_03_07", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Nếu sau khi đối chất điểm bài thi được nâng lên thì điểm học phần trên hệ thống sửa trong bao lâu?"}
+{"id": "VA_MUL_03_08", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Trình tự các bước giải quyết tranh chấp giữa sinh viên và giảng viên về kết quả đánh giá quá trình?"}
+{"id": "VA_MUL_03_09", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Nơi tiếp nhận đơn thư khiếu nại tố cáo và kiến nghị của người học tại trường Đại học Điện lực?"}
+{"id": "VA_MUL_03_10", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Quy định bảo mật thông tin và bảo vệ quyền lợi chính đáng của sinh viên khi làm đơn khiếu nại?"}
+{"id": "VA_MUL_03_11", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Hậu quả pháp lý đối với hành vi vu khống hoặc khiếu nại sai sự thật của sinh viên?"}
+{"id": "VA_MUL_03_12", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Có được khiếu nại kết quả xếp loại rèn luyện sau khi danh sách chính thức đã được ban hành không?"}
+{"id": "VA_MUL_03_13", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Quy trình xin phúc tra lại kết quả xét học bổng nếu phát hiện có sự tính toán sai điểm ưu tiên?"}
+{"id": "VA_MUL_03_14", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "Biên bản làm việc của tổ thanh tra đào tạo khi giải quyết khiếu nại điểm thi gồm những nội dung gì?"}
+{"id": "VA_MUL_03_15", "group_id": "multi_appeals_dispute_process", "label": "multi_step_retrieval", "question": "So sánh quy trình giải quyết phúc khảo thông thường và quy trình khiếu nại điểm có dấu hiệu tiêu cực?"}
+{"id": "VA_OUT_01_01", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Phương pháp học từ vựng tiếng Anh theo phương pháp Spaced Repetition (Lặp lại ngắt quãng)?"}
+{"id": "VA_OUT_01_02", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Mất bao lâu để tự học tiếng Trung đạt trình độ HSK 4 từ con số 0?"}
+{"id": "VA_OUT_01_03", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Sự khác biệt giữa ngữ pháp tiếng Nhật và tiếng Hàn có lớn không?"}
+{"id": "VA_OUT_01_04", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Cách luyện phát âm chuẩn bảng ký tự ngữ âm quốc tế IPA trong tiếng Anh?"}
+{"id": "VA_OUT_01_05", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Những kênh YouTube tự học nghe nói tiếng Anh giao tiếp hay nhất?"}
+{"id": "VA_OUT_01_06", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Bảng chữ cái Hiragana và Katakana trong tiếng Nhật gồm bao nhiêu ký tự?"}
+{"id": "VA_OUT_01_07", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Nên học tiếng Đức hay tiếng Pháp nếu có kế hoạch du học châu Âu?"}
+{"id": "VA_OUT_01_08", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Mẹo làm bài thi đọc hiểu Reading TOEIC để kịp thời gian 75 phút?"}
+{"id": "VA_OUT_01_09", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Làm sao để khắc phục thói quen dịch nhẩm từ tiếng Việt sang tiếng Anh khi nói?"}
+{"id": "VA_OUT_01_10", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Ứng dụng Duolingo có thực sự hiệu quả để học ngoại ngữ mới không?"}
+{"id": "VA_OUT_01_11", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Quy tắc chia động từ bất quy tắc trong thì quá khứ đơn tiếng Anh?"}
+{"id": "VA_OUT_01_12", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Học tiếng Tây Ban Nha có khó đối với người Việt Nam không?"}
+{"id": "VA_OUT_01_13", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Cách viết một bài luận tiếng Anh chuẩn cấu trúc IELTS Writing Task 2?"}
+{"id": "VA_OUT_01_14", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Từ vựng chuyên ngành kinh tế tiếng Anh thông dụng gồm những từ nào?"}
+{"id": "VA_OUT_01_15", "group_id": "out_language_learning", "label": "out_of_scope", "question": "Làm thế nào để duy trì thói quen luyện nghe tiếng Anh qua podcast mỗi ngày?"}
+{"id": "VA_OUT_02_01", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "So sánh thời lượng pin và camera giữa iPhone 16 Pro Max và Samsung Galaxy S25 Ultra?"}
+{"id": "VA_OUT_02_02", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Nên mua laptop dùng chip Intel Core Ultra hay AMD Ryzen AI cho sinh viên?"}
+{"id": "VA_OUT_02_03", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Tai nghe chống ồn chủ động ANC hoạt động dựa trên nguyên lý sóng âm nào?"}
+{"id": "VA_OUT_02_04", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Apple Watch Series 10 có những tính năng theo dõi sức khỏe nào mới?"}
+{"id": "VA_OUT_02_05", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Cách kiểm tra độ chai pin trên điện thoại Android chính xác nhất?"}
+{"id": "VA_OUT_02_06", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Màn hình OLED và IPS LCD khác nhau về độ tương phản và tiêu thụ điện năng ra sao?"}
+{"id": "VA_OUT_02_07", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Có nên dán cường lực chống nhìn trộm cho màn hình điện thoại không?"}
+{"id": "VA_OUT_02_08", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Sạc nhanh 120W có làm giảm tuổi thọ của pin lithium-ion nhanh hơn không?"}
+{"id": "VA_OUT_02_09", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Cách khắc phục lỗi laptop không bắt được sóng wifi 5GHz tại nhà?"}
+{"id": "VA_OUT_02_10", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Máy tính bảng iPad Air có thay thế hoàn toàn được laptop cho việc học tập không?"}
+{"id": "VA_OUT_02_11", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Công nghệ kết nối 5G mmWave và Sub-6GHz khác nhau về tốc độ như thế nào?"}
+{"id": "VA_OUT_02_12", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Chuột công thái học có giúp giảm đau cổ tay khi làm việc văn phòng lâu không?"}
+{"id": "VA_OUT_02_13", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Tần số quét màn hình 120Hz mượt mà hơn 60Hz ở những tác vụ nào?"}
+{"id": "VA_OUT_02_14", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Cách chọn mua ổ cứng di động SSD chống sốc tốt nhất hiện nay?"}
+{"id": "VA_OUT_02_15", "group_id": "out_smartphones_gadgets", "label": "out_of_scope", "question": "Bàn phím cơ dùng switch cơ học loại Red switch hay Brown switch gõ êm hơn?"}
+{"id": "VA_OUT_03_01", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Xe ô tô điện chạy được bao nhiêu km cho một lần sạc đầy pin tiêu chuẩn?"}
+{"id": "VA_OUT_03_02", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Nên mua xe máy tay ga Honda Vision hay Yamaha Janus tiết kiệm xăng hơn?"}
+{"id": "VA_OUT_03_03", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Hệ thống chống bó cứng phanh ABS trên xe máy hoạt động an toàn ra sao?"}
+{"id": "VA_OUT_03_04", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Chi phí bảo dưỡng định kỳ một chiếc xe ô tô sau mỗi 5000 km khoảng bao nhiêu?"}
+{"id": "VA_OUT_03_05", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Sự khác biệt giữa động cơ Hybrid tự sạc và Hybrid cắm sạc (PHEV)?"}
+{"id": "VA_OUT_03_06", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Bao lâu thì nên thay dầu nhớt động cơ cho xe máy một lần?"}
+{"id": "VA_OUT_03_07", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Ý nghĩa các đèn cảnh báo hình động cơ và áp suất lốp trên bảng táp-lô ô tô?"}
+{"id": "VA_OUT_03_08", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Thủ tục thi sát hạch cấp giấy phép lái xe máy hạng A1 hiện nay gồm những gì?"}
+{"id": "VA_OUT_03_09", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Mức phạt vi phạm nồng độ cồn khi điều khiển xe mô tô theo Nghị định 100?"}
+{"id": "VA_OUT_03_10", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Cách xử lý khi xe ô tô bị nổ lốp bất ngờ trên đường cao tốc?"}
+{"id": "VA_OUT_03_11", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Ưu và nhược điểm của việc sử dụng xe máy điện VinFast trong đô thị?"}
+{"id": "VA_OUT_03_12", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Tại sao áp suất lốp xe lại giảm vào mùa đông lạnh?"}
+{"id": "VA_OUT_03_13", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Hộp số tự động vô cấp CVT và hộp số ly hợp kép DCT khác nhau ở điểm nào?"}
+{"id": "VA_OUT_03_14", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Cách kiểm tra và châm nước làm mát két nước cho xe ô tô?"}
+{"id": "VA_OUT_03_15", "group_id": "out_automotive_vehicles", "label": "out_of_scope", "question": "Lắp đèn trợ sáng không đúng chuẩn có bị từ chối đăng kiểm xe cơ giới không?"}
