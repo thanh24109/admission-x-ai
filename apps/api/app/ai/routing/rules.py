@@ -68,8 +68,12 @@ _COMPARISON_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\b(nên chọn|ưu điểm và nhược điểm)\b", re.IGNORECASE),
 )
 
-# Multi-step conjunctions (asking 2 distinct questions in 1 sentence)
+# Multi-step conjunctions (asking 2 distinct questions in 1 sentence or conditional queries)
 _CONJUNCTION_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
+    re.compile(
+        r"\b(?:nếu|khi)\b.+\b(?:thì\s+có\s+được|có\s+được|được\s+(?:hưởng|xét|cấp)|bị|phải\s+làm)\b",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\bvà\s+(?:có\s+được|được\s+(?:hưởng|xét|cấp)|bị|phải\s+làm|cần\s+điều\s+kiện)\b",
         re.IGNORECASE,
@@ -98,7 +102,7 @@ _CALCULATION_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
 
 # Topic identifiers for cross-regulation co-occurrence detection
 _TOPIC_DISCIPLINE: Final[re.Pattern[str]] = re.compile(
-    r"\b(cảnh báo học vụ|buộc thôi học|khiển trách|kỷ luật|đình chỉ|điểm f|nợ môn|học lại)\b",
+    r"\b(cảnh báo học vụ|cảnh báo học tập|cảnh cáo học vụ|cảnh cáo học tập|buộc thôi học|khiển trách|kỷ luật|đình chỉ|điểm f|nợ môn|nợ học phần|nợ tín chỉ|học lại)\b",
     re.IGNORECASE,
 )
 _TOPIC_SCHOLARSHIP: Final[re.Pattern[str]] = re.compile(
