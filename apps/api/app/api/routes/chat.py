@@ -34,6 +34,11 @@ def _response(
     conversation: ChatConversation | None = None,
     user_message: ChatMessage | None = None,
     saved: ChatMessage | None = None,
+    route_decision: str | None = None,
+    route_confidence: float | None = None,
+    route_reason: str | None = None,
+    latency_ms: int | None = None,
+    tool_calls: list[dict] | None = None,
 ) -> ChatResponse:
     return ChatResponse(
         answer=answer,
@@ -47,6 +52,11 @@ def _response(
         user_message_id=user_message.id if user_message else None,
         message_id=saved.id if saved else None,
         created_at=saved.created_at if saved else None,
+        route_decision=route_decision,
+        route_confidence=route_confidence,
+        route_reason=route_reason,
+        latency_ms=latency_ms,
+        tool_calls=tool_calls or [],
     )
 
 
@@ -98,6 +108,11 @@ async def chat(
                 handover=result.handover,
                 citations=result.citations,
                 source=result.source.value,
+                route_decision=result.route_decision,
+                route_confidence=result.route_confidence,
+                route_reason=result.route_reason,
+                latency_ms=result.latency_ms,
+                tool_calls=result.tool_calls,
             )
 
         try:
@@ -132,6 +147,11 @@ async def chat(
             conversation=conversation,
             user_message=turn.user_message,
             saved=saved,
+            route_decision=result.route_decision,
+            route_confidence=result.route_confidence,
+            route_reason=result.route_reason,
+            latency_ms=result.latency_ms,
+            tool_calls=result.tool_calls,
         )
 
 

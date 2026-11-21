@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -40,6 +41,12 @@ class ChatResponse(BaseModel):
     user_message_id: uuid.UUID | None = None
     message_id: uuid.UUID | None = None
     created_at: datetime | None = None
+    # Agentic reasoning & trace metadata
+    route_decision: str | None = None
+    route_confidence: float | None = None
+    route_reason: str | None = None
+    latency_ms: int | None = None
+    tool_calls: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def _title(value: str) -> str:

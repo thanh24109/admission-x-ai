@@ -31,7 +31,7 @@ from app.ai.graph.builder import run_admission_graph
 from app.ai.guardrails.injection import check_prompt_injection
 from app.ai.guardrails.pii import mask_pii
 from app.ai.llm.openai_chat import OpenAIChat
-from app.ai.routing.rules import RouteLabel, classify_route
+from app.ai.routing import RouteLabel, route_academic_query
 from app.ai.vlm.pool import ModelPool, VlmError
 from app.core.config import settings
 from app.db.models import AnswerSource
@@ -149,72 +149,71 @@ async def answer_turn(
     route_decision = "simple_retrieval"
     route_confidence = 1.0
     route_reason = ""
-    if settings.router_mode == "rules":
-        decision = classify_route(question)
-        route_decision = decision.label.value
-        route_confidence = decision.confidence
-        route_reason = decision.reason
+    decision = route_academic_query(question)
+    route_decision = decision.label.value
+    route_confidence = decision.confidence
+    route_reason = decision.reason
 
-        if decision.label == RouteLabel.OUT_OF_SCOPE:
-            return TurnAnswer(
-                "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
-                "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
-                "học phí hoặc xét tốt nghiệp nhé!",
-                AnswerSource.OUT_OF_SCOPE,
-                False,
-                decision.confidence,
-                route_decision=decision.label.value,
-                route_confidence=decision.confidence,
-                route_reason=decision.reason,
-            )
+    if decision.label == RouteLabel.OUT_OF_SCOPE:
+        return TurnAnswer(
+            "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
+            "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
+            "học phí hoặc xét tốt nghiệp nhé!",
+            AnswerSource.OUT_OF_SCOPE,
+            False,
+            decision.confidence,
+            route_decision=decision.label.value,
+            route_confidence=decision.confidence,
+            route_reason=decision.reason,
+        )
 
-        if decision.label == RouteLabel.UNCERTAIN:
-            return TurnAnswer(
-                "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
-                "hoặc quy chế mà bạn cần trợ giúp được không?",
-                AnswerSource.CLARIFY,
-                False,
-                decision.confidence,
-                route_decision=decision.label.value,
-                route_confidence=decision.confidence,
-                route_reason=decision.reason,
-            )
+    if decision.label == RouteLabel.UNCERTAIN:
+        return TurnAnswer(
+            "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
+            "hoặc quy chế mà bạn cần trợ giúp được không?",
+            AnswerSource.CLARIFY,
+            False,
+            decision.confidence,
+            route_decision=decision.label.value,
+            route_confidence=decision.confidence,
+            route_reason=decision.reason,
+        )
 
-        if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
-            if user_id is None:
-                route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
-            else:
-                route_reason = decision.reason
-                if llm is not None:
-                    try:
-                        agent_res = await run_academic_agent(
-                            db,
-                            provider,
-                            llm,
-                            pool,
-                            question,
-                            history=history,
-                        )
-                        return TurnAnswer(
-                            answer=agent_res.answer,
-                            source=AnswerSource.AGENT if not agent_res.handover else AnswerSource.HANDOVER,
-                            handover=agent_res.handover,
-                            confidence=agent_res.confidence,
-                            citations=agent_res.citations,
-                            route_decision=route_decision,
-                            route_confidence=route_confidence,
-                            route_reason=route_reason or "Tác tử học vụ đa bước (Academic Agent)",
-                            tool_calls=agent_res.tool_calls,
-                            prompt_tokens=agent_res.prompt_tokens,
-                            completion_tokens=agent_res.completion_tokens,
-                            total_tokens=agent_res.total_tokens,
-                            latency_ms=agent_res.latency_ms,
-                        )
-                    except (RuntimeError, ValueError, TypeError, VlmError, OSError) as exc:
-                        logger.warning(
-                            "Academic agent error, falling back to Standard RAG: %s", exc
-                        )
-                        route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
+    if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
+        if user_id is None:
+            route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
+        else:
+            route_reason = decision.reason
+            if llm is not None:
+                try:
+                    agent_res = await run_academic_agent(
+                        db,
+                        provider,
+                        llm,
+                        pool,
+                        question,
+                        history=history,
+                    )
+                    return TurnAnswer(
+                        answer=agent_res.answer,
+                        source=AnswerSource.AGENT if not agent_res.handover else AnswerSource.HANDOVER,
+                        handover=agent_res.handover,
+                        confidence=agent_res.confidence,
+                        citations=agent_res.citations,
+                        route_decision=route_decision,
+                        route_confidence=route_confidence,
+                        route_reason=route_reason or "Tác tử học vụ đa bước (Academic Agent)",
+                        tool_calls=agent_res.tool_calls,
+                        prompt_tokens=agent_res.prompt_tokens,
+                        completion_tokens=agent_res.completion_tokens,
+                        total_tokens=agent_res.total_tokens,
+                        latency_ms=agent_res.latency_ms,
+                    )
+                except (RuntimeError, ValueError, TypeError, VlmError, OSError) as exc:
+                    logger.warning(
+                        "Academic agent error, falling back to Standard RAG: %s", exc
+                    )
+                    route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
 
     # 4. Closest FAQs; the model keeps the one that answers (close is not enough).
     vector: list[float] | None = None
