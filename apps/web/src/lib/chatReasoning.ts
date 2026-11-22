@@ -69,13 +69,116 @@ export function resolveReasoningTrace(
       : undefined;
 
   const rawToolCalls = input.toolCalls || [];
+  const isGreeting = input.routeDecision === "greeting";
+  const isUncertain = input.routeDecision === "uncertain" || source === "clarify";
+  const isOutOfScope = input.routeDecision === "out_of_scope" || source === "out_of_scope";
+  const isFaq =
+    source === "faq" ||
+    input.routeDecision === "faq" ||
+    input.routeDecision === "exact_faq" ||
+    input.routeDecision === "exact_faq_condensed";
   const isMultiStep =
     input.routeDecision === "multi_step_retrieval" ||
     source === "agent" ||
     rawToolCalls.length > 0 ||
     (input.citations && input.citations.length >= 2);
-  const isFaq = source === "faq" || input.routeDecision === "faq";
   const isHandover = Boolean(input.handover) || source === "handover";
+
+  // --- TRƯỜNG HỢP 1: Chào hỏi & Năng lực trợ lý Ebot ---
+  if (isGreeting) {
+    steps.push({
+      id: "step-greeting-route",
+      label: "1. Nhận diện ý định hội thoại (Conversation Router)",
+      detail:
+        input.routeReason ||
+        "Nhận diện lời chào và yêu cầu giới thiệu chức năng trợ lý học vụ Ebot.",
+      status: "completed",
+      durationMs: 15,
+      badge: "Greeting Router",
+    });
+    steps.push({
+      id: "step-greeting-capabilities",
+      label: "2. Trình bày năng lực tư vấn quy chế EPU",
+      detail:
+        "Cung cấp danh mục các lĩnh vực quy chế đào tạo, học bổng, học phí và thủ tục hành chính có thể hỗ trợ.",
+      status: "completed",
+      durationMs: 25,
+      badge: "Ebot Capabilities",
+    });
+
+    return {
+      routeDecision: "greeting",
+      routeConfidence: 1.0,
+      routeReason: input.routeReason || "Chào hỏi và giới thiệu trợ lý học vụ Ebot",
+      latencyMs: input.latencyMs ?? 40,
+      model: "Ebot Conversational Engine",
+      steps,
+    };
+  }
+
+  // --- TRƯỜNG HỢP 2: Câu hỏi chưa đủ thông tin (Uncertain / Clarify) ---
+  if (isUncertain) {
+    steps.push({
+      id: "step-1-route",
+      label: "1. Phân tích câu hỏi & Đánh giá độ rõ ràng (PhoBERT Router)",
+      detail:
+        input.routeReason ||
+        "PhoBERT: Câu hỏi ngắn hoặc độ tự tin dưới ngưỡng phân luồng quy chế (cần thêm thông tin).",
+      status: "completed",
+      durationMs: 20,
+      badge: "Clarify Router",
+    });
+    steps.push({
+      id: "step-clarify-guidance",
+      label: "2. Hướng dẫn làm rõ thông tin học vụ",
+      detail:
+        "Đề xuất người dùng cung cấp thêm ngữ cảnh hoặc chi tiết về điều khoản, học kỳ cần hỗ trợ giải đáp.",
+      status: "completed",
+      durationMs: 30,
+      badge: "User Guidance",
+    });
+
+    return {
+      routeDecision: "uncertain",
+      routeConfidence: input.routeConfidence ?? input.confidence ?? 0.5,
+      routeReason: input.routeReason || "Cần làm rõ thông tin câu hỏi",
+      latencyMs: input.latencyMs ?? 50,
+      model: "PhoBERT Router (Ambiguity Guard)",
+      steps,
+    };
+  }
+
+  // --- TRƯỜNG HỢP 3: Ngoài phạm vi học vụ (Out of Scope) ---
+  if (isOutOfScope) {
+    steps.push({
+      id: "step-1-route",
+      label: "1. Phân loại phạm vi câu hỏi (PhoBERT Guardrail)",
+      detail:
+        input.routeReason ||
+        "Nhận diện nội dung nằm ngoài phạm vi học vụ & quy chế trường ĐH Điện lực.",
+      status: "completed",
+      durationMs: 20,
+      badge: "Out of Scope Guard",
+    });
+    steps.push({
+      id: "step-scope-redirect",
+      label: "2. Định hướng phạm vi hỗ trợ",
+      detail:
+        "Nhắc nhở phạm vi giải đáp và khuyến nghị người dùng đặt câu hỏi liên quan đến quy chế, học vụ EPU.",
+      status: "completed",
+      durationMs: 25,
+      badge: "Scope Redirect",
+    });
+
+    return {
+      routeDecision: "out_of_scope",
+      routeConfidence: input.routeConfidence ?? input.confidence ?? 0.95,
+      routeReason: input.routeReason || "Nằm ngoài phạm vi học vụ",
+      latencyMs: input.latencyMs ?? 45,
+      model: "PhoBERT Scope Classifier",
+      steps,
+    };
+  }
 
   // --- BƯỚC 1: Phân loại ý định ngữ nghĩa ---
   if (isFaq) {
@@ -163,11 +266,11 @@ export function resolveReasoningTrace(
     } else {
       // Trường hợp chưa có mảng toolCalls (fallback từ danh sách trích dẫn thực tế)
       const citations = input.citations || [];
+      const querySnippet = input.question ? ` "${input.question.slice(0, 45)}"` : "";
       steps.push({
         id: "step-tool-search",
         label: "2.1. Tác tử gọi công cụ: search_documents",
-        detail:
-          'Tìm kiếm ngữ nghĩa: query="học bổng khuyến khích học tập điều kiện xét học lực rèn luyện", top_k=5.',
+        detail: `Tìm kiếm ngữ nghĩa quy chế đa nguồn liên quan đến câu hỏi${querySnippet}, top_k=5.`,
         status: "completed",
         durationMs: 450,
         badge: "search_documents",
@@ -187,7 +290,7 @@ export function resolveReasoningTrace(
           durationMs: 380,
           badge: "get_document_section",
           subSteps: [
-            "Đối chiếu tiêu chuẩn kép: Tiêu chuẩn xếp loại học lực kết hợp Tiêu chuẩn điểm rèn luyện tối thiểu.",
+            "Phân tích điều kiện tiên quyết và đối chiếu chéo các tiêu chuẩn trong văn bản.",
           ],
         });
       }
@@ -209,7 +312,7 @@ export function resolveReasoningTrace(
       id: "step-reasoning-logic",
       label: "3. Suy luận logic & Đối chiếu điều kiện quy chế",
       detail:
-        "Tác tử phân tích mối quan hệ giữa các tiêu chuẩn: Học bổng khuyến khích học tập đòi hỏi đồng thời cả 2 điều kiện (Điểm học tập và Điểm rèn luyện từ Khá trở lên). Điểm rèn luyện dưới 65 thuộc loại Trung bình/Yếu -> Không đủ điều kiện được xét.",
+        "Tác tử tổng hợp và đối chiếu chéo các điều kiện trong quy chế đào tạo EPU để xác định kết luận chính xác.",
       status: "completed",
       durationMs: 320,
       badge: "Deductive Logic",

@@ -122,7 +122,7 @@ export function createChatService(authFetch: AuthFetch): ChatService {
         body: JSON.stringify(body),
         signal: options.signal,
       });
-      return parseChatResponse(reply);
+      return parseChatResponse(reply, message);
     },
 
     async suggestions() {

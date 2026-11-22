@@ -59,4 +59,36 @@ describe("Chat Reasoning Trace Resolver", () => {
 
     assert.equal(trace.steps.some((s) => s.id === "step-verify-handover"), true);
   });
+
+  it("resolves greeting reasoning trace cleanly without vector search", () => {
+    const trace = resolveReasoningTrace({
+      routeDecision: "greeting",
+      routeConfidence: 1.0,
+      routeReason: "Chào hỏi và giới thiệu trợ lý học vụ Ebot EPU",
+      source: "faq",
+    });
+
+    assert.equal(trace.routeDecision, "greeting");
+    assert.equal(trace.steps.length, 2);
+    assert.match(trace.steps[0].label, /Nhận diện ý định hội thoại/);
+    assert.match(trace.steps[1].label, /Trình bày năng lực tư vấn quy chế EPU/);
+    // Ensure no fake Pgvector or Citation Verifier is present
+    assert.equal(trace.steps.some((s) => s.label.includes("Pgvector")), false);
+    assert.equal(trace.steps.some((s) => s.label.includes("Kiểm chứng trích dẫn")), false);
+  });
+
+  it("resolves uncertain clarification trace cleanly without fake steps", () => {
+    const trace = resolveReasoningTrace({
+      routeDecision: "uncertain",
+      routeConfidence: 0.48,
+      routeReason: "PhoBERT: độ tự tin 0.48 < ngưỡng 0.65 (dự đoán ban đầu: multi_step_retrieval)",
+      source: "clarify",
+    });
+
+    assert.equal(trace.routeDecision, "uncertain");
+    assert.equal(trace.steps.length, 2);
+    assert.match(trace.steps[0].label, /Phân tích câu hỏi & Đánh giá độ rõ ràng/);
+    assert.match(trace.steps[1].label, /Hướng dẫn làm rõ thông tin học vụ/);
+    assert.equal(trace.steps.some((s) => s.label.includes("Pgvector")), false);
+  });
 });

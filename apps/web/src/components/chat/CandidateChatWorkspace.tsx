@@ -95,7 +95,7 @@ export function CandidateChatWorkspace() {
 
       if (response.ok) {
         const rawJson = await response.json();
-        const parsed = parseChatResponse(rawJson);
+        const parsed = parseChatResponse(rawJson, trimmed);
 
         const assistantMessage: ChatMessage = {
           id: `msg-assistant-${Date.now()}`,
@@ -103,6 +103,7 @@ export function CandidateChatWorkspace() {
           content: parsed.answer,
           timestamp: timeStr,
           citations: parsed.citations.length > 0 ? parsed.citations : undefined,
+          reasoning: parsed.reasoning,
           feedback: null,
         };
 

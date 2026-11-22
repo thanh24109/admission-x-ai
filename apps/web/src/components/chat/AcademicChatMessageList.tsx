@@ -343,7 +343,13 @@ export function AcademicChatMessageList({
       })}
 
       {/* AI Progressive Thinking Indicator */}
-      {isGenerating && <LiveThinkingIndicator />}
+      {isGenerating && (
+        <LiveThinkingIndicator
+          currentQuestion={
+            [...messages].reverse().find((m) => m.role === "user")?.content
+          }
+        />
+      )}
 
       <div ref={messagesEndRef} />
     </div>

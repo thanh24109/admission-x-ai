@@ -384,7 +384,10 @@ export function formatSafeCitation(
  * Parse and validate backend chat response payload at the frontend boundary.
  * Throws an Error if payload is malformed, not an object, or lacks a valid answer string.
  */
-export function parseChatResponse(data: unknown): ParsedChatSuccess {
+export function parseChatResponse(
+  data: unknown,
+  question?: string
+): ParsedChatSuccess {
   if (!data || typeof data !== "object") {
     throw new Error("Invalid response: expected an object");
   }
@@ -436,6 +439,7 @@ export function parseChatResponse(data: unknown): ParsedChatSuccess {
     routeReason: typeof record.route_reason === "string" ? record.route_reason : undefined,
     latencyMs: typeof record.latency_ms === "number" ? record.latency_ms : undefined,
     toolCalls,
+    question,
   });
 
   return {

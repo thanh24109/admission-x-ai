@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bot, Brain, Terminal, Sparkles } from "lucide-react";
+import { Bot, Brain, Sparkles } from "lucide-react";
 
 interface ThoughtLog {
   tag: string;
@@ -9,46 +9,46 @@ interface ThoughtLog {
   highlight?: boolean;
 }
 
-const LIVE_THOUGHT_STREAM: ThoughtLog[] = [
-  {
-    tag: "Phân tích câu hỏi",
-    text: "Phân tách các điều kiện trong câu hỏi người dùng: [Học lực: Xuất sắc] và [Điểm rèn luyện: < 65]...",
-  },
-  {
-    tag: "PhoBERT Router",
-    text: "Mô hình nhận diện ý định multi_step_retrieval (Độ tin cậy 88%) -> Khởi tạo Tác tử học vụ đa bước...",
-    highlight: true,
-  },
-  {
-    tag: "search_documents",
-    text: 'Thực thi công cụ tra cứu: query="học bổng khuyến khích học tập điều kiện", top_k=5...',
-  },
-  {
-    tag: "get_document_section",
-    text: "Đọc sâu toàn văn: '[Mẫu] Quy định xét, cấp học bổng khuyến khích học tập' -> Điều 4 (Tiêu chuẩn điểm rèn luyện)...",
-  },
-  {
-    tag: "Suy luận logic",
-    text: "Đối chiếu quy chế: Điểm rèn luyện < 65 thuộc loại Trung bình/Yếu -> Không đủ điều kiện theo Điều 4 dù học lực đạt Xuất sắc...",
-    highlight: true,
-  },
-  {
-    tag: "Kiểm chứng",
-    text: "Xác thực trích dẫn nguồn [4], [6] từ văn bản pháp lý chính thức EPU và soạn thảo phản hồi...",
-  },
-];
+interface LiveThinkingIndicatorProps {
+  currentQuestion?: string;
+}
 
-export function LiveThinkingIndicator() {
+export function LiveThinkingIndicator({ currentQuestion }: LiveThinkingIndicatorProps) {
   const [visibleCount, setVisibleCount] = useState(1);
+
+  const querySnippet = currentQuestion?.trim()
+    ? `"${currentQuestion.trim().slice(0, 42)}${currentQuestion.trim().length > 42 ? "..." : ""}"`
+    : "câu hỏi của bạn";
+
+  const liveThoughts: ThoughtLog[] = [
+    {
+      tag: "Phân tích câu hỏi",
+      text: `Tiếp nhận cú pháp & nhận diện thực thể: ${querySnippet}...`,
+    },
+    {
+      tag: "PhoBERT Router",
+      text: "Định tuyến ngữ nghĩa, phân loại ý định tra cứu (Single-step / Multi-step / Quy chế)...",
+      highlight: true,
+    },
+    {
+      tag: "Kho tri thức số",
+      text: "Truy vấn cơ sở dữ liệu quy chế đào tạo, học bổng & thủ tục học vụ chính thức EPU...",
+    },
+    {
+      tag: "Kiểm chứng & Tổng hợp",
+      text: "Rà soát căn cứ pháp lý, đối chiếu điều khoản và soạn thảo phản hồi chuẩn xác...",
+      highlight: true,
+    },
+  ];
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setVisibleCount((prev) => (prev < LIVE_THOUGHT_STREAM.length ? prev + 1 : prev));
-    }, 1100);
+      setVisibleCount((prev) => (prev < liveThoughts.length ? prev + 1 : prev));
+    }, 950);
     return () => clearInterval(timer);
-  }, []);
+  }, [liveThoughts.length]);
 
-  const activeLogs = LIVE_THOUGHT_STREAM.slice(0, visibleCount);
+  const activeLogs = liveThoughts.slice(0, visibleCount);
 
   return (
     <div className="flex items-start gap-3.5 max-w-3xl animate-in fade-in duration-200">
