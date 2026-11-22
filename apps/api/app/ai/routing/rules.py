@@ -141,6 +141,11 @@ _TOPICS: Final[tuple[re.Pattern[str], ...]] = (
 )
 
 
+def is_explicit_out_of_scope(question: str) -> bool:
+    """Checks if the query explicitly matches unambiguous out-of-scope patterns."""
+    return any(pattern.search(question) for pattern in _OUT_OF_SCOPE_PATTERNS)
+
+
 def classify_route(question: str) -> RouteDecision:
     """Classify user query into one of the 4 routing labels using deterministic rules.
 

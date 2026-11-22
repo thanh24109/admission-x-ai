@@ -19,9 +19,10 @@ Saving the turn (conversation, messages) is the job of `chat_service`; this modu
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,7 +32,7 @@ from app.ai.graph.builder import run_admission_graph
 from app.ai.guardrails.injection import check_prompt_injection
 from app.ai.guardrails.pii import mask_pii
 from app.ai.llm.openai_chat import OpenAIChat
-from app.ai.routing import RouteLabel, route_academic_query
+from app.ai.routing import RouteDecision, RouteLabel, is_explicit_out_of_scope, route_academic_query
 from app.ai.vlm.pool import ModelPool, VlmError
 from app.core.config import settings
 from app.db.models import AnswerSource
@@ -92,6 +93,59 @@ def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
     )
 
 
+EBOT_GREETING_ANSWER: Final[str] = (
+    "Xin chào! Tôi là **Ebot** – Trợ lý AI tư vấn quy chế và học vụ chính thức của Trường Đại học Điện lực (EPU).\n\n"
+    "Tôi có thể hỗ trợ bạn tra cứu và giải đáp các nội dung học vụ:\n"
+    "- 📚 **Quy chế đào tạo & Học vụ:** Đăng ký tín chỉ, thang điểm GPA, điều kiện cảnh báo học vụ, buộc thôi học, xét công nhận tốt nghiệp.\n"
+    "- 🏆 **Học bổng & Khen thưởng:** Điều kiện xét học bổng khuyến khích học tập, tiêu chuẩn kết hợp giữa điểm GPA và điểm rèn luyện.\n"
+    "- 💰 **Học phí & Thủ tục hành chính:** Quy định nộp học phí, chính sách miễn giảm, thủ tục hoãn thi, thi bù và bảo lưu kết quả.\n"
+    "- 🔍 **Đối chiếu quy định đa chiều:** Phân tích điều kiện phức tạp liên văn bản với căn cứ điều khoản rõ ràng.\n\n"
+    "Bạn cần hỗ trợ giải đáp thông tin học vụ nào, hãy đặt câu hỏi cho tôi nhé!"
+)
+
+_GREETING_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"^(?:xin\s+)?chào(?:\s+(?:bạn|ad|admin|bot|cô|thầy|anh|em|ebot))?[!.,?~]*$|"
+    r"^(?:hello|hi|helo|alo|hế\s*lô)[!.,?~]*$|"
+    r"\b(?:bạn\s+là\s+ai|bạn\s+giúp\s+gì\s+được|bạn\s+có\s+thể\s+làm\s+gì|chức\s+năng\s+của\s+bạn|giới\s+thiệu\s+(?:về\s+)?bản\s+thân|ebot\s+là\s+ai|bot\s+là\s+ai)\b|"
+    r"^(?:xin\s+)?chao(?:\s+(?:ban|ad|admin|bot|ebot))?[!.,?~]*$|"
+    r"\b(?:ban\s+la\s+ai|ban\s+giup\s+gi\s+duoc|ban\s+co\s+the\s+lam\s+gi)\b",
+    re.IGNORECASE,
+)
+
+_ACADEMIC_KEYWORD_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"\b(học phí|hoc phi|tín chỉ|tin chi|học phần|hoc phan|học lại|hoc lai|học cải thiện|hoc cai thien|"
+    r"gpa|cpa|điểm chữ|diem chu|thang điểm|thang diem|điểm số|diem so|điểm rèn luyện|diem ren luyen|rèn luyện|ren luyen|"
+    r"học bổng|hoc bong|khuyến khích|khuyen khich|tốt nghiệp|tot nghiep|chuẩn đầu ra|chuan dau ra|"
+    r"thôi học|thoi hoc|cảnh báo|canh bao|cảnh cáo|canh cao|kỷ luật|ky luat|đình chỉ|dinh chi|"
+    r"hoãn thi|hoan thi|thi bù|thi bu|phúc khảo|phuc khao|bảo lưu|bao luu|đăng ký|dang ky|nghỉ học|nghi hoc|"
+    r"chuyển ngành|chuyen nganh|miễn giảm|mien giam|học kỳ|hoc ky|học vượt|hoc vuot|nợ môn|no mon|"
+    r"điểm f|diem f|hệ số|he so|đơn giá|don gia|lịch thi|lich thi|thời khóa biểu|thoi khoa bieu)\b",
+    re.IGNORECASE,
+)
+
+
+def is_greeting_or_intro(text: str) -> bool:
+    clean = text.strip()
+    if not clean:
+        return False
+    # If the user asks a specific academic question, let it proceed to academic RAG
+    if _ACADEMIC_KEYWORD_PATTERN.search(clean):
+        return False
+    return bool(_GREETING_PATTERN.search(clean))
+
+
+def greeting_answer() -> TurnAnswer:
+    return TurnAnswer(
+        answer=EBOT_GREETING_ANSWER,
+        source=AnswerSource.FAQ,
+        handover=False,
+        confidence=1.0,
+        route_decision="greeting",
+        route_confidence=1.0,
+        route_reason="Chào hỏi và giới thiệu chức năng trợ lý học vụ Ebot EPU",
+    )
+
+
 async def answer_turn(
     db: AsyncSession,
     provider: EmbeddingProvider,
@@ -133,6 +187,10 @@ async def answer_turn(
         ans.route_reason = "Khớp chính xác câu hỏi thường gặp"
         return ans
 
+    # 1.1 Standalone greeting and assistant introduction
+    if is_greeting_or_intro(clean_message):
+        return greeting_answer()
+
     # 2. A follow-up becomes a standalone question.
     question = clean_message
     if history:
@@ -144,6 +202,8 @@ async def answer_turn(
             ans.route_decision = "exact_faq_condensed"
             ans.route_reason = "Khớp chính xác câu hỏi thường gặp sau khi viết lại"
             return ans
+        if is_greeting_or_intro(question):
+            return greeting_answer()
 
     # 3. Router decision
     route_decision = "simple_retrieval"
@@ -154,30 +214,57 @@ async def answer_turn(
     route_confidence = decision.confidence
     route_reason = decision.reason
 
-    if decision.label == RouteLabel.OUT_OF_SCOPE:
-        return TurnAnswer(
-            "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
-            "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
-            "học phí hoặc xét tốt nghiệp nhé!",
-            AnswerSource.OUT_OF_SCOPE,
-            False,
-            decision.confidence,
-            route_decision=decision.label.value,
-            route_confidence=decision.confidence,
-            route_reason=decision.reason,
-        )
+    # Academic Guardrail: If query contains explicit academic keywords or does NOT match confirmed out-of-scope topics
+    has_academic_keywords = bool(_ACADEMIC_KEYWORD_PATTERN.search(question))
+    is_confirmed_out_of_scope = is_explicit_out_of_scope(question)
 
+    if decision.label == RouteLabel.OUT_OF_SCOPE:
+        if has_academic_keywords or not is_confirmed_out_of_scope:
+            logger.info(
+                "Academic Guardrail triggered: Overriding false out_of_scope to simple_retrieval for '%s'",
+                question[:50],
+            )
+            decision = RouteDecision(
+                label=RouteLabel.SIMPLE_RETRIEVAL,
+                confidence=0.88,
+                reason=f"Lưới an toàn học vụ (bảo vệ câu hỏi tiềm năng): {decision.reason}",
+            )
+            route_decision = decision.label.value
+            route_confidence = decision.confidence
+            route_reason = decision.reason
+        else:
+            return TurnAnswer(
+                "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
+                "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
+                "học phí hoặc xét tốt nghiệp nhé!",
+                AnswerSource.OUT_OF_SCOPE,
+                False,
+                decision.confidence,
+                route_decision=decision.label.value,
+                route_confidence=decision.confidence,
+                route_reason=decision.reason,
+            )
+
+    # Fail-Open to Search: If UNCERTAIN, do NOT reject immediately!
+    # If the user has academic keywords or a multi-word inquiry, proceed to search (Pgvector).
+    # If retrieval later finds zero sources, it will guide the user to clarify.
+    is_uncertain_fail_open = False
     if decision.label == RouteLabel.UNCERTAIN:
-        return TurnAnswer(
-            "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
-            "hoặc quy chế mà bạn cần trợ giúp được không?",
-            AnswerSource.CLARIFY,
-            False,
-            decision.confidence,
-            route_decision=decision.label.value,
-            route_confidence=decision.confidence,
-            route_reason=decision.reason,
-        )
+        if has_academic_keywords or len(question.strip().split()) >= 3:
+            is_uncertain_fail_open = True
+            route_decision = "simple_retrieval"
+            route_reason = f"{decision.reason} -> Mở luồng truy xuất tri thức (Fail-Open to Search)"
+        else:
+            return TurnAnswer(
+                "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
+                "hoặc quy chế mà bạn cần trợ giúp được không?",
+                AnswerSource.CLARIFY,
+                False,
+                decision.confidence,
+                route_decision=decision.label.value,
+                route_confidence=decision.confidence,
+                route_reason=decision.reason,
+            )
 
     if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
         if user_id is None:
@@ -253,6 +340,18 @@ async def answer_turn(
         vector=vector,
         filters=filters,
     )
+    if is_uncertain_fail_open and (result.handover or result.reason in ("no_sources", "not_answerable")):
+        return TurnAnswer(
+            "Hệ thống đã tra cứu cơ sở dữ liệu quy chế EPU nhưng chưa tìm thấy điều khoản phù hợp với câu hỏi này. "
+            "Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ hoặc quy chế mà bạn cần trợ giúp được không?",
+            AnswerSource.CLARIFY,
+            False,
+            0.5,
+            route_decision="uncertain",
+            route_confidence=0.5,
+            route_reason="Đã tra cứu nhưng chưa đủ căn cứ xác thực (Cần làm rõ thêm)",
+        )
+
     return TurnAnswer(
         result.answer,
         RAG_REASON_SOURCE.get(result.reason, AnswerSource.UNAVAILABLE),
