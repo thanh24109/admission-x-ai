@@ -11,6 +11,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 interface ConversationSidebarProps {
   conversations: AcademicConversation[];
@@ -80,7 +81,10 @@ export function ConversationSidebar({
   return (
     <>
       <div
-        className={`flex flex-col h-full bg-white dark:bg-[#0A1730] border-r border-[#E3ECF8] dark:border-[#1E3250] ${className}`}
+        className={cn(
+          "flex flex-col h-full bg-white dark:bg-[#0A1730] border-r border-[#E3ECF8] dark:border-[#1E3250]",
+          className
+        )}
       >
         {/* Top: + Hội thoại mới button */}
         <div className="p-3.5 border-b border-[#E3ECF8] dark:border-[#1E3250]">

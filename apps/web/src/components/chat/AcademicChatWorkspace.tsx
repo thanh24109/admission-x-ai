@@ -8,12 +8,31 @@ import { AcademicChatHeader } from "./AcademicChatHeader";
 import { AcademicChatMessageList } from "./AcademicChatMessageList";
 import { AcademicChatComposer } from "./AcademicChatComposer";
 import { AcademicCitationPanel } from "./AcademicCitationPanel";
+import { ChatPanelResizeHandle } from "./ChatPanelResizeHandle";
 import { AcademicConversation, ChatCitation, ChatMessage } from "@/types/chat";
 import { useAuth } from "@/lib/authContext";
 import { ApiError } from "@/lib/apiClient";
 import { createSafeErrorAssistantMessage } from "@/lib/chatClient";
 import { DEFAULT_CONVERSATION_TITLE, isSavedMessage } from "@/lib/chatConversations";
+import {
+  DEFAULT_LEFT_WIDTH,
+  MIN_LEFT_WIDTH,
+  MAX_LEFT_WIDTH,
+  DEFAULT_RIGHT_WIDTH,
+  MIN_RIGHT_WIDTH,
+  MAX_RIGHT_WIDTH,
+  MIN_CENTER_WIDTH,
+  STORAGE_KEY_LEFT_WIDTH,
+  STORAGE_KEY_RIGHT_WIDTH,
+  calculateLeftDragWidth,
+  calculateRightDragWidth,
+  adjustLeftWidthByKey,
+  adjustRightWidthByKey,
+  parseStoredWidth,
+  saveStoredWidth,
+} from "@/lib/chatPanelResize";
 import { createChatService } from "@/services/chatService";
+import { cn } from "@/lib/utils";
 import { Bot, Loader2, RotateCw, X } from "lucide-react";
 
 /** Retrieval + the answer model can take a while; give up after this long. */
@@ -52,6 +71,193 @@ export function AcademicChatWorkspace() {
   // Responsive mobile/drawer toggles
   const [isMobileConversationsOpen, setIsMobileConversationsOpen] = useState(false);
   const [isMobileCitationsOpen, setIsMobileCitationsOpen] = useState(false);
+
+  // Resizable 3-pane layout state
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [leftWidth, setLeftWidth] = useState<number>(DEFAULT_LEFT_WIDTH);
+  const [rightWidth, setRightWidth] = useState<number>(DEFAULT_RIGHT_WIDTH);
+  const [activeDrag, setActiveDrag] = useState<"left" | "right" | null>(null);
+
+  // Refs for tracking during active drag (avoid stale closure in window event listeners)
+  const activeDragRef = useRef<"left" | "right" | null>(null);
+  const startCoordRef = useRef<number>(0);
+  const startWidthRef = useRef<number>(0);
+  const leftWidthRef = useRef<number>(leftWidth);
+  const rightWidthRef = useRef<number>(rightWidth);
+
+  useEffect(() => {
+    leftWidthRef.current = leftWidth;
+  }, [leftWidth]);
+
+  useEffect(() => {
+    rightWidthRef.current = rightWidth;
+  }, [rightWidth]);
+
+  // Load persisted widths from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedLeft = localStorage.getItem(STORAGE_KEY_LEFT_WIDTH);
+      const parsedLeft = parseStoredWidth(savedLeft, DEFAULT_LEFT_WIDTH, MIN_LEFT_WIDTH, MAX_LEFT_WIDTH);
+      if (parsedLeft !== DEFAULT_LEFT_WIDTH) {
+        setLeftWidth(parsedLeft);
+      }
+
+      const savedRight = localStorage.getItem(STORAGE_KEY_RIGHT_WIDTH);
+      const parsedRight = parseStoredWidth(savedRight, DEFAULT_RIGHT_WIDTH, MIN_RIGHT_WIDTH, MAX_RIGHT_WIDTH);
+      if (parsedRight !== DEFAULT_RIGHT_WIDTH) {
+        setRightWidth(parsedRight);
+      }
+    } catch {
+      // Storage access blocked or unavailable in sandbox
+    }
+  }, []);
+
+  // Handle pointer down on splitter handles
+  const handleStartDrag = useCallback(
+    (side: "left" | "right", e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return; // Only primary mouse button
+      e.preventDefault();
+      activeDragRef.current = side;
+      setActiveDrag(side);
+      startCoordRef.current = e.clientX;
+      startWidthRef.current = side === "left" ? leftWidthRef.current : rightWidthRef.current;
+
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+
+      const handlePointerMove = (moveEvent: PointerEvent) => {
+        if (!activeDragRef.current) return;
+        const delta = moveEvent.clientX - startCoordRef.current;
+        const containerWidth = containerRef.current?.clientWidth;
+        const isXl = typeof window !== "undefined" ? window.innerWidth >= 1280 : true;
+
+        if (activeDragRef.current === "left") {
+          const next = calculateLeftDragWidth(
+            startWidthRef.current,
+            delta,
+            containerWidth,
+            rightWidthRef.current,
+            isXl
+          );
+          setLeftWidth(next);
+        } else {
+          const isLg = typeof window !== "undefined" ? window.innerWidth >= 1024 : true;
+          const next = calculateRightDragWidth(
+            startWidthRef.current,
+            delta,
+            containerWidth,
+            leftWidthRef.current,
+            isLg
+          );
+          setRightWidth(next);
+        }
+      };
+
+      const handlePointerUp = () => {
+        const finishedSide = activeDragRef.current;
+        activeDragRef.current = null;
+        setActiveDrag(null);
+
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerup", handlePointerUp);
+        window.removeEventListener("pointercancel", handlePointerUp);
+
+        document.body.style.removeProperty("cursor");
+        document.body.style.removeProperty("user-select");
+
+        // Persist final width
+        if (finishedSide === "left") {
+          saveStoredWidth(STORAGE_KEY_LEFT_WIDTH, leftWidthRef.current);
+        } else if (finishedSide === "right") {
+          saveStoredWidth(STORAGE_KEY_RIGHT_WIDTH, rightWidthRef.current);
+        }
+      };
+
+      window.addEventListener("pointermove", handlePointerMove);
+      window.addEventListener("pointerup", handlePointerUp);
+      window.addEventListener("pointercancel", handlePointerUp);
+    },
+    []
+  );
+
+  // Keyboard navigation on handles
+  const handleHandleKeyDown = useCallback(
+    (side: "left" | "right", e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (side === "left") {
+        const next = adjustLeftWidthByKey(leftWidth, e.key, e.shiftKey);
+        if (next !== null) {
+          e.preventDefault();
+          const containerWidth = containerRef.current?.clientWidth;
+          const isXl = typeof window !== "undefined" ? window.innerWidth >= 1280 : true;
+          const clamped = calculateLeftDragWidth(
+            next,
+            0,
+            containerWidth,
+            rightWidth,
+            isXl
+          );
+          setLeftWidth(clamped);
+          saveStoredWidth(STORAGE_KEY_LEFT_WIDTH, clamped);
+        }
+      } else {
+        const next = adjustRightWidthByKey(rightWidth, e.key, e.shiftKey);
+        if (next !== null) {
+          e.preventDefault();
+          const containerWidth = containerRef.current?.clientWidth;
+          const isLg = typeof window !== "undefined" ? window.innerWidth >= 1024 : true;
+          const clamped = calculateRightDragWidth(
+            next,
+            0,
+            containerWidth,
+            leftWidth,
+            isLg
+          );
+          setRightWidth(clamped);
+          saveStoredWidth(STORAGE_KEY_RIGHT_WIDTH, clamped);
+        }
+      }
+    },
+    [leftWidth, rightWidth]
+  );
+
+  // Double click reset
+  const handleResetLeft = useCallback(() => {
+    setLeftWidth(DEFAULT_LEFT_WIDTH);
+    saveStoredWidth(STORAGE_KEY_LEFT_WIDTH, DEFAULT_LEFT_WIDTH);
+  }, []);
+
+  const handleResetRight = useCallback(() => {
+    setRightWidth(DEFAULT_RIGHT_WIDTH);
+    saveStoredWidth(STORAGE_KEY_RIGHT_WIDTH, DEFAULT_RIGHT_WIDTH);
+  }, []);
+
+  // Window resize protection
+  useEffect(() => {
+    const handleWindowResize = () => {
+      if (!containerRef.current) return;
+      const containerWidth = containerRef.current.clientWidth;
+      const isXl = window.innerWidth >= 1280;
+      const isLg = window.innerWidth >= 1024;
+
+      if (isXl) {
+        const total = leftWidth + rightWidth;
+        const maxTotal = containerWidth - MIN_CENTER_WIDTH;
+        if (total > maxTotal && maxTotal > 0) {
+          const ratio = maxTotal / total;
+          setLeftWidth((w) => Math.max(MIN_LEFT_WIDTH, Math.floor(w * ratio)));
+          setRightWidth((w) => Math.max(MIN_RIGHT_WIDTH, Math.floor(w * ratio)));
+        }
+      } else if (isLg) {
+        const maxAllowed = containerWidth - MIN_CENTER_WIDTH;
+        if (leftWidth > maxAllowed && maxAllowed >= MIN_LEFT_WIDTH) {
+          setLeftWidth(maxAllowed);
+        }
+      }
+    };
+
+    window.addEventListener("resize", handleWindowResize);
+    return () => window.removeEventListener("resize", handleWindowResize);
+  }, [leftWidth, rightWidth]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const conversationResetIdRef = useRef<number>(0);
@@ -341,12 +547,21 @@ export function AcademicChatWorkspace() {
   const isEmpty = messagesToRender.length === 0 && !isGenerating && !isLoadingMessages;
 
   return (
-    <div className="flex w-full h-full min-h-0 overflow-hidden bg-white dark:bg-[#071328]">
+    <div
+      ref={containerRef}
+      className={cn(
+        "flex w-full h-full min-h-0 overflow-hidden bg-white dark:bg-[#071328]",
+        activeDrag && "select-none"
+      )}
+    >
       {/* ========================================================= */}
-      {/* COLUMN 2: Conversation History Sidebar (290–310px)        */}
+      {/* COLUMN 1: Conversation History Sidebar (Hội thoại mới)    */}
       {/* Hidden on tablet/mobile; available as drawer              */}
       {/* ========================================================= */}
-      <aside className="hidden lg:flex w-[290px] xl:w-[310px] shrink-0 h-full">
+      <aside
+        style={{ width: `${leftWidth}px` }}
+        className="hidden lg:flex shrink-0 h-full flex-col min-w-0 overflow-hidden"
+      >
         <ConversationSidebar
           conversations={conversations}
           activeConversationId={activeConversationId}
@@ -358,9 +573,26 @@ export function AcademicChatWorkspace() {
           hasMore={Boolean(nextCursor)}
           isLoadingMore={isLoadingMore}
           onLoadMore={handleLoadMore}
-          className="w-full"
+          className="w-full border-r-0"
         />
       </aside>
+
+      {/* ========================================================= */}
+      {/* RESIZE SPLITTER: Left Sidebar <-> Central Workspace       */}
+      {/* ========================================================= */}
+      <ChatPanelResizeHandle
+        side="left"
+        isDragging={activeDrag === "left"}
+        currentWidth={leftWidth}
+        minWidth={MIN_LEFT_WIDTH}
+        maxWidth={MAX_LEFT_WIDTH}
+        defaultWidth={DEFAULT_LEFT_WIDTH}
+        onPointerDown={(e) => handleStartDrag("left", e)}
+        onDoubleClick={handleResetLeft}
+        onKeyDown={(e) => handleHandleKeyDown("left", e)}
+        label="Căn chỉnh độ rộng cột Hội thoại mới"
+        className="hidden lg:flex"
+      />
 
       {/* ========================================================= */}
       {/* COLUMN 3: Central Chat Workspace (Largest Width)          */}
@@ -473,17 +705,37 @@ export function AcademicChatWorkspace() {
       </main>
 
       {/* ========================================================= */}
-      {/* COLUMN 4: Right Citation & Document Preview Panel         */}
+      {/* RESIZE SPLITTER: Central Workspace <-> FAQ / Citations    */}
+      {/* ========================================================= */}
+      <ChatPanelResizeHandle
+        side="right"
+        isDragging={activeDrag === "right"}
+        currentWidth={rightWidth}
+        minWidth={MIN_RIGHT_WIDTH}
+        maxWidth={MAX_RIGHT_WIDTH}
+        defaultWidth={DEFAULT_RIGHT_WIDTH}
+        onPointerDown={(e) => handleStartDrag("right", e)}
+        onDoubleClick={handleResetRight}
+        onKeyDown={(e) => handleHandleKeyDown("right", e)}
+        label="Căn chỉnh độ rộng cột Câu hỏi thường gặp"
+        className="hidden xl:flex"
+      />
+
+      {/* ========================================================= */}
+      {/* COLUMN 3: Right Citation & FAQ Panel (Câu hỏi thường gặp) */}
       {/* Visible on Desktop (>= 1280px / 1440px)                   */}
       {/* ========================================================= */}
-      <aside className="hidden xl:flex w-[360px] 2xl:w-[390px] shrink-0 h-full">
+      <aside
+        style={{ width: `${rightWidth}px` }}
+        className="hidden xl:flex shrink-0 h-full flex-col min-w-0 overflow-hidden"
+      >
         <AcademicCitationPanel
           selectedCitation={selectedCitation}
           citationsCount={citationsCount}
           suggestions={suggestions}
           onSelectQuestion={handleSelectQuestion}
           onClearCitation={() => setSelectedCitation(null)}
-          className="w-full"
+          className="w-full border-l-0"
         />
       </aside>
 

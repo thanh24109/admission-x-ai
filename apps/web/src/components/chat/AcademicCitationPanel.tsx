@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { ChatCitation } from "@/types/chat";
 import { suggestionPage } from "@/lib/chatConversations";
+import { cn } from "@/lib/utils";
 
 interface AcademicCitationPanelProps {
   /** Source the user clicked in an answer; nothing is shown until then. */
@@ -50,7 +51,10 @@ export function AcademicCitationPanel({
 
   return (
     <div
-      className={`flex flex-col h-full bg-white dark:bg-[#0A1730] border-l border-[#E3ECF8] dark:border-[#1E3250] overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-5 ${className}`}
+      className={cn(
+        "flex flex-col h-full bg-white dark:bg-[#0A1730] border-l border-[#E3ECF8] dark:border-[#1E3250] overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-5",
+        className
+      )}
     >
       {/* Mobile Header with close button */}
       {onCloseMobile && (
