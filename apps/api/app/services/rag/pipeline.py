@@ -69,6 +69,27 @@ class TurnAnswer:
     completion_tokens: int = 0
     total_tokens: int = 0
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    # The steps this turn really took, in order: {"step", "status", "detail"?} (see `Flow`).
+    flow: list[dict[str, Any]] = field(default_factory=list)
+
+
+class Flow:
+    """Records each pipeline step as it runs, for the admin's flow graph.
+
+    Steps: guardrail, faq_exact, greeting, condense, faq_exact_rewritten, router, scope_guard,
+    out_of_scope, clarify, fail_open, agent, embed, faq_semantic, retrieve. Statuses: pass,
+    hit (the step answered), miss, skip, fail, blocked, handover, override. Details are short
+    and hold no prompt or key.
+    """
+
+    def __init__(self) -> None:
+        self.steps: list[dict[str, Any]] = []
+
+    def add(self, step: str, status: str, detail: str | None = None) -> None:
+        item: dict[str, Any] = {"step": step, "status": status}
+        if detail:
+            item["detail"] = detail[:300]
+        self.steps.append(item)
 
 
 def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
@@ -162,9 +183,46 @@ async def answer_turn(
     llm: OpenAIChat | None = None,
 ) -> TurnAnswer:
     """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first."""
+    flow = Flow()
+    answer = await _answer_turn(
+        db,
+        provider,
+        generate,
+        pool,
+        message,
+        flow,
+        user_id=user_id,
+        history=history,
+        top_k=top_k,
+        min_similarity=min_similarity,
+        faq_min_similarity=faq_min_similarity,
+        filters=filters,
+        llm=llm,
+    )
+    answer.flow = flow.steps
+    return answer
+
+
+async def _answer_turn(
+    db: AsyncSession,
+    provider: EmbeddingProvider,
+    generate,
+    pool: ModelPool,
+    message: str,
+    flow: Flow,
+    *,
+    user_id: uuid.UUID | None,
+    history: list[tuple[str, str]] | None,
+    top_k: int,
+    min_similarity: float,
+    faq_min_similarity: float,
+    filters: dict[str, Any] | None,
+    llm: OpenAIChat | None,
+) -> TurnAnswer:
     # 0. Input Guardrails: detect prompt injection
     injection = check_prompt_injection(message)
     if injection.is_injection:
+        flow.add("guardrail", "blocked", injection.reason)
         return TurnAnswer(
             "Yêu cầu của bạn chứa câu lệnh không hợp lệ hoặc cố gắng can thiệp vào quy tắc hệ thống. "
             "Trợ lý chỉ hỗ trợ giải đáp quy chế và thủ tục học vụ chính thức của Trường Đại học Điện lực.",
@@ -177,9 +235,11 @@ async def answer_turn(
         )
 
     clean_message = mask_pii(message)
+    flow.add("guardrail", "pass", "Đã che thông tin cá nhân" if clean_message != message else None)
 
     # 1. Exact FAQ match on the message as typed.
     match = await faq_service.match_exact(db, clean_message)
+    flow.add("faq_exact", "hit" if match is not None else "miss")
     if match is not None:
         await faq_service.count_use(db, match.faq.id)
         ans = faq_answer(match)
@@ -189,13 +249,18 @@ async def answer_turn(
 
     # 1.1 Standalone greeting and assistant introduction
     if is_greeting_or_intro(clean_message):
+        flow.add("greeting", "hit")
         return greeting_answer()
 
     # 2. A follow-up becomes a standalone question.
     question = clean_message
     if history:
         question = await condense_question(generate, pool, history, clean_message)
+        flow.add(
+            "condense", "pass", question if question != clean_message else "Giữ nguyên câu hỏi"
+        )
         match = await faq_service.match_exact(db, question)
+        flow.add("faq_exact_rewritten", "hit" if match is not None else "miss")
         if match is not None:
             await faq_service.count_use(db, match.faq.id)
             ans = faq_answer(match)
@@ -203,6 +268,7 @@ async def answer_turn(
             ans.route_reason = "Khớp chính xác câu hỏi thường gặp sau khi viết lại"
             return ans
         if is_greeting_or_intro(question):
+            flow.add("greeting", "hit")
             return greeting_answer()
 
     # 3. Router decision
@@ -213,6 +279,7 @@ async def answer_turn(
     route_decision = decision.label.value
     route_confidence = decision.confidence
     route_reason = decision.reason
+    flow.add("router", "pass", f"{decision.label.value} · {round(decision.confidence * 100)}%")
 
     # Academic Guardrail: If query contains explicit academic keywords or does NOT match confirmed out-of-scope topics
     has_academic_keywords = bool(_ACADEMIC_KEYWORD_PATTERN.search(question))
@@ -224,6 +291,7 @@ async def answer_turn(
                 "Academic Guardrail triggered: Overriding false out_of_scope to simple_retrieval for '%s'",
                 question[:50],
             )
+            flow.add("scope_guard", "override", "out_of_scope → simple_retrieval")
             decision = RouteDecision(
                 label=RouteLabel.SIMPLE_RETRIEVAL,
                 confidence=0.88,
@@ -233,6 +301,7 @@ async def answer_turn(
             route_confidence = decision.confidence
             route_reason = decision.reason
         else:
+            flow.add("out_of_scope", "hit")
             return TurnAnswer(
                 "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
                 "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
@@ -252,9 +321,13 @@ async def answer_turn(
     if decision.label == RouteLabel.UNCERTAIN:
         if has_academic_keywords or len(question.strip().split()) >= 3:
             is_uncertain_fail_open = True
+            flow.add(
+                "fail_open", "pass", "Câu chưa rõ nhưng đủ dài hoặc có từ khóa học vụ: vẫn tra cứu"
+            )
             route_decision = "simple_retrieval"
             route_reason = f"{decision.reason} -> Mở luồng truy xuất tri thức (Fail-Open to Search)"
         else:
+            flow.add("clarify", "hit", "Câu ngắn, không có từ khóa học vụ")
             return TurnAnswer(
                 "Câu hỏi của bạn chưa đủ thông tin hoặc khá ngắn. Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ "
                 "hoặc quy chế mà bạn cần trợ giúp được không?",
@@ -268,6 +341,7 @@ async def answer_turn(
 
     if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
         if user_id is None:
+            flow.add("agent", "skip", "Khách chưa đăng nhập: dùng RAG thường")
             route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
         else:
             route_reason = decision.reason
@@ -281,9 +355,16 @@ async def answer_turn(
                         question,
                         history=history,
                     )
+                    flow.add(
+                        "agent",
+                        "handover" if agent_res.handover else "hit",
+                        f"{len(agent_res.tool_calls)} lần gọi công cụ",
+                    )
                     return TurnAnswer(
                         answer=agent_res.answer,
-                        source=AnswerSource.AGENT if not agent_res.handover else AnswerSource.HANDOVER,
+                        source=AnswerSource.AGENT
+                        if not agent_res.handover
+                        else AnswerSource.HANDOVER,
                         handover=agent_res.handover,
                         confidence=agent_res.confidence,
                         citations=agent_res.citations,
@@ -297,9 +378,8 @@ async def answer_turn(
                         latency_ms=agent_res.latency_ms,
                     )
                 except (RuntimeError, ValueError, TypeError, VlmError, OSError) as exc:
-                    logger.warning(
-                        "Academic agent error, falling back to Standard RAG: %s", exc
-                    )
+                    logger.warning("Academic agent error, falling back to Standard RAG: %s", exc)
+                    flow.add("agent", "fail", "Agent lỗi: dùng RAG thường")
                     route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
 
     # 4. Closest FAQs; the model keeps the one that answers (close is not enough).
@@ -309,6 +389,7 @@ async def answer_turn(
     except EmbeddingError:
         # Step 5 reports the failure as "not available" (no FAQ can be matched either).
         vector = None
+        flow.add("embed", "fail", "Không tạo được embedding cho câu hỏi")
     if vector is not None and route_decision != RouteLabel.MULTI_STEP_RETRIEVAL.value:
         candidates = await faq_service.semantic_candidates(
             db, provider, vector, min_similarity=faq_min_similarity
@@ -319,6 +400,11 @@ async def answer_turn(
             )
             if candidates
             else None
+        )
+        flow.add(
+            "faq_semantic",
+            "hit" if chosen is not None else "miss",
+            f"{len(candidates)} FAQ gần nghĩa",
         )
         if chosen is not None:
             await faq_service.count_use(db, candidates[chosen].faq.id)
@@ -340,7 +426,15 @@ async def answer_turn(
         vector=vector,
         filters=filters,
     )
-    if is_uncertain_fail_open and (result.handover or result.reason in ("no_sources", "not_answerable")):
+    flow.add(
+        "retrieve",
+        "hit" if result.reason == "answered" else "handover",
+        f"{len(result.sources)} đoạn tài liệu · {result.reason or 'unavailable'}",
+    )
+    if is_uncertain_fail_open and (
+        result.handover or result.reason in ("no_sources", "not_answerable")
+    ):
+        flow.add("clarify", "hit", "Tra cứu không thấy căn cứ: hỏi lại")
         return TurnAnswer(
             "Hệ thống đã tra cứu cơ sở dữ liệu quy chế EPU nhưng chưa tìm thấy điều khoản phù hợp với câu hỏi này. "
             "Bạn có thể diễn đạt rõ hơn thắc mắc về học vụ hoặc quy chế mà bạn cần trợ giúp được không?",

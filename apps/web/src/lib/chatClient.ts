@@ -6,7 +6,14 @@
  * fake tuition figures, or synthetic document citations.
  */
 
-import type { ChatCitation, ChatMessage, CitationProvenanceMetadata, ReasoningTrace } from "../types/chat.ts";
+import type {
+  ChatCitation,
+  ChatMessage,
+  CitationProvenanceMetadata,
+  ReasoningTrace,
+  TurnTrace,
+} from "../types/chat.ts";
+import { parseTurnTrace } from "./chatFlowGraph.ts";
 import { resolveReasoningTrace } from "./chatReasoning.ts";
 
 export const SAFE_STATIC_ERROR_MESSAGE =
@@ -25,6 +32,8 @@ export interface ParsedChatSuccess {
   userMessageId?: string;
   messageId?: string;
   reasoning?: ReasoningTrace;
+  /** Steps the pipeline really took (admin flow graph); absent when the API reported none. */
+  trace?: TurnTrace;
 }
 
 /**
@@ -453,6 +462,7 @@ export function parseChatResponse(
     userMessageId: typeof record.user_message_id === "string" ? record.user_message_id : undefined,
     messageId: typeof record.message_id === "string" ? record.message_id : undefined,
     reasoning,
+    trace: parseTurnTrace(record, citations.length),
   };
 }
 

@@ -47,6 +47,8 @@ class ChatResponse(BaseModel):
     route_reason: str | None = None
     latency_ms: int | None = None
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
+    # Steps the pipeline really took, in order: {step, status, detail?} (rag/pipeline.Flow).
+    flow: list[dict[str, Any]] = Field(default_factory=list)
 
 
 def _title(value: str) -> str:

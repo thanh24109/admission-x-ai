@@ -67,6 +67,32 @@ export interface ReasoningTrace {
   steps: ReasoningStep[];
 }
 
+/** One step the question pipeline really took (`flow` of POST /chat, rag/pipeline.Flow). */
+export interface TurnFlowStep {
+  step: string;
+  status: string;
+  detail?: string;
+}
+
+export interface TurnToolCall {
+  name: string;
+  arguments?: Record<string, unknown> | string;
+  resultSummary?: string;
+}
+
+/** What the API reported about how one answer was produced (shown on the admin flow graph). */
+export interface TurnTrace {
+  flow: TurnFlowStep[];
+  routeDecision?: string;
+  routeConfidence?: number;
+  routeReason?: string;
+  latencyMs?: number;
+  toolCalls: TurnToolCall[];
+  source?: string;
+  handover: boolean;
+  citationCount: number;
+}
+
 export interface ChatMessage {
   id: string;
   role: ChatRole;
@@ -80,6 +106,8 @@ export interface ChatMessage {
   source?: string | null;
   handover?: boolean;
   reasoning?: ReasoningTrace;
+  /** Only for answers received in this session; saved messages do not carry it. */
+  trace?: TurnTrace;
 }
 
 export type SuggestionTabKey = "popular" | "by_major" | "admissions" | "tuition";

@@ -32,7 +32,9 @@ async def test_guest_user_multi_step_falls_back_to_standard_rag() -> None:
 
     with (
         patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
-        patch("app.services.rag.pipeline.answer_question", new_callable=AsyncMock) as mock_answer_rag,
+        patch(
+            "app.services.rag.pipeline.answer_question", new_callable=AsyncMock
+        ) as mock_answer_rag,
     ):
         mock_answer = MagicMock()
         mock_answer.answer = "Quy định học bổng yêu cầu điểm rèn luyện tốt."
@@ -55,6 +57,16 @@ async def test_guest_user_multi_step_falls_back_to_standard_rag() -> None:
         assert "Khách vãng lai fallback sang Standard RAG" in ans.route_reason
         assert ans.source == AnswerSource.RAG
         assert ans.answer == "Quy định học bổng yêu cầu điểm rèn luyện tốt."
+        # The flow records the steps really taken, in order, for the admin graph.
+        assert [step["step"] for step in ans.flow] == [
+            "guardrail",
+            "faq_exact",
+            "router",
+            "agent",
+            "retrieve",
+        ]
+        assert ans.flow[3]["status"] == "skip"
+        assert ans.flow[4]["status"] == "hit"
 
 
 async def test_authenticated_user_multi_step_invokes_agent() -> None:
@@ -107,3 +119,5 @@ async def test_authenticated_user_multi_step_invokes_agent() -> None:
         assert len(ans.tool_calls) == 2
         assert ans.total_tokens == 500
         assert ans.latency_ms == 1200
+        assert [step["step"] for step in ans.flow] == ["guardrail", "faq_exact", "router", "agent"]
+        assert ans.flow[-1] == {"step": "agent", "status": "hit", "detail": "2 lần gọi công cụ"}

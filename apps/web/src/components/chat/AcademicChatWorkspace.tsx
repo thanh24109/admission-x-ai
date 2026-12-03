@@ -9,6 +9,7 @@ import { AcademicChatMessageList } from "./AcademicChatMessageList";
 import { AcademicChatComposer } from "./AcademicChatComposer";
 import { AcademicCitationPanel } from "./AcademicCitationPanel";
 import { ChatPanelResizeHandle } from "./ChatPanelResizeHandle";
+import { ChatFlowGraph, type TracedTurn } from "./ChatFlowGraph";
 import { AcademicConversation, ChatCitation, ChatMessage } from "@/types/chat";
 import { useAuth } from "@/lib/authContext";
 import { ApiError } from "@/lib/apiClient";
@@ -265,7 +266,7 @@ export function AcademicChatWorkspace() {
   const failedBubbleRef = useRef<string | null>(null);
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId) ?? null;
-  const messagesToRender = activeConversation ? activeConversation.messages : [];
+  const messagesToRender = useMemo(() => activeConversation?.messages ?? [], [activeConversation]);
 
   const updateConversation = useCallback(
     (id: string, change: (conversation: AcademicConversation) => AcademicConversation) => {
@@ -490,6 +491,7 @@ export function AcademicChatWorkspace() {
         source: reply.source ?? null,
         handover: reply.handover,
         reasoning: reply.reasoning,
+        trace: reply.trace,
       };
       setConversations((prev) => {
         const current = prev.find((c) => c.id === targetId);
@@ -545,6 +547,24 @@ export function AcademicChatWorkspace() {
     ? messagesToRender.find((m) => m.citations?.includes(selectedCitation))?.citations?.length ?? 1
     : 0;
   const isEmpty = messagesToRender.length === 0 && !isGenerating && !isLoadingMessages;
+
+  // Admin chat: answers of this session that carry the pipeline's flow, with their question.
+  const tracedTurns = useMemo<TracedTurn[]>(() => {
+    const turns: TracedTurn[] = [];
+    messagesToRender.forEach((message, i) => {
+      if (message.role !== "assistant" || !message.trace) return;
+      const previous = messagesToRender[i - 1];
+      turns.push({
+        id: message.id,
+        question: previous?.role === "user" ? previous.content : undefined,
+        trace: message.trace,
+      });
+    });
+    return turns;
+  }, [messagesToRender]);
+  const flowGraph = isAdminChat ? (
+    <ChatFlowGraph key={activeConversationId ?? "new"} turns={tracedTurns} isGenerating={isGenerating} />
+  ) : undefined;
 
   return (
     <div
@@ -735,6 +755,7 @@ export function AcademicChatWorkspace() {
           suggestions={suggestions}
           onSelectQuestion={handleSelectQuestion}
           onClearCitation={() => setSelectedCitation(null)}
+          topSlot={flowGraph}
           className="w-full border-l-0"
         />
       </aside>
@@ -799,6 +820,7 @@ export function AcademicChatWorkspace() {
               onSelectQuestion={handleSelectQuestion}
               onClearCitation={() => setSelectedCitation(null)}
               onCloseMobile={() => setIsMobileCitationsOpen(false)}
+              topSlot={flowGraph}
               className="w-full flex-1"
             />
           </div>

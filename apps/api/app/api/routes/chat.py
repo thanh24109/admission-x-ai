@@ -39,6 +39,7 @@ def _response(
     route_reason: str | None = None,
     latency_ms: int | None = None,
     tool_calls: list[dict] | None = None,
+    flow: list[dict] | None = None,
 ) -> ChatResponse:
     return ChatResponse(
         answer=answer,
@@ -57,6 +58,7 @@ def _response(
         route_reason=route_reason,
         latency_ms=latency_ms,
         tool_calls=tool_calls or [],
+        flow=flow or [],
     )
 
 
@@ -113,6 +115,7 @@ async def chat(
                 route_reason=result.route_reason,
                 latency_ms=result.latency_ms,
                 tool_calls=result.tool_calls,
+                flow=result.flow,
             )
 
         try:
@@ -152,6 +155,7 @@ async def chat(
             route_reason=result.route_reason,
             latency_ms=result.latency_ms,
             tool_calls=result.tool_calls,
+            flow=result.flow,
         )
 
 

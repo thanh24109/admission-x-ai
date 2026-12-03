@@ -25,6 +25,8 @@ interface AcademicCitationPanelProps {
   /** Hides the source again. */
   onClearCitation?: () => void;
   onCloseMobile?: () => void;
+  /** Shown first (the admin chat puts its flow graph here). */
+  topSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -35,6 +37,7 @@ export function AcademicCitationPanel({
   onSelectQuestion,
   onClearCitation,
   onCloseMobile,
+  topSlot,
   className = "",
 }: AcademicCitationPanelProps) {
   const [suggestionSetIdx, setSuggestionSetIdx] = useState(0);
@@ -72,6 +75,8 @@ export function AcademicCitationPanel({
           </button>
         </div>
       )}
+
+      {topSlot}
 
       {/* ========================================================= */}
       {/* Section A: Nguồn trích dẫn — only after the user clicks a */}
