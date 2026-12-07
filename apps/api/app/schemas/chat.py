@@ -49,6 +49,8 @@ class ChatResponse(BaseModel):
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
     # Steps the pipeline really took, in order: {step, status, detail?} (rag/pipeline.Flow).
     flow: list[dict[str, Any]] = Field(default_factory=list)
+    # The intent frame (intent, kind, slots, action…) when INTENT_MODE is not off (docs/intent/).
+    intent_frame: dict[str, Any] | None = None
 
 
 def _title(value: str) -> str:

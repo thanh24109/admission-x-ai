@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     router_threshold: float = 0.75
     phobert_model_path: str = "ml/phobert/artifacts/router"
 
+    # Intent recognition (docs/intent/DESIGN.md): off = old flow only; shadow = the understanding
+    # step runs, its frame is traced and its rewrite replaces the follow-up rewrite, but answers
+    # still take the old route. "on" (dispatch by intent) comes with stage I2.
+    intent_mode: Literal["off", "shadow"] = "off"
+
     # Academic ReAct Agent configuration (PLAN.md §Giai đoạn 2)
     agent_max_steps: int = 3
     agent_max_tool_calls: int = 4

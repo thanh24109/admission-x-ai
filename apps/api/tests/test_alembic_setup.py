@@ -49,6 +49,7 @@ ALL_UPGRADE_SQL = (
     API_DIR / "migrations" / "sql" / "0009_faq_metadata.sql",
     API_DIR / "migrations" / "sql" / "0010_docling_page_method.sql",
     API_DIR / "migrations" / "sql" / "0011_agentic_chat.sql",
+    API_DIR / "migrations" / "sql" / "0012_intent_trace.sql",
 )
 
 
@@ -60,7 +61,8 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0011_agentic_chat"]
+    assert script.get_heads() == ["0012_intent_trace"]
+    assert script.get_revision("0012_intent_trace").down_revision == "0011_agentic_chat"
     assert script.get_revision("0011_agentic_chat").down_revision == "0010_docling_page_method"
     assert script.get_revision("0010_docling_page_method").down_revision == "0009_faq_metadata"
     assert script.get_revision("0009_faq_metadata").down_revision == "0008_chat_and_faq"
@@ -144,7 +146,15 @@ def test_model_index_names_exist_in_migration() -> None:
     sql = "\n".join(path.read_text(encoding="utf-8") for path in ALL_UPGRADE_SQL).lower()
     models = (Role, User, AuthSession, UserActivityLog, DocumentCategory, KnowledgeDocument)
     pipeline = (DocumentVersion, DocumentPage, IngestionJob, DocumentReviewEvent, DocumentSection)
-    for model in (*models, *pipeline, DocumentChunk, ChatConversation, ChatMessage, Faq, ChatTurnTrace):
+    for model in (
+        *models,
+        *pipeline,
+        DocumentChunk,
+        ChatConversation,
+        ChatMessage,
+        Faq,
+        ChatTurnTrace,
+    ):
         for index in model.__table__.indexes:
             assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
                 index.name

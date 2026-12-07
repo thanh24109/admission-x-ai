@@ -80,6 +80,20 @@ export interface TurnToolCall {
   resultSummary?: string;
 }
 
+/** What the understanding step made of a question (`intent_frame`, docs/intent/DESIGN.md). */
+export interface TurnIntentFrame {
+  intent: string;
+  kind: string;
+  slots: Record<string, string>;
+  missingSlots: string[];
+  searchQueries: string[];
+  /** What the intent dispatcher would do (shadow: not applied yet). */
+  action?: string;
+  actionReason?: string;
+  /** llm | rules */
+  source?: string;
+}
+
 /** What the API reported about how one answer was produced (shown on the admin flow graph). */
 export interface TurnTrace {
   flow: TurnFlowStep[];
@@ -91,6 +105,7 @@ export interface TurnTrace {
   source?: string;
   handover: boolean;
   citationCount: number;
+  intentFrame?: TurnIntentFrame;
 }
 
 export interface ChatMessage {

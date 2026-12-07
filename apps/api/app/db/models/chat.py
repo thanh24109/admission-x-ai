@@ -163,26 +163,20 @@ class ChatTurnTrace(Base):
     )
     question: Mapped[str] = mapped_column(Text, nullable=False)
     route_decision: Mapped[str] = mapped_column(Text, nullable=False)
-    route_confidence: Mapped[float] = mapped_column(
-        nullable=False, server_default=text("1.0")
-    )
-    route_reason: Mapped[str] = mapped_column(
-        Text, nullable=False, server_default=text("''")
-    )
+    route_confidence: Mapped[float] = mapped_column(nullable=False, server_default=text("1.0"))
+    route_reason: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     model: Mapped[str | None] = mapped_column(Text)
-    latency_ms: Mapped[int] = mapped_column(
-        Integer, nullable=False, server_default=text("0")
-    )
-    prompt_tokens: Mapped[int] = mapped_column(
-        Integer, nullable=False, server_default=text("0")
-    )
+    latency_ms: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    prompt_tokens: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     completion_tokens: Mapped[int] = mapped_column(
         Integer, nullable=False, server_default=text("0")
     )
-    total_tokens: Mapped[int] = mapped_column(
-        Integer, nullable=False, server_default=text("0")
-    )
+    total_tokens: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     tool_calls: Mapped[list[Any]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
+    # The intent frame (Alembic 0012_intent_trace); null when INTENT_MODE=off.
+    intent: Mapped[str | None] = mapped_column(Text)
+    intent_kind: Mapped[str | None] = mapped_column(Text)
+    slots: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = _timestamp()

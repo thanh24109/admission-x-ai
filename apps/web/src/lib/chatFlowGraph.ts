@@ -4,12 +4,13 @@
  * guessed or timed on the client. Pure, so `tests/chatFlowGraph.test.ts` can run it under Node.
  */
 
-import type { TurnFlowStep, TurnToolCall, TurnTrace } from "../types/chat.ts";
+import type { TurnFlowStep, TurnIntentFrame, TurnToolCall, TurnTrace } from "../types/chat.ts";
 
 const KNOWN_STEPS = new Set([
   "guardrail",
   "faq_exact",
   "greeting",
+  "understand",
   "condense",
   "faq_exact_rewritten",
   "router",
@@ -58,6 +59,36 @@ function parseToolCalls(raw: unknown): TurnToolCall[] {
     }));
 }
 
+const stringList = (value: unknown, max = 5): string[] =>
+  Array.isArray(value)
+    ? value.map((item) => text(item, 200)).filter((item): item is string => Boolean(item)).slice(0, max)
+    : [];
+
+/** The intent frame of a turn (`intent_frame`, INTENT_MODE=shadow), or undefined. */
+export function parseIntentFrame(raw: unknown): TurnIntentFrame | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const record = raw as Record<string, unknown>;
+  const intent = text(record.intent, 80);
+  const kind = text(record.kind, 40);
+  if (!intent || !kind) return undefined;
+  const slots: Record<string, string> = {};
+  if (record.slots && typeof record.slots === "object") {
+    for (const [name, value] of Object.entries(record.slots as Record<string, unknown>)) {
+      if (typeof value === "string" || typeof value === "number") slots[name] = String(value).slice(0, 80);
+    }
+  }
+  return {
+    intent,
+    kind,
+    slots,
+    missingSlots: stringList(record.missing_slots),
+    searchQueries: stringList(record.search_queries, 3),
+    action: text(record.action, 40),
+    actionReason: text(record.action_reason),
+    source: text(record.source, 20),
+  };
+}
+
 /** The trace of a POST /chat response, or undefined when the API reported no flow. */
 export function parseTurnTrace(record: Record<string, unknown>, citationCount: number): TurnTrace | undefined {
   const flow = parseTurnFlow(record.flow);
@@ -72,6 +103,7 @@ export function parseTurnTrace(record: Record<string, unknown>, citationCount: n
     source: text(record.source, 40),
     handover: Boolean(record.handover),
     citationCount,
+    intentFrame: parseIntentFrame(record.intent_frame),
   };
 }
 
@@ -102,6 +134,8 @@ export interface FlowChart {
   faqExactHit: ChartBox;
   greeting: ChartBox;
   greetingHit: ChartBox;
+  /** Intent recognition (shadow): replaces the rewrite box when it ran. */
+  understand: ChartBox;
   condense: ChartBox;
   router: ChartBox;
   outOfScope: ChartBox;
@@ -160,6 +194,33 @@ function routerDetail(step: TurnFlowStep, trace: TurnTrace): string {
   return [fallback, percent(trace.routeConfidence)].filter(Boolean).join(" · ");
 }
 
+const KIND_LABELS: Record<string, string> = {
+  lookup: "tra quy định",
+  procedure: "thủ tục",
+  deadline: "thời hạn",
+  personal_case: "trường hợp cá nhân",
+  exception: "ngoại lệ",
+  status: "trạng thái hồ sơ",
+};
+
+/** Intent · kind · slots, the action the dispatcher would take, and the search queries. */
+function understandDetail(step: TurnFlowStep | undefined, trace: TurnTrace): string | undefined {
+  const frame = trace.intentFrame;
+  if (!frame) return step?.detail;
+  const slots = Object.entries(frame.slots)
+    .map(([name, value]) => `${name}=${value}`)
+    .join(", ");
+  return [
+    `${frame.intent} · ${KIND_LABELS[frame.kind] ?? frame.kind}${slots ? ` · ${slots}` : ""}`,
+    frame.action ? `Sẽ xử lý: ${frame.actionReason ?? frame.action}` : undefined,
+    frame.missingSlots.length ? `Còn thiếu: ${frame.missingSlots.join(", ")}` : undefined,
+    frame.searchQueries.length ? `Truy vấn: ${frame.searchQueries.join(" | ")}` : undefined,
+    frame.source === "rules" ? "Dự phòng: phân loại bằng từ khóa" : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 const OFF: ChartBox = { state: "off" };
 const box = (taken: boolean, state: ChartState = "on", detail?: string): ChartBox =>
   taken ? { state, detail } : OFF;
@@ -173,7 +234,7 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
 
   const routerStep = steps.get("router");
   const reachedRouter = routerStep !== undefined;
-  const pastExact = has("greeting") || has("condense") || reachedRouter;
+  const pastExact = has("greeting") || has("understand") || has("condense") || reachedRouter;
   const exactHit = status("faq_exact") === "hit" || status("faq_exact_rewritten") === "hit";
 
   const agentStatus = status("agent");
@@ -198,6 +259,7 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
     faqExactHit: box(exactHit, "answer", status("faq_exact_rewritten") === "hit" ? "sau khi viết lại câu hỏi" : undefined),
     greeting: box(pastExact),
     greetingHit: box(has("greeting"), "answer"),
+    understand: box(has("understand"), "on", understandDetail(steps.get("understand"), trace)),
     condense: has("condense")
       ? { state: "on", detail: steps.get("condense")?.detail }
       : { state: "off", detail: reachedRouter ? "Câu đầu tiên: bỏ qua" : undefined },

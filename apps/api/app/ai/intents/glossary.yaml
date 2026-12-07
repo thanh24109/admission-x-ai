@@ -1,0 +1,34 @@
+# Từ điển: cách nói của sinh viên → thuật ngữ trong văn bản (docs/intent/DESIGN.md §5).
+#
+# Dùng ở hai chỗ: đưa vào prompt của bước Hiểu câu hỏi (nlu.py) để LLM viết truy vấn tìm kiếm
+# bằng thuật ngữ văn bản, và bộ phân loại dự phòng (rules.py) dùng để mở rộng truy vấn.
+
+version: 1
+
+terms:
+  - student: [rớt môn, trượt môn, tạch môn, rớt]
+    official: học phần không đạt
+  - student: [nợ môn, nợ tín, nợ tín chỉ]
+    official: học phần chưa đạt, tín chỉ không đạt
+  - student: [bị đuổi học, đuổi học, bị đuổi]
+    official: buộc thôi học
+  - student: [học trả nợ, trả nợ môn]
+    official: học lại
+  - student: [nghỉ một thời gian, nghỉ một kỳ, nghỉ học tạm]
+    official: tạm dừng học tập, bảo lưu kết quả học tập
+  - student: [đóng tiền học, tiền học]
+    official: học phí
+  - student: [điểm tb, điểm trung bình chung]
+    official: điểm trung bình tích lũy
+  - student: [ra trường]
+    official: công nhận tốt nghiệp
+  - student: [bằng tiếng anh, chứng chỉ tiếng anh]
+    official: chuẩn đầu ra ngoại ngữ
+  - student: [đi bộ đội]
+    official: thực hiện nghĩa vụ quân sự
+  - student: [thi trượt, thi rớt]
+    official: không đạt học phần, thi lại
+  - student: [xin hoãn thi]
+    official: vắng thi có lý do
+  - student: [chấm lại bài]
+    official: phúc khảo

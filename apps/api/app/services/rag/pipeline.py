@@ -31,6 +31,15 @@ from app.ai.embeddings import EmbeddingError, EmbeddingProvider, embedding_provi
 from app.ai.graph.builder import run_admission_graph
 from app.ai.guardrails.injection import check_prompt_injection
 from app.ai.guardrails.pii import mask_pii
+from app.ai.intents import (
+    Action,
+    IntentFrame,
+    UserProfile,
+    asked_for_slots,
+    decide,
+    get_registry,
+    understand,
+)
 from app.ai.llm.openai_chat import OpenAIChat
 from app.ai.routing import RouteDecision, RouteLabel, is_explicit_out_of_scope, route_academic_query
 from app.ai.vlm.pool import ModelPool, VlmError
@@ -71,19 +80,23 @@ class TurnAnswer:
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     # The steps this turn really took, in order: {"step", "status", "detail"?} (see `Flow`).
     flow: list[dict[str, Any]] = field(default_factory=list)
+    # What the understanding step made of the question (INTENT_MODE=shadow), with the action
+    # the dispatcher would take; None when intent recognition is off or never ran.
+    intent_frame: dict[str, Any] | None = None
 
 
 class Flow:
     """Records each pipeline step as it runs, for the admin's flow graph.
 
-    Steps: guardrail, faq_exact, greeting, condense, faq_exact_rewritten, router, scope_guard,
-    out_of_scope, clarify, fail_open, agent, embed, faq_semantic, retrieve. Statuses: pass,
-    hit (the step answered), miss, skip, fail, blocked, handover, override. Details are short
-    and hold no prompt or key.
+    Steps: guardrail, faq_exact, greeting, understand, condense, faq_exact_rewritten, router,
+    scope_guard, out_of_scope, clarify, fail_open, agent, embed, faq_semantic, retrieve.
+    Statuses: pass, hit (the step answered), miss, skip, fail, blocked, handover, override.
+    Details are short and hold no prompt or key.
     """
 
     def __init__(self) -> None:
         self.steps: list[dict[str, Any]] = []
+        self.frame: dict[str, Any] | None = None
 
     def add(self, step: str, status: str, detail: str | None = None) -> None:
         item: dict[str, Any] = {"step": step, "status": status}
@@ -145,6 +158,14 @@ _ACADEMIC_KEYWORD_PATTERN: Final[re.Pattern[str]] = re.compile(
 )
 
 
+def frame_detail(frame: IntentFrame, action: Action) -> str:
+    """ "diem.canh_bao_thoi_hoc · personal_case · gpa=2.1 → ask_slots(gpa)" for the flow graph."""
+    slots = ", ".join(f"{name}={value}" for name, value in frame.slots.items())
+    head = " · ".join(part for part in (frame.intent, frame.kind.value, slots) if part)
+    detail = f"{head} → {action.describe()}"
+    return f"{detail} (dự phòng: từ khóa)" if frame.source == "rules" else detail
+
+
 def is_greeting_or_intro(text: str) -> bool:
     clean = text.strip()
     if not clean:
@@ -181,8 +202,10 @@ async def answer_turn(
     faq_min_similarity: float = 0.45,
     filters: dict[str, Any] | None = None,
     llm: OpenAIChat | None = None,
+    profile: UserProfile | None = None,
 ) -> TurnAnswer:
-    """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first."""
+    """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first. `profile`: what the
+    users table knows about a signed-in asker (cohort, department, class)."""
     flow = Flow()
     answer = await _answer_turn(
         db,
@@ -198,8 +221,10 @@ async def answer_turn(
         faq_min_similarity=faq_min_similarity,
         filters=filters,
         llm=llm,
+        profile=profile,
     )
     answer.flow = flow.steps
+    answer.intent_frame = flow.frame
     return answer
 
 
@@ -218,6 +243,7 @@ async def _answer_turn(
     faq_min_similarity: float,
     filters: dict[str, Any] | None,
     llm: OpenAIChat | None,
+    profile: UserProfile | None,
 ) -> TurnAnswer:
     # 0. Input Guardrails: detect prompt injection
     injection = check_prompt_injection(message)
@@ -252,13 +278,38 @@ async def _answer_turn(
         flow.add("greeting", "hit")
         return greeting_answer()
 
-    # 2. A follow-up becomes a standalone question.
+    # 2. Intent recognition (INTENT_MODE=shadow): the frame is traced and its standalone question
+    # replaces the follow-up rewrite; the answer still takes the route below (docs/intent/).
+    # Otherwise a follow-up becomes a standalone question.
     question = clean_message
-    if history:
+    if settings.intent_mode != "off":
+        registry = get_registry()
+        frame = await understand(
+            generate, pool, registry, clean_message, history=history, profile=profile
+        )
+        action = decide(
+            frame,
+            registry,
+            signed_in=user_id is not None,
+            has_academic_keywords=bool(_ACADEMIC_KEYWORD_PATTERN.search(frame.standalone_question)),
+            asked_before=asked_for_slots(history),
+        )
+        flow.frame = {
+            **frame.as_dict(),
+            "action": action.type.value,
+            "action_reason": action.reason,
+            "ask_slots": list(action.ask_slots),
+            "chips": list(action.chips),
+        }
+        flow.add("understand", "pass", frame_detail(frame, action))
+        if history:
+            question = frame.standalone_question
+    elif history:
         question = await condense_question(generate, pool, history, clean_message)
         flow.add(
             "condense", "pass", question if question != clean_message else "Giữ nguyên câu hỏi"
         )
+    if history:
         match = await faq_service.match_exact(db, question)
         flow.add("faq_exact_rewritten", "hit" if match is not None else "miss")
         if match is not None:
@@ -497,6 +548,7 @@ async def run_turn(
     user_id: uuid.UUID | None,
     history: list[tuple[str, str]],
     filters: dict[str, Any] | None = None,
+    profile: UserProfile | None = None,
 ) -> TurnAnswer:
     """The pipeline with the models from the settings, or its fallback without them."""
     if not models_configured():
@@ -525,6 +577,7 @@ async def run_turn(
                 faq_min_similarity=settings.faq_min_similarity,
                 filters=filters,
                 llm=llm,
+                profile=profile,
             )
             answer.prompt_tokens = llm.total_prompt_tokens
             answer.completion_tokens = llm.total_completion_tokens

@@ -121,3 +121,95 @@ async def test_authenticated_user_multi_step_invokes_agent() -> None:
         assert ans.latency_ms == 1200
         assert [step["step"] for step in ans.flow] == ["guardrail", "faq_exact", "router", "agent"]
         assert ans.flow[-1] == {"step": "agent", "status": "hit", "detail": "2 lần gọi công cụ"}
+
+
+async def test_shadow_intent_mode_traces_the_frame_without_changing_the_route() -> None:
+    """INTENT_MODE=shadow: the understanding step runs and is traced; the old route answers."""
+    import json
+
+    from app.ai.intents.frame import UserProfile
+    from app.ai.intents.registry import get_registry
+
+    db = AsyncMock()
+    provider = AsyncMock()
+    provider.embed = AsyncMock(return_value=[[0.1] * 1536])
+    slots = {name: None for name in get_registry().slots}
+    slots["so_hoc_phan_no"] = 3
+    frame = {
+        "standalone_question": "Sinh viên nợ 3 học phần có bị buộc thôi học không?",
+        "intent": "diem.canh_bao_thoi_hoc",
+        "secondary_intents": [],
+        "candidate_intents": [],
+        "kind": "personal_case",
+        "slots": slots,
+        "search_queries": ["điều kiện buộc thôi học"],
+        "confidence": "high",
+        "sensitive": False,
+    }
+    calls: list[str] = []
+
+    async def generate(model: str, *, system: str, user: str, schema: dict, name: str) -> str:
+        calls.append(name)
+        return json.dumps(frame, ensure_ascii=False)
+
+    question = "Nếu sinh viên bị cảnh báo học vụ mức 1 và muốn xin học bổng thì điều kiện là gì?"
+
+    async def run(mode: str):
+        with (
+            patch("app.services.rag.pipeline.settings.intent_mode", mode),
+            patch(
+                "app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None
+            ),
+            patch(
+                "app.services.faq_service.semantic_candidates",
+                new_callable=AsyncMock,
+                return_value=[],
+            ),
+            patch(
+                "app.services.rag.pipeline.answer_question", new_callable=AsyncMock
+            ) as mock_answer_rag,
+        ):
+            mock_answer = MagicMock(
+                answer="Theo quy chế…",
+                handover=False,
+                confidence=0.8,
+                citations=[],
+                reason="answered",
+            )
+            mock_answer.sources = [1, 2]
+            mock_answer_rag.return_value = mock_answer
+            ans = await answer_turn(
+                db,
+                provider,
+                generate,
+                ModelPool(["m"]),
+                question,
+                user_id=None,
+                profile=UserProfile(academic_year="K17"),
+            )
+            return ans, mock_answer_rag.call_args.args[4]
+
+    before, _ = await run("off")
+    assert calls == [] and before.intent_frame is None
+    ans, searched = await run("shadow")
+
+    assert calls == ["intent_frame"]
+    # Same route and answer as without intent recognition.
+    assert (ans.route_decision, ans.source, ans.answer) == (
+        before.route_decision,
+        before.source,
+        before.answer,
+    )
+    # First question: the rewrite is traced but the message itself is searched.
+    assert searched == question
+    steps = [step["step"] for step in ans.flow]
+    assert steps == ["guardrail", "faq_exact", "understand"] + [
+        step["step"] for step in before.flow[2:]
+    ]
+    assert ans.flow[2]["detail"].startswith("diem.canh_bao_thoi_hoc · personal_case")
+    assert ans.intent_frame is not None
+    assert ans.intent_frame["intent"] == "diem.canh_bao_thoi_hoc"
+    assert ans.intent_frame["slots"] == {"so_hoc_phan_no": 3, "khoa": "K17"}
+    # A guest with a personal case and no GPA: the dispatcher would ask for it.
+    assert ans.intent_frame["action"] == "ask_slots"
+    assert ans.intent_frame["ask_slots"] == ["gpa"]

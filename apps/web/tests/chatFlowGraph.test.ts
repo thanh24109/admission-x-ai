@@ -123,6 +123,39 @@ describe("chat flowchart", () => {
     assert.equal(chart.answered.state, "off");
   });
 
+  it("shows the intent frame on the understanding box", () => {
+    const chart = buildFlowChart(
+      trace({
+        source: "rag",
+        flow: [
+          { step: "guardrail", status: "pass" },
+          { step: "faq_exact", status: "miss" },
+          { step: "understand", status: "pass", detail: "diem.canh_bao_thoi_hoc · personal_case → ask_slots(gpa)" },
+          { step: "router", status: "pass", detail: "simple_retrieval · 90%" },
+          { step: "retrieve", status: "hit", detail: "4 đoạn tài liệu · answered" },
+        ],
+        intent_frame: {
+          intent: "diem.canh_bao_thoi_hoc",
+          kind: "personal_case",
+          slots: { so_hoc_phan_no: 3, khoa: "K17", bad: { x: 1 } },
+          missing_slots: ["gpa"],
+          search_queries: ["điều kiện buộc thôi học"],
+          action: "ask_slots",
+          action_reason: "Thiếu thông tin để xét trường hợp riêng",
+          source: "llm",
+        },
+      })
+    );
+    assert.equal(chart.understand.state, "on");
+    assert.equal(chart.greeting.state, "on");
+    assert.equal(
+      chart.understand.detail,
+      "diem.canh_bao_thoi_hoc · trường hợp cá nhân · so_hoc_phan_no=3, khoa=K17 · " +
+        "Sẽ xử lý: Thiếu thông tin để xét trường hợp riêng · Còn thiếu: gpa · " +
+        "Truy vấn: điều kiện buộc thôi học"
+    );
+  });
+
   it("stops a blocked prompt at the guardrail", () => {
     const chart = buildFlowChart(
       trace({ source: "unavailable", flow: [{ step: "guardrail", status: "blocked", detail: "ignore previous" }] })

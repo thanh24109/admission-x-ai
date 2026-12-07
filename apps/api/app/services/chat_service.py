@@ -14,6 +14,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import delete, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -241,6 +242,16 @@ async def open_turn(
     return OpenedTurn(user_message, history, existing)
 
 
+def intent_columns(answer: TurnAnswer) -> dict[str, Any]:
+    """The intent columns of a turn's trace (null when intent recognition did not run)."""
+    frame = answer.intent_frame or {}
+    return {
+        "intent": frame.get("intent"),
+        "intent_kind": frame.get("kind"),
+        "slots": frame.get("slots") if frame else None,
+    }
+
+
 async def save_answer(
     db: AsyncSession,
     conversation: ChatConversation,
@@ -273,6 +284,7 @@ async def save_answer(
         completion_tokens=answer.completion_tokens,
         total_tokens=answer.total_tokens,
         tool_calls=answer.tool_calls,
+        **intent_columns(answer),
     )
     db.add(trace)
 

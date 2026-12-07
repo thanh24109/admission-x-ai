@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ai.graph.nodes import intent_classifier
+from app.ai.intents import UserProfile
 from app.api.deps import auth_error, get_optional_user, get_session_factory
 from app.db.models import ChatConversation, ChatMessage, ChatTurnTrace, User
 from app.schemas.chat import ChatRequest, ChatResponse, Citation
@@ -21,6 +22,15 @@ from app.services.knowledge_document_service import DocumentError
 from app.services.rag.pipeline import run_turn, scaffold_answer
 
 router = APIRouter()
+
+
+def _profile(user: User | None) -> UserProfile | None:
+    """What the users table knows about the asker, for the intent slots (cohort, department)."""
+    if user is None:
+        return None
+    return UserProfile(
+        academic_year=user.academic_year, department=user.department, class_name=user.class_name
+    )
 
 
 def _response(
@@ -40,6 +50,7 @@ def _response(
     latency_ms: int | None = None,
     tool_calls: list[dict] | None = None,
     flow: list[dict] | None = None,
+    intent_frame: dict | None = None,
 ) -> ChatResponse:
     return ChatResponse(
         answer=answer,
@@ -59,6 +70,7 @@ def _response(
         latency_ms=latency_ms,
         tool_calls=tool_calls or [],
         flow=flow or [],
+        intent_frame=intent_frame,
     )
 
 
@@ -86,7 +98,13 @@ async def chat(
     message = payload.message.strip()
     async with factory() as db:
         if payload.conversation_id is None or user is None:
-            result = await run_turn(db, message, user_id=user.id if user else None, history=[])
+            result = await run_turn(
+                db,
+                message,
+                user_id=user.id if user else None,
+                history=[],
+                profile=_profile(user),
+            )
             trace = ChatTurnTrace(
                 conversation_id=None,
                 user_id=user.id if user else None,
@@ -100,6 +118,7 @@ async def chat(
                 completion_tokens=result.completion_tokens,
                 total_tokens=result.total_tokens,
                 tool_calls=result.tool_calls,
+                **chat_service.intent_columns(result),
             )
             db.add(trace)
             await db.commit()  # the FAQ use counter and trace
@@ -116,6 +135,7 @@ async def chat(
                 latency_ms=result.latency_ms,
                 tool_calls=result.tool_calls,
                 flow=result.flow,
+                intent_frame=result.intent_frame,
             )
 
         try:
@@ -136,7 +156,9 @@ async def chat(
                 user_message=turn.user_message,
                 saved=saved,
             )
-        result = await run_turn(db, message, user_id=user.id, history=turn.history)
+        result = await run_turn(
+            db, message, user_id=user.id, history=turn.history, profile=_profile(user)
+        )
         saved = await chat_service.save_answer(
             db, conversation, result, question=turn.user_message.content
         )
@@ -156,6 +178,7 @@ async def chat(
             latency_ms=result.latency_ms,
             tool_calls=result.tool_calls,
             flow=result.flow,
+            intent_frame=result.intent_frame,
         )
 
 

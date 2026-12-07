@@ -29,6 +29,9 @@ SQL_0011 = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0011_agentic_chat.sql"
 ).read_text(encoding="utf-8")
 LOWER_0011 = re.sub(r"--[^\n]*", "", SQL_0011).lower()
+SQL_0012 = (
+    Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0012_intent_trace.sql"
+).read_text(encoding="utf-8")
 
 
 def _table_columns(table: str, sql: str = LOWER) -> set[str]:
@@ -58,7 +61,11 @@ def test_tables_match_the_models() -> None:
     added = set(re.findall(r"alter table faqs add column if not exists (\w+)", SQL_0009))
     assert added == {"external_id", "category", "keywords", "source_url"}
     assert _table_columns("faqs") | added == set(Faq.__table__.columns.keys())
-    assert _table_columns(ChatTurnTrace.__tablename__, sql=LOWER_0011) == set(
+    added = set(
+        re.findall(r"alter table chat_turn_traces add column if not exists (\w+)", SQL_0012)
+    )
+    assert added == {"intent", "intent_kind", "slots"}
+    assert _table_columns(ChatTurnTrace.__tablename__, sql=LOWER_0011) | added == set(
         ChatTurnTrace.__table__.columns.keys()
     )
 
