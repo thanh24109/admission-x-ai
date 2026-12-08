@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, Home, ChevronDown, Menu, X, Sparkles } from "lucide-react";
+import { Search, Home, ChevronDown, Menu, X, Sparkles, LogIn } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { getLocalizedNavItems, getLocalizedTopbarLinks, NavItem } from "@/data/navigation";
 import { useAppStore } from "@/store/useAppStore";
@@ -96,9 +96,10 @@ export default function Header() {
               ))}
               <Link
                 href="/login"
-                className="text-amber-300 font-semibold text-xs hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 px-3 py-1 text-amber-300 font-semibold text-xs hover:bg-amber-300 hover:text-slate-900 transition-colors"
               >
-                {t("Header", "academicQa")}
+                <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("Header", "login")}
               </Link>
             </div>
 
@@ -343,8 +344,8 @@ export default function Header() {
                   onClick={closeMobileMenu}
                   className="py-2.5 font-bold text-amber-600 dark:text-amber-400 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2"
                 >
-                  <Sparkles className="h-4 w-4 text-amber-500" />
-                  <span>{t("Header", "academicQa")}</span>
+                  <LogIn className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                  <span>{t("Header", "login")}</span>
                 </Link>
 
                 {navItems

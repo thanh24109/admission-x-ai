@@ -301,38 +301,6 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/page/daotao"
   },
   {
-    id: "examination",
-    name: "Khảo thí & ĐBCL",
-    nameEn: "Testing & QA",
-    type: "page",
-    slug: "/khaothi",
-    children: [
-      {
-        id: "program-accreditation",
-        name: "Kiểm định chương trình",
-        nameEn: "Program Accreditation",
-        type: "page",
-        slug: "/kiem-dinh-chuong-trinh",
-        href: "/page/kiem-dinh-chuong-trinh"
-      },
-      {
-        id: "iso-process",
-        name: "Quy trình ISO",
-        nameEn: "ISO Processes",
-        type: "page",
-        slug: "/quy-trinh-iso",
-        href: "/page/quy-trinh-iso"
-      },
-      {
-        id: "exam-portal",
-        name: "Cổng Khảo thí",
-        nameEn: "Testing Portal",
-        href: "https://ktdbcl.epu.edu.vn/"
-      }
-    ],
-    href: "/page/khaothi"
-  },
-  {
     id: "students",
     name: "Sinh viên",
     nameEn: "Students",
