@@ -1,10 +1,11 @@
 /**
  * UI types of the admin user management page (/admin/users).
  *
- * The API (apps/api/app/schemas/admin_users.py) uses STUDENT | ACADEMIC_STAFF | ADMIN and
+ * The API (apps/api/app/schemas/admin_users.py) uses STUDENT | ACADEMIC_STAFF |
+ * STUDENT_AFFAIRS | ADMIN and
  * snake_case; the mapping lives in lib/adminUsers.ts.
  */
-export type UserRoleType = "student" | "officer" | "admin";
+export type UserRoleType = "student" | "officer" | "student_affairs" | "admin";
 
 export type UserStatusType = "active" | "suspended" | "locked";
 

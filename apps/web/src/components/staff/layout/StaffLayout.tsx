@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { StaffSidebar } from "./StaffSidebar";
 import { StaffHeader } from "./StaffHeader";
 import { RouteGuard } from "@/components/auth/RouteGuard";
+import { STAFF_AREA_ROLES } from "@/lib/authRoles";
 
 interface StaffLayoutProps {
   children: React.ReactNode;
@@ -17,7 +18,7 @@ export function StaffLayout({ children }: StaffLayoutProps) {
   const isWorkspace = pathname?.startsWith("/staff/chat");
 
   return (
-    <RouteGuard requiredRole="ACADEMIC_STAFF">
+    <RouteGuard requiredRole={STAFF_AREA_ROLES}>
       <div
         className={`bg-[#F4F9FF] dark:bg-[#071326] text-[#07164F] dark:text-[#F1F6FF] flex flex-row transition-colors duration-200 ${
           isWorkspace ? "h-screen overflow-hidden" : "min-h-screen"

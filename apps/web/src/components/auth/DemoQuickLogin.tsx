@@ -40,6 +40,11 @@ const ROLE_DISPLAY: Record<string, RoleDisplay> = {
     icon: BookOpen,
     iconClass: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400",
   },
+  STUDENT_AFFAIRS: {
+    label: "Công tác sinh viên",
+    icon: Users,
+    iconClass: "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400",
+  },
   STUDENT: {
     label: "Sinh viên",
     icon: GraduationCap,
@@ -53,7 +58,7 @@ const DEFAULT_DISPLAY: Omit<RoleDisplay, "label"> = {
 };
 
 // Known roles first, in this order; any other role follows in the order the API sent it.
-const ROLE_ORDER = ["ADMIN", "ACADEMIC_STAFF", "STUDENT"];
+const ROLE_ORDER = ["ADMIN", "ACADEMIC_STAFF", "STUDENT_AFFAIRS", "STUDENT"];
 
 interface QuickOption {
   apiRole: string;

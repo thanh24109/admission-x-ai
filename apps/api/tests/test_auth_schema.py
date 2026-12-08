@@ -104,10 +104,17 @@ def test_rls_enabled_and_data_api_grants_revoked() -> None:
     assert "revoke all on table roles, users, auth_sessions from authenticated" in sql
 
 
-def test_migration_seeds_exactly_the_system_roles() -> None:
-    seeded = re.findall(r"\('([A-Z_]+)',\s*'([^']*)',\s*'([^']*)',\s*true\)", SQL_NO_COMMENTS)
-    assert seeded == [(r.code.value, r.name, r.description) for r in SYSTEM_ROLES]
-    assert "on conflict (code) do update set is_system = true" in SQL_NO_COMMENTS
+_ROLE_ROW = r"\('([A-Z_]+)',\s*'([^']*)',\s*'([^']*)',\s*true\)"
+STUDENT_AFFAIRS_SQL = re.sub(
+    r"--[^\n]*", "", (MIGRATION.parent / "0013_student_affairs_role.sql").read_text("utf-8")
+)
+
+
+def test_migrations_seed_exactly_the_system_roles() -> None:
+    seeded = re.findall(_ROLE_ROW, SQL_NO_COMMENTS) + re.findall(_ROLE_ROW, STUDENT_AFFAIRS_SQL)
+    assert sorted(seeded) == sorted((r.code.value, r.name, r.description) for r in SYSTEM_ROLES)
+    for sql in (SQL_NO_COMMENTS, STUDENT_AFFAIRS_SQL):
+        assert "on conflict (code) do update set is_system = true" in sql
 
 
 def test_revoke_reasons_match_check_constraint() -> None:

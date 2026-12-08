@@ -4,10 +4,10 @@
  * AppRole uses the UI vocabulary: "CANDIDATE" is the legacy name of the student area
  * (/candidate/*); the backend calls it STUDENT (mapping in lib/authRoles.ts).
  */
-export type AppRole = "ADMIN" | "CANDIDATE" | "ACADEMIC_STAFF";
+export type AppRole = "ADMIN" | "CANDIDATE" | "ACADEMIC_STAFF" | "STUDENT_AFFAIRS";
 
 /** Backend role codes (apps/api/app/core/roles.py). */
-export type ApiRole = "ADMIN" | "ACADEMIC_STAFF" | "STUDENT";
+export type ApiRole = "ADMIN" | "ACADEMIC_STAFF" | "STUDENT_AFFAIRS" | "STUDENT";
 
 export interface AppUser {
   id: string;

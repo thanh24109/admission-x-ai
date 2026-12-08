@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Search, Bell, Menu, ChevronDown, Check, User, Shield, LogOut } from "lucide-react";
 import { AdminThemeToggle } from "@/components/admin/layout/AdminThemeToggle";
 import { useAuth } from "@/lib/authContext";
+import { roleLabel } from "@/lib/authRoles";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +28,7 @@ export function StaffHeader({
   const { user, logout } = useAuth();
 
   const displayName = user ? user.name : userName;
-  const displayRole = userRole;
+  const displayRole = user ? roleLabel(user.role) : userRole;
   const displayEmail = user ? user.email : "staff@epu.edu.vn";
 
   return (

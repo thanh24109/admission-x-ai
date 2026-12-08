@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_current_user, require_roles
-from app.core.roles import RoleCode
+from app.core.roles import STAFF_ROLES, RoleCode
 from app.db.models import User
 from app.schemas.handover import HandoverCreate
 
@@ -23,6 +23,6 @@ def create_handover(payload: HandoverCreate, user: User = Depends(get_current_us
 
 @router.get("/handovers")
 def list_handovers(
-    _: User = Depends(require_roles(RoleCode.ACADEMIC_STAFF, RoleCode.ADMIN)),
+    _: User = Depends(require_roles(*STAFF_ROLES, RoleCode.ADMIN)),
 ) -> dict:
     return {"items": _HANDOVERS}

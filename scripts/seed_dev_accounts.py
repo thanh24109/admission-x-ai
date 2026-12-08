@@ -6,7 +6,8 @@ Usage (from repo root):
 
 Safety:
 - Refuses to run unless APP_ENV=development is set explicitly.
-- Passwords come only from DEV_ADMIN_PASSWORD / DEV_STAFF_PASSWORD / DEV_STUDENT_PASSWORD;
+- Passwords come only from DEV_ADMIN_PASSWORD / DEV_STAFF_PASSWORD /
+  DEV_STUDENT_AFFAIRS_PASSWORD / DEV_STUDENT_PASSWORD;
   an account whose password variable is unset is skipped. Nothing is hard-coded.
 - Requires the Alembic migrations to be applied first (`npm run db:migrate`).
 - Uses the ORM models in app.db.models.
@@ -44,6 +45,8 @@ class DevSeedSettings(BaseSettings):
     dev_admin_password: SecretStr | None = None
     dev_staff_email: str = "staff@dev.epu.local"
     dev_staff_password: SecretStr | None = None
+    dev_student_affairs_email: str = "ctsv@dev.epu.local"
+    dev_student_affairs_password: SecretStr | None = None
     dev_student_email: str = "student@dev.epu.local"
     dev_student_password: SecretStr | None = None
 
@@ -88,6 +91,13 @@ def build_dev_accounts(cfg: DevSeedSettings) -> tuple[list[DevAccount], list[str
             cfg.dev_staff_password,
             "DEV_STAFF_PASSWORD",
             "Cán bộ học vụ (dev)",
+        ),
+        (
+            RoleCode.STUDENT_AFFAIRS,
+            cfg.dev_student_affairs_email,
+            cfg.dev_student_affairs_password,
+            "DEV_STUDENT_AFFAIRS_PASSWORD",
+            "Công tác sinh viên (dev)",
         ),
         (
             RoleCode.STUDENT,

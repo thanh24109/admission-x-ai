@@ -1,9 +1,10 @@
 /**
  * Mapping between backend role codes and the roles the UI already uses.
  *
- * Backend (app/core/roles.py): STUDENT | ACADEMIC_STAFF | ADMIN.
- * UI (types/auth.ts AppRole): CANDIDATE | ACADEMIC_STAFF | ADMIN — "CANDIDATE" is the
- * legacy name of the student area (/candidate/*) and is kept to avoid a wide rename.
+ * Backend (app/core/roles.py): STUDENT | ACADEMIC_STAFF | STUDENT_AFFAIRS | ADMIN.
+ * UI (types/auth.ts AppRole): CANDIDATE | ACADEMIC_STAFF | STUDENT_AFFAIRS | ADMIN — "CANDIDATE"
+ * is the legacy name of the student area (/candidate/*) and is kept to avoid a wide rename.
+ * STUDENT_AFFAIRS (Công tác sinh viên) shares the academic staff area (/staff/*).
  */
 
 import type { AppRole, AppUser } from "../types/auth.ts";
@@ -15,6 +16,8 @@ export function toClientRole(apiRole: string): AppRole | null {
       return "CANDIDATE";
     case "ACADEMIC_STAFF":
       return "ACADEMIC_STAFF";
+    case "STUDENT_AFFAIRS":
+      return "STUDENT_AFFAIRS";
     case "ADMIN":
       return "ADMIN";
     default:
@@ -22,11 +25,26 @@ export function toClientRole(apiRole: string): AppRole | null {
   }
 }
 
+/** Roles that use the academic staff area (/staff/*); mirrors STAFF_ROLES in app/core/roles.py. */
+export const STAFF_AREA_ROLES: readonly AppRole[] = ["ACADEMIC_STAFF", "STUDENT_AFFAIRS"];
+
+const ROLE_LABELS: Record<AppRole, string> = {
+  ADMIN: "Quản trị viên",
+  ACADEMIC_STAFF: "Cán bộ học vụ",
+  STUDENT_AFFAIRS: "Công tác sinh viên",
+  CANDIDATE: "Sinh viên",
+};
+
+export function roleLabel(role: AppRole): string {
+  return ROLE_LABELS[role];
+}
+
 export function getRedirectPathForRole(role: AppRole): string {
   switch (role) {
     case "ADMIN":
       return "/admin";
     case "ACADEMIC_STAFF":
+    case "STUDENT_AFFAIRS":
       return "/staff/dashboard";
     case "CANDIDATE":
     default:
@@ -37,6 +55,7 @@ export function getRedirectPathForRole(role: AppRole): string {
 const AVATARS: Record<AppRole, string> = {
   ADMIN: "/asset/logo-dark.svg",
   ACADEMIC_STAFF: "/asset/logo-dark.svg",
+  STUDENT_AFFAIRS: "/asset/logo-dark.svg",
   CANDIDATE: "/asset/candidate-avatar.jpg",
 };
 

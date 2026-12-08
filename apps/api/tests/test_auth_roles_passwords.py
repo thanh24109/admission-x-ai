@@ -4,10 +4,11 @@ from app.core.passwords import WeakPasswordError, hash_password, needs_rehash, v
 from app.core.roles import SYSTEM_ROLES, RoleCode, normalize_role_code
 
 
-def test_system_roles_are_exactly_the_three_supported_roles() -> None:
+def test_system_roles_are_exactly_the_supported_roles() -> None:
     assert [r.code for r in SYSTEM_ROLES] == [
         RoleCode.STUDENT,
         RoleCode.ACADEMIC_STAFF,
+        RoleCode.STUDENT_AFFAIRS,
         RoleCode.ADMIN,
     ]
     assert all(r.name and r.description for r in SYSTEM_ROLES)

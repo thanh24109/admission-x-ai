@@ -1,7 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { AppRole } from "../src/types/auth.ts";
-import { getRedirectPathForRole, toClientRole, toClientUser } from "../src/lib/authRoles.ts";
+import {
+  getRedirectPathForRole,
+  roleLabel,
+  STAFF_AREA_ROLES,
+  toClientRole,
+  toClientUser,
+} from "../src/lib/authRoles.ts";
 import {
   STAFF_STATS,
   CATEGORY_DONUT_DATA,
@@ -39,6 +45,17 @@ describe("Academic Staff Role & Dashboard Unit Tests", () => {
   it("3. Academic Staff is distinct from Student/Candidate", () => {
     assert.notEqual(toClientRole("ACADEMIC_STAFF"), toClientRole("STUDENT"));
     assert.equal(toClientRole("STUDENT"), "CANDIDATE");
+  });
+
+  it("3b. Student affairs (Công tác sinh viên) is its own role but uses the staff area", () => {
+    const user = toClientUser({ ...staffApiUser, email: "ctsv@dev.epu.local", role: "STUDENT_AFFAIRS" });
+    assert.equal(user?.role, "STUDENT_AFFAIRS");
+    assert.equal(roleLabel("STUDENT_AFFAIRS"), "Công tác sinh viên");
+    assert.equal(getRedirectPathForRole("STUDENT_AFFAIRS"), "/staff/dashboard");
+    assert.ok(STAFF_AREA_ROLES.includes("STUDENT_AFFAIRS"));
+    assert.ok(STAFF_AREA_ROLES.includes("ACADEMIC_STAFF"));
+    assert.ok(!STAFF_AREA_ROLES.includes("ADMIN"));
+    assert.ok(!STAFF_AREA_ROLES.includes("CANDIDATE"));
   });
 
   it("4. Dashboard KPI math consistency: Total documents matches subcategory breakdown", () => {

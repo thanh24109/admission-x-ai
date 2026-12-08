@@ -18,6 +18,8 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/authContext";
+import { roleLabel } from "@/lib/authRoles";
 
 interface StaffSidebarProps {
   collapsed?: boolean;
@@ -40,6 +42,7 @@ export function StaffSidebar({
   className,
 }: StaffSidebarProps) {
   const pathname = usePathname();
+  const { user } = useAuth();
 
   // State for expanded menu groups matching the screenshot:
   // "Kho tri thức RAG" is open by default
@@ -170,7 +173,7 @@ export function StaffSidebar({
               Cổng thông tin tuyển sinh
             </div>
             <span className="inline-block mt-1.5 px-2.5 py-0.5 text-[11px] font-semibold bg-[#0866F5] text-white rounded-md shadow-sm">
-              Cán bộ học vụ
+              {user ? roleLabel(user.role) : "Cán bộ học vụ"}
             </span>
           </div>
         )}

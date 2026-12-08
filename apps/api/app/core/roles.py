@@ -1,7 +1,8 @@
 """Canonical system roles and legacy role-code compatibility.
 
 The database (Alembic revision 0001_auth, migrations/sql/0001_auth_users_roles_sessions.sql)
-seeds exactly the roles defined in SYSTEM_ROLES. The frontend still uses several legacy vocabularies
+seeds STUDENT, ACADEMIC_STAFF and ADMIN; revision 0013_student_affairs_role adds
+STUDENT_AFFAIRS. Together they seed exactly the roles defined in SYSTEM_ROLES. The frontend still uses several legacy vocabularies
 (see docs/auth/01-auth-audit.md §8.1); normalize_role_code maps them onto the canonical codes.
 """
 
@@ -14,6 +15,7 @@ from enum import StrEnum
 class RoleCode(StrEnum):
     STUDENT = "STUDENT"
     ACADEMIC_STAFF = "ACADEMIC_STAFF"
+    STUDENT_AFFAIRS = "STUDENT_AFFAIRS"
     ADMIN = "ADMIN"
 
 
@@ -36,11 +38,19 @@ SYSTEM_ROLES: tuple[RoleDefinition, ...] = (
         "Tiếp nhận bàn giao, kiểm duyệt tài liệu và hỗ trợ sinh viên.",
     ),
     RoleDefinition(
+        RoleCode.STUDENT_AFFAIRS,
+        "Công tác sinh viên",
+        "Cán bộ công tác sinh viên: cùng quyền và giao diện với cán bộ học vụ.",
+    ),
+    RoleDefinition(
         RoleCode.ADMIN,
         "Quản trị viên",
         "Quản trị hệ thống, người dùng, vai trò và cấu hình.",
     ),
 )
+
+# Staff roles that share the academic staff area (/staff/*) and its API access.
+STAFF_ROLES: tuple[RoleCode, ...] = (RoleCode.ACADEMIC_STAFF, RoleCode.STUDENT_AFFAIRS)
 
 # Legacy codes found in apps/web (lib/auth.ts, types/mockAuth.ts, types/user.ts, types/role.ts).
 # Keys are compared case-insensitively. "lecturer" and "guest" have no canonical equivalent yet.
@@ -51,6 +61,7 @@ LEGACY_ROLE_ALIASES: dict[str, RoleCode] = {
     "academic_officer": RoleCode.ACADEMIC_STAFF,
     "officer": RoleCode.ACADEMIC_STAFF,
     "staff": RoleCode.ACADEMIC_STAFF,
+    "student_affairs": RoleCode.STUDENT_AFFAIRS,
     "admin": RoleCode.ADMIN,
 }
 

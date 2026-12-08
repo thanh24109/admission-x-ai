@@ -203,7 +203,12 @@ async def demo_accounts(_enabled: None = Depends(_require_demo_login)) -> list[D
     """Seeded dev accounts offered as quick logins (development + DEMO_LOGIN_ENABLED only)."""
     return [
         DemoAccount(role=role, email=auth_service.demo_account_email(role))
-        for role in (RoleCode.ADMIN, RoleCode.ACADEMIC_STAFF, RoleCode.STUDENT)
+        for role in (
+            RoleCode.ADMIN,
+            RoleCode.ACADEMIC_STAFF,
+            RoleCode.STUDENT_AFFAIRS,
+            RoleCode.STUDENT,
+        )
     ]
 
 

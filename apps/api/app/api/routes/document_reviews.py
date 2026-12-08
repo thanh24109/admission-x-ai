@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.embeddings import EmbeddingAuthError, EmbeddingError, embedding_provider_from_settings
 from app.api.deps import auth_error, get_auth_db, get_markdown_storage, require_roles
 from app.core.config import settings
-from app.core.roles import RoleCode
+from app.core.roles import STAFF_ROLES, RoleCode
 from app.db.models import DocumentChunk, KnowledgeDocument, ReviewStage, SectionDecision, User
 from app.schemas.knowledge_documents import (
     ChunkOut,
@@ -40,7 +40,7 @@ from app.services.storage import SupabaseStorage
 
 router = APIRouter(prefix="/knowledge-documents", tags=["knowledge-documents"])
 
-require_readers = require_roles(RoleCode.ADMIN, RoleCode.ACADEMIC_STAFF)
+require_readers = require_roles(RoleCode.ADMIN, *STAFF_ROLES)
 require_admin = require_roles(RoleCode.ADMIN)
 
 

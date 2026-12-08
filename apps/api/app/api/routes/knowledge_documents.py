@@ -33,7 +33,7 @@ from app.api.deps import (
     require_roles,
 )
 from app.core.config import settings
-from app.core.roles import RoleCode
+from app.core.roles import STAFF_ROLES, RoleCode
 from app.db.models import DocumentFileType, IngestionJob, ProcessingStatus, User
 from app.schemas.knowledge_documents import (
     DESCRIPTION_MAX_LENGTH,
@@ -73,7 +73,7 @@ from app.services.storage import MAX_FILE_BYTES, SupabaseStorage
 
 router = APIRouter(prefix="/knowledge-documents", tags=["knowledge-documents"])
 
-require_document_managers = require_roles(RoleCode.ADMIN, RoleCode.ACADEMIC_STAFF)
+require_document_managers = require_roles(RoleCode.ADMIN, *STAFF_ROLES)
 require_admin = require_roles(RoleCode.ADMIN)
 
 

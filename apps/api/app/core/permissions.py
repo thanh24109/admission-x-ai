@@ -32,5 +32,6 @@ _ADMIN = (*_STAFF, METRICS, USERS)
 ROLE_PERMISSIONS: dict[RoleCode, tuple[Permission, ...]] = {
     RoleCode.STUDENT: _STUDENT,
     RoleCode.ACADEMIC_STAFF: _STAFF,
+    RoleCode.STUDENT_AFFAIRS: _STAFF,
     RoleCode.ADMIN: _ADMIN,
 }

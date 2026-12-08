@@ -25,6 +25,7 @@ const roleOptions: { value: string; label: string }[] = [
   { value: "all", label: "Tất cả vai trò" },
   { value: "student", label: "Sinh viên" },
   { value: "officer", label: "Cán bộ" },
+  { value: "student_affairs", label: "Công tác sinh viên" },
   { value: "admin", label: "Quản trị viên" },
 ];
 

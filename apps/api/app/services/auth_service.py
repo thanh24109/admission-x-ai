@@ -271,6 +271,7 @@ def demo_account_email(role: RoleCode, cfg: Settings = settings) -> str:
     return {
         RoleCode.ADMIN: cfg.dev_admin_email,
         RoleCode.ACADEMIC_STAFF: cfg.dev_staff_email,
+        RoleCode.STUDENT_AFFAIRS: cfg.dev_student_affairs_email,
         RoleCode.STUDENT: cfg.dev_student_email,
     }[role]
 

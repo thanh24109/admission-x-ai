@@ -18,7 +18,7 @@ from app.ai.embeddings import (
 )
 from app.api.deps import auth_error, get_auth_db, get_session_factory, require_roles
 from app.core.config import settings
-from app.core.roles import RoleCode
+from app.core.roles import STAFF_ROLES, RoleCode
 from app.db.models import Faq, User
 from app.schemas.chat import FaqCreate, FaqOut, FaqSuggestion, FaqUpdate
 from app.services import faq_service
@@ -26,7 +26,7 @@ from app.services.knowledge_document_service import DocumentError
 
 router = APIRouter(prefix="/faqs", tags=["faqs"])
 
-require_managers = require_roles(RoleCode.ADMIN, RoleCode.ACADEMIC_STAFF)
+require_managers = require_roles(RoleCode.ADMIN, *STAFF_ROLES)
 require_admin = require_roles(RoleCode.ADMIN)
 
 

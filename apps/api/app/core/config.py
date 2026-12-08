@@ -105,6 +105,7 @@ class Settings(BaseSettings):
     demo_login_enabled: bool = False
     dev_admin_email: str = "admin@dev.epu.local"
     dev_staff_email: str = "staff@dev.epu.local"
+    dev_student_affairs_email: str = "ctsv@dev.epu.local"
     dev_student_email: str = "student@dev.epu.local"
 
     # Admin user management (docs/admin-users): password given to accounts created or reset by

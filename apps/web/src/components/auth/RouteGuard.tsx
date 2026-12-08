@@ -8,8 +8,15 @@ import { getRedirectPathForRole, useAuth } from "@/lib/authContext";
 import type { AppRole } from "@/types/auth";
 
 interface RouteGuardProps {
-  requiredRole?: AppRole;
+  /** One role, or any of several (e.g. the staff area admits every role in STAFF_AREA_ROLES). */
+  requiredRole?: AppRole | readonly AppRole[];
   children: React.ReactNode;
+}
+
+function isPermitted(role: AppRole | null, required: RouteGuardProps["requiredRole"]): boolean {
+  if (!required) return true;
+  if (role === null) return false;
+  return typeof required === "string" ? role === required : required.includes(role);
 }
 
 /**
@@ -21,7 +28,7 @@ export function RouteGuard({ requiredRole, children }: RouteGuardProps) {
   const pathname = usePathname();
   const { role, isAuthenticated, isLoading } = useAuth();
 
-  const allowed = isAuthenticated && (!requiredRole || role === requiredRole);
+  const allowed = isAuthenticated && isPermitted(role, requiredRole);
 
   useEffect(() => {
     if (isLoading) return;
@@ -29,7 +36,7 @@ export function RouteGuard({ requiredRole, children }: RouteGuardProps) {
       router.replace(`/login?next=${encodeURIComponent(pathname || "/")}`);
       return;
     }
-    if (requiredRole && role !== requiredRole && role) {
+    if (role && !isPermitted(role, requiredRole)) {
       router.replace(getRedirectPathForRole(role));
     }
   }, [isLoading, isAuthenticated, role, requiredRole, router, pathname]);
