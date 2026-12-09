@@ -8,17 +8,30 @@ export type StudentPostCategorySlug = "hoatdongsinhvien" | "cauhoithuonggap";
 
 export type StudentPostTabId = "all" | StudentPostCategorySlug;
 
+export type StudentPostTextRun =
+  | string
+  | { text: string; strong?: boolean; italic?: boolean };
+
+export type StudentPostBlock =
+  | { type: "paragraph"; runs: StudentPostTextRun[] }
+  | { type: "figure"; src: string; alt: string; caption?: string };
+
 export interface StudentPost {
   id: string;
   slug: string;
+  aliases?: string[];
   title: string;
   excerpt: string;
-  /** Paragraphs of the article body. */
+  /** Paragraphs of the article body (fallback when blocks is not provided). */
   content: string[];
+  /** Rich structured article blocks (paragraphs with inline emphasis + captioned figures). */
+  blocks?: StudentPostBlock[];
   category: string;
   categorySlug: StudentPostCategorySlug;
   image: string;
   author: string;
+  /** Attribution line shown at the bottom right of the article. */
+  source?: string;
   /** ISO date, used for sorting. */
   date: string;
   /** dd/mm/yyyy, as shown on the page. */
@@ -39,17 +52,104 @@ export const STUDENT_POSTS: StudentPost[] = [
   {
     id: "sv-11",
     slug: "sinh-vien-epu-chung-tay-tiet-kiem-nang-luong",
+    aliases: ["sinh-vien-epu-tat-mot-cong-tac-bat-mot-tuong-lai-xanh-hwfPB"],
     title: "Sinh viên EPU chung tay tiết kiệm năng lượng, lan tỏa lối sống xanh",
     excerpt:
       "Tiết kiệm năng lượng là hành động thiết thực của mỗi sinh viên EPU, góp phần bảo đảm an ninh năng lượng quốc gia, bảo vệ môi trường và hướng tới tương lai bền vững.",
     content: [
-      "Tiết kiệm năng lượng là hành động thiết thực của mỗi sinh viên EPU, góp phần bảo đảm an ninh năng lượng quốc gia, bảo vệ môi trường và hướng tới tương lai bền vững.",
-      "Từ việc tắt đèn, quạt khi rời phòng học đến lựa chọn thiết bị tiết kiệm điện tại khu trọ, mỗi thói quen nhỏ đều góp phần lan tỏa lối sống xanh trong cộng đồng.",
+      "Một chiếc đèn còn sáng sau giờ học, một chiếc quạt vẫn quay khi phòng đã vắng người, một chiếc máy tính chưa được tắt khi không còn sử dụng. Những điều tưởng chừng nhỏ bé ấy đang âm thầm gây lãng phí năng lượng mỗi ngày.",
+      "Năm 2026 đánh dấu bước tiến mới trong chính sách sử dụng năng lượng tiết kiệm và hiệu quả tại Việt Nam. Luật số 77/2025/QH15 sửa đổi, bổ sung một số điều của Luật Sử dụng năng lượng tiết kiệm và hiệu quả chính thức có hiệu lực từ ngày 01/01/2026.",
+      "Từ giảng đường đến phòng trọ, hãy để mỗi sinh viên EPU trở thành một đại sứ tiết kiệm năng lượng, góp phần hiện thực hóa thông điệp “Tiết kiệm năng lượng - Thịnh vượng tương lai”.",
+    ],
+    blocks: [
+      {
+        type: "paragraph",
+        runs: [
+          "Một chiếc đèn còn sáng sau giờ học, một chiếc quạt vẫn quay khi phòng đã vắng người, một chiếc máy tính chưa được tắt khi không còn sử dụng. Những điều tưởng chừng nhỏ bé ấy đang âm thầm gây lãng phí năng lượng mỗi ngày.",
+        ],
+      },
+      {
+        type: "paragraph",
+        runs: [
+          "Năm 2026 đánh dấu bước tiến mới trong chính sách sử dụng năng lượng tiết kiệm và hiệu quả tại Việt Nam. Luật số 77/2025/QH15 sửa đổi, bổ sung một số điều của Luật Sử dụng năng lượng tiết kiệm và hiệu quả chính thức có hiệu lực từ ngày 01/01/2026. Đặc biệt, tại Chỉ thị số 10/CT-TTg ngày 30/3/2026, Thủ tướng Chính phủ đặt mục tiêu phấn đấu tiết kiệm tối thiểu 3% tổng điện năng tiêu thụ toàn quốc trong năm 2026. Tiết kiệm năng lượng đang trở thành một giải pháp quan trọng nhằm giảm áp lực cung ứng điện, bảo đảm an ninh năng lượng và thúc đẩy chuyển dịch xanh.",
+        ],
+      },
+      {
+        type: "paragraph",
+        runs: [{ text: "Sinh viên EPU có thể đóng góp gì vào mục tiêu đó?", strong: true }],
+      },
+      {
+        type: "paragraph",
+        runs: [
+          "Hãy thử một phép tính đơn giản: Nếu 1.000 sinh viên cùng tiết kiệm 0,1 kWh điện mỗi ngày, sau một năm, tổng lượng điện tiết kiệm được sẽ đạt 36.500 kWh. Những hành động nhỏ, khi được duy trì thường xuyên và nhân rộng trong cộng đồng, có thể tạo nên giá trị lớn. ",
+          { text: "(Số liệu minh họa giả định).", italic: true },
+        ],
+      },
+      {
+        type: "figure",
+        src: "/news/energy_saving_1.jpg",
+        alt: "Sinh viên EPU chung tay tiết kiệm năng lượng, lan tỏa lối sống xanh",
+        caption: "Ảnh minh họa.",
+      },
+      { type: "paragraph", runs: ["Mỗi sinh viên có thể bắt đầu ngay hôm nay:"] },
+      {
+        type: "paragraph",
+        runs: ["Tắt đèn, quạt, điều hòa và các thiết bị điện không cần thiết khi rời phòng học."],
+      },
+      { type: "paragraph", runs: ["Tận dụng ánh sáng và thông gió tự nhiên."] },
+      {
+        type: "paragraph",
+        runs: ["Ưu tiên sử dụng thiết bị có hiệu suất năng lượng cao, quan tâm đến nhãn năng lượng khi mua sắm."],
+      },
+      {
+        type: "paragraph",
+        runs: ["Lựa chọn phương tiện giao thông công cộng, đi bộ hoặc xe đạp khi phù hợp."],
+      },
+      {
+        type: "paragraph",
+        runs: ["Chủ động chia sẻ kiến thức, đề xuất sáng kiến tiết kiệm năng lượng với bạn bè và cộng đồng."],
+      },
+      {
+        type: "figure",
+        src: "/news/energy_saving_2.jpg",
+        alt: "Sinh viên Trường Đại học Điện lực tắt thiết bị điện sau giờ học",
+        caption: "Sinh viên Trường Đại học Điện lực tắt thiết bị điện sau giờ học.",
+      },
+      {
+        type: "figure",
+        src: "/news/energy_saving_3.jpg",
+        alt: "Tận dụng ánh sáng tự nhiên trong các hoạt động học tập tại Nhà trường",
+        caption: "Tận dụng ánh sáng tự nhiên trong các hoạt động học tập tại Nhà trường.",
+      },
+      {
+        type: "paragraph",
+        runs: [
+          "Với sinh viên Trường Đại học Điện lực, tiết kiệm năng lượng còn là cơ hội đưa tri thức chuyên môn vào thực tiễn. Thành tích giải Ba tại Cuộc thi “Tìm hiểu pháp luật về sử dụng năng lượng tiết kiệm và hiệu quả” năm 2026 là minh chứng cho tinh thần học hỏi, sáng tạo và trách nhiệm của sinh viên EPU đối với lĩnh vực năng lượng.",
+        ],
+      },
+      {
+        type: "figure",
+        src: "/news/energy_saving_4.jpg",
+        alt: "Sinh viên EPU tại Cuộc thi tìm hiểu pháp luật về sử dụng năng lượng tiết kiệm và hiệu quả năm 2026",
+        caption:
+          "Sinh viên EPU khẳng định bản lĩnh, tri thức tại Cuộc thi tìm hiểu pháp luật về sử dụng năng lượng tiết kiệm và hiệu quả năm 2026.",
+      },
+      {
+        type: "paragraph",
+        runs: [
+          "Từ giảng đường đến phòng trọ, từ kiến thức chuyên môn đến những lựa chọn trong sinh hoạt hằng ngày, hãy để mỗi sinh viên EPU trở thành một đại sứ tiết kiệm năng lượng, góp phần hiện thực hóa thông điệp “Tiết kiệm năng lượng - Thịnh vượng tương lai”.",
+        ],
+      },
+      {
+        type: "paragraph",
+        runs: [{ text: "Tắt một công tắc hôm nay – Bật một tương lai xanh ngày mai!", strong: true }],
+      },
     ],
     category: CATEGORY,
     categorySlug: "hoatdongsinhvien",
     image: "/news/spotlight_3563.jpg",
     author: AUTHOR,
+    source: "Bộ phận Truyền thông - Trung tâm TT&QHDN",
     date: "2026-12-08",
     displayDate: "08/12/2026",
   },
@@ -301,5 +401,5 @@ export function getStudentPosts(tab: StudentPostTabId): StudentPost[] {
 }
 
 export function getStudentPostBySlug(slug: string): StudentPost | undefined {
-  return STUDENT_POSTS.find((post) => post.slug === slug);
+  return STUDENT_POSTS.find((post) => post.slug === slug || post.aliases?.includes(slug));
 }
