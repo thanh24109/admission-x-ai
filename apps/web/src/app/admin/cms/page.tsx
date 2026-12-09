@@ -133,7 +133,7 @@ export default function AdminCmsPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-[#07164F] dark:text-white">
-                Quản lý nội dung CMS
+                Quản lý nội dung
               </h1>
               <p className="text-xs text-[#667DAA] dark:text-[#9CB1D3]">
                 Quản lý bài viết, thông báo tuyển sinh, chương trình đào tạo và trang tĩnh EPU

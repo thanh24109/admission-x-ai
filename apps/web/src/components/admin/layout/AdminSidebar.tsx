@@ -50,13 +50,13 @@ const navGroups: NavGroup[] = [
   },
   {
     id: "cms",
-    title: "Quản lý nội dung CMS",
+    title: "Quản lý nội dung",
     icon: BookOpen,
     hasDividerAbove: true,
     children: [
       { title: "Bài viết & Tin tức", href: "/admin/cms/news" },
       { title: "Thông tin ngành học", href: "/admin/cms/programs" },
-      { title: "Thông báo tuyển sinh", href: "/admin/cms/announcements" },
+      { title: "Hoạt động sinh viên", href: "/admin/cms/announcements" },
       { title: "Banner & Trang tĩnh", href: "/admin/cms/banners" },
     ],
   },
