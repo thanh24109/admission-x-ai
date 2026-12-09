@@ -316,54 +316,6 @@ export const NAV_ITEMS: NavItem[] = [
         href: "/sinhvien/hoatdongsinhvien"
       },
       {
-        id: "scholarships",
-        name: "Học bổng",
-        nameEn: "Scholarships",
-        type: "page",
-        slug: "/hocbong",
-        href: "/page/hocbong"
-      },
-      {
-        id: "student-support",
-        name: "Hỗ trợ sinh viên",
-        nameEn: "Student Support",
-        type: "page",
-        slug: "/hotrosinhvien",
-        href: "/page/hotrosinhvien"
-      },
-      {
-        id: "student-services",
-        name: "Dịch vụ cho sinh viên",
-        nameEn: "Student Services",
-        type: "page",
-        slug: "/dichvuchosinhvien",
-        href: "/page/dichvuchosinhvien"
-      },
-      {
-        id: "career-guidance",
-        name: "Hướng nghiệp - Việc làm",
-        nameEn: "Career Orientation & Jobs",
-        type: "page",
-        slug: "/huongnghiepvieclam",
-        href: "/page/huongnghiepvieclam"
-      },
-      {
-        id: "youth-union",
-        name: "Đoàn thanh niên - Hội sinh viên",
-        nameEn: "Youth Union & Student Association",
-        type: "page",
-        slug: "/doanthannienhoisinhvien",
-        href: "/page/doanthannienhoisinhvien"
-      },
-      {
-        id: "student-clubs",
-        name: "Câu lạc bộ sinh viên",
-        nameEn: "Student Clubs",
-        type: "page",
-        slug: "/caulacbosinhvien",
-        href: "/page/caulacbosinhvien"
-      },
-      {
         id: "faq",
         name: "Câu hỏi thường gặp",
         nameEn: "Frequently Asked Questions",
