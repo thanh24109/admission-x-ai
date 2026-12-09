@@ -38,7 +38,6 @@
     "admissions": "Tuyển sinh",
     "training": "Đào tạo",
     "students": "Sinh viên",
-    "scienceTech": "KHCN&ĐMST",
     "overview": "Tổng quan",
     "historyTradition": "Lịch sử - Truyền thống",
     "visionMission": "Tầm nhìn - Sứ mệnh",
@@ -67,18 +66,7 @@
     "phd": "Tiến sĩ",
     "certificateLookup": "Tra cứu văn bằng",
     "studentActivities": "Hoạt động sinh viên",
-    "faq": "Câu hỏi thường gặp",
-    "scienceTechInfo": "Thông tin khoa học công nghệ",
-    "developmentPartners": "Đối tác phát triển",
-    "scienceTechProducts": "Sản phẩm KHCN",
-    "intellectualProperty": "Sở hữu trí tuệ",
-    "scienceTechActivities": "Hoạt động KHCN & ĐMST",
-    "researchProjects": "Đề tài - Dự án",
-    "scientificPublications": "Công bố khoa học",
-    "researchOrientation": "Định hướng nghiên cứu",
-    "scientificForms": "Các biểu mẫu khoa học",
-    "researchGroups": "Các nhóm nghiên cứu",
-    "scientificJournal": "Tạp chí khoa học"
+    "faq": "Câu hỏi thường gặp"
   },
   "Hero": {
     "altText": "Khuôn viên chính Trường Đại học Điện lực - Bộ Công Thương"

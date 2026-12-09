@@ -319,111 +319,12 @@ export const NAV_ITEMS: NavItem[] = [
         id: "faq",
         name: "Câu hỏi thường gặp",
         nameEn: "Frequently Asked Questions",
-        type: "page",
-        slug: "/cauhoithuonggap",
-        href: "/page/cauhoithuonggap"
+        type: "post-list",
+        slug: "/sinhvien/cauhoithuonggap",
+        href: "/sinhvien/cauhoithuonggap"
       }
     ],
     href: "/sinhvien"
-  },
-  {
-    id: "science-tech",
-    name: "KHCN&ĐMST",
-    nameEn: "R&D & Innovation",
-    href: "/khcn-dmst",
-    type: "page",
-    children: [
-      {
-        id: "science-tech-info",
-        name: "Thông tin khoa học công nghệ",
-        nameEn: "Science & Tech Info",
-        type: "page",
-        slug: "/thong-tin-khoa-hoc-cong-nghe",
-        href: "/page/thong-tin-khoa-hoc-cong-nghe"
-      },
-      {
-        id: "development-partners",
-        name: "Đối tác phát triển",
-        nameEn: "Development Partners",
-        type: "page",
-        slug: "/doi-tac-phat-trien",
-        href: "/page/doi-tac-phat-trien"
-      },
-      {
-        id: "science-tech-products",
-        name: "Sản phẩm KHCN",
-        nameEn: "S&T Products",
-        type: "page",
-        slug: "/san-pham-khcn",
-        href: "/page/san-pham-khcn"
-      },
-      {
-        id: "intellectual-property",
-        name: "Sở hữu trí tuệ",
-        nameEn: "Intellectual Property",
-        type: "page",
-        slug: "/van-bang-so-huu-tri-tue",
-        href: "/page/van-bang-so-huu-tri-tue"
-      },
-      {
-        id: "science-tech-activities",
-        name: "Hoạt động KHCN & ĐMST",
-        nameEn: "S&T & Innovation Activities",
-        type: "page",
-        slug: "/hoat-dong-khcn-dmst",
-        children: [
-          {
-            id: "research-projects",
-            name: "Đề tài - Dự án",
-            nameEn: "Research Projects",
-            type: "page",
-            slug: "/de-tai-nghien-cuu-khoa-hoc",
-            href: "/page/de-tai-nghien-cuu-khoa-hoc"
-          },
-          {
-            id: "scientific-publications",
-            name: "Công bố khoa học",
-            nameEn: "Scientific Publications",
-            type: "page",
-            slug: "/cong-bo-khoa-hoc",
-            href: "/page/cong-bo-khoa-hoc"
-          },
-          {
-            id: "research-orientation",
-            name: "Định hướng nghiên cứu",
-            nameEn: "Research Orientation",
-            type: "page",
-            slug: "/dinh-huong-nghien-cuu",
-            href: "/page/dinh-huong-nghien-cuu"
-          },
-          {
-            id: "scientific-forms",
-            name: "Các biểu mẫu khoa học",
-            nameEn: "Scientific Forms",
-            type: "page",
-            slug: "/cac-bieu-mau-khoa-hoc",
-            href: "/page/cac-bieu-mau-khoa-hoc"
-          }
-        ],
-        href: "/page/hoat-dong-khcn-dmst"
-      },
-      {
-        id: "research-groups",
-        name: "Các nhóm nghiên cứu",
-        nameEn: "Research Groups",
-        type: "page",
-        slug: "/cac-nhom-nghien-cuu",
-        href: "/page/cac-nhom-nghien-cuu"
-      },
-      {
-        id: "scientific-journal",
-        name: "Tạp chí khoa học",
-        nameEn: "Scientific Journal",
-        type: "page",
-        slug: "/tap-chi-khoa-hoc",
-        href: "/page/tap-chi-khoa-hoc"
-      }
-    ]
   }
 ];
 

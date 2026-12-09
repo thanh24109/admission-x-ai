@@ -38,7 +38,6 @@
     "admissions": "Admissions",
     "training": "Education",
     "students": "Students",
-    "scienceTech": "R&D & Innovation",
     "overview": "Overview",
     "historyTradition": "History & Tradition",
     "visionMission": "Vision & Mission",
@@ -67,18 +66,7 @@
     "phd": "Doctoral Programs",
     "certificateLookup": "Diploma Lookup",
     "studentActivities": "Student Activities",
-    "faq": "Frequently Asked Questions",
-    "scienceTechInfo": "Science & Tech Info",
-    "developmentPartners": "Development Partners",
-    "scienceTechProducts": "S&T Products",
-    "intellectualProperty": "Intellectual Property",
-    "scienceTechActivities": "S&T & Innovation Activities",
-    "researchProjects": "Research Projects",
-    "scientificPublications": "Scientific Publications",
-    "researchOrientation": "Research Orientation",
-    "scientificForms": "Scientific Forms",
-    "researchGroups": "Research Groups",
-    "scientificJournal": "Scientific Journal"
+    "faq": "Frequently Asked Questions"
   },
   "Hero": {
     "altText": "Main Campus of Electric Power University - Ministry of Industry and Trade"
