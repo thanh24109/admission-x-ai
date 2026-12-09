@@ -4,7 +4,7 @@
  * demo, not real announcements. Images reuse the files already in public/news.
  */
 
-export type StudentPostCategorySlug = "hoatdongsinhvien";
+export type StudentPostCategorySlug = "hoatdongsinhvien" | "cauhoithuonggap";
 
 export type StudentPostTabId = "all" | StudentPostCategorySlug;
 
@@ -28,6 +28,8 @@ export interface StudentPost {
 export const STUDENT_POST_TABS: { id: StudentPostTabId; label: string; href: string }[] = [
   { id: "all", label: "Tất cả", href: "/sinhvien" },
   { id: "hoatdongsinhvien", label: "Hoạt động sinh viên", href: "/sinhvien/hoatdongsinhvien" },
+  // No articles yet: the tab shows the empty state, as on epu.edu.vn.
+  { id: "cauhoithuonggap", label: "Câu hỏi thường gặp", href: "/sinhvien/cauhoithuonggap" },
 ];
 
 const CATEGORY = "Hoạt động sinh viên";

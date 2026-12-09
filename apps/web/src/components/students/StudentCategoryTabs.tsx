@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { STUDENT_POST_TABS, type StudentPostTabId } from "@/data/studentPostsMock";
+import { studentTabForPath, useStudentTabs } from "./StudentListShell";
 
 interface Rect {
   left: number;
@@ -17,22 +18,18 @@ function rectOf(el: HTMLElement): Rect {
   return { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
 }
 
-function tabForPath(pathname: string | null): StudentPostTabId {
-  const match = STUDENT_POST_TABS.find((tab) => tab.id !== "all" && pathname?.startsWith(tab.href));
-  return match?.id ?? "all";
-}
-
 /**
  * Category tabs of /sinhvien, as on epu.edu.vn: a navy pill slides under the active tab
- * (300 ms ease-out), a light pill follows the pointer (150 ms), and switching tabs navigates
- * without scrolling. It lives in the (list) layout so it stays mounted between the two pages,
- * which is what lets the pill slide instead of jumping.
+ * (300 ms ease-out), a light pill follows the pointer (150 ms), and switching tabs triggers
+ * optimistic active feedback before route resolution so the pill and post list stay in sync.
  */
 export function StudentCategoryTabs() {
   const pathname = usePathname();
-  const activeTab = tabForPath(pathname);
+  const tabsContext = useStudentTabs();
+  const activeTab = tabsContext?.activeTab ?? studentTabForPath(pathname);
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<StudentPostTabId, HTMLAnchorElement | null>>>({});
+  const isFirstMeasureRef = useRef(true);
   const [active, setActive] = useState<Rect | null>(null);
   const [hover, setHover] = useState<Rect | null>(null);
 
@@ -41,7 +38,14 @@ export function StudentCategoryTabs() {
     if (!el) return;
     setActive(rectOf(el));
     const scroller = listRef.current?.parentElement;
-    scroller?.scrollTo({ left: el.offsetLeft - scroller.offsetWidth / 2 + el.offsetWidth / 2, behavior: "smooth" });
+    if (scroller) {
+      const behavior: ScrollBehavior = isFirstMeasureRef.current ? "auto" : "smooth";
+      scroller.scrollTo({
+        left: el.offsetLeft - scroller.offsetWidth / 2 + el.offsetWidth / 2,
+        behavior,
+      });
+      isFirstMeasureRef.current = false;
+    }
   }, [activeTab]);
 
   useLayoutEffect(() => {
@@ -63,14 +67,14 @@ export function StudentCategoryTabs() {
           {hover && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute z-0 rounded-full bg-slate-200/60 dark:bg-slate-700/50 transition-all duration-150 ease-out"
+              className="pointer-events-none absolute z-0 rounded-full bg-slate-200/60 dark:bg-slate-700/50 transition-all duration-150 ease-out motion-reduce:transition-none"
               style={hover}
             />
           )}
           {active && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute z-0 rounded-full bg-school-navy dark:bg-amber-400 shadow-[0_4px_12px_rgba(15,23,42,0.15)] transition-all duration-300 ease-out"
+              className="pointer-events-none absolute z-0 rounded-full bg-school-navy dark:bg-amber-400 shadow-[0_4px_12px_rgba(15,23,42,0.15)] transition-all duration-300 ease-out motion-reduce:transition-none"
               style={active}
             >
               <span className="absolute inset-0 rounded-full bg-gradient-to-b from-white/10 to-transparent" />
@@ -89,8 +93,15 @@ export function StudentCategoryTabs() {
                 role="tab"
                 aria-selected={isActive}
                 onMouseEnter={(e) => setHover(rectOf(e.currentTarget))}
+                onClick={(e) => {
+                  if (tab.id === activeTab) {
+                    e.preventDefault();
+                    return;
+                  }
+                  tabsContext?.setOptimisticTab(tab.id);
+                }}
                 className={cn(
-                  "relative z-10 shrink-0 rounded-full px-4 sm:px-5 py-2 text-sm font-medium tracking-tight whitespace-nowrap transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-school-navy/40",
+                  "relative z-10 shrink-0 rounded-full px-4 sm:px-5 py-2 text-sm font-medium tracking-tight whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-school-navy/40",
                   isActive
                     ? active
                       ? "text-white dark:text-amber-950"
