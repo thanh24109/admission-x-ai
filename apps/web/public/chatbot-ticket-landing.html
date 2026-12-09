@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trợ lý AI Học vụ &amp; Hệ thống Ticket Hỗ trợ | Trường Đại học Điện lực (EPU)</title>
+    <meta
+      name="description"
+      content="Giới thiệu Trợ lý AI hỏi đáp tài liệu học vụ chuẩn xác theo nguyên tắc Grounding-First và Hệ thống Ticket bàn giao cán bộ (HITL) dành cho sinh viên Trường Đại học Điện lực."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #002943;
+        --navy-dark: #001a2c;
+        --navy-light: #003e66;
+        --orange: #c2410c;
+        --orange-hover: #9a3412;
+        --orange-bright: #ff6b00;
+        --gold: #e5b338;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+        --shadow-elevated: 0 12px 24px -6px rgba(15, 23, 42, 0.1);
+        --radius-card: 24px;
+        --radius-inner: 16px;
+        --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 88px;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+
+      ::selection {
+        background: rgba(0, 41, 67, 0.14);
+        color: var(--navy);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--orange);
+        outline-offset: 2px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 24px;
+        }
+      }
+
+      /* Top Utility Bar + Main Header matching EPU */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      }
+
+      .topbar {
+        background: var(--navy);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 12px;
+        padding: 8px 0;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(229, 179, 56, 0.16);
+        border: 1px solid rgba(229, 179, 56, 0.35);
+        color: #f8d477;
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .topbar-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .topbar-links a {
+        color: rgba(255, 255, 255, 0.82);
+        transition: color 150ms ease;
+      }
+
+      .topbar-links a:hover {
+        color: #ffffff;
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 68px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--navy);
+        color: #ffffff;
+        overflow: hidden;
+      }
+
+      .brand-mark img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 4px;
+        background: #ffffff;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--navy);
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 24px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      @media (min-width: 900px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      .nav-links a:hover {
+        color: var(--navy);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 20px;
+        border: 1px solid transparent;
+        transition: transform 200ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease,
+          border-color 200ms ease;
+        white-space: nowrap;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--navy);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(0, 41, 67, 0.18);
+      }
+
+      .btn-primary:hover {
+        background: var(--navy-light);
+        transform: translateY(-1px);
+      }
+
+      .btn-accent {
+        background: var(--orange);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(255, 107, 0, 0.22);
+      }
+
+      .btn-accent:hover {
+        background: var(--orange-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background: #ffffff;
+        color: var(--navy);
+        border-color: var(--border);
+      }
+
+      .btn-ghost:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        padding: 48px 0 56px;
+        background:
+          radial-gradient(900px 420px at 85% 0%, rgba(0, 62, 102, 0.08), transparent 65%),
+          radial-gradient(600px 360px at 10% 20%, rgba(255, 107, 0, 0.06), transparent 60%),
+          var(--bg);
+      }
+
+      @media (min-width: 960px) {
+        .hero {
+          padding: 64px 0 72px;
+        }
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 32px;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.08fr 0.92fr;
+          gap: 44px;
+        }
+      }
+
+      .hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 18px;
+      }
+
+      .hero-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--orange);
+        box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.16);
+      }
+
+      .hero h1 {
+        margin: 0 0 16px;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 700;
+        line-height: 1.18;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+
+      .hero h1 span {
+        color: var(--orange);
+      }
+
+      .hero-desc {
+        margin: 0 0 26px;
+        font-size: 16px;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+
+      .hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .hero-highlights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+
+      .highlight-chip {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+      }
+
+      .highlight-icon {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: rgba(0, 41, 67, 0.08);
+        color: var(--navy);
+        display: grid;
+        place-items: center;
+      }
+
+      .highlight-chip strong {
+        display: block;
+        font-size: 13px;
+        color: var(--navy);
+        line-height: 1.3;
+      }
+
+      .highlight-chip span {
+        display: block;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Hero Mock Preview Frame */
+      .hero-preview {
+        border-radius: var(--radius-card);
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-elevated);
+        overflow: hidden;
+      }
+
+      .preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        background: var(--navy);
+        color: #ffffff;
+      }
+
+      .preview-head-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .preview-sample-tag {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+      }
+
+      .preview-body {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .msg {
+        max-width: 92%;
+        padding: 12px 14px;
+        border-radius: 16px;
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+
+      .msg-user {
+        align-self: flex-end;
+        background: var(--navy);
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+      }
+
+      .msg-ai {
+        align-self: flex-start;
+        background: #f1f5f9;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+      }
+
+      .citation-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .citation-label {
+        font-weight: 700;
+        color: var(--navy);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ticket-handoff-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        font-size: 12.5px;
+      }
+
+      .ticket-handoff-banner strong {
+        color: #9a3412;
+        display: block;
+      }
+
+      .ticket-handoff-banner p {
+        margin: 0;
+        color: #7c2d12;
+      }
+
+      .ticket-code {
+        flex-shrink: 0;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--orange);
+        color: #ffffff;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.03em;
+      }
+
+      /* Section Boilerplate */
+      .section {
+        padding: 56px 0;
+      }
+
+      .section-white {
+        background: #ffffff;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-head {
+        text-align: center;
+        max-width: 680px;
+        margin: 0 auto 36px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 10px;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+        font-weight: 700;
+        color: var(--navy);
+        line-height: 1.25;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 15px;
+      }
+
+      /* EPU Sliding Pill Tabs */
+      .tabs-wrap {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 28px;
+      }
+
+      .tabs-shell {
+        position: relative;
+        display: inline-grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        padding: 4px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+      }
+
+      .tab-pill {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: calc(50% - 4px);
+        height: calc(100% - 8px);
+        border-radius: 999px;
+        background: var(--navy);
+        box-shadow: 0 4px 12px rgba(0, 41, 67, 0.18);
+        transition: transform 300ms var(--ease-out);
+        z-index: 0;
+      }
+
+      .tab-btn {
+        position: relative;
+        z-index: 1;
+        border: none;
+        background: transparent;
+        padding: 10px 22px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: color 250ms ease;
+      }
+
+      .tab-btn[aria-selected="true"] {
+        color: #ffffff;
+      }
+
+      /* Interactive Workspace Panel */
+      .demo-panel {
+        border-radius: var(--radius-card);
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-card);
+        padding: 24px;
+        transition: opacity 220ms ease, transform 260ms var(--ease-out);
+      }
+
+      .demo-panel.is-switching {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      .demo-grid {
+        display: grid;
+        gap: 24px;
+      }
+
+      @media (min-width: 900px) {
+        .demo-grid {
+          grid-template-columns: 320px 1fr;
+          align-items: start;
+        }
+      }
+
+      .prompt-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .prompt-btn {
+        width: 100%;
+        text-align: left;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+      }
+
+      .prompt-btn:hover {
+        border-color: #cbd5e1;
+        transform: translateY(-1px);
+      }
+
+      .prompt-btn.is-active {
+        background: rgba(0, 41, 67, 0.06);
+        border-color: var(--navy);
+        color: var(--navy);
+        font-weight: 600;
+      }
+
+      .prompt-btn small {
+        display: block;
+        margin-top: 4px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .answer-card {
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        padding: 20px;
+      }
+
+      .answer-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-size: 12px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 11.5px;
+      }
+
+      .status-grounded {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      .status-handoff {
+        background: #fff7ed;
+        color: #9a3412;
+        border: 1px solid #fed7aa;
+      }
+
+      .answer-title {
+        margin: 0 0 10px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .answer-text {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .ticket-table-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .ticket-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: #ffffff;
+      }
+
+      .ticket-row-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 3px;
+      }
+
+      .ticket-row-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .ticket-state {
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .state-new {
+        background: #fff7ed;
+        color: #9a3412;
+        border: 1px solid #fed7aa;
+      }
+
+      .state-progress {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+      }
+
+      .state-done {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      /* 2-Column Core Pillars */
+      .pillars-grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .pillars-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .pillar-card {
+        border-radius: var(--radius-card);
+        background: #ffffff;
+        border: 1px solid var(--border);
+        padding: 28px;
+        box-shadow: var(--shadow-card);
+        transition: transform 250ms var(--ease-out), box-shadow 250ms ease;
+      }
+
+      .pillar-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-elevated);
+      }
+
+      .pillar-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 18px;
+      }
+
+      .pillar-icon.navy {
+        background: rgba(0, 41, 67, 0.08);
+        color: var(--navy);
+      }
+
+      .pillar-icon.orange {
+        background: rgba(255, 107, 0, 0.1);
+        color: var(--orange);
+      }
+
+      .pillar-card h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .pillar-card p {
+        margin: 0 0 16px;
+        font-size: 14.5px;
+        color: var(--text-secondary);
+      }
+
+      .check-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .check-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .check-dot {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background: rgba(0, 41, 67, 0.08);
+        color: var(--navy);
+        display: grid;
+        place-items: center;
+      }
+
+      /* 4-Step Workflow */
+      .steps-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .step-card {
+        border-radius: 20px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        padding: 22px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--navy);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .step-card h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .step-card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      /* Roles */
+      .roles-grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+
+      .role-card {
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+      }
+
+      .role-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: var(--navy);
+        margin-bottom: 12px;
+      }
+
+      .role-card h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: var(--navy);
+      }
+
+      .role-card p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      /* CTA Banner */
+      .cta-banner {
+        border-radius: 28px;
+        background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+        color: #ffffff;
+        padding: 36px 28px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        box-shadow: var(--shadow-elevated);
+      }
+
+      .cta-banner h2 {
+        margin: 0 0 8px;
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.5rem, 2.5vw, 2rem);
+      }
+
+      .cta-banner p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.84);
+        max-width: 54ch;
+        font-size: 14.5px;
+      }
+
+      .site-footer {
+        background: var(--navy-dark);
+        color: rgba(255, 255, 255, 0.78);
+        padding: 28px 0;
+        font-size: 13px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="topbar">
+        <div class="container topbar-inner">
+          <span class="topbar-badge">Bản xem trước giao diện · Landing Page HTML</span>
+          <div class="topbar-links">
+            <a href="/">Trang chủ EPU</a>
+            <a href="/sinhvien">Sinh viên</a>
+            <a href="/chat">Mở Chatbot</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container nav-inner">
+        <a href="#top" class="brand">
+          <span class="brand-mark">
+            <img
+              src="/asset/logo-dark.svg"
+              alt="Logo Trường Đại học Điện lực"
+              onerror="this.style.display='none'; this.parentElement.textContent='EPU';"
+            />
+          </span>
+          <span>
+            <span class="brand-title">TRƯỜNG ĐẠI HỌC ĐIỆN LỰC</span>
+            <span class="brand-sub">Cổng thông tin &amp; Hỗ trợ học vụ AI</span>
+          </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Điều hướng nội dung">
+          <a href="#tinh-nang">Tính năng cốt lõi</a>
+          <a href="#trai-nghiem">Xem trước tương tác</a>
+          <a href="#quy-trinh">Quy trình xử lý</a>
+          <a href="#vai-tro">Phân quyền sử dụng</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a href="/login" class="btn btn-ghost">Đăng nhập</a>
+          <a href="/chat" class="btn btn-accent">Thử Chatbot</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="hero-pill">
+              <span class="hero-dot" aria-hidden="true"></span>
+              <span>Định hướng triển khai cho Hệ thống Học vụ EPU</span>
+            </div>
+
+            <h1>
+              Trợ lý AI <span>Hỏi đáp Chuẩn xác</span> &amp; Hệ thống Ticket Hỗ trợ Sinh viên
+            </h1>
+
+            <p class="hero-desc">
+              Kết hợp AI truy xuất quy chế theo nguyên tắc <strong>Grounding-First</strong> (chỉ kết luận khi có căn cứ văn bản hiệu lực) cùng cơ chế <strong>Ticket bàn giao cán bộ (HITL)</strong> giúp mọi thắc mắc học vụ của sinh viên EPU đều được giải đáp minh bạch và không bị bỏ sót.
+            </p>
+
+            <div class="hero-cta">
+              <a href="#trai-nghiem" class="btn btn-primary">Xem mô phỏng Chatbot &amp; Ticket</a>
+              <a href="#quy-trinh" class="btn btn-ghost">Xem quy trình hoạt động</a>
+            </div>
+
+            <div class="hero-highlights">
+              <div class="highlight-chip">
+                <span class="highlight-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Grounding-First</strong>
+                  <span>Trích dẫn tên văn bản &amp; điều khoản</span>
+                </div>
+              </div>
+
+              <div class="highlight-chip">
+                <span class="highlight-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Ticket HITL</strong>
+                  <span>Chuyển cán bộ khi thiếu căn cứ</span>
+                </div>
+              </div>
+
+              <div class="highlight-chip">
+                <span class="highlight-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 6v6l4 2" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>Đúng hiệu lực</strong>
+                  <span>Phân biệt khóa học &amp; phiên bản văn bản</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Interactive Snapshot -->
+          <div class="hero-preview" aria-label="Minh họa luồng Chatbot sang Ticket">
+            <div class="preview-head">
+              <div class="preview-head-title">
+                <span>Trợ lý Học vụ EPU</span>
+              </div>
+              <span class="preview-sample-tag">Dữ liệu minh họa</span>
+            </div>
+            <div class="preview-body">
+              <div class="msg msg-user">
+                Em khóa D21 muốn xin chuyển ngành sang Công nghệ thông tin sau học kỳ I thì điều kiện thế nào ạ?
+              </div>
+              <div class="msg msg-ai">
+                Theo quy chế đào tạo đại học chính quy hiện hành, sinh viên được xem xét chuyển ngành khi đáp ứng điều kiện học lực và không đang trong thời gian bị kỷ luật.
+                <div class="citation-box">
+                  <div class="citation-label">Nguồn trích dẫn kiểm chứng</div>
+                  <div>Quy chế đào tạo trình độ ĐH (Còn hiệu lực) · Điều 16 — Chuyển trường, chuyển ngành</div>
+                </div>
+              </div>
+              <div class="ticket-handoff-banner">
+                <div>
+                  <strong>Trường hợp cần xét hồ sơ cá nhân</strong>
+                  <p>Chatbot tự động tạo ticket kèm toàn bộ ngữ cảnh tới Phòng Đào tạo.</p>
+                </div>
+                <code class="ticket-code">TK-2026-0418</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO CORE PILLARS -->
+      <section id="tinh-nang" class="section section-white">
+        <div class="container">
+          <div class="section-head">
+            <h2>Hai trụ cột hỗ trợ học vụ liền mạch</h2>
+            <p>
+              AI xử lý nhanh các câu hỏi quy chế đã có văn bản; Hệ thống Ticket đảm bảo các tình huống đặc thù luôn có cán bộ phụ trách tiếp nhận.
+            </p>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <div class="pillar-icon navy" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+              <h3>Chatbot Hỏi đáp Tài liệu Học vụ</h3>
+              <p>
+                Truy xuất hybrid trên kho văn bản quy chế chính thức của Trường Đại học Điện lực, ưu tiên độ chính xác và tính thời điểm của quy định.
+              </p>
+              <ul class="check-list">
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Trả lời kèm tên văn bản, điều khoản, trang và trạng thái hiệu lực.</span>
+                </li>
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Phân biệt phạm vi áp dụng theo khóa đào tạo, hệ đào tạo và năm học.</span>
+                </li>
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Guardrails an toàn: từ chối suy đoán khi thiếu căn cứ hoặc chưa ban hành.</span>
+                </li>
+              </ul>
+            </article>
+
+            <article class="pillar-card">
+              <div class="pillar-icon orange" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                  <path d="M13 5v2" />
+                  <path d="M13 17v2" />
+                  <path d="M13 11v2" />
+                </svg>
+              </div>
+              <h3>Hệ thống Ticket &amp; Bàn giao (HITL)</h3>
+              <p>
+                Khi câu hỏi vượt thẩm quyền AI hoặc cần kiểm tra dữ liệu cá nhân, hệ thống tự động tạo ticket chuyển đúng bộ phận xử lý.
+              </p>
+              <ul class="check-list">
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Đính kèm toàn bộ lịch sử hội thoại, ý định nhận diện và tài liệu AI đã tra cứu.</span>
+                </li>
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Phân luồng rõ ràng về Phòng Đào tạo hoặc Công tác sinh viên theo chủ đề.</span>
+                </li>
+                <li>
+                  <span class="check-dot" aria-hidden="true">✓</span>
+                  <span>Sinh viên theo dõi trạng thái xử lý theo thời gian thực ngay trên cổng cá nhân.</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE DUAL-TAB PREVIEW -->
+      <section id="trai-nghiem" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Trải nghiệm mô phỏng Chatbot &amp; Ticket</h2>
+            <p>
+              Chuyển đổi giữa hai phân hệ bên dưới để xem trước cách sinh viên tương tác với Chatbot và cách cán bộ xử lý Ticket bàn giao (dữ liệu minh họa).
+            </p>
+          </div>
+
+          <div class="tabs-wrap">
+            <div class="tabs-shell" role="tablist" aria-label="Chọn mô phỏng tính năng">
+              <div class="tab-pill" id="demoTabPill" aria-hidden="true"></div>
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="chatbot">
+                Chatbot AI Học vụ
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ticket">
+                Hệ thống Ticket HITL
+              </button>
+            </div>
+          </div>
+
+          <div class="demo-panel" id="demoPanel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKFLOW -->
+      <section id="quy-trinh" class="section section-white">
+        <div class="container">
+          <div class="section-head">
+            <h2>Quy trình 4 bước từ câu hỏi đến kết quả</h2>
+            <p>
+              Mọi yêu cầu đều đi qua cổng kiểm duyệt độ tin cậy trước khi phản hồi tới sinh viên.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">1</span>
+              <h3>Phân loại ý định học vụ</h3>
+              <p>Nhận diện chủ đề: đăng ký học phần, điểm thi, phúc khảo, học phí, học bổng hay xét tốt nghiệp.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">2</span>
+              <h3>Truy xuất văn bản hiệu lực</h3>
+              <p>Tìm kiếm hybrid kết hợp reranking trên các quy chế đã công bố, loại bỏ văn bản hết hiệu lực.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">3</span>
+              <h3>Kiểm định Grounding</h3>
+              <p>Đối chiếu độ phủ bằng chứng; bắt buộc gắn trích dẫn nguồn trước khi hiển thị câu trả lời.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">4</span>
+              <h3>Tạo Ticket bàn giao HITL</h3>
+              <p>Tự động mở ticket chuyển cán bộ phụ trách nếu thiếu căn cứ hoặc cần xử lý hồ sơ cá nhân.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROLES -->
+      <section id="vai-tro" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Thiết kế đồng bộ cho 3 nhóm người dùng</h2>
+            <p>Phân quyền tách bạch, giữ chung ngôn ngữ thiết kế của Cổng thông tin EPU.</p>
+          </div>
+
+          <div class="roles-grid">
+            <div class="role-card">
+              <span class="role-tag">Sinh viên EPU</span>
+              <h3>Hỏi đáp &amp; Theo dõi Ticket</h3>
+              <p>Tra cứu quy chế 24/7 qua Chatbot, xem trích dẫn PDF/DOCX trực tiếp và theo dõi tiến độ ticket đã gửi.</p>
+            </div>
+            <div class="role-card">
+              <span class="role-tag">Cán bộ Học vụ / CTSV</span>
+              <h3>Hàng đợi Bàn giao (Handover)</h3>
+              <p>Tiếp nhận ticket kèm ngữ cảnh hội thoại, đối chiếu tài liệu nguồn và phản hồi chính thức cho sinh viên.</p>
+            </div>
+            <div class="role-card">
+              <span class="role-tag">Quản trị viên</span>
+              <h3>Kho Tri thức &amp; Đánh giá AI</h3>
+              <p>Quản lý phiên bản hiệu lực của văn bản, kiểm duyệt tài liệu, phân quyền người dùng và giám sát chất lượng RAG.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section" style="padding-top: 8px">
+        <div class="container">
+          <div class="cta-banner">
+            <div>
+              <h2>Sẵn sàng tích hợp trực tiếp vào Cổng thông tin EPU</h2>
+              <p>
+                Trang xem trước sử dụng đúng bảng màu, font chữ và phong cách thẻ của website hiện tại để anh dễ dàng duyệt trước khi đưa vào Next.js.
+              </p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px">
+              <a href="/chat" class="btn btn-accent">Mở giao diện Chatbot</a>
+              <a href="/sinhvien" class="btn btn-ghost">Quay lại trang Sinh viên</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© Trường Đại học Điện lực (EPU) · Bản xem trước Landing Page Chatbot &amp; Ticket</span>
+        <span>Giao diện minh họa Phase A — Không chứa dữ liệu cá nhân thật</span>
+      </div>
+    </footer>
+
+    <script>
+      const CHATBOT_SCENARIOS = [
+        {
+          id: "hocbong",
+          question: "Điều kiện xét học bổng khuyến khích học tập gồm những gì?",
+          tag: "Học bổng · Grounded",
+          statusClass: "status-grounded",
+          statusText: "Đủ căn cứ văn bản",
+          title: "Trả lời kèm trích dẫn quy định",
+          answer:
+            "Sinh viên hệ đại học chính quy được xét học bổng khuyến khích học tập theo từng học kỳ khi đạt kết quả học tập và điểm rèn luyện từ mức Khá trở lên, hoàn thành đủ số tín chỉ tối thiểu theo quy định và không bị kỷ luật từ mức khiển trách trở lên.",
+          citation: "Quy định xét, cấp học bổng khuyến khích học tập (Còn hiệu lực) · Điều 4, Khoản 1–3",
+        },
+        {
+          id: "phuckhao",
+          question: "Thời hạn và quy trình nộp đơn phúc khảo bài thi kết thúc học phần?",
+          tag: "Thi & Điểm · Grounded",
+          statusClass: "status-grounded",
+          statusText: "Đủ căn cứ văn bản",
+          title: "Hướng dẫn quy trình phúc khảo",
+          answer:
+            "Sinh viên nộp đơn đề nghị phúc khảo trong thời hạn quy định kể từ ngày công bố điểm học phần trên cổng thông tin sinh viên, kèm lệ phí phúc khảo theo thông báo hiện hành của Nhà trường.",
+          citation: "Quy chế đào tạo trình độ ĐH · Điều 24 — Tổ chức thi và phúc khảo điểm thi",
+        },
+        {
+          id: "mienhocphi",
+          question: "Trường hợp riêng của em đang nợ 1 môn có được xét giảm học phí kỳ này không?",
+          tag: "Hồ sơ cá nhân · Chuyển Ticket",
+          statusClass: "status-handoff",
+          statusText: "Tự động tạo Ticket HITL",
+          title: "Chuyển cán bộ kiểm tra hồ sơ cụ thể",
+          answer:
+            "Câu hỏi liên quan đến điều kiện miễn giảm và tình trạng học vụ cá nhân cần được cán bộ Phòng Đào tạo / Công tác sinh viên đối chiếu hồ sơ thực tế. Hệ thống đã chuẩn bị Ticket TK-2026-0421 kèm toàn bộ nội dung trao đổi.",
+          citation: "Guardrail an toàn: Không suy đoán kết quả xét duyệt cá nhân khi chưa có dữ liệu xác thực",
+        },
+      ];
+
+      const TICKET_ITEMS = [
+        {
+          code: "TK-2026-0421",
+          title: "Đề nghị kiểm tra điều kiện miễn giảm học phí học kỳ I",
+          meta: "Sinh viên K21 · Chuyển từ Chatbot · Bộ phận: Công tác sinh viên",
+          stateClass: "state-new",
+          stateLabel: "Mới tiếp nhận",
+        },
+        {
+          code: "TK-2026-0418",
+          title: "Tư vấn điều kiện chuyển ngành sau học kỳ I năm nhất",
+          meta: "Sinh viên K21 · Chuyển từ Chatbot · Bộ phận: Phòng Đào tạo",
+          stateClass: "state-progress",
+          stateLabel: "Cán bộ đang xử lý",
+        },
+        {
+          code: "TK-2026-0412",
+          title: "Xác nhận danh sách sinh viên đủ điều kiện xét tốt nghiệp đợt 1",
+          meta: "Sinh viên K18 · Đã đối chiếu văn bản & phản hồi",
+          stateClass: "state-done",
+          stateLabel: "Đã phản hồi",
+        },
+      ];
+
+      let activeTab = "chatbot";
+      let activePromptId = CHATBOT_SCENARIOS[0].id;
+      let activeTicketFilter = "all";
+
+      const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+      const tabPill = document.getElementById("demoTabPill");
+      const demoPanel = document.getElementById("demoPanel");
+
+      function updatePill() {
+        if (!tabPill) return;
+        tabPill.style.transform = activeTab === "chatbot" ? "translateX(0%)" : "translateX(100%)";
+      }
+
+      function renderPanel() {
+        if (activeTab === "chatbot") {
+          const current =
+            CHATBOT_SCENARIOS.find((item) => item.id === activePromptId) || CHATBOT_SCENARIOS[0];
+          demoPanel.innerHTML = `
+            <div class="demo-grid">
+              <div class="prompt-list" aria-label="Chọn câu hỏi mẫu">
+                ${CHATBOT_SCENARIOS.map(
+                  (item) => `
+                  <button type="button" class="prompt-btn ${item.id === current.id ? "is-active" : ""}" data-prompt="${item.id}">
+                    ${item.question}
+                    <small>${item.tag}</small>
+                  </button>
+                `
+                ).join("")}
+              </div>
+              <div class="answer-card">
+                <div class="answer-meta">
+                  <span class="status-pill ${current.statusClass}">${current.statusText}</span>
+                  <span style="color: var(--text-muted)">Dữ liệu minh họa</span>
+                </div>
+                <h3 class="answer-title">${current.title}</h3>
+                <p class="answer-text">${current.answer}</p>
+                <div class="citation-box">
+                  <div class="citation-label">Căn cứ &amp; Guardrails</div>
+                  <div>${current.citation}</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          demoPanel.querySelectorAll("[data-prompt]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activePromptId = btn.dataset.prompt;
+              renderPanel();
+            });
+          });
+        } else {
+          const filtered =
+            activeTicketFilter === "all"
+              ? TICKET_ITEMS
+              : TICKET_ITEMS.filter((t) => t.stateClass === activeTicketFilter);
+
+          demoPanel.innerHTML = `
+            <div class="demo-grid">
+              <div class="prompt-list" aria-label="Lọc trạng thái ticket">
+                <button type="button" class="prompt-btn ${activeTicketFilter === "all" ? "is-active" : ""}" data-filter="all">
+                  Tất cả Ticket bàn giao (${TICKET_ITEMS.length})
+                  <small>Hàng đợi chung từ Chatbot AI</small>
+                </button>
+                <button type="button" class="prompt-btn ${activeTicketFilter === "state-new" ? "is-active" : ""}" data-filter="state-new">
+                  Mới tiếp nhận
+                  <small>Chờ cán bộ nhận xử lý</small>
+                </button>
+                <button type="button" class="prompt-btn ${activeTicketFilter === "state-progress" ? "is-active" : ""}" data-filter="state-progress">
+                  Đang xử lý
+                  <small>Đang đối chiếu hồ sơ &amp; quy chế</small>
+                </button>
+                <button type="button" class="prompt-btn ${activeTicketFilter === "state-done" ? "is-active" : ""}" data-filter="state-done">
+                  Đã phản hồi
+                  <small>Đã gửi kết quả tới sinh viên</small>
+                </button>
+              </div>
+              <div class="ticket-table-list">
+                ${filtered
+                  .map(
+                    (t) => `
+                  <div class="ticket-row">
+                    <div>
+                      <div class="ticket-row-title">${t.code} · ${t.title}</div>
+                      <div class="ticket-row-sub">${t.meta}</div>
+                    </div>
+                    <span class="ticket-state ${t.stateClass}">${t.stateLabel}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `;
+
+          demoPanel.querySelectorAll("[data-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              activeTicketFilter = btn.dataset.filter;
+              renderPanel();
+            });
+          });
+        }
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.tab === activeTab) return;
+          activeTab = btn.dataset.tab;
+          tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          updatePill();
+          demoPanel.classList.add("is-switching");
+          window.setTimeout(() => {
+            renderPanel();
+            demoPanel.classList.remove("is-switching");
+          }, 150);
+        });
+      });
+
+      window.addEventListener("resize", updatePill);
+      renderPanel();
+      updatePill();
+    </script>
+  </body>
+</html>
