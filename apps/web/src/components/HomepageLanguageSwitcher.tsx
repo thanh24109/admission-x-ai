@@ -11,6 +11,7 @@ import {
 import { useHomeI18n } from "@/i18n/HomepageI18nProvider";
 import { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { FlagIcon } from "@/components/FlagIcon";
 
 interface HomepageLanguageSwitcherProps {
   className?: string;
@@ -21,19 +22,16 @@ const LANGUAGES: Array<{
   code: Locale;
   shortLabel: string;
   fullLabel: string;
-  flagEmoji: string;
 }> = [
   {
     code: "vi",
     shortLabel: "VI",
     fullLabel: "Tiếng Việt",
-    flagEmoji: "🇻🇳",
   },
   {
     code: "en",
     shortLabel: "EN",
     fullLabel: "English",
-    flagEmoji: "🇬🇧",
   },
 ];
 
@@ -55,7 +53,10 @@ export function HomepageLanguageSwitcher({
             <span>Ngôn ngữ</span>
           </span>
           <span className="text-xs font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-700 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-600">
-            🇻🇳 Tiếng Việt (VI)
+            <span className="inline-flex items-center gap-1.5">
+              <FlagIcon code="vi" />
+              Tiếng Việt (VI)
+            </span>
           </span>
         </div>
       );
@@ -69,9 +70,7 @@ export function HomepageLanguageSwitcher({
         )}
         title="Ngôn ngữ: Tiếng Việt"
       >
-        <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-yellow-300 text-[10px] font-bold">
-          ★
-        </span>
+        <FlagIcon code="vi" />
         <span>VI</span>
       </div>
     );
@@ -106,7 +105,7 @@ export function HomepageLanguageSwitcher({
                 aria-pressed={isActive}
               >
                 <span className="flex items-center gap-1.5">
-                  <span className="text-sm">{lang.flagEmoji}</span>
+                  <FlagIcon code={lang.code} />
                   <span>{lang.fullLabel}</span>
                 </span>
                 {isActive && <Check className="h-3.5 w-3.5 shrink-0" />}
@@ -129,13 +128,7 @@ export function HomepageLanguageSwitcher({
         aria-label={locale === "en" ? "Select language" : "Chọn ngôn ngữ"}
         title={locale === "en" ? "Language: English" : "Ngôn ngữ: Tiếng Việt"}
       >
-        {currentLang.code === "vi" ? (
-          <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-yellow-300 text-[10px] font-bold">
-            ★
-          </span>
-        ) : (
-          <span className="text-sm leading-none">🇬🇧</span>
-        )}
+        <FlagIcon code={currentLang.code} />
         <span className="font-bold tracking-wide">{currentLang.shortLabel}</span>
         <ChevronDown className="h-3 w-3 opacity-70 transition-transform duration-200" />
       </DropdownMenuTrigger>
@@ -162,7 +155,7 @@ export function HomepageLanguageSwitcher({
               )}
             >
               <span className="flex items-center gap-2">
-                <span className="text-base leading-none">{lang.flagEmoji}</span>
+                <FlagIcon code={lang.code} />
                 <span>{lang.fullLabel}</span>
                 <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
                   ({lang.shortLabel})
