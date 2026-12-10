@@ -255,14 +255,9 @@ export function StudentActivitiesManager() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Quản lý bài viết Hoạt động sinh viên
-            </h1>
-            <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300">
-              Dữ liệu minh họa · Phase A
-            </span>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Quản lý bài viết Hoạt động sinh viên
+          </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Soạn thảo, kiểm duyệt, ghim nổi bật và quản lý trạng thái xuất bản các bài viết hiển thị trên chuyên mục Sinh viên.
           </p>

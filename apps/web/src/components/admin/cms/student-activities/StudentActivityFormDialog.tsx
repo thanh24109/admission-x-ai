@@ -137,7 +137,7 @@ export function StudentActivityFormDialog({
             {editingItem ? "Chỉnh sửa bài viết Hoạt động sinh viên" : "Tạo bài viết Hoạt động sinh viên mới"}
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500 dark:text-slate-400">
-            Biên tập nội dung hiển thị cho chuyên mục Hoạt động sinh viên (dữ liệu minh họa Phase A).
+            Biên tập nội dung hiển thị cho chuyên mục Hoạt động sinh viên.
           </DialogDescription>
         </DialogHeader>
 
