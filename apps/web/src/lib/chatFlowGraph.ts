@@ -14,11 +14,13 @@ const KNOWN_STEPS = new Set([
   "condense",
   "faq_exact_rewritten",
   "router",
+  "intent_check",
   "scope_guard",
   "out_of_scope",
   "clarify",
   "fail_open",
   "agent",
+  "agent_escalation",
   "embed",
   "faq_semantic",
   "retrieve",
@@ -151,6 +153,8 @@ export interface FlowChart {
   agent: ChartBox & { iterations: AgentIteration[] };
   /** Agent lane handed the question to the RAG lane (guest or agent error). */
   agentToRag: boolean;
+  /** RAG lane found nothing to answer from and handed the question to the agent (safety net). */
+  ragToAgent: boolean;
   evidence: ChartBox;
   answered: ChartBox;
   notAnswered: ChartBox;
@@ -237,7 +241,10 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
   const pastExact = has("greeting") || has("understand") || has("condense") || reachedRouter;
   const exactHit = status("faq_exact") === "hit" || status("faq_exact_rewritten") === "hit";
 
-  const agentStatus = status("agent");
+  // The agent runs either as the router's pick or as the safety net after RAG found nothing.
+  const escalated = has("agent_escalation");
+  const agentStep = steps.get("agent") ?? steps.get("agent_escalation");
+  const agentStatus = agentStep?.status;
   const agentRan = agentStatus === "hit" || agentStatus === "handover" || agentStatus === "fail";
   const retrieveStatus = status("retrieve");
   // A clarify after the documents were searched (fail-open) ends at the bottom, not at the router.
@@ -248,6 +255,7 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
 
   const routerNotes = [
     routerStep ? routerDetail(routerStep, trace) : undefined,
+    has("intent_check") ? `PhoBERT chưa chắc, kiểm tra ý định: ${steps.get("intent_check")?.detail ?? ""}` : undefined,
     status("scope_guard") === "override" ? "lưới an toàn giữ lại câu học vụ" : undefined,
     has("fail_open") ? "chưa rõ nhưng vẫn tra cứu" : undefined,
   ].filter(Boolean);
@@ -270,10 +278,10 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
     faqSemantic: box(has("faq_semantic"), "on", steps.get("faq_semantic")?.detail),
     faqSemanticHit: box(status("faq_semantic") === "hit", "answer"),
     retrieve: box(has("retrieve"), "on", steps.get("retrieve")?.detail),
-    agentLane: has("agent"),
-    login: box(has("agent"), "on", agentStatus === "skip" ? "Khách: chuyển sang RAG" : "Đã đăng nhập"),
+    agentLane: has("agent") || escalated,
+    login: box(has("agent") || escalated, "on", agentStatus === "skip" ? "Khách: chuyển sang RAG" : "Đã đăng nhập"),
     agent: {
-      ...box(agentRan, agentStatus === "fail" ? "fail" : "on", steps.get("agent")?.detail),
+      ...box(agentRan, agentStatus === "fail" ? "fail" : "on", agentStep?.detail),
       iterations: agentRan
         ? trace.toolCalls.map((call) => ({
             name: call.name,
@@ -282,7 +290,8 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
           }))
         : [],
     },
-    agentToRag: agentStatus === "skip" || agentStatus === "fail",
+    agentToRag: !escalated && (agentStatus === "skip" || agentStatus === "fail"),
+    ragToAgent: escalated,
     evidence: box(evidenceChecked, "on", retrieveStatus === "hit" || agentStatus === "hit" ? "Đủ" : evidenceChecked ? "Chưa đủ" : undefined),
     answered: box(evidenceChecked && answered, "answer", sources),
     notAnswered: box(

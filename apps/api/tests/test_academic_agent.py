@@ -265,28 +265,76 @@ async def test_academic_agent_duplicate_call_guard() -> None:
         assert "công cụ này đã được gọi với cùng tham số" in result.tool_calls[1]["result_summary"].lower()
 
 
+def _search_call(call_id: str) -> PoolReply:
+    return PoolReply(
+        (
+            None,
+            [
+                {
+                    "id": call_id,
+                    "type": "function",
+                    "function": {
+                        "name": "search_documents",
+                        "arguments": f'{{"query": "{call_id}"}}',
+                    },
+                }
+            ],
+        ),
+        "gpt-4o-mini",
+    )
+
+
 async def test_academic_agent_token_budget_exceeded() -> None:
-    db = AsyncMock()
-    provider = AsyncMock()
+    """The agent stops once its OWN calls have spent the budget."""
+    llm = AsyncMock()
+    llm.total_tokens = 0
+    llm.total_prompt_tokens = 0
+    llm.total_completion_tokens = 0
+
+    def spend(*_args, **_kwargs) -> PoolReply:
+        llm.total_tokens += 7000
+        return _search_call(f"call_{llm.total_tokens}")
 
     pool = MagicMock(spec=ModelPool)
+    pool.generate = AsyncMock(side_effect=spend)
+
+    with patch(
+        "app.ai.agents.academic.agent.execute_tool",
+        new_callable=AsyncMock,
+        return_value={"count": 0, "results": []},
+    ):
+        result = await run_academic_agent(
+            AsyncMock(), AsyncMock(), llm, pool, "Câu hỏi bất kỳ", max_tokens=6000
+        )
+    assert result.reason == "token_budget_exceeded"
+    assert pool.generate.await_count == 1
+    assert result.handover is True
+    assert result.answer == HANDOVER_ANSWER
+
+
+async def test_academic_agent_budget_ignores_tokens_spent_before_it() -> None:
+    """Tokens of earlier steps of the turn (intent, rewrite, FAQ check) are not the agent's:
+    a turn that arrives with 7000 tokens spent still gets the agent's full budget."""
     llm = AsyncMock()
-    # Simulate that token budget exceeds 6000
     llm.total_tokens = 7000
     llm.total_prompt_tokens = 5000
     llm.total_completion_tokens = 2000
 
-    result = await run_academic_agent(
-        db,
-        provider,
-        llm,
-        pool,
-        "Câu hỏi bất kỳ",
-        max_tokens=6000,
+    pool = MagicMock(spec=ModelPool)
+    pool.generate = AsyncMock(
+        side_effect=[_search_call("call_1"), PoolReply(("Không tìm thấy.", []), "gpt-4o-mini")]
     )
-    assert result.reason == "token_budget_exceeded"
-    assert result.handover is True
-    assert result.answer == HANDOVER_ANSWER
+
+    with patch(
+        "app.ai.agents.academic.agent.execute_tool",
+        new_callable=AsyncMock,
+        return_value={"count": 0, "results": []},
+    ):
+        result = await run_academic_agent(
+            AsyncMock(), AsyncMock(), llm, pool, "Câu hỏi bất kỳ", max_tokens=6000
+        )
+    assert result.reason != "token_budget_exceeded"
+    assert pool.generate.await_count == 2
 
 
 async def test_academic_agent_no_evidence_fallback_to_handover() -> None:
@@ -339,3 +387,98 @@ async def test_academic_agent_no_evidence_fallback_to_handover() -> None:
         assert result.handover is True
         assert result.answer == HANDOVER_ANSWER
         assert result.citations == []
+
+
+def _hits(*titles: str) -> dict:
+    return {
+        "count": len(titles),
+        "results": [
+            {
+                "chunk_id": str(uuid.uuid4()),
+                "document_id": str(uuid.uuid4()),
+                "section_id": str(uuid.uuid4()),
+                "title": title,
+                "heading_path": "Điều 3",
+                "content": "…",
+                "pages": [1],
+                "similarity": 0.6,
+            }
+            for title in titles
+        ],
+    }
+
+
+async def _agent_with_final(final_text: str, *titles: str, retry: str | None = None):
+    """One search that finds `titles`, then `final_text` as the model's answer; `retry` is its
+    answer when asked once more for [n] markers (default: the same text again)."""
+    pool = MagicMock(spec=ModelPool)
+    pool.generate = AsyncMock(
+        side_effect=[
+            _search_call("call_1"),
+            PoolReply((final_text, []), "gpt-4o-mini"),
+            PoolReply((retry if retry is not None else final_text, []), "gpt-4o-mini"),
+        ]
+    )
+    llm = AsyncMock()
+    llm.total_tokens = llm.total_prompt_tokens = llm.total_completion_tokens = 0
+    with patch(
+        "app.ai.agents.academic.agent.execute_tool",
+        new_callable=AsyncMock,
+        return_value=_hits(*titles),
+    ):
+        return await run_academic_agent(AsyncMock(), AsyncMock(), llm, pool, "Câu hỏi")
+
+
+async def test_agent_no_evidence_mark_is_a_handover() -> None:
+    result = await _agent_with_final(
+        "KHONG_DU_CAN_CU", "[Mẫu] Quy định thu học phí và miễn, giảm học phí"
+    )
+    assert result.handover is True
+    assert result.citations == []
+    assert result.answer == HANDOVER_ANSWER
+    assert result.reason == "no_evidence_found"
+
+
+async def test_agent_answer_naming_its_document_cites_only_that_document() -> None:
+    result = await _agent_with_final(
+        "Theo Điều 3 Quy định xét và công nhận tốt nghiệp, sinh viên cần tích lũy đủ tín chỉ.",
+        "[Mẫu] Quy định thu học phí và miễn, giảm học phí",
+        "[Mẫu] Quy định xét và công nhận tốt nghiệp",
+    )
+    assert result.handover is False
+    assert [c["title"] for c in result.citations] == ["[Mẫu] Quy định xét và công nhận tốt nghiệp"]
+
+
+async def test_agent_uncited_answer_does_not_borrow_sources() -> None:
+    """The model says it found nothing, in prose, with neither [n] nor a document name: no
+    unrelated sources may be attached to it as if it were grounded."""
+    result = await _agent_with_final(
+        "Hiện tại, tôi không tìm thấy thông tin về ký túc xá và giá phòng.",
+        "[Mẫu] Quy định thu học phí và miễn, giảm học phí",
+        "[Mẫu] Bản tin: Phát động cuộc thi Sáng tạo năng lượng",
+    )
+    assert result.handover is True
+    assert result.citations == []
+    assert result.answer == HANDOVER_ANSWER
+    assert result.reason == "uncited_answer"
+
+
+async def test_agent_unmarked_answer_is_asked_once_for_markers() -> None:
+    result = await _agent_with_final(
+        "Theo quy chế đào tạo, sinh viên bị cảnh báo được đăng ký tối đa 14 tín chỉ.",
+        "[Mẫu] Quy chế đào tạo trình độ đại học",
+        retry="Sinh viên bị cảnh báo học vụ được đăng ký tối đa 14 tín chỉ [1].",
+    )
+    assert result.handover is False
+    assert result.answer.endswith("[1].")
+    assert [c["title"] for c in result.citations] == ["[Mẫu] Quy chế đào tạo trình độ đại học"]
+
+
+async def test_agent_unmarked_answer_retry_may_say_nothing_found() -> None:
+    result = await _agent_with_final(
+        "Hiện tại chưa có thông tin về ký túc xá.",
+        "[Mẫu] Quy định thu học phí và miễn, giảm học phí",
+        retry="KHONG_DU_CAN_CU",
+    )
+    assert result.handover is True
+    assert result.citations == []

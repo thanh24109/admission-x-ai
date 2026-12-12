@@ -478,11 +478,30 @@ intents:
     sensitive: true
 
   # --- Hệ thống ---------------------------------------------------------------------------------
+  - id: he_thong.thong_tin_truong
+    name: Thông tin chung của trường
+    description: >-
+      Câu hỏi về trường không thuộc các mục trên: sự kiện, hội thảo, cuộc thi, câu lạc bộ, lịch
+      nghỉ lễ Tết, giờ làm việc và địa điểm phòng ban, thông báo chung, quy định chung khác.
+    examples:
+      - "Bộ phận một cửa làm việc vào giờ nào?"
+      - "Hội thảo AI cho học tập tổ chức khi nào?"
+      - "Sinh viên được nghỉ Tết từ ngày nào?"
+    keywords: [hội thảo, cuộc thi, câu lạc bộ, sự kiện, nghỉ tết, nghỉ lễ, giờ làm việc, một cửa, phòng ban]
+    categories: []
+    slots: []
+    handover: on_no_evidence
+
   - id: he_thong.ngoai_pham_vi
     name: Ngoài phạm vi học vụ
-    description: Câu hỏi không liên quan tới học vụ, quy chế, thủ tục của trường (thời tiết, giải trí, lập trình...).
+    description: >-
+      Câu hỏi không liên quan gì tới trường hay việc học của sinh viên (thời tiết, giá cả, giải
+      trí, thể thao, nấu ăn, mua sắm, viết code, dịch thuật, kể chuyện). Câu nhắc tới trường,
+      phòng ban, sự kiện, cuộc thi, lịch nghỉ hay đời sống sinh viên KHÔNG thuộc mục này.
     examples:
       - "Hôm nay thời tiết thế nào?"
+      - "Viết giúp em đoạn code Python sắp xếp danh sách."
+      - "Nên mua laptop nào để học lập trình?"
     keywords: []
     categories: []
     slots: []

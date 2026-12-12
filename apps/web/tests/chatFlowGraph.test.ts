@@ -91,6 +91,51 @@ describe("chat flowchart", () => {
     assert.equal(chart.answered.state, "answer");
   });
 
+  it("shows the safety net: RAG found nothing and the agent answered", () => {
+    const chart = buildFlowChart(
+      trace(
+        {
+          source: "agent",
+          tool_calls: [{ name: "search_documents", arguments: { query: "buộc thôi học" } }],
+          flow: [
+            { step: "guardrail", status: "pass" },
+            { step: "faq_exact", status: "miss" },
+            { step: "router", status: "pass", detail: "simple_retrieval · 82%" },
+            { step: "faq_semantic", status: "miss", detail: "0 FAQ gần nghĩa" },
+            { step: "retrieve", status: "handover", detail: "0 đoạn tài liệu · no_sources" },
+            { step: "agent_escalation", status: "hit", detail: "RAG không đủ căn cứ · 1 lần gọi công cụ" },
+          ],
+        },
+        1
+      )
+    );
+    assert.equal(chart.ragToAgent, true);
+    assert.equal(chart.agentToRag, false);
+    assert.equal(chart.ragLane, true);
+    assert.equal(chart.agentLane, true);
+    assert.equal(chart.agent.state, "on");
+    assert.equal(chart.agent.iterations.length, 1);
+    assert.equal(chart.evidence.detail, "Đủ");
+    assert.equal(chart.answered.state, "answer");
+  });
+
+  it("shows the intent check that refused a grey-zone question", () => {
+    const chart = buildFlowChart(
+      trace({
+        source: "out_of_scope",
+        flow: [
+          { step: "guardrail", status: "pass" },
+          { step: "faq_exact", status: "miss" },
+          { step: "router", status: "pass", detail: "out_of_scope · 80%" },
+          { step: "intent_check", status: "pass", detail: "he_thong.ngoai_pham_vi → refuse" },
+          { step: "out_of_scope", status: "hit" },
+        ],
+      })
+    );
+    assert.match(chart.router.detail ?? "", /kiểm tra ý định: he_thong\.ngoai_pham_vi → refuse/);
+    assert.equal(chart.outOfScope.state, "stop");
+  });
+
   it("keeps the router's own decision and ends a fail-open miss as a clarify at the bottom", () => {
     const chart = buildFlowChart(
       trace({

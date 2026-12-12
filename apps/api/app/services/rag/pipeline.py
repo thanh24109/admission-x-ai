@@ -33,11 +33,13 @@ from app.ai.guardrails.injection import check_prompt_injection
 from app.ai.guardrails.pii import mask_pii
 from app.ai.intents import (
     Action,
+    ActionType,
     IntentFrame,
     UserProfile,
     asked_for_slots,
     decide,
     get_registry,
+    slot_question,
     understand,
 )
 from app.ai.llm.openai_chat import OpenAIChat
@@ -89,7 +91,9 @@ class Flow:
     """Records each pipeline step as it runs, for the admin's flow graph.
 
     Steps: guardrail, faq_exact, greeting, understand, condense, faq_exact_rewritten, router,
-    scope_guard, out_of_scope, clarify, fail_open, agent, embed, faq_semantic, retrieve.
+    intent_check (PhoBERT's grey zone: the intent step decides), scope_guard, out_of_scope,
+    clarify, fail_open, agent, embed, faq_semantic, retrieve,
+    agent_escalation (the safety net: RAG found nothing, the agent tried).
     Statuses: pass, hit (the step answered), miss, skip, fail, blocked, handover, override.
     Details are short and hold no prompt or key.
     """
@@ -188,6 +192,71 @@ def greeting_answer() -> TurnAnswer:
     )
 
 
+OUT_OF_SCOPE_ANSWER = (
+    "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
+    "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
+    "học phí hoặc xét tốt nghiệp nhé!"
+)
+
+
+def _out_of_scope_answer(confidence: float, reason: str) -> TurnAnswer:
+    return TurnAnswer(
+        OUT_OF_SCOPE_ANSWER,
+        AnswerSource.OUT_OF_SCOPE,
+        False,
+        confidence,
+        route_decision=RouteLabel.OUT_OF_SCOPE.value,
+        route_confidence=confidence,
+        route_reason=reason,
+    )
+
+
+def _clarify_text(frame: IntentFrame, action: Action) -> str:
+    """Ask back: the missing details, or the topics the question could be about."""
+    registry = get_registry()
+    if action.type is ActionType.ASK_SLOTS:
+        return slot_question(action.ask_slots, registry, frame.intent)
+    names = [spec.name for spec in map(registry.get, action.chips) if spec is not None]
+    if names:
+        options = ", ".join(names[:-1]) + f" hay {names[-1]}" if len(names) > 1 else names[0]
+        return (
+            f"Bạn muốn hỏi về {options}? "
+            "Bạn nói rõ hơn giúp mình (ví dụ học kỳ, học phần hoặc tình huống cụ thể) nhé."
+        )
+    return (
+        "Câu hỏi của bạn chưa đủ rõ để mình tra đúng quy định. Bạn nói rõ hơn giúp mình "
+        "bạn đang hỏi về việc gì (ví dụ học phí, điểm, học bổng, đăng ký học phần) nhé."
+    )
+
+
+async def _judge_intent(
+    generate,
+    pool: ModelPool,
+    message: str,
+    history: list[tuple[str, str]] | None,
+    profile: UserProfile | None,
+    *,
+    user_id: uuid.UUID | None,
+) -> tuple[IntentFrame, Action] | None:
+    """The intent frame and action for PhoBERT's grey zone; None if it cannot be had."""
+    try:
+        registry = get_registry()
+        frame = await understand(
+            generate, pool, registry, message, history=history, profile=profile
+        )
+        action = decide(
+            frame,
+            registry,
+            signed_in=user_id is not None,
+            has_academic_keywords=bool(_ACADEMIC_KEYWORD_PATTERN.search(frame.standalone_question)),
+            asked_before=asked_for_slots(history),
+        )
+    except Exception:
+        logger.exception("Intent check failed; keeping the router's decision")
+        return None
+    return frame, action
+
+
 async def answer_turn(
     db: AsyncSession,
     provider: EmbeddingProvider,
@@ -282,6 +351,7 @@ async def _answer_turn(
     # replaces the follow-up rewrite; the answer still takes the route below (docs/intent/).
     # Otherwise a follow-up becomes a standalone question.
     question = clean_message
+    judged: tuple[IntentFrame, Action] | None = None
     if settings.intent_mode != "off":
         registry = get_registry()
         frame = await understand(
@@ -302,6 +372,7 @@ async def _answer_turn(
             "chips": list(action.chips),
         }
         flow.add("understand", "pass", frame_detail(frame, action))
+        judged = (frame, action)
         if history:
             question = frame.standalone_question
     elif history:
@@ -327,6 +398,8 @@ async def _answer_turn(
     route_confidence = 1.0
     route_reason = ""
     decision = route_academic_query(question)
+    # The router's own pick, before the scope guard or fail-open below change the route.
+    router_label = decision.label
     route_decision = decision.label.value
     route_confidence = decision.confidence
     route_reason = decision.reason
@@ -335,6 +408,64 @@ async def _answer_turn(
     # Academic Guardrail: If query contains explicit academic keywords or does NOT match confirmed out-of-scope topics
     has_academic_keywords = bool(_ACADEMIC_KEYWORD_PATTERN.search(question))
     is_confirmed_out_of_scope = is_explicit_out_of_scope(question)
+
+    # 3.1 PhoBERT's grey zone: unsure, or "out of scope" that neither an academic keyword nor the
+    # out-of-scope list settles. The intent step (one model call) decides: refuse, ask the student
+    # to say more, or search. Questions PhoBERT is sure about never pay for it.
+    grey_zone = decision.label == RouteLabel.UNCERTAIN or (
+        decision.label == RouteLabel.OUT_OF_SCOPE
+        and not has_academic_keywords
+        and not is_confirmed_out_of_scope
+    )
+    if grey_zone:
+        if judged is None:
+            judged = await _judge_intent(
+                generate, pool, clean_message, history, profile, user_id=user_id
+            )
+        if judged is not None:
+            frame, action = judged
+            detail = f"{frame.intent} → {action.describe()}"
+            # Refuse only when PhoBERT and the intent step agree; an unsure PhoBERT keeps the
+            # fail-open below (the intent list misses school topics outside its intents).
+            if action.type is ActionType.REFUSE and decision.label != RouteLabel.OUT_OF_SCOPE:
+                flow.add("intent_check", "pass", f"{detail}: PhoBERT chưa chắc, vẫn tra cứu")
+                judged = None
+            elif action.type is ActionType.REFUSE:
+                flow.add("intent_check", "pass", detail)
+                flow.add("out_of_scope", "hit")
+                return _out_of_scope_answer(
+                    0.9, f"{decision.reason} → Ý định: ngoài phạm vi học vụ ({frame.intent})"
+                )
+            elif decision.label == RouteLabel.UNCERTAIN and action.type in (
+                ActionType.CHOOSE_INTENT,
+                ActionType.ASK_SLOTS,
+            ):
+                flow.add("intent_check", "pass", detail)
+                flow.add("clarify", "hit", action.reason)
+                return TurnAnswer(
+                    _clarify_text(frame, action),
+                    AnswerSource.CLARIFY,
+                    False,
+                    decision.confidence,
+                    route_decision=RouteLabel.UNCERTAIN.value,
+                    route_confidence=decision.confidence,
+                    route_reason=f"{decision.reason} → Ý định: {action.reason}",
+                )
+            else:
+                flow.add("intent_check", "override", detail)
+                label = (
+                    RouteLabel.MULTI_STEP_RETRIEVAL
+                    if action.legacy_route == RouteLabel.MULTI_STEP_RETRIEVAL
+                    else RouteLabel.SIMPLE_RETRIEVAL
+                )
+                decision = RouteDecision(
+                    label=label,
+                    confidence=decision.confidence,
+                    reason=f"{decision.reason} → Ý định: {frame.intent} ({action.reason})",
+                )
+                route_decision = decision.label.value
+                route_confidence = decision.confidence
+                route_reason = decision.reason
 
     if decision.label == RouteLabel.OUT_OF_SCOPE:
         if has_academic_keywords or not is_confirmed_out_of_scope:
@@ -353,17 +484,7 @@ async def _answer_turn(
             route_reason = decision.reason
         else:
             flow.add("out_of_scope", "hit")
-            return TurnAnswer(
-                "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
-                "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
-                "học phí hoặc xét tốt nghiệp nhé!",
-                AnswerSource.OUT_OF_SCOPE,
-                False,
-                decision.confidence,
-                route_decision=decision.label.value,
-                route_confidence=decision.confidence,
-                route_reason=decision.reason,
-            )
+            return _out_of_scope_answer(decision.confidence, decision.reason)
 
     # Fail-Open to Search: If UNCERTAIN, do NOT reject immediately!
     # If the user has academic keywords or a multi-word inquiry, proceed to search (Pgvector).
@@ -390,6 +511,7 @@ async def _answer_turn(
                 route_reason=decision.reason,
             )
 
+    agent_attempted = False
     if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
         if user_id is None:
             flow.add("agent", "skip", "Khách chưa đăng nhập: dùng RAG thường")
@@ -406,29 +528,20 @@ async def _answer_turn(
                         question,
                         history=history,
                     )
+                    agent_attempted = True
                     flow.add(
                         "agent",
                         "handover" if agent_res.handover else "hit",
                         f"{len(agent_res.tool_calls)} lần gọi công cụ",
                     )
-                    return TurnAnswer(
-                        answer=agent_res.answer,
-                        source=AnswerSource.AGENT
-                        if not agent_res.handover
-                        else AnswerSource.HANDOVER,
-                        handover=agent_res.handover,
-                        confidence=agent_res.confidence,
-                        citations=agent_res.citations,
+                    return _agent_turn(
+                        agent_res,
                         route_decision=route_decision,
                         route_confidence=route_confidence,
                         route_reason=route_reason or "Tác tử học vụ đa bước (Academic Agent)",
-                        tool_calls=agent_res.tool_calls,
-                        prompt_tokens=agent_res.prompt_tokens,
-                        completion_tokens=agent_res.completion_tokens,
-                        total_tokens=agent_res.total_tokens,
-                        latency_ms=agent_res.latency_ms,
                     )
                 except (RuntimeError, ValueError, TypeError, VlmError, OSError) as exc:
+                    agent_attempted = True
                     logger.warning("Academic agent error, falling back to Standard RAG: %s", exc)
                     flow.add("agent", "fail", "Agent lỗi: dùng RAG thường")
                     route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
@@ -482,6 +595,39 @@ async def _answer_turn(
         "hit" if result.reason == "answered" else "handover",
         f"{len(result.sources)} đoạn tài liệu · {result.reason or 'unavailable'}",
     )
+
+    # 6. Safety net: one search found nothing to answer from, so the agent (several searches,
+    # whole sections) tries once before the student is told nothing was found. Only for questions
+    # the router itself sent to RAG (not out-of-scope or unclear ones a guard kept searching),
+    # signed-in users, not after the agent already ran, not when a model or the embedding is
+    # down, and not with ROUTER_MODE=off (the plain-RAG benchmark baseline).
+    if (
+        result.reason in ("no_sources", "not_answerable")
+        and router_label == RouteLabel.SIMPLE_RETRIEVAL
+        and user_id is not None
+        and llm is not None
+        and not agent_attempted
+        and settings.router_mode != "off"
+    ):
+        try:
+            agent_res = await run_academic_agent(db, provider, llm, pool, question, history=history)
+        except Exception as exc:  # noqa: BLE001 - the net must never cost the RAG answer
+            logger.warning("Agent escalation failed, keeping the RAG answer: %s", exc)
+            flow.add("agent_escalation", "fail", "Agent lỗi: giữ kết quả RAG")
+        else:
+            flow.add(
+                "agent_escalation",
+                "handover" if agent_res.handover else "hit",
+                f"RAG không đủ căn cứ · {len(agent_res.tool_calls)} lần gọi công cụ",
+            )
+            if not agent_res.handover:
+                return _agent_turn(
+                    agent_res,
+                    route_decision=RouteLabel.MULTI_STEP_RETRIEVAL.value,
+                    route_confidence=route_confidence,
+                    route_reason=f"{route_reason} → RAG không đủ căn cứ, chuyển Agent",
+                )
+
     if is_uncertain_fail_open and (
         result.handover or result.reason in ("no_sources", "not_answerable")
     ):
@@ -506,6 +652,26 @@ async def _answer_turn(
         route_decision=route_decision,
         route_confidence=route_confidence,
         route_reason=route_reason or "Truy vấn tri thức quy chế (Standard RAG)",
+    )
+
+
+def _agent_turn(
+    agent_res: Any, *, route_decision: str, route_confidence: float, route_reason: str
+) -> TurnAnswer:
+    return TurnAnswer(
+        answer=agent_res.answer,
+        source=AnswerSource.HANDOVER if agent_res.handover else AnswerSource.AGENT,
+        handover=agent_res.handover,
+        confidence=agent_res.confidence,
+        citations=agent_res.citations,
+        route_decision=route_decision,
+        route_confidence=route_confidence,
+        route_reason=route_reason,
+        tool_calls=agent_res.tool_calls,
+        prompt_tokens=agent_res.prompt_tokens,
+        completion_tokens=agent_res.completion_tokens,
+        total_tokens=agent_res.total_tokens,
+        latency_ms=agent_res.latency_ms,
     )
 
 

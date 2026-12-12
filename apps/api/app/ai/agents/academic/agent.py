@@ -16,6 +16,7 @@ import json
 import logging
 import re
 import time
+import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
@@ -49,12 +50,30 @@ QUY TẮC BẮT BUỘC (CRITICAL):
 2. NGUYÊN TẮC BẰNG CHỨNG & CHỐNG BỊA ĐẶT (ANTI-HALLUCINATION):
    - Tuyệt đối KHÔNG suy đoán hay tự đưa ra quy định ngoài các văn bản/điều khoản được trả về từ công cụ.
    - Mọi kết quả từ công cụ đều được gán mã bằng chứng `[1]`, `[2]`,... Khi đưa ra câu trả lời, bạn BẮT BUỘC phải trích dẫn số thứ tự bằng chứng dạng `[1]`, `[2]` ngay sau thông tin tương ứng.
-   - Nếu qua các lần gọi công cụ mà không tìm thấy căn cứ quy chế rõ ràng, hãy thẳng thắn thừa nhận chưa đủ thông tin và hướng dẫn sinh viên liên hệ Phòng Đào tạo (Bộ phận Một cửa EPU) hoặc Cố vấn học tập khoa để được hỗ trợ trực tiếp.
+   - Nếu qua các lần gọi công cụ mà không tìm thấy căn cứ quy chế trả lời được câu hỏi (kể cả khi chỉ tìm thấy văn bản của năm khác, đối tượng khác hoặc chủ đề gần giống), KHÔNG viết câu trả lời: chỉ trả về đúng một dòng `KHONG_DU_CAN_CU`. Hệ thống sẽ tự hướng dẫn sinh viên liên hệ cán bộ.
 3. KHÔNG GỌI TRÙNG LẶP:
    - Tuyệt đối không gọi lại cùng một công cụ với cùng một tham số đã gọi trước đó.
 4. NGÔN NGỮ:
    - Trả lời bằng tiếng Việt lịch sự, chuẩn mực, rõ ràng, sư phạm, tôn trọng tính pháp lý của quy chế đào tạo đại học.
 """
+
+
+# The agent's whole answer when the tools found nothing to answer from (see the prompt).
+NO_EVIDENCE_MARK = "KHONG_DU_CAN_CU"
+CITE_OR_MARK_PROMPT = (
+    "Câu trả lời trên chưa ghi số bằng chứng. Hãy viết lại câu trả lời, ghi [1], [2]… ngay sau "
+    "mỗi thông tin lấy từ bằng chứng tương ứng. Nếu các bằng chứng không trả lời được câu hỏi, "
+    f"chỉ trả về đúng một dòng {NO_EVIDENCE_MARK}."
+)
+_CITATION_MARKER = re.compile(r"\[(\d+)\]")
+_TITLE_WORDS = 5
+
+
+def _plain(text: str) -> str:
+    """Lower case, no accents, single spaces: for matching a document title inside an answer."""
+    text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
+    text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+    return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
 @dataclass
@@ -94,6 +113,18 @@ class EvidenceNotebook:
 
     def all_indices(self) -> list[int]:
         return [item.index for item in self._items]
+
+    def indices_named_in(self, text: str) -> list[int]:
+        """Evidence whose document the answer names in words ("theo Quy định xét và công nhận
+        tốt nghiệp…") instead of with an [n] marker: the first words of its title, without the
+        "[Mẫu]" prefix, appear in the answer."""
+        body = _plain(text)
+        named = []
+        for item in self._items:
+            words = _plain(item.title.replace("[Mẫu]", "")).split()[:_TITLE_WORDS]
+            if len(words) >= 3 and " ".join(words) in body:
+                named.append(item.index)
+        return named
 
     def all_sources(self) -> list[Source]:
         return [item.to_source() for item in self._items]
@@ -221,8 +252,10 @@ async def run_academic_agent(
 
     for step in range(1, effective_max_steps + 1):
         steps_taken = step
+        # Only the agent's own calls count: llm.total_tokens also holds the earlier steps of the
+        # turn (intent recognition, rewrite, FAQ check), which once cut the agent off early.
         tokens_used = llm.total_tokens - start_total_tokens
-        if tokens_used >= effective_max_tokens or llm.total_tokens >= effective_max_tokens:
+        if tokens_used >= effective_max_tokens:
             logger.warning(
                 "Academic agent exceeded token budget: %d >= %d",
                 tokens_used,
@@ -368,12 +401,38 @@ async def run_academic_agent(
         except (AllModelsBusy, NoUsableModel, VlmError, RuntimeError, ValueError) as exc:
             logger.warning("Academic agent synthesis call failed: %s", exc)
 
+    # An answer with no [n] marker and no "nothing found" mark does not say what it rests on:
+    # ask once for the markers (or the mark) rather than guess its sources.
+    if (
+        final_answer_text
+        and notebook.has_items()
+        and NO_EVIDENCE_MARK not in final_answer_text
+        and not _CITATION_MARKER.search(final_answer_text)
+    ):
+        messages.append({"role": "assistant", "content": final_answer_text})
+        messages.append({"role": "user", "content": CITE_OR_MARK_PROMPT})
+        try:
+            reply = await pool.generate(
+                lambda model: llm.generate_with_tools(model, messages=messages, tools=None)
+            )
+            content, _ = reply.text
+            if content:
+                final_answer_text = content
+        except (AllModelsBusy, NoUsableModel, VlmError, RuntimeError, ValueError) as exc:
+            logger.warning("Academic agent citation retry failed: %s", exc)
+
     # Citation extraction & verification
     handover = False
     confidence = 0.8
     citations: list[dict[str, Any]] = []
 
-    if not final_answer_text or not notebook.has_items():
+    if final_answer_text and NO_EVIDENCE_MARK in final_answer_text:
+        final_answer_text = HANDOVER_ANSWER
+        handover = True
+        confidence = 0.2
+        if reason == "agent_completed":
+            reason = "no_evidence_found"
+    elif not final_answer_text or not notebook.has_items():
         final_answer_text = HANDOVER_ANSWER
         handover = True
         confidence = 0.2
@@ -388,11 +447,19 @@ async def run_academic_agent(
             citations = valid_citations
             handover = False
             confidence = min(0.95, 0.75 + len(valid_citations) * 0.05)
-        else:
-            # Model didn't include [1] markers: attach top gathered sources
-            citations = notebook.build_citations(notebook.all_indices()[:3])
+        elif named := notebook.indices_named_in(final_answer_text):
+            # No [n] markers, but the answer names its documents: cite those, and only those.
+            citations = notebook.build_citations(named)
             handover = False
             confidence = 0.7
+        else:
+            # Neither markers nor named documents: nothing shows what the answer rests on, so it
+            # is not presented as grounded (it used to borrow the first sources it had read).
+            final_answer_text = HANDOVER_ANSWER
+            handover = True
+            confidence = 0.2
+            if reason == "agent_completed":
+                reason = "uncited_answer"
 
     latency_ms = int((time.perf_counter() - start_time) * 1000)
     prompt_tokens = llm.total_prompt_tokens - start_prompt_tokens

@@ -19,4 +19,6 @@ Thư mục này lưu trữ các tệp cấu hình, từ vựng và checkpoint c�
    ```bash
    Expand-Archive -Path router_artifacts.zip -DestinationPath ml/phobert/artifacts/router -Force
    ```
-3. Sau khi giải nén, FastAPI sẽ tự động nhận diện `model_quantized.onnx` khi biến môi trường `ROUTER_MODE=phobert`.
+3. Sau khi giải nén, FastAPI dùng file `PHOBERT_MODEL_FILE` (mặc định `model.onnx`) khi `ROUTER_MODE=phobert`; thiếu file đó thì dùng file còn lại.
+
+> **Lưu ý (2026-12-11):** bản `model_quantized.onnx` của lần export đầu chỉ đạt 87.4% trên tập test (bản gốc 95.6%) vì nén cả lớp embedding và lớp phân loại. `export_onnx.py` đã sửa cách nén (theo kênh, giữ lớp phân loại và embedding: 94.8%). Máy dev đã thay bằng bản nén mới (2026-12-12, 284 MB, 94.8%, ~97 ms/câu; bản cũ đổi tên `model_quantized_v1_old.onnx`) và đặt `PHOBERT_MODEL_FILE=model_quantized.onnx`. Lý do định tuyến trong chat ghi tên file đang dùng, ví dụ `PhoBERT (model_quantized.onnx) dự đoán nhãn ...`.

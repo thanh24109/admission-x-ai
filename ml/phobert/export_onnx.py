@@ -3,7 +3,8 @@
 
 Exports a trained PhoBERT PyTorch checkpoint to:
 1. model.onnx (FP32 ONNX graph)
-2. model_quantized.onnx (INT8 dynamically quantized for ultra-fast CPU inference)
+2. model_quantized.onnx (INT8 encoder weights, per channel; classifier head and embeddings kept
+   in float). The API loads model.onnx unless PHOBERT_MODEL_FILE names the INT8 file.
 """
 
 from __future__ import annotations
@@ -90,12 +91,23 @@ def export_and_quantize(model_dir: Path, output_dir: Path, max_length: int = 128
     onnx.checker.check_model(onnx_model)
     logger.info("ONNX export succeeded. Model graph verified.")
 
-    # Apply INT8 dynamic quantization
+    # INT8 dynamic quantization of the encoder's weight matrices only. Quantizing everything
+    # (embeddings and the classifier head included, per-tensor) cost 8 points of accuracy on the
+    # test split (95.6% -> 87.4%); per-channel weights with the classifier head and the
+    # embeddings kept in float lose about one case in 135 (94.8%).
     logger.info("Quantizing ONNX model to INT8: %s ...", quantized_path)
+    classifier_nodes = [n.name for n in onnx_model.graph.node if "/classifier/" in n.name]
     quantize_dynamic(
         model_input=str(onnx_path),
         model_output=str(quantized_path),
         weight_type=QuantType.QInt8,
+        per_channel=True,
+        op_types_to_quantize=["MatMul", "Gemm"],
+        nodes_to_exclude=classifier_nodes,
+    )
+    logger.info(
+        "Check the INT8 file before using it (PHOBERT_MODEL_FILE=model_quantized.onnx): "
+        "compare both files on data/test.jsonl; keep model.onnx if accuracy drops."
     )
 
     # Copy / save tokenizer and config files to output_dir

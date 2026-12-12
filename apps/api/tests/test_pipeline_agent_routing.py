@@ -21,6 +21,17 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+@pytest.fixture(autouse=True)
+def default_routing():
+    """The code defaults, whatever the local .env says (ROUTER_MODE=phobert, INTENT_MODE=shadow
+    made the flows of these tests differ from machine to machine)."""
+    with (
+        patch("app.services.rag.pipeline.settings.router_mode", "rules"),
+        patch("app.services.rag.pipeline.settings.intent_mode", "off"),
+    ):
+        yield
+
+
 async def test_guest_user_multi_step_falls_back_to_standard_rag() -> None:
     db = AsyncMock()
     provider = AsyncMock()
@@ -123,6 +134,146 @@ async def test_authenticated_user_multi_step_invokes_agent() -> None:
         assert ans.flow[-1] == {"step": "agent", "status": "hit", "detail": "2 lần gọi công cụ"}
 
 
+def _agent_result(*, handover: bool) -> AgentResult:
+    return AgentResult(
+        answer="Theo Điều 16 [1], sinh viên bị buộc thôi học khi…" if not handover else "…",
+        handover=handover,
+        confidence=0.85 if not handover else 0.0,
+        citations=[] if handover else [{"title": "Quy chế đào tạo", "source": "Điều 16 · trang 7"}],
+        tool_calls=[{"name": "search_documents"}],
+        steps=2,
+        prompt_tokens=300,
+        completion_tokens=80,
+        total_tokens=380,
+        latency_ms=900,
+        reason="agent_completed",
+    )
+
+
+def _rag_miss() -> MagicMock:
+    miss = MagicMock(
+        answer="Chưa tìm thấy quy định phù hợp…",
+        handover=True,
+        confidence=0.0,
+        citations=[],
+        reason="no_sources",
+    )
+    miss.sources = []
+    return miss
+
+
+async def _simple_turn(*, user_id, rag, agent, llm=True, router_mode="rules"):
+    """A simple question (router: simple_retrieval) with the given RAG result and agent mock."""
+    provider = AsyncMock()
+    provider.embed = AsyncMock(return_value=[[0.1] * 1536])
+    with (
+        patch("app.services.rag.pipeline.settings.router_mode", router_mode),
+        patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
+        patch(
+            "app.services.faq_service.semantic_candidates",
+            new_callable=AsyncMock,
+            return_value=[],
+        ),
+        patch(
+            "app.services.rag.pipeline.answer_question", new_callable=AsyncMock, return_value=rag
+        ),
+        patch("app.services.rag.pipeline.run_academic_agent", agent),
+    ):
+        return await answer_turn(
+            AsyncMock(),
+            provider,
+            AsyncMock(),
+            MagicMock(spec=ModelPool),
+            "Sinh viên bị buộc thôi học trong trường hợp nào?",
+            user_id=user_id,
+            llm=AsyncMock() if llm else None,
+        )
+
+
+async def test_safety_net_rag_miss_escalates_to_agent() -> None:
+    agent = AsyncMock(return_value=_agent_result(handover=False))
+    ans = await _simple_turn(user_id=uuid.uuid4(), rag=_rag_miss(), agent=agent)
+
+    assert agent.await_count == 1
+    assert ans.source == AnswerSource.AGENT
+    assert ans.handover is False
+    assert ans.route_decision == RouteLabel.MULTI_STEP_RETRIEVAL.value
+    assert "chuyển Agent" in ans.route_reason
+    assert [s["step"] for s in ans.flow][-2:] == ["retrieve", "agent_escalation"]
+    assert ans.flow[-1]["status"] == "hit"
+
+
+async def test_safety_net_agent_also_finds_nothing_keeps_the_rag_handover() -> None:
+    agent = AsyncMock(return_value=_agent_result(handover=True))
+    ans = await _simple_turn(user_id=uuid.uuid4(), rag=_rag_miss(), agent=agent)
+
+    assert agent.await_count == 1
+    assert ans.source == AnswerSource.HANDOVER
+    assert ans.answer == "Chưa tìm thấy quy định phù hợp…"
+    assert ans.flow[-1] == {
+        "step": "agent_escalation",
+        "status": "handover",
+        "detail": "RAG không đủ căn cứ · 1 lần gọi công cụ",
+    }
+
+
+async def test_safety_net_agent_error_keeps_the_rag_answer() -> None:
+    agent = AsyncMock(side_effect=KeyError("boom"))
+    ans = await _simple_turn(user_id=uuid.uuid4(), rag=_rag_miss(), agent=agent)
+
+    assert ans.source == AnswerSource.HANDOVER
+    assert ans.answer == "Chưa tìm thấy quy định phù hợp…"
+    assert ans.flow[-1]["step"] == "agent_escalation"
+    assert ans.flow[-1]["status"] == "fail"
+
+
+@pytest.mark.parametrize(
+    ("case", "kwargs"),
+    [
+        ("guest", {"user_id": None}),
+        ("no model client", {"user_id": uuid.uuid4(), "llm": False}),
+        ("plain-RAG baseline", {"user_id": uuid.uuid4(), "router_mode": "off"}),
+    ],
+)
+async def test_safety_net_skipped(case: str, kwargs: dict) -> None:
+    agent = AsyncMock(return_value=_agent_result(handover=False))
+    ans = await _simple_turn(rag=_rag_miss(), agent=agent, **kwargs)
+
+    assert agent.await_count == 0, case
+    assert ans.source == AnswerSource.HANDOVER
+    assert "agent_escalation" not in [s["step"] for s in ans.flow]
+
+
+@pytest.mark.parametrize("label", [RouteLabel.UNCERTAIN, RouteLabel.OUT_OF_SCOPE])
+async def test_safety_net_skipped_when_the_router_did_not_pick_rag(label: RouteLabel) -> None:
+    """Unclear or out-of-scope picks that a guard kept searching end as before (clarify or
+    handover); the agent is not spent on them."""
+    from app.ai.routing.rules import RouteDecision
+
+    agent = AsyncMock(return_value=_agent_result(handover=False))
+    with patch(
+        "app.services.rag.pipeline.route_academic_query",
+        return_value=RouteDecision(label=label, confidence=0.5, reason="test"),
+    ):
+        ans = await _simple_turn(user_id=uuid.uuid4(), rag=_rag_miss(), agent=agent)
+
+    assert agent.await_count == 0
+    assert ans.source in (AnswerSource.CLARIFY, AnswerSource.HANDOVER)
+    assert "agent_escalation" not in [s["step"] for s in ans.flow]
+
+
+async def test_safety_net_not_used_when_rag_answers() -> None:
+    answered = MagicMock(
+        answer="Theo Điều 16…", handover=False, confidence=0.8, citations=[], reason="answered"
+    )
+    answered.sources = [1]
+    agent = AsyncMock(return_value=_agent_result(handover=False))
+    ans = await _simple_turn(user_id=uuid.uuid4(), rag=answered, agent=agent)
+
+    assert agent.await_count == 0
+    assert ans.source == AnswerSource.RAG
+
+
 async def test_shadow_intent_mode_traces_the_frame_without_changing_the_route() -> None:
     """INTENT_MODE=shadow: the understanding step runs and is traced; the old route answers."""
     import json
@@ -213,3 +364,157 @@ async def test_shadow_intent_mode_traces_the_frame_without_changing_the_route() 
     # A guest with a personal case and no GPA: the dispatcher would ask for it.
     assert ans.intent_frame["action"] == "ask_slots"
     assert ans.intent_frame["ask_slots"] == ["gpa"]
+
+
+# PhoBERT's grey zone: the intent step decides (refuse, ask back or search).
+
+
+def _frame(intent: str, *, candidates: list[str] | None = None, confidence: str = "high"):
+    from app.ai.intents import IntentFrame
+    from app.ai.intents.frame import IntentKind
+
+    return IntentFrame(
+        standalone_question="câu hỏi",
+        intent=intent,
+        kind=IntentKind.LOOKUP,
+        candidate_intents=candidates or [],
+        confidence=confidence,
+        source="llm",
+    )
+
+
+async def _grey_turn(question: str, label: RouteLabel, understood):
+    """A turn whose router says `label`; `understood` is the intent step's frame (or error)."""
+    from app.ai.routing.rules import RouteDecision
+
+    answered = MagicMock(
+        answer="Theo quy định…", handover=False, confidence=0.8, citations=[], reason="answered"
+    )
+    answered.sources = [1]
+    understand = AsyncMock(side_effect=understood if isinstance(understood, Exception) else None)
+    if not isinstance(understood, Exception):
+        understand.return_value = understood
+    rag = AsyncMock(return_value=answered)
+    with (
+        patch(
+            "app.services.rag.pipeline.route_academic_query",
+            return_value=RouteDecision(label=label, confidence=0.6, reason="PhoBERT"),
+        ),
+        patch("app.services.rag.pipeline.understand", understand),
+        patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
+        patch(
+            "app.services.faq_service.semantic_candidates",
+            new_callable=AsyncMock,
+            return_value=[],
+        ),
+        patch("app.services.rag.pipeline.answer_question", rag),
+    ):
+        provider = AsyncMock()
+        provider.embed = AsyncMock(return_value=[[0.1] * 1536])
+        ans = await answer_turn(
+            AsyncMock(),
+            provider,
+            AsyncMock(),
+            MagicMock(spec=ModelPool),
+            question,
+            user_id=uuid.uuid4(),
+            llm=AsyncMock(),
+        )
+    return ans, understand, rag
+
+
+async def test_grey_zone_out_of_scope_confirmed_by_intent_is_refused() -> None:
+    from app.ai.intents.frame import OUT_OF_SCOPE
+
+    ans, understand, rag = await _grey_turn(
+        "Gợi ý quán cà phê yên tĩnh gần trường để học nhóm.",
+        RouteLabel.OUT_OF_SCOPE,
+        _frame(OUT_OF_SCOPE),
+    )
+
+    assert understand.await_count == 1
+    assert rag.await_count == 0
+    assert ans.source == AnswerSource.OUT_OF_SCOPE
+    assert ans.route_decision == RouteLabel.OUT_OF_SCOPE.value
+    assert [s["step"] for s in ans.flow][-2:] == ["intent_check", "out_of_scope"]
+
+
+async def test_grey_zone_out_of_scope_that_is_academic_is_searched() -> None:
+    ans, _, rag = await _grey_turn(
+        "Bộ phận một cửa làm việc vào giờ nào?",
+        RouteLabel.OUT_OF_SCOPE,
+        _frame("dkhp.thoi_gian_dang_ky"),
+    )
+
+    assert rag.await_count == 1
+    assert ans.source == AnswerSource.RAG
+    assert ans.route_decision == RouteLabel.SIMPLE_RETRIEVAL.value
+    assert "Ý định: dkhp.thoi_gian_dang_ky" in ans.route_reason
+    check = next(s for s in ans.flow if s["step"] == "intent_check")
+    assert check["status"] == "override"
+
+
+async def test_grey_zone_unclear_question_is_asked_back_with_topics() -> None:
+    from app.ai.intents.frame import UNCLEAR
+
+    ans, _, rag = await _grey_turn(
+        "Em muốn hỏi về điểm.",
+        RouteLabel.UNCERTAIN,
+        _frame(UNCLEAR, candidates=["dkhp.han_muc_tin_chi", "dkhp.rut_hoc_phan"]),
+    )
+
+    assert rag.await_count == 0
+    assert ans.source == AnswerSource.CLARIFY
+    assert "Số tín chỉ được đăng ký hay Rút học phần" in ans.answer
+    assert [s["step"] for s in ans.flow][-2:] == ["intent_check", "clarify"]
+
+
+async def test_grey_zone_clear_intent_is_searched_without_asking() -> None:
+    ans, _, rag = await _grey_turn(
+        "Rút học phần thì làm thế nào ạ?", RouteLabel.UNCERTAIN, _frame("dkhp.rut_hoc_phan")
+    )
+
+    assert rag.await_count == 1
+    assert ans.source == AnswerSource.RAG
+    assert "fail_open" not in [s["step"] for s in ans.flow]
+
+
+async def test_grey_zone_intent_failure_keeps_the_router_path() -> None:
+    ans, understand, rag = await _grey_turn(
+        "Rút học phần thì làm thế nào ạ?", RouteLabel.UNCERTAIN, RuntimeError("boom")
+    )
+
+    assert understand.await_count == 1
+    assert rag.await_count == 1
+    assert "fail_open" in [s["step"] for s in ans.flow]
+
+
+@pytest.mark.parametrize(
+    ("question", "label"),
+    [
+        ("Giá vàng hôm nay là bao nhiêu?", RouteLabel.OUT_OF_SCOPE),  # on the out-of-scope list
+        ("Kỷ luật cảnh cáo có hiệu lực bao lâu?", RouteLabel.OUT_OF_SCOPE),  # academic keyword
+        ("Sinh viên bị buộc thôi học trong trường hợp nào?", RouteLabel.SIMPLE_RETRIEVAL),
+    ],
+)
+async def test_intent_step_not_paid_outside_the_grey_zone(question: str, label: RouteLabel) -> None:
+    _, understand, _ = await _grey_turn(question, label, _frame("dkhp.rut_hoc_phan"))
+
+    assert understand.await_count == 0
+
+
+async def test_grey_zone_unsure_router_is_not_refused_on_the_intent_alone() -> None:
+    """PhoBERT unsure + intent "out of scope": searched as before (school topics outside the intent
+    list, e.g. a contest, were refused otherwise)."""
+    from app.ai.intents.frame import OUT_OF_SCOPE
+
+    ans, _, rag = await _grey_turn(
+        "Giải nhất cuộc thi Sáng tạo năng lượng xanh trị giá bao nhiêu?",
+        RouteLabel.UNCERTAIN,
+        _frame(OUT_OF_SCOPE),
+    )
+
+    assert rag.await_count == 1
+    assert ans.source == AnswerSource.RAG
+    steps = [s["step"] for s in ans.flow]
+    assert "intent_check" in steps and "fail_open" in steps

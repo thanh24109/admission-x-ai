@@ -46,6 +46,7 @@ class PhoBERTRouter:
             2: "out_of_scope",
         }
         self._initialized = False
+        self.loaded_file: str | None = None
 
     def is_ready(self) -> bool:
         """Checks if onnxruntime is installed and ONNX model file exists."""
@@ -55,10 +56,18 @@ class PhoBERTRouter:
         if not self.model_dir.exists():
             return False
 
-        # Look for quantized model first, fallback to base onnx model
-        quantized = self.model_dir / "model_quantized.onnx"
-        base_onnx = self.model_dir / "model.onnx"
-        return quantized.exists() or base_onnx.exists()
+        return self._model_file() is not None
+
+    def _model_file(self) -> Path | None:
+        """The ONNX file to load: `phobert_model_file` (default model.onnx), else the other one."""
+        preferred = self.model_dir / (settings.phobert_model_file or "model.onnx")
+        if preferred.exists():
+            return preferred
+        for name in ("model.onnx", "model_quantized.onnx"):
+            candidate = self.model_dir / name
+            if candidate.exists():
+                return candidate
+        return None
 
     def load(self) -> None:
         """Loads ONNX inference session and tokenizer."""
@@ -70,8 +79,7 @@ class PhoBERTRouter:
                 f"PhoBERT model weights not ready at {self.model_dir} or dependencies missing."
             )
 
-        quantized = self.model_dir / "model_quantized.onnx"
-        model_file = quantized if quantized.exists() else self.model_dir / "model.onnx"
+        model_file = self._model_file()
 
         # Load ID2LABEL mapping if present
         meta_file = self.model_dir / "id2label.json"
@@ -95,6 +103,7 @@ class PhoBERTRouter:
             providers=["CPUExecutionProvider"],
         )
         self._tokenizer = AutoTokenizer.from_pretrained(str(self.model_dir), use_fast=False)
+        self.loaded_file = model_file.name
         self._initialized = True
 
     def predict_proba(self, text: str) -> dict[str, float]:
@@ -137,7 +146,7 @@ class PhoBERTRouter:
                 label=RouteLabel.UNCERTAIN,
                 confidence=round(max_p, 4),
                 reason=(
-                    f"PhoBERT: độ tự tin {max_p:.2f} < ngưỡng {self.threshold:.2f} "
+                    f"PhoBERT ({self.loaded_file}): độ tự tin {max_p:.2f} < ngưỡng {self.threshold:.2f} "
                     f"(dự đoán ban đầu: {best_label})"
                 ),
             )
@@ -150,7 +159,7 @@ class PhoBERTRouter:
         return RouteDecision(
             label=canonical_label,
             confidence=round(max_p, 4),
-            reason=f"PhoBERT ONNX dự đoán nhãn '{best_label}' với xác suất {max_p:.2f}",
+            reason=f"PhoBERT ({self.loaded_file}) dự đoán nhãn '{best_label}' với xác suất {max_p:.2f}",
         )
 
 
