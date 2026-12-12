@@ -21,7 +21,7 @@ import type {
 
 // --- API shapes -------------------------------------------------------------------------------
 
-export type ApiRoleCode = "STUDENT" | "ACADEMIC_STAFF" | "STUDENT_AFFAIRS" | "ADMIN";
+export type ApiRoleCode = "STUDENT" | "ACADEMIC_STAFF" | "STUDENT_AFFAIRS" | "IT_SUPPORT" | "ADMIN";
 export type ApiGender = "male" | "female" | "other";
 
 export interface ApiAdminUser {
@@ -93,6 +93,7 @@ const ROLE_TO_API: Record<UserRoleType, ApiRoleCode> = {
   student: "STUDENT",
   officer: "ACADEMIC_STAFF",
   student_affairs: "STUDENT_AFFAIRS",
+  it_support: "IT_SUPPORT",
   admin: "ADMIN",
 };
 
@@ -100,6 +101,7 @@ export const ROLE_LABELS: Record<UserRoleType, string> = {
   student: "Sinh viên",
   officer: "Cán bộ",
   student_affairs: "Công tác sinh viên",
+  it_support: "Trung tâm CNTT",
   admin: "Quản trị viên",
 };
 

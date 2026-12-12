@@ -16,10 +16,11 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronLeft,
+  LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/authContext";
-import { roleLabel } from "@/lib/authRoles";
+import { isTicketOnlyRole, roleLabel } from "@/lib/authRoles";
 
 interface StaffSidebarProps {
   collapsed?: boolean;
@@ -43,6 +44,8 @@ export function StaffSidebar({
 }: StaffSidebarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
+  // Trung tâm CNTT works only on its ticket queue (and may try the chatbot).
+  const ticketOnly = isTicketOnlyRole(user?.role);
 
   // State for expanded menu groups matching the screenshot:
   // "Kho tri thức RAG" is open by default
@@ -91,7 +94,6 @@ export function StaffSidebar({
       icon: Users,
       children: [
         { title: "Câu hỏi sinh viên", href: "/staff/questions" },
-        { title: "Phân công & xử lý", href: "/staff/handovers" },
         { title: "Lịch sử hỗ trợ", href: "/staff/support-history" },
       ],
     },
@@ -135,7 +137,7 @@ export function StaffSidebar({
     >
       {/* 1. Header / Logo Section */}
       <div className="flex flex-col px-5 py-4 border-b border-[#E3ECF8] dark:border-[#253B5B]">
-        <Link href="/staff/dashboard" className="flex items-center gap-3 group">
+        <Link href={ticketOnly ? "/staff/tickets" : "/staff/dashboard"} className="flex items-center gap-3 group">
           <div className="relative w-9 h-9 shrink-0">
             <Image
               src="/asset/logo-dark.svg"
@@ -182,6 +184,7 @@ export function StaffSidebar({
       {/* 2. Navigation items */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5 no-scrollbar">
         {/* Tổng quan (Active on /staff or /staff/dashboard) */}
+        {!ticketOnly && (
         <div>
           <Link
             href="/staff/dashboard"
@@ -195,6 +198,24 @@ export function StaffSidebar({
           >
             <Home className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Tổng quan</span>}
+          </Link>
+        </div>
+        )}
+
+        {/* Yêu cầu hỗ trợ (tickets) */}
+        <div>
+          <Link
+            href="/staff/tickets"
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
+              pathname.startsWith("/staff/tickets")
+                ? "bg-[#0866F5] text-white shadow-sm font-semibold"
+                : "text-[#667DAA] dark:text-[#9CB1D3] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F0F5FD] dark:hover:bg-[#142640]"
+            )}
+            title="Yêu cầu hỗ trợ"
+          >
+            <LifeBuoy className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Yêu cầu hỗ trợ</span>}
           </Link>
         </div>
 
@@ -230,7 +251,7 @@ export function StaffSidebar({
         </div>
 
         {/* Collapsible Menu Groups */}
-        {navGroups.map((group) => {
+        {(ticketOnly ? [] : navGroups).map((group) => {
           const Icon = group.icon;
           const isOpen = openGroups[group.id];
           const isGroupActive = group.children?.some(

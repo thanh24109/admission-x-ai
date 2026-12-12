@@ -39,8 +39,8 @@ const navItems: NavItem[] = [
   { id: "conversations", title: "Lịch sử hội thoại", href: "/candidate/conversations", icon: Clock },
   { id: "documents", title: "Thư viện tài liệu", href: "/candidate/documents", icon: FileText },
   { id: "suggestions", title: "Câu hỏi gợi ý", href: "/candidate#suggestions", icon: HelpCircle },
-  { id: "news", title: "Tin tức học vụ", href: "/candidate/notifications", icon: Bell },
-  { id: "support", title: "Liên hệ hỗ trợ", href: "/candidate/support", icon: Headphones },
+  { id: "news", title: "Thông báo", href: "/candidate/notifications", icon: Bell },
+  { id: "support", title: "Yêu cầu hỗ trợ", href: "/candidate/support", icon: Headphones },
 ];
 
 export function CandidateSidebar({

@@ -100,6 +100,13 @@ export function UserDetailSheet({
             <span>Công tác sinh viên</span>
           </span>
         );
+      case "it_support":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#CFFAFE] text-[#0E7490] dark:bg-cyan-950/60 dark:text-cyan-300 border border-cyan-100 dark:border-cyan-900/40">
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>Trung tâm CNTT</span>
+          </span>
+        );
       case "admin":
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EDE9FE] text-[#7C3AED] dark:bg-purple-950/60 dark:text-purple-300 border border-purple-100 dark:border-purple-900/40">

@@ -14,6 +14,7 @@ import {
   ChevronDown,
   UserRound,
   Users,
+  Monitor,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
@@ -45,6 +46,11 @@ const ROLE_DISPLAY: Record<string, RoleDisplay> = {
     icon: Users,
     iconClass: "bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400",
   },
+  IT_SUPPORT: {
+    label: "Trung tâm CNTT",
+    icon: Monitor,
+    iconClass: "bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400",
+  },
   STUDENT: {
     label: "Sinh viên",
     icon: GraduationCap,
@@ -58,7 +64,7 @@ const DEFAULT_DISPLAY: Omit<RoleDisplay, "label"> = {
 };
 
 // Known roles first, in this order; any other role follows in the order the API sent it.
-const ROLE_ORDER = ["ADMIN", "ACADEMIC_STAFF", "STUDENT_AFFAIRS", "STUDENT"];
+const ROLE_ORDER = ["ADMIN", "ACADEMIC_STAFF", "STUDENT_AFFAIRS", "IT_SUPPORT", "STUDENT"];
 
 interface QuickOption {
   apiRole: string;
