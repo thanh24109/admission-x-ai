@@ -322,6 +322,7 @@ def test_demo_accounts_listed_when_active(client: TestClient, monkeypatch) -> No
         {"role": "ADMIN", "email": settings.dev_admin_email},
         {"role": "ACADEMIC_STAFF", "email": "cb@dev.epu.local"},
         {"role": "STUDENT_AFFAIRS", "email": settings.dev_student_affairs_email},
+        {"role": "IT_SUPPORT", "email": settings.dev_it_support_email},
         {"role": "STUDENT", "email": settings.dev_student_email},
     ]
 

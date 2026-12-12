@@ -29,9 +29,10 @@ def test_seed_allowed_in_development() -> None:
 def test_accounts_without_password_env_are_skipped() -> None:
     accounts, warnings = build_dev_accounts(_cfg(dev_admin_password="admin-pass-123"))
     assert [a.role for a in accounts] == [RoleCode.ADMIN]
-    assert len(warnings) == 3
+    assert len(warnings) == 4
     assert any("DEV_STAFF_PASSWORD" in w for w in warnings)
     assert any("DEV_STUDENT_AFFAIRS_PASSWORD" in w for w in warnings)
+    assert any("DEV_IT_SUPPORT_PASSWORD" in w for w in warnings)
     assert any("DEV_STUDENT_PASSWORD" in w for w in warnings)
 
 
@@ -41,6 +42,7 @@ def test_all_roles_seeded_when_passwords_present() -> None:
             dev_admin_password="admin-pass-123",
             dev_staff_password="staff-pass-123",
             dev_student_affairs_password="ctsv-pass-123",
+            dev_it_support_password="cntt-pass-123",
             dev_student_password="student-pass-123",
             dev_staff_email="  cb@dev.epu.local ",
         )
@@ -50,6 +52,7 @@ def test_all_roles_seeded_when_passwords_present() -> None:
         RoleCode.ADMIN,
         RoleCode.ACADEMIC_STAFF,
         RoleCode.STUDENT_AFFAIRS,
+        RoleCode.IT_SUPPORT,
         RoleCode.STUDENT,
     ]
     assert accounts[1].email == "cb@dev.epu.local"

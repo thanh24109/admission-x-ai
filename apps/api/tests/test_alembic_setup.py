@@ -50,6 +50,8 @@ ALL_UPGRADE_SQL = (
     API_DIR / "migrations" / "sql" / "0010_docling_page_method.sql",
     API_DIR / "migrations" / "sql" / "0011_agentic_chat.sql",
     API_DIR / "migrations" / "sql" / "0012_intent_trace.sql",
+    API_DIR / "migrations" / "sql" / "0013_student_affairs_role.sql",
+    API_DIR / "migrations" / "sql" / "0014_support_tickets.sql",
 )
 
 
@@ -61,7 +63,9 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0012_intent_trace"]
+    assert script.get_heads() == ["0014_support_tickets"]
+    assert script.get_revision("0014_support_tickets").down_revision == "0013_student_affairs_role"
+    assert script.get_revision("0013_student_affairs_role").down_revision == "0012_intent_trace"
     assert script.get_revision("0012_intent_trace").down_revision == "0011_agentic_chat"
     assert script.get_revision("0011_agentic_chat").down_revision == "0010_docling_page_method"
     assert script.get_revision("0010_docling_page_method").down_revision == "0009_faq_metadata"
@@ -139,6 +143,12 @@ def test_metadata_contains_only_auth_tables() -> None:
         "faqs",
         "ingestion_jobs",
         "chat_turn_traces",
+        "support_units",
+        "support_unit_members",
+        "support_tickets",
+        "support_ticket_messages",
+        "support_ticket_events",
+        "support_ticket_attachments",
     }
 
 
@@ -154,8 +164,18 @@ def test_model_index_names_exist_in_migration() -> None:
         ChatMessage,
         Faq,
         ChatTurnTrace,
+        *(
+            Base.metadata.tables[name]
+            for name in (
+                "support_tickets",
+                "support_ticket_messages",
+                "support_ticket_events",
+                "support_ticket_attachments",
+            )
+        ),
     ):
-        for index in model.__table__.indexes:
+        table = getattr(model, "__table__", model)
+        for index in table.indexes:
             assert re.search(rf"create (unique )?index if not exists {index.name}\b", sql), (
                 index.name
             )

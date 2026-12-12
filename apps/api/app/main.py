@@ -15,6 +15,7 @@ from app.api.routes import (
     handovers,
     knowledge_documents,
     metrics,
+    tickets,
 )
 from app.core.config import settings
 from app.db.session import check_db_connection, close_db, init_db
@@ -62,4 +63,5 @@ app.include_router(faqs.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1", tags=["chat"])
 app.include_router(conversations.router, prefix="/api/v1", tags=["conversations"])
 app.include_router(handovers.router, prefix="/api/v1", tags=["handovers"])
+app.include_router(tickets.router, prefix="/api/v1")
 app.include_router(metrics.router, prefix="/api/v1", tags=["metrics"])

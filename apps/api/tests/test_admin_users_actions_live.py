@@ -13,7 +13,7 @@ from test_admin_users_live import BASE, _token
 from test_auth_flow_live import _bearer, _login
 
 from app.core.config import settings
-from app.core.roles import RoleCode
+from app.core.roles import SYSTEM_ROLES, RoleCode
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
@@ -204,11 +204,15 @@ async def test_roles_list_counts_and_permissions(api) -> None:
     response = await client.get("/api/v1/admin/roles", headers=admin)
     assert response.status_code == 200
     roles = {role["code"]: role for role in response.json()}
-    assert set(roles) == {"STUDENT", "ACADEMIC_STAFF", "ADMIN"}
-    assert all(role["user_count"] == 1 and role["is_system"] for role in roles.values())
+    assert set(roles) == {role.code.value for role in SYSTEM_ROLES}
+    assert all(role["is_system"] for role in roles.values())
+    # conftest seeds one STUDENT, ACADEMIC_STAFF and ADMIN account.
+    assert all(roles[code]["user_count"] == 1 for code in ("STUDENT", "ACADEMIC_STAFF", "ADMIN"))
     codes = {code: {p["code"] for p in role["permissions"]} for code, role in roles.items()}
     assert "users:manage" in codes["ADMIN"] and "users:manage" not in codes["ACADEMIC_STAFF"]
-    assert codes["STUDENT"] < codes["ACADEMIC_STAFF"] < codes["ADMIN"]
+    # Only students send tickets; staff work them.
+    assert codes["STUDENT"] - {"tickets:create"} < codes["ACADEMIC_STAFF"] < codes["ADMIN"]
+    assert "tickets:handle" in codes["IT_SUPPORT"] and "handovers:read" not in codes["IT_SUPPORT"]
 
     student = await _token(client, RoleCode.STUDENT)
     assert (await client.get("/api/v1/admin/roles", headers=student)).status_code == 403

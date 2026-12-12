@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     storage_signed_url_ttl_seconds: int = 5 * 60
     # Separate private bucket for the Markdown of the pipeline (extracted/reviewed/curated .md).
     storage_markdown_bucket: str = "knowledge-markdown"
+    # Private bucket for support ticket attachments (docs/tickets/PLAN.md): JPG, PNG, PDF.
+    storage_ticket_bucket: str = "ticket-attachments"
+
+    # Support tickets: an answered ticket the student does not react to closes after this many
+    # days; at most this many attachments per ticket.
+    ticket_auto_close_days: int = 7
+    ticket_max_attachments: int = 10
 
     # Document pipeline worker (docs/ingestion/01-audit.md §2.6): `npm run dev:worker`.
     ingestion_poll_seconds: float = 5.0
@@ -66,6 +73,11 @@ class Settings(BaseSettings):
     router_mode: Literal["off", "rules", "phobert"] = "rules"
     router_threshold: float = 0.75
     phobert_model_path: str = "ml/phobert/artifacts/router"
+    # ONNX file inside phobert_model_path. The full-precision export is the default: the INT8
+    # file made by the first export_onnx.py run lost 8 points of accuracy (95.6% -> 87.4% on the
+    # test split) and took academic questions for out_of_scope. Falls back to the other file
+    # (model_quantized.onnx <-> model.onnx) when the named one is missing.
+    phobert_model_file: str = "model.onnx"
 
     # Intent recognition (docs/intent/DESIGN.md): off = old flow only; shadow = the understanding
     # step runs, its frame is traced and its rewrite replaces the follow-up rewrite, but answers
@@ -106,6 +118,7 @@ class Settings(BaseSettings):
     dev_admin_email: str = "admin@dev.epu.local"
     dev_staff_email: str = "staff@dev.epu.local"
     dev_student_affairs_email: str = "ctsv@dev.epu.local"
+    dev_it_support_email: str = "cntt@dev.epu.local"
     dev_student_email: str = "student@dev.epu.local"
 
     # Admin user management (docs/admin-users): password given to accounts created or reset by

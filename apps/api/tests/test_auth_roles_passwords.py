@@ -9,6 +9,7 @@ def test_system_roles_are_exactly_the_supported_roles() -> None:
         RoleCode.STUDENT,
         RoleCode.ACADEMIC_STAFF,
         RoleCode.STUDENT_AFFAIRS,
+        RoleCode.IT_SUPPORT,
         RoleCode.ADMIN,
     ]
     assert all(r.name and r.description for r in SYSTEM_ROLES)

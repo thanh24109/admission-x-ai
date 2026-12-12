@@ -108,12 +108,16 @@ _ROLE_ROW = r"\('([A-Z_]+)',\s*'([^']*)',\s*'([^']*)',\s*true\)"
 STUDENT_AFFAIRS_SQL = re.sub(
     r"--[^\n]*", "", (MIGRATION.parent / "0013_student_affairs_role.sql").read_text("utf-8")
 )
+IT_SUPPORT_SQL = re.sub(
+    r"--[^\n]*", "", (MIGRATION.parent / "0014_support_tickets.sql").read_text("utf-8")
+)
 
 
 def test_migrations_seed_exactly_the_system_roles() -> None:
-    seeded = re.findall(_ROLE_ROW, SQL_NO_COMMENTS) + re.findall(_ROLE_ROW, STUDENT_AFFAIRS_SQL)
+    sources = (SQL_NO_COMMENTS, STUDENT_AFFAIRS_SQL, IT_SUPPORT_SQL)
+    seeded = [row for sql in sources for row in re.findall(_ROLE_ROW, sql)]
     assert sorted(seeded) == sorted((r.code.value, r.name, r.description) for r in SYSTEM_ROLES)
-    for sql in (SQL_NO_COMMENTS, STUDENT_AFFAIRS_SQL):
+    for sql in sources:
         assert "on conflict (code) do update set is_system = true" in sql
 
 

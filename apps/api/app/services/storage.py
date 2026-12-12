@@ -117,6 +117,33 @@ def document_object_key(document_id: UUID, file_name: str) -> str:
     return f"documents/{document_id}/{stem}.{ext}"
 
 
+# Support ticket attachments: proof photos, screenshots of errors, scanned papers.
+MAX_TICKET_ATTACHMENT_BYTES = 10 * 1024 * 1024
+TICKET_ATTACHMENT_TYPES: dict[str, str] = {
+    "pdf": "application/pdf",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "png": "image/png",
+}
+
+
+def ticket_bucket_spec(bucket_id: str) -> BucketSpec:
+    return BucketSpec(
+        id=bucket_id,
+        public=False,
+        file_size_limit=MAX_TICKET_ATTACHMENT_BYTES,
+        allowed_mime_types=tuple(sorted(set(TICKET_ATTACHMENT_TYPES.values()))),
+    )
+
+
+def ticket_attachment_key(ticket_id: UUID, attachment_id: UUID, file_name: str) -> str:
+    """tickets/<ticket uuid>/<attachment uuid>.<ext>: ASCII only, the name lives in the DB."""
+    ext = file_extension(file_name)
+    if ext not in TICKET_ATTACHMENT_TYPES:
+        raise ValueError(f"Unsupported attachment type: {file_name!r}")
+    return f"tickets/{ticket_id}/{attachment_id}.{ext}"
+
+
 def markdown_object_key(document_id: UUID, version_no: int, name: str = "extracted.md") -> str:
     """Key in the Markdown bucket: documents/<document uuid>/v<version>/<name>."""
     return f"documents/{document_id}/v{version_no}/{name}"

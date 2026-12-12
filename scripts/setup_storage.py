@@ -5,11 +5,13 @@ Usage (from repo root):
     uv run python -m scripts.setup_storage --apply            # create / update the buckets
     uv run python -m scripts.setup_storage --apply --verify   # + round-trip a probe file
 
-Needs SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY). Two private buckets:
+Needs SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY). Three private buckets:
 - STORAGE_BUCKET (default knowledge-documents): the original files
   (app.services.storage.documents_bucket_spec: 50MB, PDF/DOC/DOCX/PPTX/XLSX/JPG/PNG);
 - STORAGE_MARKDOWN_BUCKET (default knowledge-markdown): Markdown and JSON written by the
   document pipeline (markdown_bucket_spec: 10MB), kept apart from the original files.
+- STORAGE_TICKET_BUCKET (default ticket-attachments): support ticket attachments
+  (ticket_bucket_spec: 10MB, PDF/JPG/PNG).
 Idempotent: an existing bucket is only updated when its settings differ from its spec.
 
 --verify uploads a small probe file to each bucket under `_healthcheck/`, checks that the backend
@@ -36,6 +38,7 @@ from app.services.storage import (
     SupabaseStorage,
     documents_bucket_spec,
     markdown_bucket_spec,
+    ticket_bucket_spec,
 )
 
 PROBE_PDF = b"%PDF-1.4\n% storage healthcheck\n%%EOF\n"
@@ -66,6 +69,13 @@ def targets() -> list[Target]:
             PROBE_MD,
             MARKDOWN_CONTENT_TYPE,
             "md",
+        ),
+        Target(
+            settings.storage_ticket_bucket,
+            ticket_bucket_spec,
+            PROBE_PDF,
+            "application/pdf",
+            "pdf",
         ),
     ]
 

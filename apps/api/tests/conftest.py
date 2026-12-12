@@ -76,18 +76,22 @@ async def pg_schema():
 PASSWORDS = {
     "ADMIN": "admin-pass-123",
     "ACADEMIC_STAFF": "staff-pass-123",
+    "STUDENT_AFFAIRS": "ctsv-pass-123",
+    "IT_SUPPORT": "cntt-pass-123",
     "STUDENT": "student-pass-123",
 }
 EMAILS = {
     "ADMIN": "admin@test.epu.local",
     "ACADEMIC_STAFF": "staff@test.epu.local",
+    "STUDENT_AFFAIRS": "ctsv@test.epu.local",
+    "IT_SUPPORT": "cntt@test.epu.local",
     "STUDENT": "student@test.epu.local",
 }
 
 
 @pytest.fixture
 async def api(pg_schema, monkeypatch):
-    """(httpx client, PgSchema): migrated schema with the three accounts above seeded."""
+    """(httpx client, PgSchema): migrated schema with one account per role (above) seeded."""
     import httpx
     from alembic import command
     from pydantic import SecretStr

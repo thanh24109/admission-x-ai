@@ -207,6 +207,7 @@ async def demo_accounts(_enabled: None = Depends(_require_demo_login)) -> list[D
             RoleCode.ADMIN,
             RoleCode.ACADEMIC_STAFF,
             RoleCode.STUDENT_AFFAIRS,
+            RoleCode.IT_SUPPORT,
             RoleCode.STUDENT,
         )
     ]

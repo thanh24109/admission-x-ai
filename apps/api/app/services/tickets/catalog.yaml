@@ -1,0 +1,345 @@
+# Danh mục ticket hỗ trợ sinh viên (docs/tickets/PLAN.md §3).
+#
+# Đây là cấu hình chạy thật: app/services/tickets/catalog.py nạp và kiểm tra file này khi khởi
+# động (sai cấu trúc thì báo lỗi ngay). Phòng ban đổi tên, thêm loại, đổi hạn xử lý ở đây,
+# không cần sửa code. Mã loại được lưu nguyên văn trên ticket: đừng đổi mã của loại đã dùng,
+# hãy đặt `active: false` rồi thêm loại mới.
+#
+# - units[].roles: vai trò mặc định là thành viên bộ phận (ngoài các thành viên ghi trong bảng
+#   support_unit_members). ADMIN thấy mọi bộ phận.
+# - types[].kind: inquiry | request | incident | confidential (PLAN §3.1).
+# - types[].fields: thông tin form yêu cầu ngoài tiêu đề và nội dung. Họ tên, MSSV, lớp, ngành
+#   lấy từ hồ sơ sinh viên. type: text | textarea | number | date | select (cần options).
+# - types[].intents: mã ý định trong app/ai/intents/registry.yaml (chatbot dùng để chọn loại).
+# - sla_hours: hạn xử lý tính từ lúc gửi (mặc định default_sla_hours).
+
+version: 1
+default_sla_hours: 48
+default_unit: hoc_vu
+
+units:
+  - code: ctsv
+    name: Công tác sinh viên
+    description: Giấy tờ sinh viên, thẻ, bảo hiểm, rèn luyện, học bổng, chế độ chính sách, tư vấn.
+    roles: [STUDENT_AFFAIRS]
+  - code: hoc_vu
+    name: Học vụ
+    description: Đăng ký học phần, điểm, thi, bảo lưu, tốt nghiệp, học phí.
+    roles: [ACADEMIC_STAFF]
+  - code: cntt
+    name: Trung tâm Công nghệ thông tin
+    description: Tài khoản, email, lỗi truy cập hệ thống, học trực tuyến, Wi-Fi, phần mềm.
+    roles: [IT_SUPPORT]
+
+types:
+  # --- Công tác sinh viên -----------------------------------------------------------------------
+  - id: ctsv.giay_xac_nhan
+    unit: ctsv
+    kind: request
+    label: Xin giấy xác nhận sinh viên
+    description: Giấy xác nhận để vay vốn, tạm hoãn nghĩa vụ quân sự, xin việc, làm hồ sơ.
+    intents: [giay_to.xac_nhan_sinh_vien]
+    fields:
+      - { key: muc_dich, label: Mục đích sử dụng, type: select, required: true,
+          options: [Vay vốn ngân hàng, Tạm hoãn nghĩa vụ quân sự, Xin việc / thực tập, Khác] }
+      - { key: so_ban, label: Số bản, type: number, required: true, min: 1, max: 10 }
+
+  - id: ctsv.the_sinh_vien
+    unit: ctsv
+    kind: request
+    label: Cấp mới, cấp lại thẻ sinh viên
+    description: Mất, hỏng thẻ, hoặc thông tin trên thẻ và hệ thống bị sai.
+    intents: [giay_to.the_thong_tin_ca_nhan]
+    fields:
+      - { key: ly_do, label: Lý do, type: select, required: true,
+          options: [Mất thẻ, Thẻ bị hỏng, Sai thông tin trên thẻ, Sai thông tin trên hệ thống] }
+
+  - id: ctsv.bao_hiem_y_te
+    unit: ctsv
+    kind: request
+    label: Bảo hiểm y tế
+    description: Đăng ký, gia hạn, sai thông tin thẻ bảo hiểm y tế sinh viên.
+    fields:
+      - { key: van_de, label: Vấn đề, type: select, required: true,
+          options: [Đăng ký mới, Gia hạn, Sai thông tin, Chưa nhận được thẻ, Khác] }
+
+  - id: ctsv.diem_ren_luyen
+    unit: ctsv
+    kind: request
+    label: Khiếu nại điểm rèn luyện
+    description: Điểm rèn luyện chưa đúng với hoạt động đã tham gia.
+    intents: [ren_luyen.cach_tinh]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: diem_hien_tai, label: Điểm hiện tại, type: number, required: true, min: 0, max: 100 }
+      - { key: diem_de_nghi, label: Điểm đề nghị, type: number, required: true, min: 0, max: 100 }
+
+  - id: ctsv.hoc_bong
+    unit: ctsv
+    kind: request
+    label: Thắc mắc kết quả xét học bổng của tôi
+    description: Hỏi về kết quả xét học bổng khuyến khích học tập của bản thân.
+    intents: [hoc_bong.dieu_kien, hoc_bong.muc_hoc_bong, hoc_bong.lich_xet]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+
+  - id: ctsv.che_do_chinh_sach
+    unit: ctsv
+    kind: request
+    label: Miễn giảm học phí, trợ cấp, chế độ chính sách
+    description: Nộp hồ sơ hoặc hỏi tình trạng hồ sơ miễn giảm học phí, trợ cấp xã hội.
+    intents: [hoc_phi.mien_giam, ho_tro.hoan_canh_kho_khan]
+    fields:
+      - { key: doi_tuong, label: Đối tượng chính sách, type: text, required: true,
+          placeholder: "Ví dụ: hộ nghèo, con thương binh" }
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+
+  - id: ctsv.khen_thuong_ky_luat
+    unit: ctsv
+    kind: request
+    label: Khen thưởng, kỷ luật
+    description: Hồ sơ khen thưởng, thắc mắc về quyết định kỷ luật.
+    intents: [ren_luyen.khen_thuong_ky_luat]
+    fields:
+      - { key: so_quyet_dinh, label: Số quyết định (nếu có), type: text, required: false }
+
+  - id: ctsv.hoat_dong
+    unit: ctsv
+    kind: request
+    label: Xác nhận tham gia hoạt động ngoại khóa
+    description: Xác nhận tham gia hoạt động ngoại khóa, tình nguyện để cộng điểm rèn luyện.
+    fields:
+      - { key: ten_hoat_dong, label: Tên hoạt động, type: text, required: true }
+      - { key: thoi_gian, label: Thời gian tham gia, type: date, required: true }
+
+  - id: ctsv.tu_van_ca_nhan
+    unit: ctsv
+    kind: confidential
+    label: Tư vấn khó khăn học tập, đời sống, tâm lý
+    description: Chỉ cán bộ Công tác sinh viên đọc được nội dung yêu cầu này.
+    intents: [ho_tro.suc_khoe_tam_ly, ho_tro.hoan_canh_kho_khan]
+
+  - id: ctsv.phan_anh
+    unit: ctsv
+    kind: request
+    label: Phản ánh, kiến nghị, đề xuất
+    description: Góp ý về cơ sở vật chất, dịch vụ, hoạt động của trường.
+
+  - id: ctsv.khac
+    unit: ctsv
+    kind: inquiry
+    label: Câu hỏi khác về chế độ, quy định sinh viên
+    description: Dùng khi chatbot chưa trả lời được câu hỏi về chế độ, quy định sinh viên.
+
+  # --- Học vụ -----------------------------------------------------------------------------------
+  - id: hoc_vu.dang_ky_hoc_phan
+    unit: hoc_vu
+    kind: incident
+    label: Không đăng ký, hủy, điều chỉnh được học phần
+    description: Lớp hết chỗ, chưa đủ điều kiện, vượt hạn mức tín chỉ. Lỗi kỹ thuật của hệ thống thì gửi Trung tâm CNTT.
+    intents: [dkhp.han_muc_tin_chi, dkhp.rut_hoc_phan, dkhp.hoc_vuot_hoc_he]
+    sla_hours: 24
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+
+  - id: hoc_vu.hoc_lai_cai_thien
+    unit: hoc_vu
+    kind: request
+    label: Đăng ký học lại, học cải thiện
+    intents: [dkhp.hoc_lai_cai_thien]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+
+  - id: hoc_vu.diem_sai
+    unit: hoc_vu
+    kind: incident
+    label: Điểm thành phần, điểm thi bị sai hoặc thiếu
+    intents: [diem.thang_diem_quy_doi, diem.gpa_xep_loai]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+
+  - id: hoc_vu.phuc_khao
+    unit: hoc_vu
+    kind: request
+    label: Đăng ký phúc khảo điểm thi
+    intents: [thi.phuc_khao]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+      - { key: ngay_thi, label: Ngày thi, type: date, required: true }
+
+  - id: hoc_vu.lich_thi
+    unit: hoc_vu
+    kind: incident
+    label: Trùng lịch thi, không có tên trong danh sách thi
+    intents: [thi.lich_thi, thi.dieu_kien_du_thi]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+
+  - id: hoc_vu.hoan_thi
+    unit: hoc_vu
+    kind: request
+    label: Xin hoãn thi
+    intents: [thi.hoan_thi]
+    fields:
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+      - { key: ly_do, label: Lý do, type: textarea, required: true }
+
+  - id: hoc_vu.bao_luu
+    unit: hoc_vu
+    kind: request
+    label: Bảo lưu, tạm dừng học, quay lại học
+    intents: [bien_dong.bao_luu_tam_dung, bien_dong.thoi_hoc_quay_lai]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+      - { key: ly_do, label: Lý do, type: textarea, required: true }
+
+  - id: hoc_vu.thoi_hoc_chuyen_nganh
+    unit: hoc_vu
+    kind: request
+    label: Thôi học, chuyển ngành, chuyển trường, học song ngành
+    intents: [bien_dong.chuyen_nganh_chuyen_truong, bien_dong.song_nganh_van_bang_2]
+    fields:
+      - { key: nguyen_vong, label: Nguyện vọng, type: select, required: true,
+          options: [Thôi học, Chuyển ngành, Chuyển trường, Học song ngành] }
+      - { key: ly_do, label: Lý do, type: textarea, required: true }
+
+  - id: hoc_vu.hoc_phan_thay_the
+    unit: hoc_vu
+    kind: request
+    label: Học phần thay thế, miễn học phần, công nhận tín chỉ
+    intents: [tan_sv.chuong_trinh_dao_tao]
+    fields:
+      - { key: ma_hoc_phan, label: Mã học phần, type: text, required: true }
+
+  - id: hoc_vu.do_an
+    unit: hoc_vu
+    kind: request
+    label: Đồ án, khóa luận, đổi giảng viên hướng dẫn
+    intents: [tot_nghiep.do_an_thuc_tap]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+
+  - id: hoc_vu.xet_tot_nghiep
+    unit: hoc_vu
+    kind: request
+    label: Kiểm tra điều kiện xét tốt nghiệp của tôi
+    intents: [tot_nghiep.dieu_kien, tot_nghiep.dot_xet, tot_nghiep.chuan_dau_ra]
+    fields:
+      - { key: dot_xet, label: Đợt xét, type: text, required: true, placeholder: "Đợt tháng 6/2027" }
+
+  - id: hoc_vu.van_bang_bang_diem
+    unit: hoc_vu
+    kind: request
+    label: Bảng điểm, giấy chứng nhận tốt nghiệp tạm thời, văn bằng
+    intents: [tot_nghiep.van_bang_bang_diem]
+    fields:
+      - { key: loai_giay, label: Loại giấy tờ, type: select, required: true,
+          options: [Bảng điểm, Giấy chứng nhận tốt nghiệp tạm thời, Bản sao văn bằng] }
+      - { key: so_ban, label: Số bản, type: number, required: true, min: 1, max: 10 }
+
+  - id: hoc_vu.hoc_phi
+    unit: hoc_vu
+    kind: request
+    label: Học phí (mức thu, hạn nộp, nộp nhầm, hoàn phí)
+    description: Tạm do Học vụ tiếp nhận rồi chuyển tiếp nếu cần. Miễn giảm học phí gửi Công tác sinh viên.
+    intents: [hoc_phi.muc_thu, hoc_phi.han_nop, hoc_phi.hoan_phi]
+    fields:
+      - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
+
+  - id: hoc_vu.canh_bao_hoc_vu
+    unit: hoc_vu
+    kind: confidential
+    label: Tư vấn khi bị cảnh báo học vụ
+    description: Lập kế hoạch học tập khi bị cảnh báo. Chỉ cán bộ Học vụ đọc được.
+    intents: [diem.canh_bao_thoi_hoc]
+
+  - id: hoc_vu.khac
+    unit: hoc_vu
+    kind: inquiry
+    label: Câu hỏi khác về chương trình đào tạo, quy chế học vụ
+    description: Dùng khi chatbot chưa trả lời được câu hỏi về quy chế học vụ.
+
+  # --- Trung tâm CNTT ---------------------------------------------------------------------------
+  - id: cntt.tai_khoan
+    unit: cntt
+    kind: request
+    label: Tài khoản, quên mật khẩu
+    description: Cấp, kích hoạt, khôi phục tài khoản các hệ thống của trường.
+    intents: [tan_sv.tai_khoan_he_thong]
+    fields:
+      - { key: he_thong, label: Hệ thống, type: select, required: true,
+          options: [Cổng sinh viên, LMS / học trực tuyến, Thư viện số, Khác] }
+
+  - id: cntt.email
+    unit: cntt
+    kind: request
+    label: Email sinh viên
+    description: Cấp mới, không đăng nhập được email sinh viên.
+
+  - id: cntt.loi_truy_cap
+    unit: cntt
+    kind: incident
+    label: Không truy cập được cổng sinh viên, LMS, thư viện số
+    intents: [tan_sv.tai_khoan_he_thong]
+    sla_hours: 24
+    fields:
+      - { key: he_thong, label: Hệ thống, type: select, required: true,
+          options: [Cổng sinh viên, LMS / học trực tuyến, Thư viện số, Khác] }
+      - { key: thong_bao_loi, label: Thông báo lỗi, type: text, required: true }
+      - { key: thoi_diem, label: Thời điểm xảy ra, type: date, required: true }
+
+  - id: cntt.loi_dang_ky_hoc_phan
+    unit: cntt
+    kind: incident
+    label: Hệ thống báo lỗi khi đăng ký học phần
+    description: Hệ thống treo, báo lỗi kỹ thuật. Hết chỗ, không đủ điều kiện thì gửi Học vụ.
+    intents: [dkhp.loi_dang_ky]
+    sla_hours: 24
+    fields:
+      - { key: thong_bao_loi, label: Thông báo lỗi, type: text, required: true }
+      - { key: thoi_diem, label: Thời điểm xảy ra, type: date, required: true }
+
+  - id: cntt.hoc_truc_tuyen
+    unit: cntt
+    kind: incident
+    label: Lỗi lớp học trực tuyến, nền tảng học online
+    sla_hours: 24
+    fields:
+      - { key: nen_tang, label: Nền tảng, type: text, required: true }
+      - { key: thong_bao_loi, label: Thông báo lỗi, type: text, required: false }
+
+  - id: cntt.wifi
+    unit: cntt
+    kind: incident
+    label: Không kết nối được Wi-Fi của trường
+    sla_hours: 24
+    fields:
+      - { key: vi_tri, label: Vị trí, type: text, required: true, placeholder: "Nhà A, tầng 3" }
+      - { key: thiet_bi, label: Thiết bị, type: text, required: true }
+
+  - id: cntt.phan_mem
+    unit: cntt
+    kind: request
+    label: Cài đặt, bản quyền phần mềm học tập
+    fields:
+      - { key: ten_phan_mem, label: Tên phần mềm, type: text, required: true }
+
+  - id: cntt.su_co_he_thong
+    unit: cntt
+    kind: incident
+    label: Báo sự cố, gián đoạn hệ thống
+    sla_hours: 24
+    fields:
+      - { key: he_thong, label: Hệ thống, type: text, required: true }
+      - { key: thoi_diem, label: Thời điểm xảy ra, type: date, required: true }
+
+  - id: cntt.khac
+    unit: cntt
+    kind: inquiry
+    label: Câu hỏi khác về sử dụng hệ thống
+    description: Dùng khi chatbot chưa hướng dẫn được cách sử dụng hệ thống.

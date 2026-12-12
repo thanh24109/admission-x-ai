@@ -98,6 +98,20 @@ async def get_markdown_storage() -> AsyncGenerator[SupabaseStorage, None]:
         yield storage
 
 
+async def get_ticket_storage() -> AsyncGenerator[SupabaseStorage, None]:
+    """Client of the support ticket attachments bucket (STORAGE_TICKET_BUCKET)."""
+    try:
+        storage = SupabaseStorage.from_settings(settings, bucket=settings.storage_ticket_bucket)
+    except StorageNotConfigured as exc:
+        raise auth_error(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "storage_unavailable",
+            "Kho lưu trữ tệp chưa được cấu hình.",
+        ) from exc
+    async with storage:
+        yield storage
+
+
 def _decode(credentials: HTTPAuthorizationCredentials) -> AccessTokenClaims:
     try:
         return decode_access_token(credentials.credentials)
