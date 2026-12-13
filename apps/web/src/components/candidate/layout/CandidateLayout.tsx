@@ -5,6 +5,7 @@ import { CandidateSidebar } from "./CandidateSidebar";
 import { CandidateTopbar } from "./CandidateTopbar";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { candidateProfile } from "@/data/candidateMockData";
+import { useCandidateSidebarCollapsed } from "./useCandidateSidebar";
 
 interface CandidateLayoutProps {
   children: React.ReactNode;
@@ -17,6 +18,13 @@ export function CandidateLayout({
 }: CandidateLayoutProps) {
   const [sidebarOpenMobile, setSidebarOpenMobile] = useState(false);
   const isWorkspace = variant === "workspace";
+  const { collapsed, toggle: toggleCollapsed } = useCandidateSidebarCollapsed();
+
+  // The topbar button collapses the sidebar on desktop and opens the drawer on mobile.
+  const handleToggleSidebar = () => {
+    if (window.matchMedia("(min-width: 1024px)").matches) toggleCollapsed();
+    else setSidebarOpenMobile((prev) => !prev);
+  };
 
   return (
     <RouteGuard requiredRole="CANDIDATE">
@@ -29,18 +37,22 @@ export function CandidateLayout({
         <CandidateSidebar
           isOpenOnMobile={sidebarOpenMobile}
           onCloseMobile={() => setSidebarOpenMobile(false)}
+          collapsed={collapsed}
+          onToggleCollapse={toggleCollapsed}
         />
 
         {/* 2. Main Wrapper */}
         <div
-          className={`flex flex-col lg:pl-[260px] transition-all ${
+          className={`flex flex-col transition-[padding] duration-300 ease-in-out ${
+            collapsed ? "lg:pl-[72px]" : "lg:pl-[260px]"
+          } ${
             isWorkspace ? "h-screen overflow-hidden" : "min-h-screen"
           }`}
         >
           {/* Topbar */}
           <CandidateTopbar
             profile={candidateProfile}
-            onToggleSidebar={() => setSidebarOpenMobile((prev) => !prev)}
+            onToggleSidebar={handleToggleSidebar}
           />
 
           {/* Page Content */}

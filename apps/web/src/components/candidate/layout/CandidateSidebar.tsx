@@ -13,16 +13,18 @@ import {
   Bell,
   Headphones,
   Settings,
-  LogOut,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { candidateProfile } from "@/data/candidateMockData";
-import { useAuth } from "@/lib/authContext";
 
 interface CandidateSidebarProps {
   isOpenOnMobile?: boolean;
   onCloseMobile?: () => void;
+  /** Desktop only: icons without labels (the mobile drawer is always full). */
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
   className?: string;
 }
 
@@ -47,13 +49,13 @@ const navItems: NavItem[] = [
 export function CandidateSidebar({
   isOpenOnMobile = false,
   onCloseMobile,
+  collapsed = false,
+  onToggleCollapse,
   className,
 }: CandidateSidebarProps) {
+  // Labels hide only on desktop; the mobile drawer always shows them.
+  const label = collapsed ? "lg:hidden" : "";
   const pathname = usePathname();
-  const { user, logout } = useAuth();
-
-  const displayName = user ? user.name : candidateProfile.name;
-  const displayRole = "Sinh viên";
 
   const isItemActive = (id: string, href: string) => {
     if (id === "chat") {
@@ -79,14 +81,20 @@ export function CandidateSidebar({
       {/* Sidebar Container */}
       <aside
         className={cn(
-          "fixed top-0 bottom-0 left-0 z-50 flex flex-col w-[260px] bg-white dark:bg-[#0A1730] border-r border-[#E3ECF8] dark:border-[#1E3250] transition-transform duration-300 ease-in-out lg:translate-x-0",
+          "fixed top-0 bottom-0 left-0 z-50 flex flex-col w-[260px] bg-white dark:bg-[#0A1730] border-r border-[#E3ECF8] dark:border-[#1E3250] transition-[transform,width] duration-300 ease-in-out lg:translate-x-0 select-none",
+          collapsed && "lg:w-[72px]",
           isOpenOnMobile ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0",
           className
         )}
       >
         {/* 1. Header / Logo Branding */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E3ECF8] dark:border-[#1E3250]">
-          <Link href="/candidate" className="flex items-center gap-3 group">
+        <div
+          className={cn(
+            "flex items-center justify-between px-5 py-4 border-b border-[#E3ECF8] dark:border-[#1E3250]",
+            collapsed && "lg:justify-center lg:px-0"
+          )}
+        >
+          <Link href="/candidate" className="flex items-center gap-3 group" title={collapsed ? "Trường Đại học Điện lực" : undefined}>
             <div className="relative w-9 h-9 shrink-0">
               <Image
                 src="/asset/logo-dark.svg"
@@ -105,7 +113,7 @@ export function CandidateSidebar({
                 priority
               />
             </div>
-            <div className="flex flex-col">
+            <div className={cn("flex flex-col whitespace-nowrap", label)}>
               <span className="text-[12px] font-bold text-[#07164F] dark:text-white leading-tight uppercase tracking-tight">
                 TRƯỜNG ĐẠI HỌC ĐIỆN LỰC
               </span>
@@ -127,7 +135,7 @@ export function CandidateSidebar({
         </div>
 
         {/* 2. Navigation items */}
-        <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5 no-scrollbar">
+        <div className={cn("flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5 no-scrollbar", collapsed && "lg:px-3")}>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item.id, item.href);
@@ -137,8 +145,11 @@ export function CandidateSidebar({
                 key={item.id}
                 href={item.href}
                 onClick={onCloseMobile}
+                title={collapsed ? item.title : undefined}
+                aria-label={collapsed ? item.title : undefined}
                 className={cn(
                   "relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group",
+                  collapsed && "lg:justify-center lg:px-0",
                   active
                     ? "bg-[#EBF3FE] dark:bg-[#122A4E] text-[#0866F5] dark:text-[#3B82F6] font-semibold shadow-xs"
                     : "text-[#5A6F96] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#112340]"
@@ -157,43 +168,31 @@ export function CandidateSidebar({
                       : "text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#0866F5] dark:group-hover:text-[#3B82F6]"
                   )}
                 />
-                <span className="truncate">{item.title}</span>
+                <span className={cn("truncate", label)}>{item.title}</span>
               </Link>
             );
           })}
         </div>
 
-        {/* 3. Bottom User Profile & Logout Section */}
-        <div className="p-4 border-t border-[#E3ECF8] dark:border-[#1E3250] bg-white dark:bg-[#0A1730] space-y-3">
-          {/* User Info Row */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Blue Circular Avatar with NA */}
-              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[#0866F5] text-white font-bold text-sm shrink-0 shadow-xs">
-                NA
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold text-[#07164F] dark:text-white truncate">
-                  {displayName}
-                </span>
-                <span className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
-                  {displayRole}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Logout Action */}
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={logout}
-              className="flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 dark:hover:text-rose-400 transition-colors w-full text-left rounded-lg"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Đăng xuất</span>
-            </button>
-          </div>
+        {/* 3. Collapse toggle (desktop) */}
+        <div className="hidden lg:block px-3 py-2 border-t border-[#E3ECF8] dark:border-[#1E3250]">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Mở rộng menu" : "Thu gọn menu"}
+            title={collapsed ? "Mở rộng menu" : undefined}
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#07164F] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#112340] transition-colors"
+          >
+            {collapsed ? (
+              <ChevronRight className="w-4 h-4 mx-auto" />
+            ) : (
+              <>
+                <ChevronLeft className="w-4 h-4" />
+                <span>Thu gọn menu</span>
+              </>
+            )}
+          </button>
         </div>
       </aside>
     </>

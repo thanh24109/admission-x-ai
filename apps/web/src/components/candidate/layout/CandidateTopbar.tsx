@@ -50,8 +50,8 @@ export function CandidateTopbar({
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="p-2 -ml-2 rounded-xl text-[#64748B] hover:text-[#07164F] dark:text-[#94A3B8] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#12223C] lg:hidden transition-colors"
-          aria-label="Mở menu điều hướng"
+          className="p-2 -ml-2 rounded-xl text-[#64748B] hover:text-[#07164F] dark:text-[#94A3B8] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#12223C] transition-colors"
+          aria-label="Thu gọn hoặc mở rộng thanh điều hướng"
         >
           <Menu className="w-5 h-5" />
         </button>
