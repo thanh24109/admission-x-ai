@@ -41,6 +41,7 @@ const navItems: NavItem[] = [
   { id: "suggestions", title: "Câu hỏi gợi ý", href: "/candidate#suggestions", icon: HelpCircle },
   { id: "news", title: "Thông báo", href: "/candidate/notifications", icon: Bell },
   { id: "support", title: "Yêu cầu hỗ trợ", href: "/candidate/support", icon: Headphones },
+  { id: "settings", title: "Cài đặt", href: "/candidate/profile", icon: Settings },
 ];
 
 export function CandidateSidebar({
@@ -162,7 +163,7 @@ export function CandidateSidebar({
           })}
         </div>
 
-        {/* 3. Bottom User Profile & Settings/Logout Section */}
+        {/* 3. Bottom User Profile & Logout Section */}
         <div className="p-4 border-t border-[#E3ECF8] dark:border-[#1E3250] bg-white dark:bg-[#0A1730] space-y-3">
           {/* User Info Row */}
           <div className="flex items-center justify-between">
@@ -180,15 +181,6 @@ export function CandidateSidebar({
                 </span>
               </div>
             </div>
-
-            {/* Settings button */}
-            <Link
-              href="/candidate/profile"
-              className="p-1.5 rounded-lg text-[#64748B] dark:text-[#94A3B8] hover:text-[#0866F5] dark:hover:text-white hover:bg-[#F4F8FD] dark:hover:bg-[#12223C] transition-colors"
-              title="Cài đặt"
-            >
-              <Settings className="w-4 h-4" />
-            </Link>
           </div>
 
           {/* Logout Action */}
