@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, FileText, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Copy, FileText, Sparkles, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
 import { ChatCitation, ChatMessage } from "@/types/chat";
 import { ChatReasoningAccordion } from "./ChatReasoningAccordion";
 import { LiveThinkingIndicator } from "./LiveThinkingIndicator";
 import { resolveReasoningTrace } from "@/lib/chatReasoning";
 import { SAFE_STATIC_ERROR_MESSAGE } from "@/lib/chatClient";
+import { useSpeechOutput } from "./useSpeechOutput";
 
 interface AcademicChatMessageListProps {
   messages: ChatMessage[];
@@ -58,6 +59,13 @@ export function AcademicChatMessageList({
 }: AcademicChatMessageListProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const speech = useSpeechOutput();
+  const { stop: stopSpeech } = speech;
+
+  // A new question stops the answer being read.
+  useEffect(() => {
+    if (isGenerating) stopSpeech();
+  }, [isGenerating, stopSpeech]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -250,6 +258,25 @@ export function AcademicChatMessageList({
                     <button type="button" onClick={() => handleCopy(message)} className={actionButton} title="Sao chép" aria-label="Sao chép câu trả lời">
                       {copiedId === message.id ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                     </button>
+                    {!isError && speech.supported && (
+                      <button
+                        type="button"
+                        onClick={() => speech.toggle(message.id, message.content)}
+                        aria-pressed={speech.speakingId === message.id}
+                        className={`${actionButton} ${speech.speakingId === message.id ? "!text-[#0866F5]" : ""}`}
+                        title={speech.speakingId === message.id ? "Dừng đọc" : "Đọc câu trả lời"}
+                        aria-label={speech.speakingId === message.id ? "Dừng đọc câu trả lời" : "Đọc câu trả lời"}
+                      >
+                        {speech.speakingId === message.id ? (
+                          <span className="relative flex h-4 w-4 items-center justify-center">
+                            <span className="absolute inset-0 rounded-full bg-[#0866F5]/25 motion-safe:animate-ping" aria-hidden />
+                            <Square className="relative h-3 w-3 fill-current" />
+                          </span>
+                        ) : (
+                          <Volume2 className="h-4 w-4" />
+                        )}
+                      </button>
+                    )}
                     {!isError && (
                       <>
                         <button
@@ -275,6 +302,11 @@ export function AcademicChatMessageList({
                       </>
                     )}
                     <span className="ml-1.5 text-xs text-slate-400">{message.timestamp}</span>
+                    {speech.error?.id === message.id && (
+                      <span role="status" className="ml-2 text-xs text-rose-600 dark:text-rose-400">
+                        {speech.error.message}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
