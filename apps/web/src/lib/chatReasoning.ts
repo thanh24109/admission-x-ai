@@ -240,6 +240,8 @@ export function resolveReasoningTrace(
             status: "completed",
             durationMs: 420,
             badge: "search_documents",
+            toolName: tool.name,
+            toolArgs: tool.arguments || tool.args,
             subSteps: summary ? [`Kết quả: ${summary.slice(0, 180)}...`] : undefined,
           });
         } else if (tool.name === "get_document_section") {
@@ -250,6 +252,8 @@ export function resolveReasoningTrace(
             status: "completed",
             durationMs: 350,
             badge: "get_document_section",
+            toolName: tool.name,
+            toolArgs: tool.arguments || tool.args,
             subSteps: summary ? [`Nội dung trích xuất: ${summary.slice(0, 180)}...`] : undefined,
           });
         } else {
@@ -260,6 +264,8 @@ export function resolveReasoningTrace(
             status: "completed",
             durationMs: 200,
             badge: tool.name,
+            toolName: tool.name,
+            toolArgs: tool.arguments || tool.args,
           });
         }
       });
@@ -362,6 +368,166 @@ export function resolveReasoningTrace(
     model: isMultiStep
       ? "PhoBERT v2 + Academic ReAct Agent"
       : "PhoBERT v2 + Standard RAG",
+    steps,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Plain-language summary for the chat bubble (ChatGPT-style "Đã suy nghĩ").
+// The trace above keeps the engineering names; students read this instead.
+// ---------------------------------------------------------------------------
+
+export interface FriendlyStep {
+  id: string;
+  /** Short sentence, first person of the assistant ("Tìm trong văn bản học vụ"). */
+  text: string;
+  detail?: string;
+  /** Small chips: search queries or documents found. */
+  chips?: string[];
+}
+
+export interface FriendlyReasoning {
+  /** "Đã suy nghĩ trong 1,8 giây" or "Đã suy nghĩ" when the time is unknown. */
+  headline: string;
+  steps: FriendlyStep[];
+}
+
+/** 1834 → "1,8 giây"; under a second → "0,6 giây". */
+export function formatThinkingTime(latencyMs?: number): string | null {
+  if (latencyMs === undefined || !Number.isFinite(latencyMs) || latencyMs <= 0) return null;
+  const seconds = latencyMs / 1000;
+  if (seconds >= 60) {
+    const minutes = Math.floor(seconds / 60);
+    const rest = Math.round(seconds % 60);
+    return rest ? `${minutes} phút ${rest} giây` : `${minutes} phút`;
+  }
+  const text = seconds < 10 ? seconds.toFixed(1) : String(Math.round(seconds));
+  return `${text.replace(".", ",")} giây`;
+}
+
+function argValue(raw: Record<string, unknown> | string | undefined, key: string): string | undefined {
+  if (!raw) return undefined;
+  let record: Record<string, unknown> | undefined;
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      record = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : undefined;
+    } catch {
+      return undefined;
+    }
+  } else {
+    record = raw;
+  }
+  const value = record?.[key];
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function shorten(text: string, max = 60): string {
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+function understandStep(trace: ReasoningTrace): FriendlyStep {
+  switch (trace.routeDecision) {
+    case "faq":
+      return {
+        id: "understand",
+        text: "Nhận ra đây là câu hỏi thường gặp",
+        detail: "Câu trả lời lấy nguyên văn từ danh sách câu hỏi đã được nhà trường duyệt.",
+      };
+    case "multi_step_retrieval":
+      return {
+        id: "understand",
+        text: "Câu hỏi cần đối chiếu nhiều điều kiện",
+        detail: "Mình sẽ tra cứu nhiều lượt trong các văn bản liên quan trước khi trả lời.",
+      };
+    case "uncertain":
+      return {
+        id: "understand",
+        text: "Câu hỏi còn thiếu thông tin",
+        detail: "Mình cần bạn nói rõ hơn để tìm đúng quy định.",
+      };
+    case "out_of_scope":
+      return {
+        id: "understand",
+        text: "Câu hỏi nằm ngoài phạm vi học vụ",
+        detail: "Mình chỉ trả lời về quy chế, học phí, học bổng và thủ tục của trường.",
+      };
+    default:
+      return {
+        id: "understand",
+        text: "Xác định nội dung cần tra cứu",
+        detail: "Đây là câu hỏi tra cứu một quy định cụ thể.",
+      };
+  }
+}
+
+/**
+ * Turns a reasoning trace into a few plain sentences. Returns null when there is
+ * nothing worth showing (greetings).
+ */
+export function describeReasoning(
+  trace: ReasoningTrace,
+  options: { citations?: ChatCitation[]; handover?: boolean; showTime?: boolean } = {}
+): FriendlyReasoning | null {
+  if (trace.routeDecision === "greeting" || trace.steps.length === 0) return null;
+
+  const citations = options.citations ?? [];
+  const steps: FriendlyStep[] = [understandStep(trace)];
+  const handover =
+    options.handover || trace.steps.some((step) => step.id === "step-verify-handover");
+
+  for (const step of trace.steps) {
+    const name = step.toolName ?? step.badge;
+    if (step.id.startsWith("step-tool-") && step.id !== "step-tool-search" && step.id !== "step-tool-read") {
+      if (name === "search_documents") {
+        const query = argValue(step.toolArgs, "query");
+        steps.push({
+          id: step.id,
+          text: "Tìm trong văn bản học vụ",
+          chips: query ? [shorten(query)] : undefined,
+        });
+      } else if (name === "get_document_section") {
+        steps.push({ id: step.id, text: "Đọc kỹ toàn văn điều khoản liên quan" });
+      } else if (name === "get_document_metadata") {
+        steps.push({ id: step.id, text: "Kiểm tra thông tin và hiệu lực của văn bản" });
+      } else {
+        steps.push({ id: step.id, text: "Tra cứu thêm thông tin" });
+      }
+    } else if (step.id === "step-tool-search" || (step.id === "step-2-retrieve" && trace.routeDecision !== "faq")) {
+      steps.push({
+        id: step.id,
+        text: "Tìm trong văn bản học vụ",
+        detail: citations.length
+          ? `Tìm thấy ${citations.length} văn bản liên quan.`
+          : "Chưa tìm thấy đoạn nào đủ sát với câu hỏi.",
+      });
+    } else if (step.id === "step-tool-read") {
+      steps.push({ id: step.id, text: "Đọc kỹ toàn văn điều khoản liên quan" });
+    } else if (step.id === "step-reasoning-logic") {
+      steps.push({ id: step.id, text: "Đối chiếu các điều kiện trong quy định" });
+    }
+  }
+
+  if (handover) {
+    steps.push({
+      id: "conclude",
+      text: "Chưa đủ căn cứ để trả lời chắc chắn",
+      detail: "Mình gợi ý bạn liên hệ cán bộ phụ trách để được hỗ trợ chính xác.",
+    });
+  } else if (citations.length > 0) {
+    const titles = Array.from(new Set(citations.map((c) => c.title).filter(Boolean)));
+    steps.push({
+      id: "conclude",
+      text: "Soạn câu trả lời dựa trên nguồn đã tìm",
+      chips: titles.slice(0, 3).map((title) => shorten(title, 48)),
+    });
+  } else if (trace.routeDecision === "uncertain") {
+    steps.push({ id: "conclude", text: "Hỏi lại bạn để làm rõ" });
+  }
+
+  const time = options.showTime === false ? null : formatThinkingTime(trace.latencyMs);
+  return {
+    headline: time ? `Đã suy nghĩ trong ${time}` : "Đã suy nghĩ",
     steps,
   };
 }
