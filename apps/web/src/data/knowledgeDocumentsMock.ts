@@ -208,7 +208,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 4928307, // ~4.7 MB
     status: "processing",
     uploadedAt: "27/10/2026 11:40",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
   },
   {
@@ -223,7 +223,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 4928307, // ~4.7 MB
     status: "processing",
     uploadedAt: "27/10/2026 11:40",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
   },
   {
@@ -238,7 +238,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 4928307, // ~4.7 MB
     status: "failed",
     uploadedAt: "27/10/2026 11:40",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     errorMessage: "Embedding: EMBED_RATE_LIMIT (HTTP 429) sau 3 lần thử; bước 1–6 được giữ lại.",
     keywords: ["học bổng", "khuyến khích học tập", "quy chế"],
   },
@@ -254,7 +254,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 1258291, // ~1.2 MB
     status: "processing",
     uploadedAt: "27/10/2026 09:12",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     keywords: ["học bổng", "EVN", "tài trợ"],
   },
   {
@@ -268,7 +268,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 19763, // ~19,3 KB
     status: "indexed",
     uploadedAt: "27/10/2026 09:12",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     keywords: ["đơn xin học bổng", "EVN", "biểu mẫu"],
   },
   {
@@ -297,7 +297,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 663552, // ~648 KB
     status: "pending",
     uploadedAt: "26/10/2026 16:05",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     keywords: ["thông báo", "an ninh trật tự"],
   },
   {
@@ -311,7 +311,7 @@ const SAMPLE_DOCUMENTS: KnowledgeDocument[] = [
     fileSizeBytes: 5662310, // ~5,4 MB
     status: "failed",
     uploadedAt: "26/10/2026 10:41",
-    uploadedBy: "Quản trị viên (dev)",
+    uploadedBy: "Quản trị viên",
     errorMessage: "Trích xuất: trang 14–16 không có text layer nhưng OCR đang tắt (OCR_DISABLED).",
     keywords: ["quy chế đào tạo", "tín chỉ", "đại học"],
   },
@@ -469,7 +469,7 @@ export const INITIAL_KNOWLEDGE_DOCUMENTS: KnowledgeDocument[] = [
   ...MORE_INDEXED_DOCUMENTS,
 ].map((doc) => ({
   ...doc,
-  uploadedBy: doc.uploadedBy ?? "Quản trị viên (dev)",
+  uploadedBy: doc.uploadedBy ?? "Quản trị viên",
   sample: SAMPLE_INFO[doc.id],
 }));
 

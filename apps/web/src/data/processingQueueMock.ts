@@ -83,6 +83,6 @@ export const SAMPLE_PROCESSING_QUEUE: ProcessingQueueSnapshot = {
     { outcome: "failed", label: "Lỗi", title: "Quy chế đào tạo trình độ đại học", detail: "Trích xuất · OCR_DISABLED", time: "10:41" },
     { outcome: "completed", label: "Hoàn tất", title: "Thông báo học bổng NITORI năm 2026", detail: "3 trang · 9 chunk · 2 phút 11 giây", time: "10:12" },
     { outcome: "skipped", label: "Bỏ qua embedding", title: "Đơn xin cấp học bổng EVN", detail: "Biểu mẫu → lưu làm tệp đính kèm", time: "09:12" },
-    { outcome: "cancelled", label: "Đã huỷ", title: "Thông báo học bổng (bản tải trùng)", detail: "Huỷ bởi Quản trị viên (dev)", time: "09:05" },
+    { outcome: "cancelled", label: "Đã huỷ", title: "Thông báo học bổng (bản tải trùng)", detail: "Huỷ bởi Quản trị viên", time: "09:05" },
   ],
 };

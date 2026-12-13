@@ -51,7 +51,7 @@ const DEFAULT_FORM: StudentActivityFormValues = {
   topic: "Hoạt động sinh viên",
   status: "draft",
   featured: false,
-  author: "Quản trị viên (dev)",
+  author: "Quản trị viên",
   source: "Phòng Công tác sinh viên",
   publishedDate: new Date().toISOString().slice(0, 10),
   image: ADMIN_ACTIVITY_IMAGE_PRESETS[0].src,

@@ -73,7 +73,7 @@ const RUN_3: PipelineRun = {
   startedAt: "25/10/2026 23:12:10",
   finishedAt: "25/10/2026 23:14:57",
   duration: "2 phút 47 giây",
-  triggeredBy: "Quản trị viên (dev)",
+  triggeredBy: "Quản trị viên",
   configVersion: "v2",
   jobId: "ing_7f3a2c",
   summary: "25/10/2026 23:12 · cấu hình v2 · 64 chunk",
@@ -152,7 +152,7 @@ const RUN_3: PipelineRun = {
     { time: "23:12:53", stage: "Trích xuất", level: "SUCCESS", message: "Trích xuất 28/28 trang; 1 bảng chuyển sang Markdown (trang 19)." },
     { time: "23:12:48", stage: "Trích xuất", level: "WARNING", message: "Trang 27–28 không có text layer → OCR, độ tin cậy 91%." },
     { time: "23:12:12", stage: "Tiếp nhận", level: "SUCCESS", message: "PDF hợp lệ; sha256 9c1e…a04f không trùng." },
-    { time: "23:12:10", stage: "Hệ thống", level: "INFO", message: "Khởi tạo lần chạy #3 (cấu hình v2) bởi Quản trị viên (dev)." },
+    { time: "23:12:10", stage: "Hệ thống", level: "INFO", message: "Khởi tạo lần chạy #3 (cấu hình v2) bởi Quản trị viên." },
   ],
 };
 
@@ -161,7 +161,7 @@ const OLDER_RUNS: PipelineRun[] = [
     number: 2,
     status: "failed",
     startedAt: "25/10/2026 23:02:04",
-    triggeredBy: "Quản trị viên (dev)",
+    triggeredBy: "Quản trị viên",
     configVersion: "v2",
     jobId: "ing_51b0d9",
     summary: "25/10/2026 23:02 · HTTP 429 rate limit sau 3 lần thử",
@@ -185,7 +185,7 @@ const OLDER_RUNS: PipelineRun[] = [
     logs: [
       { time: "23:05:56", stage: "Embedding", level: "ERROR", message: "Dừng sau 3 lần thử: EMBED_RATE_LIMIT (HTTP 429)." },
       { time: "23:02:51", stage: "Embedding", level: "INFO", message: "Bắt đầu: 4 batch × 16 chunk, text-embedding-3-small." },
-      { time: "23:02:04", stage: "Hệ thống", level: "INFO", message: "Khởi tạo lần chạy #2 (cấu hình v2) bởi Quản trị viên (dev)." },
+      { time: "23:02:04", stage: "Hệ thống", level: "INFO", message: "Khởi tạo lần chạy #2 (cấu hình v2) bởi Quản trị viên." },
     ],
   },
   {

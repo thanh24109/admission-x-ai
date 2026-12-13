@@ -235,13 +235,13 @@ export const SAMPLE_FAILED_PIPELINE: DocumentPipelineDetails = {
       { name: "OCR", description: "", note: "20/20 trang · TB 92%", duration: "1m 58s", status: "done" },
       { name: "Nhận dạng bố cục & bảng", description: "", note: "3 bảng · 1 công thức", duration: "21s", status: "done" },
       { name: "Hậu kiểm & độ tin cậy", description: "", note: "3 trang dưới ngưỡng", duration: "6s", status: "done" },
-      { name: "Chờ đối chiếu thủ công", description: "", note: "Quản trị viên (dev) xác nhận 11:52", duration: "8m 50s", status: "paused" },
+      { name: "Chờ đối chiếu thủ công", description: "", note: "Quản trị viên xác nhận 11:52", duration: "8m 50s", status: "paused" },
       { name: "Tách văn bản con & phân đoạn", description: "", note: "38 chunk · 3 biểu mẫu đính kèm", duration: "3s", status: "done" },
       { name: "Embedding", description: "", note: "16/38 · HTTP 429", duration: "46s", status: "failed" },
       { name: "Lập chỉ mục & kích hoạt", description: "", note: "Chưa chạy", status: "pending" },
     ],
     autoRetry: "Tự chạy lại từ bước lỗi lúc 11:58 (1 lần) với lỗi thuộc loại tạm thời",
-    notified: "Đã gửi thông báo tới Quản trị viên (dev) và kênh #rag-ops.",
+    notified: "Đã gửi thông báo tới Quản trị viên và kênh #rag-ops.",
     catalog: [
       { code: "EMBED_RATE_LIMIT", stage: "Embedding", handling: "auto", fix: "Chờ theo retry-after, giảm batch hoặc số worker." },
       { code: "EMBED_AUTH", stage: "Embedding", handling: "manual", fix: "API key hết hạn hoặc sai — cập nhật ở Cấu hình AI." },
@@ -334,6 +334,6 @@ export const SAMPLE_OCR_DISABLED_PIPELINE: DocumentPipelineDetails = {
       { name: "Lập chỉ mục & kích hoạt", description: "", note: "Chưa chạy", status: "pending" },
     ],
     autoRetry: "Không tự chạy lại: lỗi cấu hình cần người xử lý",
-    notified: "Đã gửi thông báo tới Quản trị viên (dev) và Phòng Đào tạo.",
+    notified: "Đã gửi thông báo tới Quản trị viên và Phòng Đào tạo.",
   },
 };
