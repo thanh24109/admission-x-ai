@@ -22,11 +22,14 @@ interface UserFormDialogProps {
   onOpenChange: (open: boolean) => void;
   userToEdit?: AdminUser;
   departments: string[];
+  /** Free school address for a name (annv@epu.edu.vn, annv2@…). */
+  suggestEmail: (name: string) => Promise<string | null>;
   /** Rejects with ApiError on failure; the dialog then stays open and shows the error. */
   onSubmit: (data: CreateUserInput, editId?: string) => Promise<void>;
 }
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const SUGGEST_DELAY_MS = 300;
 const PHONE_PATTERN = /^\+?[0-9 .()-]{6,20}$/;
 /** API error codes that belong to one field. */
 const FIELD_ERRORS: Record<string, string> = { email_taken: "email", code_taken: "code" };
@@ -45,12 +48,16 @@ export function UserFormDialog({
   onOpenChange,
   userToEdit,
   departments,
+  suggestEmail,
   onSubmit,
 }: UserFormDialogProps) {
   const isEdit = Boolean(userToEdit);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  // The email follows the name until the administrator types one; clearing it resumes that.
+  const [isEmailAuto, setIsEmailAuto] = useState(true);
+  const [isSuggesting, setIsSuggesting] = useState(false);
   const [code, setCode] = useState("");
   const [role, setRole] = useState<UserRoleType>("student");
   const [department, setDepartment] = useState(departments[0] ?? "");
@@ -88,11 +95,36 @@ export function UserFormDialog({
       setClassName("");
       setAcademicYear("");
     }
+    setIsEmailAuto(!userToEdit);
     setErrors({});
     setFormError(null);
     // `departments` only seeds the default unit of a new account.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userToEdit, open]);
+
+  useEffect(() => {
+    if (!open || isEdit || !isEmailAuto) return;
+    const fullName = name.trim();
+    if (!fullName) {
+      setEmail("");
+      return;
+    }
+    let cancelled = false;
+    setIsSuggesting(true);
+    const timer = setTimeout(async () => {
+      // Without a suggestion the administrator can still type the address.
+      const suggestion = await suggestEmail(fullName).catch(() => null);
+      if (cancelled) return;
+      setEmail(suggestion ?? "");
+      if (suggestion) setErrors((prev) => ({ ...prev, email: "" }));
+      setIsSuggesting(false);
+    }, SUGGEST_DELAY_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      setIsSuggesting(false);
+    };
+  }, [open, isEdit, isEmailAuto, name, suggestEmail]);
 
   const clearError = (field: string) => {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -209,9 +241,10 @@ export function UserFormDialog({
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  setIsEmailAuto(!isEdit && !e.target.value);
                   clearError("email");
                 }}
-                placeholder="VD: an.nguyen@epu.edu.vn"
+                placeholder="VD: annv@epu.edu.vn"
                 maxLength={320}
                 autoComplete="off"
                 aria-invalid={Boolean(errors.email)}
@@ -219,6 +252,11 @@ export function UserFormDialog({
                 className="h-9 text-xs"
               />
               {fieldError("email")}
+              {!isEdit && !errors.email && (
+                <p className="text-[11px] text-[#667DAA] dark:text-[#9CB1D3]">
+                  {isSuggesting ? "Đang tạo email..." : "Tự động tạo theo họ tên, có thể sửa lại."}
+                </p>
+              )}
             </div>
           </div>
 
@@ -418,7 +456,7 @@ export function UserFormDialog({
             </Button>
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isSuggesting}
               className="h-9 px-5 text-xs font-semibold bg-[#0866F5] hover:bg-[#0756B5] text-white"
             >
               {isSubmitting

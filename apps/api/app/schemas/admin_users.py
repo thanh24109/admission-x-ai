@@ -116,6 +116,37 @@ class AdminUserUpdate(_UserProfileFields):
         return value
 
 
+class EmailSuggestionOut(BaseModel):
+    # None when the name has no usable letters.
+    email: str | None
+
+
+class ImportRowOut(BaseModel):
+    row: int  # row number in the Excel sheet
+    full_name: str
+    code: str
+    email: str
+    email_generated: bool
+    department: str
+    class_name: str
+    errors: list[str]
+
+
+class ImportPreviewOut(BaseModel):
+    total: int
+    valid: int
+    invalid: int
+    rows: list[ImportRowOut]
+
+
+class ImportResultOut(ImportPreviewOut):
+    """`valid` accounts were created; rows with errors were skipped."""
+
+    temporary_password: str
+    # Base64 .xlsx with the sign-in details of the created accounts; it is not stored.
+    accounts_file: str
+
+
 class AdminUserCreated(BaseModel):
     user: AdminUserOut
     # Shown once to the administrator so it can be handed over to the user.

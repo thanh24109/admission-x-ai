@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { ApiError } from "../src/lib/apiClient.ts";
 import {
   buildListQuery,
+  importFileProblem,
+  sortImportRows,
   formatGrowth,
   formatShare,
   toAdminUser,
@@ -420,6 +422,47 @@ describe("adminUserService", () => {
         error.code === "email_taken" &&
         error.message === "Email đã được sử dụng."
     );
+  });
+
+  it("asks the backend for a free school address", async () => {
+    const { authFetch, calls } = fakeAuthFetch(() => json(200, { email: "annv2@epu.edu.vn" }));
+    const email = await createAdminUserService(authFetch).suggestEmail("Nguyễn Văn An");
+    assert.equal(email, "annv2@epu.edu.vn");
+    const url = new URL(calls[0].path, "http://x");
+    assert.equal(url.pathname, "/api/v1/admin/users/email-suggestion");
+    assert.equal(url.searchParams.get("full_name"), "Nguyễn Văn An");
+  });
+
+  it("uploads a student list as multipart and decodes the hand-over file", async () => {
+    const row = {
+      row: 2, full_name: "Nguyễn Văn An", code: "SV1", email: "annv@epu.edu.vn",
+      email_generated: true, department: "", class_name: "D18", errors: [],
+    };
+    const body = { total: 2, valid: 1, invalid: 1, rows: [row, { ...row, row: 3, errors: ["Thiếu mã"] }] };
+    const { authFetch, calls } = fakeAuthFetch((path) =>
+      json(200, path.endsWith("/preview")
+        ? body
+        : { ...body, temporary_password: "123456789", accounts_file: btoa("PK\x03\xff") })
+    );
+    const service = createAdminUserService(authFetch);
+    const file = new File(["x"], "sv.xlsx");
+    const preview = await service.previewImport(file);
+    assert.equal(preview.rows[0].emailGenerated, true);
+    assert.deepEqual(sortImportRows(preview.rows).map((r) => r.row), [3, 2]);
+    const result = await service.importStudents(file);
+    assert.deepEqual([...new Uint8Array(await result.accountsFile.arrayBuffer())], [80, 75, 3, 255]);
+    assert.deepEqual(calls.map((c) => c.path), [
+      "/api/v1/admin/users/import/preview",
+      "/api/v1/admin/users/import",
+    ]);
+    assert.ok(calls[0].init.body instanceof FormData);
+    assert.equal(calls[0].init.headers, undefined);
+  });
+
+  it("refuses files that are not .xlsx before uploading", () => {
+    assert.equal(importFileProblem({ name: "DS.XLSX", size: 10 }), null);
+    assert.ok(importFileProblem({ name: "ds.csv", size: 10 }));
+    assert.ok(importFileProblem({ name: "ds.xlsx", size: 6 * 1024 * 1024 }));
   });
 
   it("turns a network failure into a readable error", async () => {

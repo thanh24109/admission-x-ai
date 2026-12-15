@@ -12,6 +12,8 @@ import {
   toAdminUser,
   toApiRole,
   toCreatePayload,
+  toImportPreview,
+  toImportResult,
   toRoleInfo,
   toUpdatePayload,
   toUserActivity,
@@ -22,6 +24,8 @@ import type {
   ApiActivity,
   ApiAdminUser,
   ApiAdminUserPage,
+  ApiImportPreview,
+  ApiImportResult,
   ApiRole,
   ApiUserStats,
   ListParams,
@@ -31,6 +35,8 @@ import type {
   AdminUser,
   CreateUserInput,
   RoleInfo,
+  StudentImportPreview,
+  StudentImportResult,
   TemporaryPasswordResult,
   UserActivity,
   UserRoleType,
@@ -45,6 +51,14 @@ export interface AdminUserService {
   getStats(): Promise<UserStats>;
   listUsers(params: ListParams): Promise<UserListResult>;
   getDepartments(): Promise<string[]>;
+  /** Free school address for a new account; null when the name gives none. */
+  suggestEmail(fullName: string): Promise<string | null>;
+  /** Empty .xlsx list to fill in. */
+  downloadImportTemplate(): Promise<Blob>;
+  /** Checks a student list without creating anything. */
+  previewImport(file: File): Promise<StudentImportPreview>;
+  /** Creates an account for every valid row of the list. */
+  importStudents(file: File): Promise<StudentImportResult>;
   getUser(id: string, orderNumber?: number): Promise<AdminUser>;
   createUser(input: CreateUserInput): Promise<TemporaryPasswordResult>;
   /** Sends only the changed fields; resolves with `original` when nothing changed. */
@@ -59,23 +73,38 @@ export interface AdminUserService {
 }
 
 export function createAdminUserService(authFetch: AuthFetch): AdminUserService {
-  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async function call(path: string, init: RequestInit = {}): Promise<Response> {
     let response: Response;
     try {
       response = await authFetch(path, {
         ...init,
-        headers: init.body ? { "Content-Type": "application/json", ...init.headers } : init.headers,
+        // The browser sets the multipart boundary of a FormData body itself.
+        headers:
+          init.body && !(init.body instanceof FormData)
+            ? { "Content-Type": "application/json", ...init.headers }
+            : init.headers,
       });
     } catch {
       throw new ApiError(0, "network_error", NETWORK_ERROR_MESSAGE);
     }
     if (!response.ok) throw await readError(response);
+    return response;
+  }
+
+  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const response = await call(path, init);
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 
   const send = <T>(method: string, path: string, body?: unknown) =>
     request<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+  const upload = <T>(path: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<T>(path, { method: "POST", body });
+  };
 
   return {
     async getStats() {
@@ -88,6 +117,23 @@ export function createAdminUserService(authFetch: AuthFetch): AdminUserService {
 
     getDepartments() {
       return request<string[]>(`${BASE}/departments`);
+    },
+
+    async suggestEmail(fullName) {
+      const query = new URLSearchParams({ full_name: fullName });
+      return (await request<{ email: string | null }>(`${BASE}/email-suggestion?${query}`)).email;
+    },
+
+    async downloadImportTemplate() {
+      return (await call(`${BASE}/import/template`)).blob();
+    },
+
+    async previewImport(file) {
+      return toImportPreview(await upload<ApiImportPreview>(`${BASE}/import/preview`, file));
+    },
+
+    async importStudents(file) {
+      return toImportResult(await upload<ApiImportResult>(`${BASE}/import`, file));
     },
 
     async getUser(id, orderNumber = 0) {

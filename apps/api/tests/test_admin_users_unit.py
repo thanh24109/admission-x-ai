@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.core.school_email import email_local_part, next_free_email
 from app.main import app
 from app.schemas.admin_users import AdminUserCreate, AdminUserUpdate
 
@@ -18,7 +19,11 @@ ENDPOINTS = [
     ("get", "/api/v1/admin/users"),
     ("get", "/api/v1/admin/users/stats"),
     ("get", "/api/v1/admin/users/departments"),
+    ("get", "/api/v1/admin/users/email-suggestion?full_name=An"),
     ("post", "/api/v1/admin/users"),
+    ("get", "/api/v1/admin/users/import/template"),
+    ("post", "/api/v1/admin/users/import/preview"),
+    ("post", "/api/v1/admin/users/import"),
     ("get", USER),
     ("patch", USER),
     ("delete", USER),
@@ -41,6 +46,27 @@ def test_admin_endpoints_require_a_token(method: str, path: str) -> None:
 
 def test_temporary_password_default_is_the_documented_one() -> None:
     assert settings.admin_temp_password.get_secret_value() == "123456789"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Nguyễn Văn An", "annv"),
+        ("  Đỗ  Thị Ngọc Ánh ", "anhdtn"),
+        ("Trần Đức", "duct"),
+        ("An", "an"),
+        (" - ", ""),
+    ],
+)
+def test_email_local_part_from_vietnamese_name(name: str, expected: str) -> None:
+    assert email_local_part(name) == expected
+
+
+def test_next_free_email_numbers_from_two() -> None:
+    assert next_free_email("annv", set()) == "annv@epu.edu.vn"
+    assert next_free_email("annv", {"annv@epu.edu.vn"}) == "annv2@epu.edu.vn"
+    taken = {"annv@epu.edu.vn", "annv2@epu.edu.vn", "annvh@epu.edu.vn"}
+    assert next_free_email("annv", taken) == "annv3@epu.edu.vn"
 
 
 def _create(**overrides) -> AdminUserCreate:

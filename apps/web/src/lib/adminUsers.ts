@@ -17,6 +17,9 @@ import type {
   UserSortField,
   UserStats,
   UserStatusType,
+  StudentImportPreview,
+  StudentImportResult,
+  StudentImportRow,
 } from "../types/user.ts";
 
 // --- API shapes -------------------------------------------------------------------------------
@@ -422,4 +425,74 @@ export function toUserActivity(api: ApiActivity): UserActivity {
     actor: api.actor_name ?? "Hệ thống",
     details: activityDetails(api),
   };
+}
+
+// --- student import (Excel) ---
+
+export const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+
+export interface ApiImportPreview {
+  total: number;
+  valid: number;
+  invalid: number;
+  rows: {
+    row: number;
+    full_name: string;
+    code: string;
+    email: string;
+    email_generated: boolean;
+    department: string;
+    class_name: string;
+    errors: string[];
+  }[];
+}
+
+export interface ApiImportResult extends ApiImportPreview {
+  temporary_password: string;
+  /** Base64 .xlsx. */
+  accounts_file: string;
+}
+
+/** Reason a chosen file cannot be uploaded, or null. The server checks the content. */
+export function importFileProblem(file: { name: string; size: number }): string | null {
+  if (!file.name.toLowerCase().endsWith(".xlsx")) {
+    return "Chỉ nhận file Excel .xlsx. Nếu file là .xls hoặc .csv, hãy mở bằng Excel và lưu lại dạng .xlsx.";
+  }
+  if (file.size > MAX_IMPORT_BYTES) return "File vượt quá 5 MB.";
+  return null;
+}
+
+export function toImportPreview(api: ApiImportPreview): StudentImportPreview {
+  return {
+    total: api.total,
+    valid: api.valid,
+    invalid: api.invalid,
+    rows: api.rows.map((row) => ({
+      row: row.row,
+      name: row.full_name,
+      code: row.code,
+      email: row.email,
+      emailGenerated: row.email_generated,
+      department: row.department,
+      className: row.class_name,
+      errors: row.errors,
+    })),
+  };
+}
+
+export function toImportResult(api: ApiImportResult): StudentImportResult {
+  const bytes = Uint8Array.from(atob(api.accounts_file), (char) => char.charCodeAt(0));
+  return {
+    ...toImportPreview(api),
+    temporaryPassword: api.temporary_password,
+    accountsFile: new Blob([bytes], { type: XLSX_TYPE }),
+  };
+}
+
+/** Rows with errors first, each group in sheet order. */
+export function sortImportRows(rows: StudentImportRow[]): StudentImportRow[] {
+  return [...rows].sort(
+    (a, b) => Number(b.errors.length > 0) - Number(a.errors.length > 0) || a.row - b.row
+  );
 }

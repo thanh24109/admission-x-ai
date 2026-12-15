@@ -6,10 +6,21 @@ Design and safety rules: docs/admin-users/01-audit.md. Errors use the auth error
 
 from __future__ import annotations
 
+import base64
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import auth_error, get_auth_db, require_roles
@@ -22,6 +33,10 @@ from app.schemas.admin_users import (
     AdminUserOut,
     AdminUserPage,
     AdminUserUpdate,
+    EmailSuggestionOut,
+    ImportPreviewOut,
+    ImportResultOut,
+    ImportRowOut,
     LockRequest,
     RoleChangeRequest,
     RoleOut,
@@ -30,9 +45,10 @@ from app.schemas.admin_users import (
     TemporaryPasswordOut,
     UserStatsOut,
 )
-from app.services import activity_log, admin_user_service
+from app.services import activity_log, admin_user_service, student_import_service
 from app.services.admin_user_service import AdminUserError, UserListQuery
 from app.services.auth_service import ClientInfo
+from app.services.student_import_file import MAX_IMPORT_BYTES, build_template
 
 router = APIRouter(prefix="/admin", tags=["admin-users"])
 
@@ -122,6 +138,16 @@ async def departments(
     return await admin_user_service.list_departments(db)
 
 
+@router.get("/users/email-suggestion", response_model=EmailSuggestionOut)
+async def email_suggestion(
+    full_name: str = Query(max_length=200),
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> EmailSuggestionOut:
+    """School address for a new account: annv@epu.edu.vn, then annv2@... when it is taken."""
+    return EmailSuggestionOut(email=await admin_user_service.suggest_email(db, full_name))
+
+
 @router.post("/users", response_model=AdminUserCreated, status_code=status.HTTP_201_CREATED)
 async def create_user(
     payload: AdminUserCreate,
@@ -141,6 +167,74 @@ async def create_user(
     except AdminUserError as exc:
         raise _http_error(exc) from exc
     return AdminUserCreated(user=admin_user_out(user), temporary_password=temporary_password)
+
+
+def _import_preview(rows: list[student_import_service.PlannedRow]) -> ImportPreviewOut:
+    invalid = sum(1 for row in rows if row.errors)
+    return ImportPreviewOut(
+        total=len(rows),
+        valid=len(rows) - invalid,
+        invalid=invalid,
+        rows=[
+            ImportRowOut(
+                row=row.number,
+                full_name=row.values.get("full_name", ""),
+                code=row.values.get("code", ""),
+                email=row.email,
+                email_generated=row.email_generated,
+                department=row.values.get("department", ""),
+                class_name=row.values.get("class_name", ""),
+                errors=row.errors,
+            )
+            for row in rows
+        ],
+    )
+
+
+@router.get("/users/import/template")
+def import_template(_admin: User = Depends(require_admin)) -> Response:
+    """Empty Excel list to fill in, with a guide sheet."""
+    return Response(
+        build_template(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="mau-danh-sach-sinh-vien.xlsx"'},
+    )
+
+
+@router.post("/users/import/preview", response_model=ImportPreviewOut)
+async def preview_import(
+    file: UploadFile = File(description="Student list, .xlsx, at most 5MB."),
+    _admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> ImportPreviewOut:
+    """Check the list row by row; nothing is created."""
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    try:
+        return _import_preview(await student_import_service.plan_import(db, data))
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+
+
+@router.post("/users/import", response_model=ImportResultOut, status_code=status.HTTP_201_CREATED)
+async def import_students(
+    request: Request,
+    file: UploadFile = File(description="Student list, .xlsx, at most 5MB."),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_auth_db),
+) -> ImportResultOut:
+    """Create a STUDENT account for every valid row, all in one transaction."""
+    data = await file.read(MAX_IMPORT_BYTES + 1)
+    try:
+        result = await student_import_service.import_students(
+            db, data, actor=admin, ip_address=_client_ip(request)
+        )
+    except AdminUserError as exc:
+        raise _http_error(exc) from exc
+    return ImportResultOut(
+        **_import_preview(result.rows).model_dump(),
+        temporary_password=result.temporary_password,
+        accounts_file=base64.b64encode(result.accounts_file).decode("ascii"),
+    )
 
 
 @router.get("/users/{user_id}", response_model=AdminUserOut)

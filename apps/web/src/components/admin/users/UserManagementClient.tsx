@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
-import { UserPlus, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { UserPlus, FileSpreadsheet, ChevronRight, CheckCircle2, AlertCircle } from "lucide-react";
 import {
   AdminUser,
   UserStats,
@@ -22,6 +22,7 @@ import { UserFiltersToolbar } from "./UserFiltersToolbar";
 import { UserTable } from "./UserTable";
 import { UserDetailSheet, type DetailTab } from "./UserDetailSheet";
 import { UserFormDialog } from "./UserFormDialog";
+import { UserImportDialog } from "./UserImportDialog";
 import { UserStatusDialog } from "./UserStatusDialog";
 import { UserPagination } from "./UserPagination";
 import { UserCredentialsDialog } from "./UserCredentialsDialog";
@@ -88,6 +89,7 @@ export function UserManagementClient() {
   // Dialogs state
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<AdminUser | undefined>(undefined);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [userToToggleStatus, setUserToToggleStatus] = useState<AdminUser | undefined>(undefined);
   const [userToDelete, setUserToDelete] = useState<AdminUser | undefined>(undefined);
@@ -256,6 +258,8 @@ export function UserManagementClient() {
     await refreshAll();
   };
 
+  const suggestEmail = useCallback((name: string) => service.suggestEmail(name), [service]);
+
   const loadActivities = useCallback((id: string) => service.getActivities(id), [service]);
 
   const handleSelectUser = (user: AdminUser) => {
@@ -341,14 +345,25 @@ export function UserManagementClient() {
           </p>
         </div>
 
-        <Button
-          type="button"
-          onClick={handleOpenCreateDialog}
-          className="h-9 px-4 text-xs font-semibold bg-[#0866F5] hover:bg-[#0756B5] text-white rounded-lg shadow-sm flex items-center gap-2 shrink-0 self-start sm:self-auto"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>+ Thêm người dùng</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setIsImportOpen(true)}
+            className="h-9 px-4 text-xs font-semibold rounded-lg flex items-center gap-2"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Nhập từ Excel</span>
+          </Button>
+          <Button
+            type="button"
+            onClick={handleOpenCreateDialog}
+            className="h-9 px-4 text-xs font-semibold bg-[#0866F5] hover:bg-[#0756B5] text-white rounded-lg shadow-sm flex items-center gap-2"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>+ Thêm người dùng</span>
+          </Button>
+        </div>
       </div>
 
       {/* 3. Notification Toast Feedback */}
@@ -465,8 +480,17 @@ export function UserManagementClient() {
         onOpenChange={setIsFormDialogOpen}
         userToEdit={userToEdit}
         departments={departments}
+        suggestEmail={suggestEmail}
         onSubmit={handleFormSubmit}
       />
+
+      {isImportOpen && (
+        <UserImportDialog
+          service={service}
+          onClose={() => setIsImportOpen(false)}
+          onImported={refreshAll}
+        />
+      )}
 
       <UserCredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />
 

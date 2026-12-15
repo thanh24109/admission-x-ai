@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import math
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -20,6 +22,7 @@ from app.core.config import Settings, settings
 from app.core.passwords import hash_password
 from app.core.permissions import ROLE_PERMISSIONS
 from app.core.roles import RoleCode
+from app.core.school_email import SCHOOL_EMAIL_DOMAIN, email_local_part, next_free_email
 from app.db.models import (
     ActivityAction,
     AuthSession,
@@ -242,6 +245,22 @@ async def list_departments(db: AsyncSession) -> list[str]:
     return list(rows)
 
 
+async def suggest_email(db: AsyncSession, full_name: str) -> str | None:
+    """Free school address for a new account; a suggestion only, create_user still checks it."""
+    local_part = email_local_part(full_name)
+    if not local_part:
+        return None
+    # Soft-deleted rows count too: the unique index covers every row.
+    email = func.lower(User.email)
+    taken = await db.scalars(
+        select(email).where(
+            email.startswith(local_part, autoescape=True),
+            email.endswith(f"@{SCHOOL_EMAIL_DOMAIN}", autoescape=True),
+        )
+    )
+    return next_free_email(local_part, set(taken))
+
+
 # --- single user ---------------------------------------------------------------------------
 
 
@@ -277,10 +296,11 @@ async def _ensure_unique(
             raise CodeTaken()
 
 
-async def _commit(db: AsyncSession) -> None:
-    """Commit, translating a lost uniqueness race into the matching 409."""
+@asynccontextmanager
+async def uniqueness_conflicts(db: AsyncSession) -> AsyncIterator[None]:
+    """Translate a lost uniqueness race into the matching 409 (the transaction is rolled back)."""
     try:
-        await db.commit()
+        yield
     except IntegrityError as exc:
         await db.rollback()
         message = str(exc.orig)
@@ -289,6 +309,11 @@ async def _commit(db: AsyncSession) -> None:
         if "users_code_key" in message:
             raise CodeTaken() from exc
         raise
+
+
+async def _commit(db: AsyncSession) -> None:
+    async with uniqueness_conflicts(db):
+        await db.commit()
 
 
 def _json_value(value: Any) -> Any:

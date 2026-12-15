@@ -98,6 +98,33 @@ export interface TemporaryPasswordResult {
   temporaryPassword: string;
 }
 
+/** One line of an uploaded student list; `errors` is empty when the account can be created. */
+export interface StudentImportRow {
+  /** Row number in the Excel sheet. */
+  row: number;
+  name: string;
+  code: string;
+  email: string;
+  emailGenerated: boolean;
+  department: string;
+  className: string;
+  errors: string[];
+}
+
+export interface StudentImportPreview {
+  total: number;
+  valid: number;
+  invalid: number;
+  rows: StudentImportRow[];
+}
+
+/** `valid` accounts were created, the rows with errors were skipped. */
+export interface StudentImportResult extends StudentImportPreview {
+  temporaryPassword: string;
+  /** .xlsx with the sign-in details, to hand over. */
+  accountsFile: Blob;
+}
+
 export interface RolePermission {
   code: string;
   label: string;
