@@ -172,8 +172,7 @@ describe("Homepage i18n Phase 1 Test Suite", () => {
     assert.equal(enTopbar[0].name, "Staff Portal");
     assert.equal(viTopbar[1].name, "Cổng sinh viên");
     assert.equal(enTopbar[1].name, "Student Portal");
-    assert.equal(viTopbar[2].name, "Thư viện");
-    assert.equal(enTopbar[2].name, "Library");
+    assert.equal(viTopbar.length, 2);
   });
 
   // 7. Editorial content preservation (addresses, phone numbers, emails)

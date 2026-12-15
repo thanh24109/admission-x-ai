@@ -83,17 +83,27 @@ export default function Header() {
           {/* Right: Portal Links + Search Trigger + Language + Theme */}
           <div className="flex items-center gap-2.5 sm:gap-3.5">
             <div className="hidden md:flex items-center gap-4">
-              {topbarLinks.map((link) => (
-                <a
-                  key={link.id || link.name}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/85 text-xs hover:text-white transition-colors"
-                >
-                  {link.name}
-                </a>
-              ))}
+              {topbarLinks.map((link) =>
+                link.href.startsWith("/") ? (
+                  <Link
+                    key={link.id || link.name}
+                    href={link.href}
+                    className="text-white/85 text-xs hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </Link>
+                ) : (
+                  <a
+                    key={link.id || link.name}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white/85 text-xs hover:text-white transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                )
+              )}
               <Link
                 href="/login"
                 className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 px-3 py-1 text-amber-300 font-semibold text-xs hover:bg-amber-300 hover:text-slate-900 transition-colors"

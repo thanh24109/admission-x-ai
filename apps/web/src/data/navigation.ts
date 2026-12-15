@@ -336,9 +336,8 @@ export interface TopbarLink {
 }
 
 export const TOPBAR_LINKS: TopbarLink[] = [
-  { id: 'staff-portal', name: 'Cổng cán bộ', nameEn: 'Staff Portal', href: 'https://eoffice.epu.edu.vn/' },
-  { id: 'student-portal', name: 'Cổng sinh viên', nameEn: 'Student Portal', href: 'https://sv.epu.edu.vn/' },
-  { id: 'library', name: 'Thư viện', nameEn: 'Library', href: 'https://thuvien.epu.edu.vn/' },
+  { id: 'staff-portal', name: 'Cổng cán bộ', nameEn: 'Staff Portal', href: '/login' },
+  { id: 'student-portal', name: 'Cổng sinh viên', nameEn: 'Student Portal', href: '/login' },
 ];
 
 /**
