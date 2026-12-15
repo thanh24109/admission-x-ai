@@ -54,13 +54,14 @@ def _added_columns(table: str) -> set[str]:
 
 # users columns added later by 0002_user_admin (checked in test_user_admin_schema.py).
 USERS_COLUMNS_FROM_0002 = {"date_of_birth", "gender", "must_change_password", "created_by"}
+USERS_COLUMNS_FROM_0015 = {"education_level", "training_type", "personal_email"}
 
 
 @pytest.mark.parametrize("model", [Role, User, AuthSession])
 def test_model_columns_match_migration(model) -> None:
     columns = set(model.__table__.columns.keys())
     if model is User:
-        columns -= USERS_COLUMNS_FROM_0002
+        columns -= USERS_COLUMNS_FROM_0002 | USERS_COLUMNS_FROM_0015
     assert columns == _create_table_columns(model.__tablename__)
 
 

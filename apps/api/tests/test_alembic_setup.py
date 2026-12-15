@@ -63,7 +63,8 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0014_support_tickets"]
+    assert script.get_heads() == ["0015_student_profile"]
+    assert script.get_revision("0015_student_profile").down_revision == "0014_support_tickets"
     assert script.get_revision("0014_support_tickets").down_revision == "0013_student_affairs_role"
     assert script.get_revision("0013_student_affairs_role").down_revision == "0012_intent_trace"
     assert script.get_revision("0012_intent_trace").down_revision == "0011_agentic_chat"

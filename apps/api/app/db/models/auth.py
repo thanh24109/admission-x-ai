@@ -113,6 +113,14 @@ class User(Base):
     # 0002_user_admin
     date_of_birth: Mapped[date | None] = mapped_column(Date)
     gender: Mapped[str | None] = mapped_column(Text)
+    # Alembic 0015_student_profile: fixed study fields and the student's own email.
+    education_level: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'Đại học'")
+    )
+    training_type: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'Chính quy'")
+    )
+    personal_email: Mapped[str | None] = mapped_column(Text)
     must_change_password: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
