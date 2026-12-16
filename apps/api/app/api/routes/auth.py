@@ -1,4 +1,4 @@
-"""/api/v1/auth — login, refresh (rotation), logout, logout-all, me.
+"""/api/v1/auth — login, Google login, refresh (rotation), logout, logout-all, me.
 
 The refresh token only travels in an HttpOnly cookie scoped to settings.refresh_cookie_path;
 the access token is returned in the JSON body and sent back as `Authorization: Bearer`.
@@ -8,6 +8,7 @@ SameSite).
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -16,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import auth_error, get_access_claims, get_auth_db, get_current_user
 from app.core.config import settings
+from app.core.google_identity import GoogleTokenError, GoogleUnavailable, verify_google_id_token
 from app.core.roles import RoleCode
 from app.core.security import AccessTokenClaims, TokenConfigError, require_token_config
 from app.db.models import User
@@ -23,6 +25,8 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     DemoAccount,
     DemoLoginRequest,
+    GoogleLoginConfig,
+    GoogleLoginRequest,
     LoginRequest,
     TokenResponse,
     UserPublic,
@@ -137,6 +141,45 @@ async def login(
             password=payload.password,
             remember_me=payload.remember_me,
             client=_client(request),
+        )
+    except AuthError as exc:
+        return _error_response(exc, clear_cookie=False)
+    except TokenConfigError:
+        return _token_config_unavailable()
+    _set_refresh_cookie(response, issued)
+    return _token_body(issued)
+
+
+@router.get("/google", response_model=GoogleLoginConfig)
+async def google_config() -> GoogleLoginConfig:
+    """Client id the login page needs to draw Google's button; null when the feature is off."""
+    return GoogleLoginConfig(client_id=settings.google_client_id.strip() or None)
+
+
+@router.post("/google", response_model=TokenResponse)
+async def google_login(
+    payload: GoogleLoginRequest,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_auth_db),
+):
+    """Sign in a student with the Google account of their personal email."""
+    _check_origin(request)
+    try:
+        client_id = settings.google_client_id.strip()
+        if not client_id:
+            raise auth_service.GoogleLoginDisabled()
+        require_token_config()
+        try:
+            identity = await asyncio.to_thread(
+                verify_google_id_token, payload.credential, client_id
+            )
+        except GoogleTokenError as exc:
+            raise auth_service.InvalidGoogleToken() from exc
+        except GoogleUnavailable as exc:
+            raise auth_service.GoogleLoginUnavailable() from exc
+        issued = await auth_service.authenticate_google(
+            db, identity=identity, remember_me=payload.remember_me, client=_client(request)
         )
     except AuthError as exc:
         return _error_response(exc, clear_cookie=False)

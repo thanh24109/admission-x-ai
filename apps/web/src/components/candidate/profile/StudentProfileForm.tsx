@@ -423,6 +423,10 @@ export function StudentProfileForm() {
                 placeholder: "VD: ten@gmail.com",
               })}
             </ProfileFieldRow>
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8] sm:pl-[180px]">
+              Dùng tài khoản Google của email này để đăng nhập nhanh. Hãy kiểm tra kỹ để không nhập
+              nhầm email của người khác.
+            </p>
           </div>
         </div>
 

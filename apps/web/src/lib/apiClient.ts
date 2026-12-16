@@ -73,6 +73,10 @@ export interface AuthClient {
   getSession(): AuthSession | null;
   subscribe(listener: Listener): () => void;
   login(email: string, password: string, rememberMe: boolean): Promise<AuthSession>;
+  /** Student login with the ID token of their personal Google account. */
+  googleLogin(credential: string, rememberMe: boolean): Promise<AuthSession>;
+  /** OAuth client id for Google's button, or null when Google login is off/unreachable. */
+  getGoogleClientId(): Promise<string | null>;
   /** Passwordless login into a seeded dev account (API: development + DEMO_LOGIN_ENABLED). */
   demoLogin(role: string, rememberMe: boolean): Promise<AuthSession>;
   /** Demo accounts offered by the API, or [] when demo login is off/unreachable. */
@@ -191,6 +195,21 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
     return startSession("/api/v1/auth/login", { email, password, rememberMe });
   }
 
+  function googleLogin(credential: string, rememberMe: boolean) {
+    return startSession("/api/v1/auth/google", { credential, rememberMe });
+  }
+
+  async function getGoogleClientId(): Promise<string | null> {
+    try {
+      const response = await fetchImpl(`${baseUrl}/api/v1/auth/google`);
+      if (!response.ok) return null;
+      const clientId = (await response.json())?.client_id;
+      return typeof clientId === "string" && clientId ? clientId : null;
+    } catch {
+      return null;
+    }
+  }
+
   function demoLogin(role: string, rememberMe: boolean) {
     return startSession("/api/v1/auth/demo-login", { role, rememberMe });
   }
@@ -272,6 +291,8 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
       return () => listeners.delete(listener);
     },
     login,
+    googleLogin,
+    getGoogleClientId,
     demoLogin,
     getDemoAccounts,
     refresh,

@@ -80,6 +80,12 @@ class User(Base):
     __table_args__ = (
         Index("users_email_lower_key", func.lower(text("email")), unique=True),
         Index("users_code_key", "code", unique=True, postgresql_where=text("code is not null")),
+        Index(
+            "users_personal_email_lower_key",
+            func.lower(text("personal_email")),
+            unique=True,
+            postgresql_where=text("personal_email is not null and deleted_at is null"),
+        ),
         Index("users_role_id_idx", "role_id"),
         Index("users_created_at_idx", "created_at"),
     )

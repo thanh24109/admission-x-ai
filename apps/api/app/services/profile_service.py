@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, date, datetime
 from typing import Any
 
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import ActivityAction, User
@@ -20,6 +23,11 @@ SELF_EDITABLE_FIELDS = (
     "gender",
     "personal_email",
 )
+
+
+class PersonalEmailTaken(Exception):
+    code = "personal_email_taken"
+    message = "Email cá nhân này đã được dùng cho một tài khoản khác."
 
 
 def profile_out(user: User) -> ProfileOut:
@@ -58,6 +66,21 @@ def profile_changes(user: User, data: ProfileUpdate) -> dict[str, Any]:
     return changes
 
 
+async def ensure_personal_email_free(db: AsyncSession, email: str, *, user_id: uuid.UUID) -> None:
+    """Google login finds the student by this address, so it belongs to one account only."""
+    other = await db.scalar(
+        select(User.id)
+        .where(
+            func.lower(User.personal_email) == email.lower(),
+            User.deleted_at.is_(None),
+            User.id != user_id,
+        )
+        .limit(1)
+    )
+    if other is not None:
+        raise PersonalEmailTaken()
+
+
 async def update_own_profile(
     db: AsyncSession,
     user: User,
@@ -70,6 +93,8 @@ async def update_own_profile(
     changes = profile_changes(user, data)
     if not changes:
         return user
+    if changes.get("personal_email"):
+        await ensure_personal_email_free(db, changes["personal_email"], user_id=user.id)
     now = now or datetime.now(UTC)
     details = {
         field: {"from": _json_value(getattr(user, field)), "to": _json_value(new)}
@@ -87,6 +112,12 @@ async def update_own_profile(
         ip_address=ip_address,
         now=now,
     )
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        if "users_personal_email_lower_key" in str(exc.orig):
+            raise PersonalEmailTaken() from exc
+        raise
     await db.refresh(user)
     return user

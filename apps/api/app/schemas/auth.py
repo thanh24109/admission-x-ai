@@ -43,6 +43,19 @@ class DemoLoginRequest(BaseModel):
     )
 
 
+class GoogleLoginConfig(BaseModel):
+    # OAuth client id (public); None when Google login is not configured.
+    client_id: str | None
+
+
+class GoogleLoginRequest(BaseModel):
+    # ID token returned to the browser by Google Identity Services.
+    credential: str = Field(min_length=1, max_length=8192)
+    remember_me: bool = Field(
+        default=True, validation_alias=AliasChoices("remember_me", "rememberMe")
+    )
+
+
 class DemoAccount(BaseModel):
     role: RoleCode
     email: str

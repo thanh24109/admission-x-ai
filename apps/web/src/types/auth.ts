@@ -27,6 +27,8 @@ export interface AuthContextType {
   isLoading: boolean;
   /** Login with email/password; resolves with the signed-in user. */
   login: (email: string, password: string, rememberMe: boolean) => Promise<AppUser>;
+  /** Login of a student with the Google account of their personal email. */
+  loginWithGoogle: (credential: string, rememberMe: boolean) => Promise<AppUser>;
   /** Passwordless login into a seeded demo account (backend: dev + DEMO_LOGIN_ENABLED). */
   loginAsDemo: (apiRole: ApiRole) => Promise<AppUser>;
   logout: () => Promise<void>;

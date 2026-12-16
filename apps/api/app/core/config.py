@@ -121,6 +121,10 @@ class Settings(BaseSettings):
     dev_it_support_email: str = "cntt@dev.epu.local"
     dev_student_email: str = "student@dev.epu.local"
 
+    # Google login for students (docs/auth/04-google-login.md): OAuth client id of type "Web
+    # application" from Google Cloud Console. Empty = the feature is off.
+    google_client_id: str = ""
+
     # Admin user management (docs/admin-users): password given to accounts created or reset by
     # an administrator. Users must change it after signing in (must_change_password).
     admin_temp_password: SecretStr = SecretStr("123456789")

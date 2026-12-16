@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_auth_db, get_current_user
+from app.api.deps import auth_error, get_auth_db, get_current_user
 from app.db.models import User
 from app.schemas.profile import ProfileOut, ProfileUpdate
 from app.services import profile_service
@@ -28,5 +28,8 @@ async def update_profile(
 ) -> ProfileOut:
     """Change the user's own contact and study fields (not name, email, code or role)."""
     ip = ClientInfo.from_raw(None, request.client.host if request.client else None).ip_address
-    user = await profile_service.update_own_profile(db, user, payload, ip_address=ip)
+    try:
+        user = await profile_service.update_own_profile(db, user, payload, ip_address=ip)
+    except profile_service.PersonalEmailTaken as exc:
+        raise auth_error(status.HTTP_409_CONFLICT, exc.code, exc.message) from exc
     return profile_service.profile_out(user)

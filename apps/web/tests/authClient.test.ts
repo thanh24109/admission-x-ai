@@ -69,6 +69,27 @@ describe("auth client", () => {
     });
   });
 
+  it("google login sends the credential and opens a session", async () => {
+    let clientId: string | null = "abc.apps.googleusercontent.com";
+    const { impl, calls } = fakeFetch({
+      "/api/v1/auth/google": (call) =>
+        call.init.method === "POST"
+          ? json(200, tokenBody("access-g"))
+          : json(200, { client_id: clientId }),
+    });
+    const client = createAuthClient({ baseUrl: BASE, fetchImpl: impl });
+    assert.equal(await client.getGoogleClientId(), "abc.apps.googleusercontent.com");
+    clientId = null;
+    assert.equal(await client.getGoogleClientId(), null);
+    const session = await client.googleLogin("id-token", false);
+    assert.equal(session.accessToken, "access-g");
+    assert.equal(calls[2].init.credentials, "include");
+    assert.deepEqual(JSON.parse(String(calls[2].init.body)), {
+      credential: "id-token",
+      rememberMe: false,
+    });
+  });
+
   it("login surfaces the backend error message", async () => {
     const { impl } = fakeFetch({
       "/api/v1/auth/login": () =>

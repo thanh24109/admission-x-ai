@@ -37,6 +37,7 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
   isLoading: true,
   login: missingProvider,
+  loginWithGoogle: missingProvider,
   loginAsDemo: missingProvider,
   logout: async () => {},
   logoutAll: async () => {},
@@ -114,6 +115,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [adoptSession]
   );
 
+  const loginWithGoogle = useCallback(
+    (credential: string, rememberMe: boolean) =>
+      adoptSession(() => authClient.googleLogin(credential, rememberMe)),
+    [adoptSession]
+  );
+
   const loginAsDemo = useCallback(
     (apiRole: ApiRole) => adoptSession(() => authClient.demoLogin(apiRole, true)),
     [adoptSession]
@@ -150,13 +157,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isAuthenticated: user !== null,
       isLoading,
       login,
+      loginWithGoogle,
       loginAsDemo,
       logout,
       logoutAll,
       changePassword,
       authFetch,
     }),
-    [user, isLoading, login, loginAsDemo, logout, logoutAll, changePassword, authFetch]
+    [user, isLoading, login, loginWithGoogle, loginAsDemo, logout, logoutAll, changePassword, authFetch]
   );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;

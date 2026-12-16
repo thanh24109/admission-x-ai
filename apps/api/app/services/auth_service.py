@@ -17,6 +17,7 @@ from sqlalchemy import exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, settings
+from app.core.google_identity import GoogleIdentity
 from app.core.passwords import hash_password, needs_rehash, verify_password
 from app.core.roles import RoleCode
 from app.core.security import (
@@ -104,6 +105,37 @@ class DemoAccountUnavailable(AuthError):
     status_code = 404
     code = "demo_account_unavailable"
     message = "Tài khoản demo cho vai trò này chưa được tạo. Chạy `npm run seed:dev -- --apply`."
+
+
+class GoogleLoginDisabled(AuthError):
+    status_code = 503
+    code = "google_login_disabled"
+    message = "Đăng nhập bằng Google chưa được cấu hình."
+
+
+class GoogleLoginUnavailable(AuthError):
+    status_code = 503
+    code = "google_unavailable"
+    message = "Chưa kết nối được tới Google. Vui lòng thử lại sau."
+
+
+class InvalidGoogleToken(AuthError):
+    code = "invalid_google_token"
+    message = "Không xác thực được tài khoản Google. Vui lòng thử lại."
+
+
+class GoogleNotLinked(AuthError):
+    status_code = 403
+    code = "google_not_linked"
+
+
+class GooglePasswordChangeRequired(AuthError):
+    status_code = 403
+    code = "google_password_change_required"
+    message = (
+        "Tài khoản đang dùng mật khẩu tạm. Hãy đăng nhập bằng email trường và đổi mật khẩu "
+        "trước khi dùng Google."
+    )
 
 
 @dataclass(frozen=True)
@@ -265,6 +297,43 @@ async def _start_login(
     )
     await db.commit()
     return _issue(user, auth_session, refresh_token, now, cfg)
+
+
+async def authenticate_google(
+    db: AsyncSession,
+    *,
+    identity: GoogleIdentity,
+    remember_me: bool,
+    client: ClientInfo,
+    now: datetime | None = None,
+    cfg: Settings = settings,
+) -> IssuedTokens:
+    """Sign in the student whose personal email is this (already verified) Google account.
+
+    Never creates or links accounts: the student sets the personal email in their profile.
+    """
+    now = now or datetime.now(UTC)
+    result = await db.scalars(
+        select(User)
+        .where(func.lower(User.personal_email) == identity.email.lower(), User.deleted_at.is_(None))
+        .limit(2)
+    )
+    users = result.all()
+    if len(users) != 1 or users[0].role is None or users[0].role.code != RoleCode.STUDENT.value:
+        raise GoogleNotLinked(
+            f"Email {identity.email} chưa được liên kết với tài khoản sinh viên nào. Hãy đăng nhập "
+            "bằng email trường, rồi cập nhật Email cá nhân trong Hồ sơ."
+        )
+    user = users[0]
+    if user.status != UserStatus.ACTIVE:
+        raise AccountDisabled()
+    if user.must_change_password:
+        # After an administrator's reset only the holder of the new password may come back in,
+        # not whoever set the personal email before.
+        raise GooglePasswordChangeRequired()
+    return await _start_login(
+        db, user, remember_me=remember_me, client=client, now=now, cfg=cfg, method="google"
+    )
 
 
 def demo_account_email(role: RoleCode, cfg: Settings = settings) -> str:
