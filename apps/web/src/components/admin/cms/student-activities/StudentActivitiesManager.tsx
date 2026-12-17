@@ -17,6 +17,7 @@ import {
   Star,
   Trash2,
   X,
+  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  ADMIN_ACTIVITY_IMAGE_PRESETS,
   ADMIN_ACTIVITY_TOPICS,
   formatIsoToDisplayDate,
   MOCK_ADMIN_STUDENT_ACTIVITIES,
@@ -35,8 +37,10 @@ import {
   type AdminActivityTopic,
   type AdminStudentActivity,
 } from "@/data/adminStudentActivitiesMock";
+import { toParagraphs, uniqueSlug } from "@/lib/studentActivities";
 import { cn } from "@/lib/utils";
 import { StudentActivityFormDialog, type StudentActivityFormValues } from "./StudentActivityFormDialog";
+import { StudentActivityQuickCreateDialog, type QuickCreateValues } from "./StudentActivityQuickCreateDialog";
 import { StudentActivityPreviewDialog } from "./StudentActivityPreviewDialog";
 import { StudentActivityDeleteDialog } from "./StudentActivityDeleteDialog";
 
@@ -80,6 +84,7 @@ export function StudentActivitiesManager() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdminStudentActivity | null>(null);
   const [previewItem, setPreviewItem] = useState<AdminStudentActivity | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ ids: string[]; title: string } | null>(null);
@@ -153,10 +158,7 @@ export function StudentActivitiesManager() {
   };
 
   const handleSaveForm = (values: StudentActivityFormValues) => {
-    const paragraphs = values.contentText
-      .split(/\n{2,}/)
-      .map((p) => p.trim())
-      .filter(Boolean);
+    const paragraphs = toParagraphs(values.contentText);
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
@@ -181,6 +183,7 @@ export function StudentActivitiesManager() {
                 image: values.image,
                 excerpt: values.excerpt,
                 content: paragraphs,
+                contentHtml: values.contentHtml,
                 updatedAt,
               }
             : item
@@ -209,6 +212,34 @@ export function StudentActivitiesManager() {
       setPage(1);
       notify(`Đã tạo bài viết mới “${values.title}”.`);
     }
+  };
+
+  const handleQuickCreate = (values: QuickCreateValues) => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const publishedDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const displayDate = formatIsoToDisplayDate(publishedDate);
+    const newItem: AdminStudentActivity = {
+      id: `act-${now.getTime()}`,
+      title: values.title,
+      slug: uniqueSlug(values.title, items.map((item) => item.slug)),
+      topic: "Hoạt động sinh viên",
+      status: "draft",
+      featured: false,
+      author: values.author || values.source,
+      source: values.source,
+      publishedDate,
+      displayDate,
+      image: ADMIN_ACTIVITY_IMAGE_PRESETS[0].src,
+      excerpt: values.excerpt,
+      content: toParagraphs(values.contentText),
+      contentHtml: values.contentHtml,
+      updatedAt: `${displayDate} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      views: 0,
+    };
+    setItems((prev) => [newItem, ...prev]);
+    setPage(1);
+    notify(`Đã tạo bản nháp “${values.title}”.`);
   };
 
   const handleToggleFeatured = (id: string) => {
@@ -263,12 +294,21 @@ export function StudentActivitiesManager() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0 lg:flex-nowrap">
           <Button variant="outline" asChild className="rounded-xl border-slate-200 dark:border-slate-700">
             <Link href="/sinhvien/hoatdongsinhvien" target="_blank">
               <ExternalLink className="h-4 w-4 mr-2" />
               Xem trang công khai
             </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setQuickOpen(true)}
+            className="rounded-xl border-[#0866F5]/40 text-[#0866F5] dark:text-[#5BA4FF]"
+          >
+            <Zap className="h-4 w-4 mr-2" />
+            Tạo nhanh
           </Button>
           <Button
             type="button"
@@ -714,6 +754,12 @@ export function StudentActivitiesManager() {
         onOpenChange={setFormOpen}
         editingItem={editingItem}
         onSubmit={handleSaveForm}
+      />
+
+      <StudentActivityQuickCreateDialog
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        onSubmit={handleQuickCreate}
       />
 
       <StudentActivityPreviewDialog

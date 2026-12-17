@@ -19,6 +19,8 @@ export interface AdminStudentActivity {
   slug: string;
   excerpt: string;
   content: string[];
+  /** Formatted body from the rich text editor; `content` then holds its plain paragraphs. */
+  contentHtml?: string;
   topic: AdminActivityTopic;
   image: string;
   author: string;

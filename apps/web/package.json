@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test --experimental-strip-types tests/chatClient.test.ts tests/homepageI18n.test.ts tests/academicStaffAuth.test.ts tests/adminUserManagement.test.ts tests/authClient.test.ts tests/documentCategories.test.ts tests/knowledgeDocuments.test.ts tests/documentLifecycle.test.ts tests/mockKnowledgeDocumentService.test.ts tests/ingestion.test.ts tests/review.test.ts tests/chatConversations.test.ts tests/adminAiConfig.test.ts tests/chatReasoning.test.ts tests/chatPanelResize.test.ts tests/chatFlowGraph.test.ts tests/tickets.test.ts tests/speechInput.test.ts tests/speechOutput.test.ts tests/studentProfile.test.ts"
+    "test": "node --test --experimental-strip-types tests/chatClient.test.ts tests/homepageI18n.test.ts tests/academicStaffAuth.test.ts tests/adminUserManagement.test.ts tests/authClient.test.ts tests/documentCategories.test.ts tests/knowledgeDocuments.test.ts tests/documentLifecycle.test.ts tests/mockKnowledgeDocumentService.test.ts tests/ingestion.test.ts tests/review.test.ts tests/chatConversations.test.ts tests/adminAiConfig.test.ts tests/chatReasoning.test.ts tests/chatPanelResize.test.ts tests/chatFlowGraph.test.ts tests/tickets.test.ts tests/speechInput.test.ts tests/speechOutput.test.ts tests/studentProfile.test.ts tests/contact.test.ts tests/studentActivities.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -16,6 +16,13 @@
     "@radix-ui/react-dropdown-menu": "^2.2.0",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-tabs": "^1.2.0",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-table": "^3.35.2",
+    "@tiptap/extension-text-align": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "autoprefixer": "^10.6.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { RichTextView } from "@/components/editor/RichTextEditor";
 import type { AdminStudentActivity } from "@/data/adminStudentActivitiesMock";
 
 interface StudentActivityPreviewDialogProps {
@@ -70,11 +71,15 @@ export function StudentActivityPreviewDialog({
             />
           </div>
 
-          <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {item.content.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
-          </div>
+          {item.contentHtml ? (
+            <RichTextView html={item.contentHtml} />
+          ) : (
+            <div className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              {item.content.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          )}
 
           <div className="text-right text-xs text-slate-500 dark:text-slate-400">
             Nguồn: {item.source}

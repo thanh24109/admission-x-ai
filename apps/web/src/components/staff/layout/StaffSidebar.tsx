@@ -9,6 +9,7 @@ import {
   Bot,
   Database,
   BookOpen,
+  Newspaper,
   Users,
   BarChart3,
   SlidersHorizontal,
@@ -46,11 +47,14 @@ export function StaffSidebar({
   const { user } = useAuth();
   // Trung tâm CNTT works only on its ticket queue (and may try the chatbot).
   const ticketOnly = isTicketOnlyRole(user?.role);
+  // Quản lý nội dung is for Công tác sinh viên only (guarded in app/staff/cms/layout.tsx).
+  const managesContent = user?.role === "STUDENT_AFFAIRS";
 
   // State for expanded menu groups matching the screenshot:
   // "Kho tri thức RAG" is open by default
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     rag: true,
+    cms: false,
     programs: false,
     student_support: false,
     reports: false,
@@ -77,11 +81,26 @@ export function StaffSidebar({
         { title: "Câu hỏi thường gặp", href: "/staff/faq" },
       ],
     },
+    ...(managesContent
+      ? [
+          {
+            id: "cms",
+            title: "Quản lý nội dung",
+            icon: Newspaper,
+            hasDividerAbove: true,
+            children: [
+              { title: "Bài viết & Tin tức", href: "/staff/cms/news" },
+              { title: "Hoạt động sinh viên", href: "/staff/cms/announcements" },
+              { title: "Banner & Trang tĩnh", href: "/staff/cms/banners" },
+            ],
+          },
+        ]
+      : []),
     {
       id: "programs",
       title: "Quản lý chương trình đào tạo",
       icon: BookOpen,
-      hasDividerAbove: true,
+      hasDividerAbove: !managesContent,
       children: [
         { title: "Chương trình đào tạo", href: "/staff/programs" },
         { title: "Học phần", href: "/staff/courses" },

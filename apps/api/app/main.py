@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
     admin_users,
+    articles,
     auth,
     chat,
     conversations,
@@ -66,4 +67,5 @@ app.include_router(conversations.router, prefix="/api/v1", tags=["conversations"
 app.include_router(handovers.router, prefix="/api/v1", tags=["handovers"])
 app.include_router(tickets.router, prefix="/api/v1")
 app.include_router(profile.router, prefix="/api/v1")
+app.include_router(articles.router, prefix="/api/v1")
 app.include_router(metrics.router, prefix="/api/v1", tags=["metrics"])

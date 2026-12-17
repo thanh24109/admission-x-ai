@@ -55,7 +55,6 @@ const navGroups: NavGroup[] = [
     hasDividerAbove: true,
     children: [
       { title: "Bài viết & Tin tức", href: "/admin/cms/news" },
-      { title: "Thông tin ngành học", href: "/admin/cms/programs" },
       { title: "Hoạt động sinh viên", href: "/admin/cms/announcements" },
       { title: "Banner & Trang tĩnh", href: "/admin/cms/banners" },
     ],

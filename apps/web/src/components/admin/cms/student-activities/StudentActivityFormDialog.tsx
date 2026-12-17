@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RichTextEditor } from "@/components/editor/RichTextEditor";
 import {
   ADMIN_ACTIVITY_IMAGE_PRESETS,
   ADMIN_ACTIVITY_TOPICS,
@@ -36,6 +37,8 @@ export interface StudentActivityFormValues {
   image: string;
   excerpt: string;
   contentText: string;
+  /** Set only for articles written in the rich text editor (Tạo nhanh). */
+  contentHtml?: string;
 }
 
 interface StudentActivityFormDialogProps {
@@ -84,6 +87,7 @@ export function StudentActivityFormDialog({
         image: editingItem.image,
         excerpt: editingItem.excerpt,
         contentText: editingItem.content.join("\n\n"),
+        contentHtml: editingItem.contentHtml,
       });
       setSlugTouched(true);
     } else {
@@ -321,20 +325,38 @@ export function StudentActivityFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="activity-content" className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Nội dung chi tiết (mỗi đoạn cách nhau 1 dòng trống) <span className="text-rose-500">*</span>
+            <label
+              id="activity-content-label"
+              htmlFor="activity-content"
+              className="text-xs font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Nội dung chi tiết{editingItem?.contentHtml ? "" : " (mỗi đoạn cách nhau 1 dòng trống)"}{" "}
+              <span className="text-rose-500">*</span>
             </label>
-            <textarea
-              id="activity-content"
-              rows={6}
-              value={form.contentText}
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, contentText: e.target.value }));
-                if (errors.contentText) setErrors((prev) => ({ ...prev, contentText: undefined }));
-              }}
-              placeholder="Nhập các đoạn nội dung của bài viết..."
-              className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-sm leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/40"
-            />
+            {editingItem?.contentHtml ? (
+              <RichTextEditor
+                key={editingItem.id}
+                labelledBy="activity-content-label"
+                initialHtml={editingItem.contentHtml}
+                invalid={Boolean(errors.contentText)}
+                onChange={({ html, text }) => {
+                  setForm((prev) => ({ ...prev, contentHtml: html, contentText: text }));
+                  if (errors.contentText) setErrors((prev) => ({ ...prev, contentText: undefined }));
+                }}
+              />
+            ) : (
+              <textarea
+                id="activity-content"
+                rows={6}
+                value={form.contentText}
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, contentText: e.target.value }));
+                  if (errors.contentText) setErrors((prev) => ({ ...prev, contentText: undefined }));
+                }}
+                placeholder="Nhập các đoạn nội dung của bài viết..."
+                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-sm leading-relaxed text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0866F5]/40"
+              />
+            )}
             {errors.contentText && <p className="text-xs text-rose-500">{errors.contentText}</p>}
           </div>
 

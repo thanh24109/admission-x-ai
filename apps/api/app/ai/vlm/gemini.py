@@ -64,26 +64,17 @@ class GeminiClient:
         *,
         system: str,
         prompt: str,
-        image: ImagePart,
         schema: dict[str, Any],
+        image: ImagePart | None = None,
     ) -> str:
-        """The JSON text Gemini returns for one image and prompt (not parsed here)."""
+        """The JSON text Gemini returns for a prompt and optional image (not parsed here)."""
+        parts: list[dict[str, Any]] = [{"text": prompt}]
+        if image is not None:
+            data = base64.b64encode(image.data).decode("ascii")
+            parts.insert(0, {"inline_data": {"mime_type": image.mime_type, "data": data}})
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
-            "contents": [
-                {
-                    "role": "user",
-                    "parts": [
-                        {
-                            "inline_data": {
-                                "mime_type": image.mime_type,
-                                "data": base64.b64encode(image.data).decode("ascii"),
-                            }
-                        },
-                        {"text": prompt},
-                    ],
-                }
-            ],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {
                 "temperature": 0,
                 "responseMimeType": "application/json",
