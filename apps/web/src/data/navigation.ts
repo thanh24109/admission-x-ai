@@ -133,32 +133,6 @@ export const NAV_ITEMS: NavItem[] = [
           }
         ],
         href: "/page/cocautochuc"
-      },
-      {
-        id: "public-information",
-        name: "Thông tin công khai",
-        nameEn: "Public Information",
-        type: "post-list",
-        slug: "/thongtincongkhai",
-        children: [
-          {
-            id: "annual-report",
-            name: "Báo cáo thường niên",
-            nameEn: "Annual Report",
-            type: "post-list",
-            slug: "/thongtincongkhai/baocaothuongnien",
-            href: "/thongtincongkhai/baocaothuongnien"
-          },
-          {
-            id: "budget-public",
-            name: "Công khai ngân sách",
-            nameEn: "Budget Transparency",
-            type: "post-list",
-            slug: "/thongtincongkhai/congkhaingansach",
-            href: "/thongtincongkhai/congkhaingansach"
-          }
-        ],
-        href: "/thongtincongkhai"
       }
     ],
     href: "/page/gioithieu"
@@ -325,6 +299,14 @@ export const NAV_ITEMS: NavItem[] = [
       }
     ],
     href: "/sinhvien"
+  },
+  {
+    id: "contact",
+    name: "Liên hệ",
+    nameEn: "Contact",
+    type: "page",
+    slug: "/lienhe",
+    href: "/lienhe"
   }
 ];
 

@@ -362,6 +362,18 @@ export default function Header() {
                   .filter((item) => item.id !== "home" && item.name !== "Trang chủ")
                   .map((item) => {
                     const itemKey = item.id || item.href || item.slug || item.name;
+                    if (!item.children) {
+                      return (
+                        <Link
+                          key={itemKey}
+                          href={item.href || item.slug || "#"}
+                          onClick={closeMobileMenu}
+                          className="py-2.5 font-semibold text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800"
+                        >
+                          {item.name}
+                        </Link>
+                      );
+                    }
                     return (
                       <div key={itemKey} className="border-b border-slate-100 dark:border-slate-800">
                         <div
