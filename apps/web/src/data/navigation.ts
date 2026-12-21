@@ -133,6 +133,14 @@ export const NAV_ITEMS: NavItem[] = [
           }
         ],
         href: "/page/cocautochuc"
+      },
+      {
+        id: "ai-assistant",
+        name: "Giới thiệu về Trợ lý AI",
+        nameEn: "About the AI Assistant",
+        type: "page",
+        slug: "/gioi-thieu-tro-ly-ai",
+        href: "/page/gioi-thieu-tro-ly-ai"
       }
     ],
     href: "/page/gioithieu"

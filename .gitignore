@@ -22,6 +22,9 @@ out/
 evals/reports/*
 !evals/reports/.gitkeep
 
+# thesis report sources (kept local)
+/report/
+
 
 # large model weights (>100MB, excluded from git)
 *.safetensors
