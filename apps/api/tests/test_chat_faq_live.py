@@ -20,7 +20,7 @@ from app.ai.vlm.pool import VlmModelUnavailable
 from app.api.routes import faqs as faq_route
 from app.core.config import settings
 from app.core.roles import RoleCode
-from app.db.models import Faq
+from app.db.models import EMBEDDING_DIMENSIONS, Faq
 from app.services.rag import pipeline
 
 pytestmark = [pytest.mark.anyio, requires_test_db]
@@ -185,7 +185,7 @@ async def test_the_faq_answers_before_rag_and_only_when_published(api, models) -
     sessions = async_sessionmaker(db.engine, expire_on_commit=False)
     async with sessions() as session:
         stored = await session.get(Faq, uuid.UUID(faq["id"]))
-    assert len(stored.embedding) == 1536 and isinstance(stored.embedding[0], float)
+    assert len(stored.embedding) == EMBEDDING_DIMENSIONS and isinstance(stored.embedding[0], float)
     path = f"{FAQS}/{faq['id']}"
 
     # Same question, other accents and punctuation: a duplicate.

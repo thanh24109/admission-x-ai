@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import (
     DocumentCategory,
     DocumentFileType,
+    DocumentOrigin,
     DocumentVersion,
     KnowledgeDocument,
     ProcessingStatus,
@@ -55,6 +56,35 @@ class DocumentError(Exception):
         super().__init__(message or self.message)
         self.message = message or self.message
         self.extra = extra
+
+
+class ImportedDocumentLocked(DocumentError):
+    status_code = 409
+    code = "imported_document_locked"
+    message = (
+        "Tài liệu nhập từ kho văn bản EPU chỉ được xem trên web. "
+        "Hãy sửa trong kho văn bản rồi nhập lại."
+    )
+
+
+def ensure_editable(document: KnowledgeDocument) -> KnowledgeDocument:
+    """Imported documents change only through scripts/import_epu_corpus.py (plan decision Q6)."""
+    if document.origin == DocumentOrigin.EPU_CORPUS.value:
+        raise ImportedDocumentLocked()
+    return document
+
+
+async def _ensure_none_imported(db: AsyncSession, ids: list[uuid.UUID]) -> None:
+    imported = await db.scalar(
+        select(func.count())
+        .select_from(KnowledgeDocument)
+        .where(
+            KnowledgeDocument.id.in_(set(ids)),
+            KnowledgeDocument.origin == DocumentOrigin.EPU_CORPUS.value,
+        )
+    )
+    if imported:
+        raise ImportedDocumentLocked()
 
 
 class DocumentNotFound(DocumentError):
@@ -403,6 +433,8 @@ async def update_document(
     """Change title, description, keywords and/or category (only fields sent)."""
     document = await _get_for_update(db, document_id)
     fields = data.model_fields_set
+    if fields:
+        ensure_editable(document)
     if "category_id" in fields and data.category_id != document.category_id:
         await _ensure_category(db, data.category_id)
         document.category_id = data.category_id
@@ -423,6 +455,7 @@ async def bulk_change_category(
     db: AsyncSession, ids: list[uuid.UUID], category_id: uuid.UUID
 ) -> int:
     """Move the given documents to `category_id`; returns how many existed."""
+    await _ensure_none_imported(db, ids)
     await _ensure_category(db, category_id)
     result = await db.execute(
         update(KnowledgeDocument)
@@ -469,11 +502,16 @@ async def delete_documents(
     storage: SupabaseStorage,
     ids: list[uuid.UUID],
     markdown_storage: SupabaseStorage | None = None,
+    *,
+    allow_imported: bool = False,
 ) -> int:
     """Delete rows first (source of truth), then their files and pipeline Markdown.
 
     Versions, pages and jobs go with the row (ON DELETE CASCADE). Returns how many rows existed.
+    Imported documents are refused unless `allow_imported` (the importer and seed scripts).
     """
+    if not allow_imported:
+        await _ensure_none_imported(db, ids)
     keys = list(
         await db.scalars(
             select(KnowledgeDocument.storage_key).where(KnowledgeDocument.id.in_(set(ids)))

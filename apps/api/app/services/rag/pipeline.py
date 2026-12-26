@@ -9,8 +9,8 @@
                                                                                     or handover
 
 A FAQ answer is returned verbatim; no model writes it. `answer_turn` is the pipeline with its
-models passed in (tests give fakes). `run_turn` builds the configured models (OpenAI embedding
-and chat models) and falls back without them: exact FAQ only, then the deterministic scaffold,
+models passed in (tests give fakes). `run_turn` builds the configured models (BGE-M3 embedding
+on this machine, OpenAI chat models) and falls back without them: exact FAQ only, then the deterministic scaffold,
 which always hands over.
 
 Saving the turn (conversation, messages) is the job of `chat_service`; this module only answers.
@@ -50,7 +50,9 @@ from app.db.models import AnswerSource
 from app.services import faq_service
 from app.services.rag.faq_match import choose_faq
 from app.services.rag.generation import answer_question
+from app.services.rag.keywords import cohort_in, cohort_of_profile
 from app.services.rag.query import condense_question
+from app.services.rag.retrieval import Retrieval
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +109,22 @@ class Flow:
         if detail:
             item["detail"] = detail[:300]
         self.steps.append(item)
+
+
+def student_cohort(
+    question: str,
+    message: str,
+    history: list[tuple[str, str]] | None,
+    profile: UserProfile | None,
+) -> int | None:
+    """Cohort (Dxx) of the student: the question, then their earlier messages, then the profile."""
+    for text in (question, message):
+        if (cohort := cohort_in(text)) is not None:
+            return cohort
+    for role, text in reversed(history or []):
+        if role == "user" and (cohort := cohort_in(text)) is not None:
+            return cohort
+    return cohort_of_profile(profile.academic_year if profile else None)
 
 
 def faq_answer(match: faq_service.FaqMatch) -> TurnAnswer:
@@ -578,7 +596,10 @@ async def _answer_turn(
             ans.route_reason = route_reason or "Khớp ngữ nghĩa câu hỏi thường gặp"
             return ans
 
-    # 5. Retrieval and grounded answer (the embedding of step 4 is reused).
+    # 5. Retrieval and grounded answer (the embedding of step 4 is reused). The cohort decides
+    # which training regulation applies: named in the question, earlier in the conversation, or
+    # in the student's profile; unknown, the default cohort is assumed (retrieval.search).
+    cohort = student_cohort(question, clean_message, history, profile)
     result = await answer_question(
         db,
         provider,
@@ -589,11 +610,29 @@ async def _answer_turn(
         min_similarity=min_similarity,
         vector=vector,
         filters=filters,
+        cohort=cohort,
     )
+    found = result.retrieval if isinstance(result.retrieval, Retrieval) else None
     flow.add(
         "retrieve",
         "hit" if result.reason == "answered" else "handover",
-        f"{len(result.sources)} đoạn tài liệu · {result.reason or 'unavailable'}",
+        " · ".join(
+            part
+            for part in (
+                f"{len(result.sources)} đoạn tài liệu",
+                result.reason or "unavailable",
+                found.mode if found else "",
+                (
+                    f"khóa D{cohort}"
+                    if cohort is not None
+                    else f"chưa biết khóa (giả định D{found.assumed_cohort})"
+                    if found and found.needs_cohort
+                    else ""
+                ),
+                *(found.notes if found else []),
+            )
+            if part
+        ),
     )
 
     # 6. Safety net: one search found nothing to answer from, so the agent (several searches,
@@ -682,7 +721,7 @@ _chat_pool: ModelPool | None = None
 
 
 def models_configured() -> bool:
-    """OpenAI answers and embeds the question: it needs its key and a model list."""
+    """OpenAI writes the answers: it needs its key and a model list (BGE-M3 needs neither)."""
     return bool(settings.openai_api_key and settings.chat_models)
 
 

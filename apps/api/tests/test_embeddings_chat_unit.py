@@ -1,4 +1,4 @@
-"""Embedding providers and the OpenAI chat client over a mock transport (no network)."""
+"""The BGE-M3 embedding provider (fake model) and the OpenAI chat client over a mock transport."""
 
 from __future__ import annotations
 
@@ -7,8 +7,6 @@ import json
 import httpx
 import pytest
 
-from app.ai.embeddings import EmbeddingAuthError, EmbeddingQuotaExceeded
-from app.ai.embeddings.openai import OpenAIEmbeddings
 from app.ai.llm.openai_chat import OpenAIChat
 from app.ai.vlm.pool import VlmAuthError, VlmModelUnavailable, VlmQuotaExceeded
 
@@ -20,35 +18,46 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
-async def test_openai_embeddings_send_the_dimensions_and_keep_the_order() -> None:
-    seen: dict = {}
+class _FakeTokenizer:
+    def __call__(self, texts, **kwargs):
+        import torch
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen["auth"] = request.headers["authorization"]
-        seen["body"] = json.loads(request.content)
-        data = [{"index": 1, "embedding": [0.0, 1.0]}, {"index": 0, "embedding": [1.0, 0.0]}]
-        return httpx.Response(200, json={"data": data})
-
-    provider = OpenAIEmbeddings("sk-test", dimensions=2, transport=httpx.MockTransport(handler))
-    assert await provider.embed(["a", "b"]) == [[1.0, 0.0], [0.0, 1.0]]
-    await provider.aclose()
-    assert seen["auth"] == "Bearer sk-test"
-    assert seen["body"] == {"model": "text-embedding-3-small", "input": ["a", "b"], "dimensions": 2}
+        # One "token" per text whose value is the text length: the fake model reads it back.
+        return {"input_ids": torch.tensor([[float(len(t))] for t in texts])}
 
 
-async def test_embedding_errors_and_missing_keys() -> None:
-    with pytest.raises(EmbeddingAuthError):
-        OpenAIEmbeddings(None)
-    provider = OpenAIEmbeddings(
-        "sk-test",
-        transport=httpx.MockTransport(
-            lambda r: httpx.Response(429, headers={"retry-after": "20"}, json={})
-        ),
-    )
-    with pytest.raises(EmbeddingQuotaExceeded) as quota:
+class _FakeNetwork:
+    def __call__(self, input_ids):
+        import torch
+
+        hidden = torch.cat([input_ids, torch.ones_like(input_ids)], dim=-1).unsqueeze(1)
+        return type("Out", (), {"last_hidden_state": hidden})()
+
+
+async def test_bge_m3_keeps_the_order_and_normalizes(monkeypatch) -> None:
+    import math
+
+    import torch
+
+    from app.ai.embeddings import bge_m3
+
+    monkeypatch.setitem(bge_m3._loaded, "fake/bge", (torch, _FakeTokenizer(), _FakeNetwork()))
+    provider = bge_m3.BgeM3Embeddings("fake/bge", batch_size=1)
+    vectors = await provider.embed(["abc", "a"])
+    assert vectors[0] == pytest.approx([3 / math.sqrt(10), 1 / math.sqrt(10)])
+    assert vectors[1] == pytest.approx([1 / math.sqrt(2), 1 / math.sqrt(2)])
+    assert provider.name == "local" and provider.dimensions == 1024
+    assert await provider.embed([]) == []
+
+
+async def test_bge_m3_missing_model_is_not_configured(monkeypatch) -> None:
+    from app.ai.embeddings import EmbeddingAuthError, EmbeddingModelMissing
+    from app.ai.embeddings.bge_m3 import BgeM3Embeddings
+
+    provider = BgeM3Embeddings("no-such-org/no-such-model-xyz")
+    with pytest.raises(EmbeddingModelMissing) as error:
         await provider.embed(["a"])
-    assert quota.value.retry_after == 20
-    await provider.aclose()
+    assert isinstance(error.value, EmbeddingAuthError)
 
 
 def _chat(handler) -> OpenAIChat:

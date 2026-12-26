@@ -23,6 +23,7 @@ from test_vlm_live import FakeGemini, readers
 
 from app.ai.vlm.pool import ModelPool
 from app.core.roles import RoleCode
+from app.db.models import EMBEDDING_DIMENSIONS
 from app.services.rag import generation
 from app.services.rag.prompts import HANDOVER_ANSWER
 
@@ -30,11 +31,11 @@ pytestmark = [pytest.mark.anyio, requires_test_db]
 
 __all__ = ["docs_api"]  # fixture re-exported for pytest
 
-DIMENSIONS = 1536
+DIMENSIONS = EMBEDDING_DIMENSIONS
 
 
 class WordEmbeddings:
-    """Bag of words hashed into 1536 dimensions: similar wording → similar vectors."""
+    """Bag of words hashed into the index dimensions: similar wording → similar vectors."""
 
     name = "fake"
     model = "words-v1"
@@ -164,7 +165,7 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
         doc_id,
     )
     assert [(r["heading_path"], r["provider"], r["model"], r["dimensions"]) for r in rows] == [
-        ("Học bổng khuyến khích học tập", "fake", "words-v1", 1536)
+        ("Học bổng khuyến khích học tập", "fake", "words-v1", DIMENSIONS)
     ]
     assert (await client.get(f"{BASE}/{doc_id}/review", headers=admin)).json()["chunk_count"] == 1
     index_job = (await client.get(f"{BASE}/{doc_id}/jobs", headers=admin)).json()[0]

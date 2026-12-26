@@ -13,6 +13,25 @@ COLUMNS_FROM_0005 = {
     "page_count",
 }
 
+# Legal metadata of the EPU corpus (test_document_metadata_schema.py).
+COLUMNS_FROM_0017 = {
+    "origin",
+    "doc_code",
+    "doc_type",
+    "issuing_number",
+    "issued_on",
+    "posted_on",
+    "validity",
+    "superseded_by",
+    "validity_note",
+    "source_url",
+    "original_file_url",
+    "structure_kind",
+    "cohort_from",
+    "cohort_to",
+    "content_sha256",
+}
+
 from app.core.slug import SLUG_PATTERN, slugify
 from app.db.models import DocumentCategory, DocumentStatus, KnowledgeDocument
 
@@ -32,9 +51,12 @@ def _columns(table: str) -> set[str]:
 def test_model_columns_match_migration() -> None:
     assert set(DocumentCategory.__table__.columns.keys()) == _columns("document_categories")
     # 0004 adds the file columns (test_knowledge_document_schema.py), 0005 the pipeline state
-    # (test_ingestion_schema.py).
+    # (test_ingestion_schema.py), 0017 the corpus metadata.
     created_by_0003 = (
-        set(KnowledgeDocument.__table__.columns.keys()) - COLUMNS_FROM_0004 - COLUMNS_FROM_0005
+        set(KnowledgeDocument.__table__.columns.keys())
+        - COLUMNS_FROM_0004
+        - COLUMNS_FROM_0005
+        - COLUMNS_FROM_0017
     )
     assert created_by_0003 == _columns("knowledge_documents")
 

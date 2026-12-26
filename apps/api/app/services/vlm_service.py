@@ -71,7 +71,11 @@ from app.services.extraction_service import (
 from app.services.ingestion_jobs import JobError, RetryLater
 from app.services.ingestion_status import sync_document_state
 from app.services.ingestion_worker import JobContext
-from app.services.knowledge_document_service import DocumentError, DocumentNotFound
+from app.services.knowledge_document_service import (
+    DocumentError,
+    DocumentNotFound,
+    ensure_editable,
+)
 from app.services.storage import MARKDOWN_CONTENT_TYPE, StorageError
 
 # Vietnamese text stored in knowledge_documents.processing_error when the Gemini stage stops.
@@ -421,6 +425,7 @@ async def request_vlm(
     )
     if document is None:
         raise DocumentNotFound()
+    ensure_editable(document)
     if document.current_version_id is None:
         raise NothingForGemini()
     for stage in (JobStage.EXTRACT, JobStage.VLM):

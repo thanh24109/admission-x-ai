@@ -42,7 +42,12 @@ from app.services import ingestion_jobs as jobs
 from app.services.extraction_service import ExtractionInProgress
 from app.services.ingestion_jobs import JobAlreadyActive
 from app.services.ingestion_status import sync_document_state
-from app.services.knowledge_document_service import DocumentError, DocumentNotFound, StorageFailure
+from app.services.knowledge_document_service import (
+    DocumentError,
+    DocumentNotFound,
+    StorageFailure,
+    ensure_editable,
+)
 from app.services.storage import (
     MARKDOWN_CONTENT_TYPE,
     StorageError,
@@ -143,6 +148,7 @@ async def _for_action(
     db: AsyncSession, document_id: uuid.UUID, version_id: uuid.UUID, expected: ReviewStatus
 ) -> tuple[KnowledgeDocument, DocumentVersion]:
     document, version = await _current(db, document_id, lock=True)
+    ensure_editable(document)
     if version.id != version_id:
         raise VersionChanged()
     if version.review_status != expected.value:

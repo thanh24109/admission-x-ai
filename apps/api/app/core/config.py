@@ -58,13 +58,34 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_api_base: str = "https://api.openai.com/v1"
     openai_timeout_seconds: float = 60.0
-    # Embedding model (OpenAI only). Changing it means indexing the documents again.
-    openai_embedding_model: str = "text-embedding-3-small"
+    # Embedding model: BGE-M3 run on this machine (app/ai/embeddings/bge_m3.py), loaded from the
+    # local Hugging Face cache. Changing it means indexing the documents again.
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_max_length: int = 2048
+    embedding_batch_size: int = 8
+    # Let the first run download the model (about 2.3 GB); off: cache only, nothing leaves.
+    embedding_allow_download: bool = False
+    # Load the model when the API starts, so the first question does not wait 10-20 s.
+    embedding_preload: bool = True
     # Ordered, comma-separated chat models (the next one is used on 429/5xx/404).
     openai_chat_models: str = "gpt-4o-mini"
-    # Retrieval: chunks sent to the answer model, and the lowest cosine similarity kept.
-    rag_top_k: int = 6
+    # Retrieval (docs/rag-epu/PLAN.md R2): chunks sent to the answer model, and the lowest cosine
+    # similarity kept for a passage that matched no keyword.
+    rag_top_k: int = 8
     rag_min_similarity: float = 0.3
+    # hybrid = BM25 + vector fused by RRF (crawldataepu); vector or bm25 alone for benchmarks.
+    rag_retrieval_mode: Literal["hybrid", "vector", "bm25"] = "hybrid"
+    # Weight of the vector ranking in the fusion (keywords weigh 1), and whether questions typed
+    # without accents also use the vector side. Measured on the crawldataepu question sets
+    # (docs/rag-epu/PLAN.md R2): 0.3 + vectors for them finds 54/54, 19/19, 24/24 in the top 8;
+    # at 1.0 weak vector ranks push keyword hits out (50/54).
+    rag_vector_weight: float = 0.3
+    rag_vector_unaccented: bool = True
+    # Cohort (Dxx) assumed when neither the question, the conversation nor the profile names
+    # one: the regulation most current students follow (D16–D21). rag_new_cohort: first cohort
+    # of the newest training regulation, whose passages are added when the cohort is unknown.
+    rag_default_cohort: int = 18
+    rag_new_cohort: int = 22
     # Published FAQs this close to a question are candidates: the answer model picks the one whose
     # approved answer really answers it, if any. Below it no model call is spent on the FAQ.
     faq_min_similarity: float = 0.45

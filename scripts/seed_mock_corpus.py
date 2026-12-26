@@ -12,13 +12,13 @@ Source: evals/corpus/academic_mock_v1 (see its README). Each Markdown source is 
 formatted administrative document; `--build` writes the DOCX files and exports the PDF ones with
 Microsoft Word into `files/` (committed, with a manifest). `--apply` uploads those files like a
 user upload; they are extracted by the worker stages, approved at both reviews
-by DEV_ADMIN_EMAIL with every section kept, and indexed (OpenAI embeddings). The documents are
+by DEV_ADMIN_EMAIL with every section kept, and indexed (BGE-M3 embeddings). The documents are
 synthetic: titles start with "[Mẫu]", the files say they have no legal value, and every row
 carries the keyword `tai-lieu-mau-academic-v1`, which `--remove` uses. Re-runs continue
 documents where they stopped and skip those already indexed.
 
-Needs DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY and OPENAI_API_KEY; the pipeline worker
-does not need to run (this script runs the queued jobs itself, alongside any running worker).
+Needs DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY and the BGE-M3 model in the local cache;
+the pipeline worker does not need to run (this script runs the queued jobs itself, alongside any running worker).
 """
 
 from __future__ import annotations
@@ -135,12 +135,6 @@ async def seed(corpus: list[MockDocument]) -> int:
     if stale:
         print(
             f"error: rebuild the files first (--build): {', '.join(stale)}",
-            file=sys.stderr,
-        )
-        return 2
-    if not settings.openai_api_key:
-        print(
-            "error: OPENAI_API_KEY is not set; the index step needs embeddings.",
             file=sys.stderr,
         )
         return 2

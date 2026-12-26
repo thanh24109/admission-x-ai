@@ -235,7 +235,7 @@ def _settings_snapshot() -> dict[str, Any]:
         "phobert_model_path",
         "intent_mode",
         "openai_chat_models",
-        "openai_embedding_model",
+        "embedding_model",
         "rag_top_k",
         "rag_min_similarity",
         "faq_min_similarity",

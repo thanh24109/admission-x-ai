@@ -1,0 +1,71 @@
+# Keyword search vocabulary (docs/rag-epu/PLAN.md R2), taken from crawldataepu chatbot/tim_kiem.py.
+# Read by app/services/rag/keywords.py and checked on load. Runtime configuration: edit here.
+
+# Student abbreviations, written out in the question before both searches (whole words,
+# case-insensitive).
+student_abbreviations:
+  sv: sinh viên
+  hp: học phần
+  hb: học bổng
+  đtb: điểm trung bình
+  gpa: điểm trung bình tích lũy
+  đrl: điểm rèn luyện
+  drl: điểm rèn luyện
+  kqrl: kết quả rèn luyện
+  ctsv: công tác sinh viên
+  ktx: ký túc xá
+  bhyt: bảo hiểm y tế
+  đatn: đồ án tốt nghiệp
+  kltn: khóa luận tốt nghiệp
+  tttn: thực tập tốt nghiệp
+  cvht: cố vấn học tập
+  gxn: giấy xác nhận
+  tkb: thời khóa biểu
+  đkhp: đăng ký học phần
+  đc: được
+  dc: được
+  ko: không
+  k: không
+  kg: không
+  mk: mật khẩu
+
+# Abbreviations of the school's documents, written out next to themselves when the keyword
+# index is built (exact, case-sensitive).
+document_abbreviations:
+  ĐA/KLTN: đồ án tốt nghiệp, khóa luận tốt nghiệp
+  TTTN: thực tập tốt nghiệp
+  CVHT: cố vấn học tập
+  KQRL: kết quả rèn luyện, điểm rèn luyện
+  KKHT: khuyến khích học tập
+  TBC: điểm trung bình chung
+  CBCT: cán bộ coi thi
+  KTX: ký túc xá
+  GXN: giấy xác nhận
+  BHYT: bảo hiểm y tế
+  ĐKHP: đăng ký học phần
+  GDTC: giáo dục thể chất
+  CTSV: công tác sinh viên
+
+# How students say it → words of the documents, added to the keyword query only (regex on the
+# lowercased question; matched without accents too when the question has none).
+synonyms:
+  - pattern: "lớp trưởng|lớp phó|bí thư"
+    add: cán bộ lớp ban cán sự lớp
+  - pattern: "(?:rớt|trượt|tạch|nợ) (?:môn|học phần)"
+    add: học phần không đạt điểm F
+  - pattern: "nợ học phí|chưa (?:đóng|nộp) học phí"
+    add: hoàn thành nghĩa vụ tài chính học phí
+  - pattern: "quay cóp|phao|chép bài"
+    add: nhìn bài trao đổi bài tài liệu vi phạm quy chế thi
+  - pattern: "vắng|nghỉ (?:học )?(?:bao nhiêu|mấy|quá) (?:buổi|tiết)"
+    add: tham dự số tiết vắng mặt số giờ lên lớp
+  - pattern: "(?:thi|học) hộ"
+    add: thi hộ kiểm tra hộ học hộ
+  - pattern: "song song|hai ngành|2 ngành"
+    add: học cùng lúc hai chương trình
+  - pattern: "bảo lưu"
+    add: nghỉ học tạm thời
+  - pattern: "hạ bằng"
+    add: xếp hạng tốt nghiệp giảm một mức
+  - pattern: "điểm liệt|cấm thi"
+    add: điều kiện dự thi

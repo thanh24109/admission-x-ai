@@ -16,7 +16,7 @@ class EmbeddingError(Exception):
 
 
 class EmbeddingAuthError(EmbeddingError):
-    """Key missing, invalid or not allowed."""
+    """The provider cannot be used at all (model missing, key missing or refused)."""
 
     code = "embedding_auth"
 
@@ -36,7 +36,7 @@ class EmbeddingUnavailable(EmbeddingError):
 
 
 class EmbeddingProvider(Protocol):
-    name: str  # "openai" | "gemini"
+    name: str  # "local" (BGE-M3)
     model: str
     dimensions: int
 

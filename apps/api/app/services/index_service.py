@@ -2,9 +2,10 @@
 
 Queued when the ADMIN approves the curation (HITL 2). `IndexStage` (worker) chunks the kept
 sections (`app.ai.ingestion.sections.chunk_sections`), embeds the chunks with the configured
-OpenAI model (OPENAI_EMBEDDING_MODEL) and replaces the document's chunks in `document_chunks` in one
-transaction, so retrieval never sees half of a document or two versions of it. Only the text of
-approved sections is embedded, never the management JSON (§6.1).
+model (EMBEDDING_MODEL, BGE-M3 on this machine) and replaces the document's chunks in `document_chunks`,
+with their keyword index (`chunk_terms`), in one transaction, so retrieval never sees half of a
+document or two versions of it. Only the text of approved sections is embedded, never the
+management JSON (§6.1).
 
 Job logs and errors carry counts and codes only, never document text.
 """
@@ -38,10 +39,11 @@ from app.db.models import (
 from app.services.ingestion_jobs import JobError, RetryLater
 from app.services.ingestion_status import sync_document_state
 from app.services.ingestion_worker import JobContext
+from app.services.rag.keyword_index import index_chunks
 
 INDEX_FAILURE_MESSAGES = {
-    "embedding_not_configured": "Chưa cấu hình OPENAI_API_KEY để tạo embedding.",
-    "embedding_auth": "OpenAI từ chối khóa API (khóa sai hoặc tài khoản hết hạn mức).",
+    "embedding_not_configured": "Chưa có mô hình embedding BGE-M3 trên máy chủ.",
+    "embedding_auth": "Không nạp được mô hình embedding BGE-M3 (thiếu trong bộ nhớ đệm).",
     "embedding_failed": "Không tạo được embedding. Đã thử lại nhiều lần.",
     "not_curated": "Phiên bản chưa được duyệt sàng lọc.",
     "nothing_to_index": "Không có phần nội dung nào được giữ lại để index.",
@@ -50,7 +52,7 @@ INDEX_FAILURE_MESSAGES = {
 }
 DEFAULT_INDEX_FAILURE = "Index thất bại."
 
-# Builds the provider for one job; raises EmbeddingAuthError when its key is missing.
+# Builds the provider for one job (the BGE-M3 model is loaded on its first embed).
 ProviderFactory = Callable[[], EmbeddingProvider]
 
 
@@ -134,7 +136,7 @@ class IndexStage:
                 raise JobError("not_curated", "Tài liệu đã bị xóa trong lúc index.")
             # One indexed version per document: the new chunks replace every older one.
             await db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
-            db.add_all(
+            rows_to_add = [
                 DocumentChunk(
                     document_id=document.id,
                     version_id=version.id,
@@ -150,7 +152,11 @@ class IndexStage:
                     dimensions=provider.dimensions,
                 )
                 for chunk, vector in zip(chunks, vectors, strict=True)
-            )
+            ]
+            db.add_all(rows_to_add)
+            await db.flush()
+            # Keyword (BM25) index of the same chunks, in the same transaction (Alembic 0018).
+            await index_chunks(db, rows_to_add)
             older = await db.scalars(
                 select(DocumentVersion).where(
                     DocumentVersion.document_id == document.id,

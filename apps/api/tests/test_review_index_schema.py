@@ -34,9 +34,17 @@ def _check_values(constraint: str) -> set[str]:
     return set(re.findall(r"'(\w+)'", block.group(1)))
 
 
+# Chunk columns added later by 0017_document_metadata (tests/test_document_metadata_schema.py).
+# term_count by 0018_keyword_index.
+LATER_COLUMNS = {
+    "document_chunks": {"chunk_key", "section_label", "page_from", "page_to", "term_count"}
+}
+
+
 def test_tables_match_the_models() -> None:
     for model in (DocumentReviewEvent, DocumentSection, DocumentChunk):
-        assert _table_columns(model.__tablename__) == set(model.__table__.columns.keys())
+        later = LATER_COLUMNS.get(model.__tablename__, set())
+        assert _table_columns(model.__tablename__) | later == set(model.__table__.columns.keys())
 
 
 def test_checks_match_the_enums() -> None:

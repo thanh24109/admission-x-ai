@@ -20,9 +20,13 @@ from app.db.models.chat import (
 from app.db.models.documents import (
     DocumentCategory,
     DocumentFileType,
+    DocumentOrigin,
     DocumentStatus,
+    DocumentType,
+    DocumentValidity,
     KnowledgeDocument,
     ProcessingStatus,
+    StructureKind,
 )
 from app.db.models.ingestion import (
     ACTIVE_JOB_STATUSES,
@@ -40,6 +44,7 @@ from app.db.models.ingestion import (
 )
 from app.db.models.knowledge_index import (
     EMBEDDING_DIMENSIONS,
+    ChunkTerm,
     DocumentChunk,
     DocumentReviewEvent,
     DocumentSection,
@@ -74,13 +79,17 @@ __all__ = [
     "ChatConversation",
     "ChatMessage",
     "ChatTurnTrace",
+    "ChunkTerm",
     "DocumentCategory",
     "DocumentChunk",
     "DocumentFileType",
+    "DocumentOrigin",
     "DocumentPage",
     "DocumentReviewEvent",
     "DocumentSection",
     "DocumentStatus",
+    "DocumentType",
+    "DocumentValidity",
     "DocumentVersion",
     "ExtractionStatus",
     "Faq",
@@ -102,6 +111,7 @@ __all__ = [
     "Role",
     "SectionDecision",
     "SessionRevokeReason",
+    "StructureKind",
     "SupportTicket",
     "SupportTicketAttachment",
     "SupportTicketEvent",

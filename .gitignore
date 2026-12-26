@@ -25,6 +25,12 @@ evals/reports/*
 # thesis report sources (kept local)
 /report/
 
+# EPU corpus (copied from crawldataepu): data/ and the originals stay local,
+# except the FAQ seed file used by `npm run seed:faq` and the tests
+/data/*
+!/data/faq/
+/tai_lieu/
+
 
 # large model weights (>100MB, excluded from git)
 *.safetensors

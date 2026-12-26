@@ -12,14 +12,25 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, Text, cast, func, text, type_coerce
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+    cast,
+    func,
+    text,
+    type_coerce,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.types import UserDefinedType
 
 from app.db.base import Base
 
-EMBEDDING_DIMENSIONS = 1536
+EMBEDDING_DIMENSIONS = 1024  # BGE-M3 (Alembic 0019_bge_m3)
 
 
 class Vector(UserDefinedType):
@@ -147,6 +158,11 @@ class DocumentChunk(Base):
             postgresql_using="hnsw",
             postgresql_ops={"embedding": "extensions.vector_cosine_ops"},
         ),
+        Index(
+            "document_chunks_chunk_key_idx",
+            "chunk_key",
+            postgresql_where=text("chunk_key is not null"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
@@ -160,13 +176,21 @@ class DocumentChunk(Base):
         UUID(as_uuid=True), ForeignKey("document_sections.id", ondelete="SET NULL")
     )
     chunk_no: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Imported chunks (Alembic 0017): corpus id ("qd-3685#005"), Điều / mục label, page range.
+    chunk_key: Mapped[str | None] = mapped_column(Text)
+    section_label: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
+    page_from: Mapped[int | None] = mapped_column(Integer)
+    page_to: Mapped[int | None] = mapped_column(Integer)
     heading_path: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("''"))
     content: Mapped[str] = mapped_column(Text, nullable=False)
     source_pages: Mapped[list[Any]] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
     char_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
-    embedding: Mapped[list[float]] = mapped_column(Vector(), nullable=False)
+    # Number of terms (words and word pairs) of the chunk: the BM25 length (Alembic 0018).
+    term_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    # Null for chunks of superseded documents: they are never searched (Alembic 0019).
+    embedding: Mapped[list[float] | None] = mapped_column(Vector())
     # Vectors of different models are not comparable: every chunk says where it comes from.
     provider: Mapped[str] = mapped_column(Text, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
@@ -174,3 +198,20 @@ class DocumentChunk(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class ChunkTerm(Base):
+    """Inverted index of the keyword search (Alembic 0018, app/services/rag/keyword_index.py)."""
+
+    __tablename__ = "chunk_terms"
+    __table_args__ = (Index("chunk_terms_term_idx", "plain", "term"),)
+
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("document_chunks.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    # false: terms with accents; true: the accent-free copy (questions typed without accents).
+    plain: Mapped[bool] = mapped_column(Boolean, primary_key=True)
+    term: Mapped[str] = mapped_column(Text, primary_key=True)
+    tf: Mapped[int] = mapped_column(Integer, nullable=False)

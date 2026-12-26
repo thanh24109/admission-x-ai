@@ -1,9 +1,12 @@
+import asyncio
+import sys
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.ai.embeddings import embedding_provider_from_settings, warm_up
 from app.api.routes import (
     admin_users,
     articles,
@@ -27,6 +30,10 @@ from app.db.session import check_db_connection, close_db, init_db
 async def lifespan(app: FastAPI):
     # Startup: initialize database connection pool if DATABASE_URL is configured
     init_db()
+    # Load the embedding model (BGE-M3, ~2.3 GB) in the background, so the first question does
+    # not wait for it; never under pytest, whose TestClient runs this lifespan.
+    if settings.embedding_preload and "pytest" not in sys.modules:
+        asyncio.get_running_loop().create_task(warm_up(embedding_provider_from_settings(settings)))
     yield
     # Shutdown: gracefully close connection pool
     await close_db()

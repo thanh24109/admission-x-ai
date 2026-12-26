@@ -69,6 +69,7 @@ from app.services.knowledge_document_service import (
     DocumentNotFound,
     FileMissing,
     StorageFailure,
+    ensure_editable,
 )
 from app.services.storage import (
     MARKDOWN_CONTENT_TYPE,
@@ -194,6 +195,7 @@ async def _download(storage: SupabaseStorage, key: str) -> bytes:
 def _check_extractable(document: KnowledgeDocument | None) -> KnowledgeDocument:
     if document is None:
         raise DocumentNotFound()
+    ensure_editable(document)
     if document.file_type not in EXTRACTABLE_FILE_TYPES:
         raise UnsupportedForExtraction()
     if not document.storage_key:

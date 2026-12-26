@@ -12,7 +12,7 @@ Source: data/faq/data.json, a list of {id, category, question, answer, keywords,
   deleted: an ADMIN deletes them in /admin/documents/faq if they are not needed any more.
 - The file is checked first; any invalid entry stops the run before anything is written.
 
-Needs DATABASE_URL (migrated to 0009) and OPENAI_API_KEY for --apply. FAQs are attributed to
+Needs DATABASE_URL (migrated to 0009); --apply embeds with BGE-M3 (local model). FAQs are attributed to
 DEV_ADMIN_EMAIL when that account exists.
 """
 

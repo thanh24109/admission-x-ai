@@ -1,19 +1,17 @@
-"""Builds the embedding provider: OpenAI (OPENAI_EMBEDDING_MODEL, 1536 dimensions)."""
+"""Builds the embedding provider: BGE-M3 on this machine (1024 dimensions, no key)."""
 
 from __future__ import annotations
 
 from app.ai.embeddings.base import EmbeddingProvider
-from app.ai.embeddings.openai import OpenAIEmbeddings
+from app.ai.embeddings.bge_m3 import BgeM3Embeddings
 from app.core.config import Settings
-from app.db.models import EMBEDDING_DIMENSIONS
 
 
 def embedding_provider_from_settings(settings: Settings) -> EmbeddingProvider:
-    """Raises EmbeddingAuthError when OPENAI_API_KEY is missing."""
-    return OpenAIEmbeddings(
-        settings.openai_api_key,
-        model=settings.openai_embedding_model,
-        dimensions=EMBEDDING_DIMENSIONS,
-        base_url=settings.openai_api_base,
-        timeout=settings.openai_timeout_seconds,
+    """Cheap to build: the model itself is loaded once per process, on first use."""
+    return BgeM3Embeddings(
+        settings.embedding_model,
+        max_length=settings.embedding_max_length,
+        batch_size=settings.embedding_batch_size,
+        allow_download=settings.embedding_allow_download,
     )
