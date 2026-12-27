@@ -9,9 +9,6 @@ import pytest
 from app.ai.intents import IntentKind, IntentRegistryError, UserProfile, classify_by_rules
 from app.ai.intents.registry import GLOSSARY_PATH, REGISTRY_PATH, get_registry, load_registry
 
-REPO = Path(__file__).resolve().parents[3]
-CORPUS = REPO / "evals" / "corpus" / "academic_mock_v1"
-
 
 def test_packaged_registry_loads() -> None:
     registry = get_registry()
@@ -19,12 +16,6 @@ def test_packaged_registry_loads() -> None:
     assert "he_thong.chua_ro" in registry.ids()
     assert len(registry.domain_intents()) >= 30
     assert registry.glossary
-
-
-def test_registry_categories_are_known_document_categories() -> None:
-    known = {path.name for path in CORPUS.iterdir() if path.is_dir() and path.name != "files"}
-    for spec in get_registry().intents.values():
-        assert set(spec.categories) <= known, spec.id
 
 
 def _write(tmp_path: Path, text: str) -> Path:
@@ -116,3 +107,16 @@ def test_profile_fills_slots_the_question_does_not_give() -> None:
     assert frame.slots["khoa"] == "K17"
     assert frame.profile_slots == ["khoa"]
     assert frame.missing_slots == ["gpa"]
+
+
+def test_intent_categories_are_categories_of_the_epu_corpus() -> None:
+    """Categories name the corpus topics (slug of epu_corpus.TOPICS), the ones documents carry."""
+    from app.core.slug import slugify
+    from app.services.epu_corpus import TOPICS
+
+    known = {slugify(name) for name in TOPICS.values()}
+    registry = get_registry()
+    for intent_id, spec in registry.intents.items():
+        assert set(spec.categories) <= known, (intent_id, set(spec.categories) - known)
+    for spec in registry.domain_intents():
+        assert spec.categories, spec.id

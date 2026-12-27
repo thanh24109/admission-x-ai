@@ -42,6 +42,7 @@ groups:
   giay_to: Giấy tờ hành chính
   tan_sv: Tân sinh viên
   ho_tro: Hỗ trợ đặc biệt
+  doi_song: Đời sống sinh viên
   he_thong: Hệ thống
 
 intents:
@@ -53,7 +54,7 @@ intents:
       - "Mỗi kỳ được đăng ký tối đa bao nhiêu tín chỉ?"
       - "Em đang bị cảnh báo học vụ thì được đăng ký bao nhiêu tín?"
     keywords: [tín chỉ tối đa, tín chỉ tối thiểu, đăng ký tối đa, đăng ký tối thiểu, đăng ký bao nhiêu tín, khối lượng học tập, số tín chỉ đăng ký, hạn mức tín chỉ]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [so_tin_chi_dang_ky, gpa, hoc_ky]
     handover: on_no_evidence
 
@@ -64,7 +65,7 @@ intents:
       - "Bao giờ mở đăng ký học phần kỳ 2?"
       - "Hạn chót đăng ký môn học là ngày nào?"
     keywords: [thời gian đăng ký, lịch đăng ký, đợt đăng ký, mở đăng ký, hạn đăng ký, mở cổng đăng ký, kế hoạch đăng ký]
-    categories: [thong-bao-chung, cam-nang-sinh-vien]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra, cong-thong-tin-app-oneuni-hoc-truc-tuyen]
     slots: [hoc_ky]
     handover: on_no_evidence
 
@@ -75,7 +76,7 @@ intents:
       - "Em không đăng ký được môn vì báo chưa học môn tiên quyết"
       - "Lớp đầy rồi thì phải làm sao?"
     keywords: [không đăng ký được, lớp đầy, trùng lịch học, học phần tiên quyết, môn tiên quyết, lớp bị hủy, hủy lớp, hết chỗ]
-    categories: [cam-nang-sinh-vien, quy-dinh-quy-che]
+    categories: [cong-thong-tin-app-oneuni-hoc-truc-tuyen, dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ten_hoc_phan]
     handover: on_no_evidence
 
@@ -86,7 +87,7 @@ intents:
       - "Em muốn rút một môn đã đăng ký thì làm thế nào?"
       - "Rút học phần có được hoàn tiền không?"
     keywords: [rút học phần, rút môn, rút bớt, hủy học phần, hủy đăng ký môn]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ten_hoc_phan, hoc_ky]
     handover: on_no_evidence
 
@@ -97,7 +98,7 @@ intents:
       - "Môn bị F thì học lại thế nào?"
       - "Học cải thiện thì lấy điểm cao nhất hay điểm lần sau?"
     keywords: [học lại, học cải thiện, cải thiện điểm, trả nợ môn, học trả nợ, thi lại, điểm f]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ten_hoc_phan]
     handover: on_no_evidence
 
@@ -108,7 +109,7 @@ intents:
       - "Em muốn học vượt để ra trường sớm được không?"
       - "Kỳ hè có bắt buộc phải học không?"
     keywords: [học vượt, học kỳ hè, học hè, kỳ phụ, ra trường sớm, tốt nghiệp sớm]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [gpa, so_tin_chi_tich_luy]
     handover: on_no_evidence
 
@@ -120,7 +121,7 @@ intents:
       - "Một tín chỉ bao nhiêu tiền?"
       - "Em đăng ký 20 tín thì học phí kỳ này bao nhiêu?"
     keywords: [học phí, đơn giá tín chỉ, tiền học, mức thu, bao nhiêu tiền một tín, học phí bao nhiêu]
-    categories: [quy-dinh-quy-che, thong-bao-chung]
+    categories: [hoc-phi]
     slots: [so_tin_chi_dang_ky, khoa, he_dao_tao]
     required_slots:
       personal_case: [so_tin_chi_dang_ky]
@@ -132,8 +133,8 @@ intents:
     examples:
       - "Hạn nộp học phí kỳ này là khi nào?"
       - "Nộp học phí muộn thì có bị cấm thi không?"
-    keywords: [hạn nộp học phí, nộp học phí, đóng học phí, nộp muộn, chậm nộp, nợ học phí, chuyển khoản học phí]
-    categories: [thong-bao-chung, quy-dinh-quy-che]
+    keywords: [hạn nộp học phí, nộp học phí, đóng học phí, nộp muộn, chậm nộp, nợ học phí, chuyển khoản học phí, nộp học phí online, đóng học phí trên app, hóa đơn học phí, công nợ học phí, pvcombank]
+    categories: [hoc-phi, cong-thong-tin-app-oneuni-hoc-truc-tuyen]
     slots: [hoc_ky]
     handover: on_no_evidence
 
@@ -144,7 +145,7 @@ intents:
       - "Con thương binh có được miễn học phí không?"
       - "Hồ sơ xin giảm học phí gồm những gì?"
     keywords: [miễn giảm, miễn học phí, giảm học phí, hộ nghèo, cận nghèo, con thương binh, đối tượng chính sách]
-    categories: [quy-dinh-quy-che, thong-bao-chung]
+    categories: [mien-giam-hoc-phi-ho-tro-chi-phi-hoc-tap]
     slots: []
     handover: on_no_evidence
 
@@ -155,7 +156,7 @@ intents:
       - "Em nộp thừa học phí thì có được trả lại không?"
       - "Bảo lưu thì học phí đã đóng xử lý thế nào?"
     keywords: [hoàn học phí, trả lại học phí, hoàn tiền, nộp thừa, bảo lưu học phí]
-    categories: [quy-dinh-quy-che]
+    categories: [hoc-phi, bao-luu-quay-lai-hoc-thoi-hoc, dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ly_do]
     handover: on_no_evidence
 
@@ -167,18 +168,20 @@ intents:
       - "Xem lịch thi ở đâu?"
       - "Hai môn thi trùng giờ thì làm sao?"
     keywords: [lịch thi, phòng thi, ngày thi, số báo danh, trùng lịch thi, thi khi nào]
-    categories: [thong-bao-chung, cam-nang-sinh-vien]
+    categories: [thi-va-danh-gia-hoc-phan]
     slots: [ten_hoc_phan, hoc_ky]
     handover: on_no_evidence
 
   - id: thi.dieu_kien_du_thi
     name: Điều kiện dự thi
-    description: Điều kiện được dự thi kết thúc học phần, vắng quá số buổi, bị cấm thi, điểm quá trình.
+    description: >-
+      Điều kiện được dự thi kết thúc học phần, vắng quá số buổi, bị cấm thi, điểm quá trình; xin nghỉ
+      một vài buổi học, vắng có lý do chính đáng và minh chứng (không phải rút cả học phần).
     examples:
       - "Nghỉ bao nhiêu buổi thì bị cấm thi?"
-      - "Điểm chuyên cần thấp có được thi không?"
-    keywords: [cấm thi, điều kiện dự thi, không được thi, nghỉ quá số buổi, vắng quá, điểm chuyên cần, điểm quá trình]
-    categories: [quy-dinh-quy-che]
+      - "Em cần xin nghỉ học 1 buổi thì phải làm gì?"
+    keywords: [cấm thi, điều kiện dự thi, không được thi, nghỉ quá số buổi, vắng quá, điểm chuyên cần, điểm quá trình, xin nghỉ học, nghỉ một buổi, nghỉ buổi học, vắng có phép, vắng có lý do]
+    categories: [thi-va-danh-gia-hoc-phan, dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ten_hoc_phan]
     handover: on_no_evidence
 
@@ -189,8 +192,21 @@ intents:
       - "Em ốm đúng hôm thi thì có được thi bù không?"
       - "Thủ tục xin hoãn thi thế nào?"
     keywords: [hoãn thi, vắng thi, thi bù, bỏ thi, lỡ buổi thi, hôm thi, không đi thi, không dự thi, điểm i]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [thi-va-danh-gia-hoc-phan, dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [ten_hoc_phan, ly_do]
+    handover: on_no_evidence
+
+  - id: thi.vi_pham_quy_che_thi
+    name: Vi phạm quy chế thi
+    description: >-
+      Xử lý khi vi phạm trong phòng thi: quay cóp, mang tài liệu, dùng điện thoại, thi hộ, trao
+      đổi bài; mức trừ điểm, khiển trách, đình chỉ thi.
+    examples:
+      - "Quay cóp trong phòng thi bị trừ bao nhiêu điểm?"
+      - "Dùng điện thoại trong phòng thi bị xử lý ra sao?"
+    keywords: [quay cóp, phao thi, mang tài liệu vào phòng thi, dùng điện thoại trong phòng thi, thi hộ, trao đổi bài, vi phạm quy chế thi, đình chỉ thi, trừ điểm bài thi]
+    categories: [thi-va-danh-gia-hoc-phan, cong-tac-sinh-vien-khen-thuong-ky-luat]
+    slots: []
     handover: on_no_evidence
 
   - id: thi.phuc_khao
@@ -199,8 +215,8 @@ intents:
     examples:
       - "Phúc khảo bài thi nộp đơn ở đâu?"
       - "Điểm của em trên hệ thống bị sai thì làm sao?"
-    keywords: [phúc khảo, chấm lại, sai điểm, nhập sai điểm, khiếu nại điểm, xem lại bài thi, thiếu điểm]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    keywords: [phúc khảo, chấm lại, sai điểm, nhập sai điểm, khiếu nại điểm, xem lại bài thi, thiếu điểm, lệ phí phúc khảo]
+    categories: [thi-va-danh-gia-hoc-phan, dao-tao-tot-nghiep-chuan-dau-ra, hoc-phi]
     slots: [ten_hoc_phan]
     handover: on_no_evidence
 
@@ -211,8 +227,8 @@ intents:
     examples:
       - "Điểm B+ bằng bao nhiêu điểm hệ 4?"
       - "7.0 thì được điểm chữ gì?"
-    keywords: [thang điểm, điểm chữ, quy đổi điểm, hệ 4, hệ 10, thang điểm 4, điểm b+]
-    categories: [quy-dinh-quy-che]
+    keywords: [thang điểm, điểm chữ, quy đổi điểm, hệ 4, hệ 10, thang điểm 4, điểm b+, điểm quá trình, điểm thi cuối kỳ, trọng số điểm, cách tính điểm học phần, phần trăm điểm]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra, thi-va-danh-gia-hoc-phan]
     slots: []
     handover: on_no_evidence
 
@@ -223,7 +239,7 @@ intents:
       - "GPA tính như thế nào?"
       - "GPA 3.2 thì xếp loại gì?"
     keywords: [gpa, cpa, điểm trung bình, điểm tích lũy, xếp loại học lực, học lực, loại giỏi, loại khá, loại xuất sắc]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [gpa, so_tin_chi_tich_luy]
     required_slots:
       personal_case: [gpa]
@@ -236,7 +252,7 @@ intents:
       - "GPA bao nhiêu thì bị cảnh báo học vụ?"
       - "Em nợ 3 môn có bị đuổi học không?"
     keywords: [cảnh báo học vụ, cảnh báo học tập, cảnh báo kết quả học tập, buộc thôi học, đuổi học, bị đuổi]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [gpa, so_tin_chi_no, so_hoc_phan_no, khoa]
     required_slots:
       personal_case: [gpa]
@@ -250,7 +266,7 @@ intents:
       - "Điều kiện xét học bổng loại giỏi là gì?"
       - "GPA 3.3, rèn luyện 85 thì em có được học bổng không?"
     keywords: [học bổng, điều kiện học bổng, xét học bổng, học bổng khuyến khích, đủ điều kiện học bổng]
-    categories: [quy-dinh-quy-che]
+    categories: [hoc-bong]
     slots: [gpa, diem_ren_luyen, so_tin_chi_dang_ky, so_hoc_phan_no]
     required_slots:
       personal_case: [gpa, diem_ren_luyen]
@@ -262,7 +278,7 @@ intents:
     examples:
       - "Học bổng loại giỏi được bao nhiêu tiền?"
     keywords: [mức học bổng, học bổng bao nhiêu tiền, giá trị học bổng, số tiền học bổng, tiền học bổng]
-    categories: [quy-dinh-quy-che, thong-bao-chung]
+    categories: [hoc-bong]
     slots: []
     handover: on_no_evidence
 
@@ -272,7 +288,7 @@ intents:
     examples:
       - "Khi nào có danh sách học bổng kỳ này?"
     keywords: [đợt xét học bổng, danh sách học bổng, khi nào nhận học bổng, kết quả học bổng, thông báo học bổng]
-    categories: [thong-bao-chung, quy-dinh-quy-che]
+    categories: [hoc-bong]
     slots: [hoc_ky]
     handover: on_no_evidence
 
@@ -284,7 +300,7 @@ intents:
       - "Điểm rèn luyện được tính như thế nào?"
       - "Bao nhiêu điểm rèn luyện thì loại tốt?"
     keywords: [điểm rèn luyện, đánh giá rèn luyện, xếp loại rèn luyện, minh chứng rèn luyện, phiếu rèn luyện, hoạt động ngoại khóa]
-    categories: [quy-dinh-quy-che]
+    categories: [danh-gia-ket-qua-ren-luyen]
     slots: [diem_ren_luyen]
     handover: on_no_evidence
 
@@ -294,8 +310,8 @@ intents:
     examples:
       - "Gian lận trong thi bị kỷ luật thế nào?"
       - "Sinh viên tiêu biểu được khen thưởng gì?"
-    keywords: [khen thưởng, kỷ luật, khiển trách, cảnh cáo, đình chỉ học, vi phạm quy chế, gian lận, quay cóp, sinh viên tiêu biểu]
-    categories: [quy-dinh-quy-che]
+    keywords: [khen thưởng, kỷ luật, khiển trách, cảnh cáo, đình chỉ học, vi phạm quy chế, gian lận, quay cóp, sinh viên tiêu biểu, danh hiệu, sinh viên xuất sắc, sinh viên giỏi, khen thưởng năm học]
+    categories: [cong-tac-sinh-vien-khen-thuong-ky-luat, danh-gia-ket-qua-ren-luyen]
     slots: []
     handover: on_no_evidence
 
@@ -307,7 +323,7 @@ intents:
       - "Em muốn nghỉ một kỳ thì có được bảo lưu không?"
       - "Đi nghĩa vụ quân sự thì kết quả học có giữ lại không?"
     keywords: [bảo lưu, tạm dừng học, nghỉ học tạm thời, nghỉ một kỳ, nghĩa vụ quân sự, đi bộ đội, nghỉ ốm dài]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [bao-luu-quay-lai-hoc-thoi-hoc]
     slots: [ly_do]
     handover: on_no_evidence
 
@@ -317,7 +333,7 @@ intents:
     examples:
       - "Em muốn chuyển sang ngành khác có được không?"
     keywords: [chuyển ngành, đổi ngành, chuyển trường, chuyển chương trình, chuyển lớp]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [nganh, gpa]
     handover: on_no_evidence
 
@@ -328,7 +344,7 @@ intents:
       - "Em muốn xin thôi học thì làm thế nào?"
       - "Nghỉ học rồi có quay lại học tiếp được không?"
     keywords: [xin thôi học, tự thôi học, quay lại học, học tiếp, nhập học lại, trở lại học]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [bao-luu-quay-lai-hoc-thoi-hoc]
     slots: [ly_do]
     handover: on_no_evidence
 
@@ -338,7 +354,7 @@ intents:
     examples:
       - "Em có thể học song ngành không?"
     keywords: [song ngành, học hai ngành, hai chương trình, văn bằng 2, văn bằng hai, bằng kép]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [gpa]
     handover: on_no_evidence
 
@@ -350,7 +366,7 @@ intents:
       - "Điều kiện để được công nhận tốt nghiệp là gì?"
       - "Em tích lũy 140 tín rồi đã đủ ra trường chưa?"
     keywords: [điều kiện tốt nghiệp, xét tốt nghiệp, công nhận tốt nghiệp, đủ điều kiện ra trường, ra trường, tốt nghiệp]
-    categories: [quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [so_tin_chi_tich_luy, gpa, so_hoc_phan_no, khoa]
     required_slots:
       personal_case: [so_tin_chi_tich_luy]
@@ -363,7 +379,7 @@ intents:
       - "Chuẩn đầu ra tiếng Anh là bao nhiêu TOEIC?"
       - "Chứng chỉ IELTS có được quy đổi không?"
     keywords: [chuẩn đầu ra, chứng chỉ ngoại ngữ, toeic, ielts, chứng chỉ tin học, chuẩn tiếng anh, ngoại ngữ đầu ra]
-    categories: [cam-nang-sinh-vien, quy-dinh-quy-che]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [khoa]
     handover: on_no_evidence
 
@@ -373,7 +389,7 @@ intents:
     examples:
       - "Đợt xét tốt nghiệp tháng 12 nộp hồ sơ khi nào?"
     keywords: [đợt xét tốt nghiệp, lịch xét tốt nghiệp, hồ sơ tốt nghiệp, lễ tốt nghiệp, hạn nộp hồ sơ tốt nghiệp]
-    categories: [thong-bao-chung]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: []
     handover: on_no_evidence
 
@@ -383,7 +399,7 @@ intents:
     examples:
       - "Điều kiện để được làm đồ án tốt nghiệp là gì?"
     keywords: [đồ án tốt nghiệp, khóa luận, thực tập, làm đồ án, giảng viên hướng dẫn, bảo vệ đồ án]
-    categories: [quy-dinh-quy-che, thong-bao-chung]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [so_tin_chi_tich_luy, gpa]
     required_slots:
       personal_case: [so_tin_chi_tich_luy]
@@ -396,40 +412,71 @@ intents:
       - "Bao giờ được nhận bằng tốt nghiệp?"
       - "Xin bảng điểm ở đâu?"
     keywords: [nhận bằng, phát bằng, bằng tốt nghiệp, bảng điểm, bản sao bằng, chứng nhận tốt nghiệp tạm thời]
-    categories: [cam-nang-sinh-vien, thong-bao-chung]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: []
     handover: on_no_evidence
 
   # --- Giấy tờ hành chính -----------------------------------------------------------------------
   - id: giay_to.xac_nhan_sinh_vien
     name: Giấy xác nhận sinh viên
-    description: Xin giấy xác nhận đang là sinh viên (vay vốn, hoãn nghĩa vụ quân sự, xin việc), nơi và thời gian cấp.
+    description: >-
+      Đăng ký cấp các loại giấy xác nhận: đang là sinh viên, vay vốn và ưu đãi giáo dục, hoãn
+      nghĩa vụ quân sự, làm vé tháng xe buýt và tàu điện, kết quả rèn luyện; cách đăng ký, thời
+      hạn nhận, thời gian giấy có giá trị.
     examples:
       - "Em cần giấy xác nhận sinh viên để vay vốn thì xin ở đâu?"
-    keywords: [giấy xác nhận sinh viên, xác nhận sinh viên, xác nhận đang học, giấy vay vốn, vay vốn ngân hàng, hoãn nghĩa vụ]
-    categories: [cam-nang-sinh-vien]
+      - "Giấy xác nhận sinh viên dùng được trong bao nhiêu ngày?"
+    keywords: [giấy xác nhận sinh viên, xác nhận sinh viên, xác nhận đang học, giấy vay vốn, vay vốn ngân hàng, hoãn nghĩa vụ, nghĩa vụ quân sự, ưu đãi giáo dục, vé tháng, xe buýt, tàu điện, xác nhận rèn luyện, ngân hàng chính sách]
+    categories: [giay-xac-nhan]
     slots: [ly_do]
     handover: on_no_evidence
 
   - id: giay_to.the_thong_tin_ca_nhan
     name: Thẻ sinh viên, thông tin cá nhân
-    description: Cấp lại thẻ sinh viên, sửa sai thông tin cá nhân (họ tên, ngày sinh) trên hệ thống.
+    description: Cấp lại hoặc làm lại thẻ sinh viên (đơn, ngân hàng phát hành), sửa sai thông tin cá nhân (họ tên, ngày sinh) trên hệ thống.
     examples:
       - "Em làm mất thẻ sinh viên thì làm lại ở đâu?"
       - "Ngày sinh của em trên hệ thống bị sai"
-    keywords: [thẻ sinh viên, mất thẻ, cấp lại thẻ, sửa thông tin, sai họ tên, sai ngày sinh, thông tin cá nhân]
-    categories: [cam-nang-sinh-vien]
+    keywords: [thẻ sinh viên, mất thẻ, cấp lại thẻ, làm lại thẻ, thẻ bidv, sửa thông tin, sai họ tên, sai ngày sinh, thông tin cá nhân]
+    categories: [giay-xac-nhan, cong-thong-tin-app-oneuni-hoc-truc-tuyen]
     slots: []
     handover: on_no_evidence
 
   # --- Tân sinh viên ----------------------------------------------------------------------------
   - id: tan_sv.tai_khoan_he_thong
-    name: Tài khoản, hệ thống
-    description: Tài khoản cổng sinh viên, email trường, quên mật khẩu, đăng nhập các hệ thống của trường.
+    name: Cổng thông tin, app OneUni, học trực tuyến
+    description: >-
+      Cách dùng Cổng thông tin sinh viên và app OneUni: đăng nhập, đổi và cấp lại mật khẩu, tra
+      cứu thông tin, lịch học, điểm, điểm danh bằng mã QR, vào lớp học trực tuyến, phụ huynh xem
+      kết quả học tập.
     examples:
       - "Em quên mật khẩu tài khoản sinh viên"
-    keywords: [tài khoản sinh viên, mật khẩu, quên mật khẩu, cổng sinh viên, email sinh viên, đăng nhập, không vào được hệ thống]
-    categories: [cam-nang-sinh-vien]
+      - "Đổi mật khẩu trên app OneUni làm thế nào?"
+      - "Quét QR điểm danh không được thì làm sao?"
+    keywords: [tài khoản sinh viên, mật khẩu, quên mật khẩu, đổi mật khẩu, cấp lại mật khẩu, cổng sinh viên, cổng thông tin, oneuni, app trường, đăng nhập, không vào được hệ thống, điểm danh, quét qr, học trực tuyến, lớp học online, học online, lịch học trên app, phụ huynh xem điểm]
+    categories: [cong-thong-tin-app-oneuni-hoc-truc-tuyen]
+    slots: []
+    handover: on_no_evidence
+
+  - id: tan_sv.email_sinh_vien
+    name: Email sinh viên @epu.edu.vn
+    description: Cấp, sử dụng, quy định về thư điện tử @epu.edu.vn của sinh viên; quên hoặc cấp lại mật khẩu email.
+    examples:
+      - "Quên mật khẩu email trường thì làm sao?"
+      - "Email epu của sinh viên dùng để làm gì?"
+    keywords: [email trường, email epu, epu.edu.vn, thư điện tử, mật khẩu email, cấp lại email, outlook]
+    categories: [email-epu]
+    slots: []
+    handover: on_no_evidence
+
+  - id: tan_sv.lich_hoc_tiet_hoc
+    name: Lịch học, giờ các tiết học
+    description: Giờ bắt đầu và kết thúc của các tiết học trong ngày, thời khóa biểu, lịch học.
+    examples:
+      - "Tiết 7 học lúc mấy giờ?"
+      - "Một tiết học kéo dài bao nhiêu phút?"
+    keywords: [tiết học, tiết 1, tiết 7, mấy giờ vào học, giờ học, thời khóa biểu, lịch học, ca học]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra, cong-thong-tin-app-oneuni-hoc-truc-tuyen]
     slots: []
     handover: on_no_evidence
 
@@ -440,7 +487,7 @@ intents:
       - "Chương trình kỹ sư học mấy năm?"
       - "Ngành em phải học bao nhiêu tín chỉ?"
     keywords: [chương trình đào tạo, khung chương trình, môn bắt buộc, môn tự chọn, tổng số tín chỉ, học mấy năm, thời gian học tối đa]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [dao-tao-tot-nghiep-chuan-dau-ra]
     slots: [nganh, khoa]
     handover: on_no_evidence
 
@@ -451,7 +498,7 @@ intents:
       - "Em nên hỏi phòng nào về chuyện điểm?"
       - "Cố vấn học tập của lớp em là ai?"
     keywords: [cố vấn học tập, giáo viên chủ nhiệm, phòng đào tạo, phòng công tác sinh viên, liên hệ ai, hỏi ai, hỏi phòng nào, một cửa]
-    categories: [cam-nang-sinh-vien]
+    categories: [co-van-hoc-tap-tu-van-hoc-duong]
     slots: [lop]
     handover: on_no_evidence
 
@@ -462,7 +509,7 @@ intents:
     examples:
       - "Nhà em khó khăn không đủ tiền đóng học thì trường có hỗ trợ không?"
     keywords: [hoàn cảnh khó khăn, gia đình khó khăn, không đủ tiền, trợ cấp xã hội, hỗ trợ đột xuất, mồ côi]
-    categories: [quy-dinh-quy-che, cam-nang-sinh-vien]
+    categories: [mien-giam-hoc-phi-ho-tro-chi-phi-hoc-tap, hoc-bong]
     slots: [ly_do]
     handover: on_no_evidence
 
@@ -472,10 +519,63 @@ intents:
     examples:
       - "Em áp lực quá muốn bỏ học"
     keywords: [trầm cảm, áp lực quá, căng thẳng, stress, tư vấn tâm lý, không muốn sống, tự tử, tuyệt vọng]
-    categories: [cam-nang-sinh-vien]
+    categories: [co-van-hoc-tap-tu-van-hoc-duong]
     slots: []
     handover: always
     sensitive: true
+
+  # --- Đời sống sinh viên -----------------------------------------------------------------------
+  - id: doi_song.bao_hiem_y_te
+    name: Bảo hiểm y tế
+    description: Mức đóng và đối tượng bảo hiểm y tế sinh viên, cài và dùng app VssID, cập nhật thời hạn thẻ BHYT trên VNeID.
+    examples:
+      - "Đóng bảo hiểm y tế bao nhiêu tiền?"
+      - "App VssID dùng để làm gì?"
+    keywords: [bảo hiểm y tế, bhyt, thẻ bảo hiểm, vssid, vneid, mức đóng bảo hiểm, gia hạn bảo hiểm]
+    categories: [bao-hiem-y-te]
+    slots: []
+    handover: on_no_evidence
+
+  - id: doi_song.ky_tuc_xa
+    name: Ký túc xá
+    description: Mức thu tiền lưu trú, đăng ký ở ký túc xá của trường.
+    examples:
+      - "Ở ký túc xá một tháng hết bao nhiêu tiền?"
+    keywords: [ký túc xá, ktx, tiền phòng, lưu trú, ở nội trú, phòng ở]
+    categories: [ky-tuc-xa]
+    slots: []
+    handover: on_no_evidence
+
+  - id: doi_song.noi_ngoai_tru
+    name: Nội trú, ngoại trú
+    description: Sinh viên ở nội trú, ngoại trú, nhà trọ; khai báo và cập nhật nơi ở với trường, quản lý sinh viên ngoại trú.
+    examples:
+      - "Sinh viên ngoại trú đổi chỗ trọ có phải báo với trường không?"
+    keywords: [ngoại trú, nội trú, nhà trọ, chỗ trọ, đổi chỗ ở, khai báo nơi ở, tạm trú]
+    categories: [cong-tac-sinh-vien-khen-thuong-ky-luat, ky-tuc-xa]
+    slots: []
+    handover: on_no_evidence
+
+  - id: doi_song.thu_vien
+    name: Thư viện, học liệu
+    description: Thư viện, mượn và tra cứu sách, giáo trình, học liệu của trường.
+    examples:
+      - "Thư viện trường cho mượn sách bao lâu?"
+    keywords: [thư viện, mượn sách, giáo trình, học liệu, tài liệu tham khảo, trả sách]
+    categories: [thu-vien]
+    slots: []
+    handover: on_no_evidence
+
+  - id: doi_song.van_hoa_trang_phuc
+    name: Văn hóa học đường, trang phục
+    description: Quy tắc ứng xử của người học, văn minh học đường, trang phục, đồng phục và lễ phục khi đến trường.
+    examples:
+      - "Thứ mấy phải mặc đồng phục?"
+      - "Đi học mặc quần short có được không?"
+    keywords: [đồng phục, trang phục, lễ phục, ăn mặc, quy tắc ứng xử, văn hóa học đường, văn minh học đường, hút thuốc]
+    categories: [van-hoa-hoc-duong-trang-phuc]
+    slots: []
+    handover: on_no_evidence
 
   # --- Hệ thống ---------------------------------------------------------------------------------
   - id: he_thong.thong_tin_truong
@@ -497,7 +597,9 @@ intents:
     description: >-
       Câu hỏi không liên quan gì tới trường hay việc học của sinh viên (thời tiết, giá cả, giải
       trí, thể thao, nấu ăn, mua sắm, viết code, dịch thuật, kể chuyện). Câu nhắc tới trường,
-      phòng ban, sự kiện, cuộc thi, lịch nghỉ hay đời sống sinh viên KHÔNG thuộc mục này.
+      phòng ban, sự kiện, cuộc thi, lịch nghỉ hay đời sống sinh viên KHÔNG thuộc mục này; các
+      ứng dụng và dịch vụ sinh viên dùng (cổng thông tin, app OneUni, email trường, VssID, bảo
+      hiểm y tế, ký túc xá, thư viện) cũng KHÔNG thuộc mục này.
     examples:
       - "Hôm nay thời tiết thế nào?"
       - "Viết giúp em đoạn code Python sắp xếp danh sách."
@@ -509,9 +611,13 @@ intents:
 
   - id: he_thong.chua_ro
     name: Chưa rõ ý định
-    description: Câu quá ngắn hoặc mơ hồ, không xác định được sinh viên muốn hỏi gì.
+    description: >-
+      Chỉ khi câu thật sự mơ hồ, không nêu việc gì cụ thể ("cho em hỏi", "cái đó thì sao", "vụ
+      kia"). Câu đã nêu một việc cụ thể (quay cóp, đồng phục, tiết học, điểm danh…) thì chọn ý
+      định gần nhất, kể cả khi không chắc, và hạ độ tin cậy.
     examples:
       - "cho em hỏi"
+      - "Thế còn vụ kia thì sao ạ?"
     keywords: []
     categories: []
     slots: []

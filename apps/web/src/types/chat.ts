@@ -77,7 +77,8 @@ export type AnswerStatus =
   | "document_request"
   | "out_of_scope"
   | "clarify"
-  | "unavailable";
+  | "unavailable"
+  | "greeting";
 
 export interface AnswerPoint {
   text: string;

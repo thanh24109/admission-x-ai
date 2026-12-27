@@ -484,6 +484,7 @@ const STATUSES = new Set<AnswerStatus>([
   "out_of_scope",
   "clarify",
   "unavailable",
+  "greeting",
 ]);
 const DOC_TYPES = new Set(["regulation", "guide", "form"]);
 const FILE_TYPES = new Set(["pdf", "docx", "doc", "pptx", "xlsx", "jpg", "jpeg", "png"]);

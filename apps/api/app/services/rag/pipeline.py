@@ -182,13 +182,29 @@ EBOT_GREETING_ANSWER: Final[str] = (
 )
 
 _GREETING_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^(?:xin\s+)?chào(?:\s+(?:bạn|ad|admin|bot|cô|thầy|anh|em|ebot))?[!.,?~]*$|"
-    r"^(?:hello|hi|helo|alo|hế\s*lô)[!.,?~]*$|"
+    # A greeting word followed by at most three short words: "Xin chào cậu", "chào bạn nhé",
+    # "hi ebot", "chào buổi sáng". A message asking for something is not one (_ASKING_PATTERN).
+    r"^(?:xin\s+)?(?:chào|chao|hello|hi|helo|hey|alo|hế\s*lô|he\s*lo)(?:[\s,]+\w+){0,3}[\s!.,?~]*$",
+    re.IGNORECASE,
+)
+
+# "Bạn là ai", "bạn giúp gì được": the assistant introduction.
+_INTRO_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\b(?:bạn\s+là\s+ai|bạn\s+giúp\s+gì\s+được|bạn\s+có\s+thể\s+làm\s+gì|chức\s+năng\s+của\s+bạn|giới\s+thiệu\s+(?:về\s+)?bản\s+thân|ebot\s+là\s+ai|bot\s+là\s+ai)\b|"
-    r"^(?:xin\s+)?chao(?:\s+(?:ban|ad|admin|bot|ebot))?[!.,?~]*$|"
     r"\b(?:ban\s+la\s+ai|ban\s+giup\s+gi\s+duoc|ban\s+co\s+the\s+lam\s+gi)\b",
     re.IGNORECASE,
 )
+
+# A message that asks for something is not a bare greeting, however it starts.
+_ASKING_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:hỏi|hoi|giúp|giup|muốn|muon|cần|can|làm sao|lam sao|thế nào|the nao|như nào|"
+    r"bao nhiêu|bao nhieu|khi nào|khi nao|ở đâu|o dau)\b",
+    re.IGNORECASE,
+)
+
+# An unclear question (intent step: choose intent / ask slots) this short is asked back at once;
+# a longer one is searched first and asked back only when nothing answers it.
+CLARIFY_MAX_WORDS: Final = 5
 
 _ACADEMIC_KEYWORD_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\b(học phí|hoc phi|tín chỉ|tin chi|học phần|hoc phan|học lại|hoc lai|học cải thiện|hoc cai thien|"
@@ -197,7 +213,12 @@ _ACADEMIC_KEYWORD_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"thôi học|thoi hoc|cảnh báo|canh bao|cảnh cáo|canh cao|kỷ luật|ky luat|đình chỉ|dinh chi|"
     r"hoãn thi|hoan thi|thi bù|thi bu|phúc khảo|phuc khao|bảo lưu|bao luu|đăng ký|dang ky|nghỉ học|nghi hoc|"
     r"chuyển ngành|chuyen nganh|miễn giảm|mien giam|học kỳ|hoc ky|học vượt|hoc vuot|nợ môn|no mon|"
-    r"điểm f|diem f|hệ số|he so|đơn giá|don gia|lịch thi|lich thi|thời khóa biểu|thoi khoa bieu)\b",
+    r"điểm f|diem f|hệ số|he so|đơn giá|don gia|lịch thi|lich thi|thời khóa biểu|thoi khoa bieu|"
+    # Student services and apps of the school (EPU corpus topics), never out of scope.
+    r"oneuni|vssid|vneid|cổng thông tin|cong thong tin|cổng sinh viên|cong sinh vien|"
+    r"điểm danh|diem danh|mật khẩu|mat khau|bảo hiểm y tế|bao hiem y te|bhyt|ký túc xá|ky tuc xa|"
+    r"thư viện|thu vien|đồng phục|dong phuc|học trực tuyến|hoc truc tuyen|thẻ sinh viên|the sinh vien|"
+    r"giấy xác nhận|giay xac nhan|email trường|email truong)\b",
     re.IGNORECASE,
 )
 
@@ -217,7 +238,9 @@ def is_greeting_or_intro(text: str) -> bool:
     # If the user asks a specific academic question, let it proceed to academic RAG
     if _ACADEMIC_KEYWORD_PATTERN.search(clean):
         return False
-    return bool(_GREETING_PATTERN.search(clean))
+    if _INTRO_PATTERN.search(clean):
+        return True
+    return bool(_GREETING_PATTERN.search(clean)) and not _ASKING_PATTERN.search(clean)
 
 
 def greeting_answer() -> TurnAnswer:
@@ -229,6 +252,9 @@ def greeting_answer() -> TurnAnswer:
         route_decision="greeting",
         route_confidence=1.0,
         route_reason="Chào hỏi và giới thiệu chức năng trợ lý học vụ Ebot EPU",
+        # Kept as a FAQ-like fixed answer (no model); the status tells the web it is a greeting,
+        # so it shows no "Câu hỏi thường gặp" chip.
+        status="greeting",
     )
 
 
@@ -466,6 +492,8 @@ async def _answer_turn(
     # 3.1 PhoBERT's grey zone: unsure, or "out of scope" that neither an academic keyword nor the
     # out-of-scope list settles. The intent step (one model call) decides: refuse, ask the student
     # to say more, or search. Questions PhoBERT is sure about never pay for it.
+    # Set when an unclear question is searched anyway: no grounded answer turns into asking back.
+    is_uncertain_fail_open = False
     grey_zone = decision.label == RouteLabel.UNCERTAIN or (
         decision.label == RouteLabel.OUT_OF_SCOPE
         and not has_academic_keywords
@@ -490,10 +518,16 @@ async def _answer_turn(
                 return _out_of_scope_answer(
                     0.9, f"{decision.reason} → Ý định: ngoài phạm vi học vụ ({frame.intent})"
                 )
-            elif decision.label == RouteLabel.UNCERTAIN and action.type in (
-                ActionType.CHOOSE_INTENT,
-                ActionType.ASK_SLOTS,
+            elif (
+                action.type
+                in (
+                    ActionType.CHOOSE_INTENT,
+                    ActionType.ASK_SLOTS,
+                )
+                and len(question.split()) <= CLARIFY_MAX_WORDS
             ):
+                # A short unclear question ("Cho em hỏi cái đó"): ask back at once, whether
+                # PhoBERT was unsure or leaned to out of scope.
                 flow.add("intent_check", "pass", detail)
                 flow.add("clarify", "hit", action.reason)
                 return TurnAnswer(
@@ -505,6 +539,20 @@ async def _answer_turn(
                     route_confidence=decision.confidence,
                     route_reason=f"{decision.reason} → Ý định: {action.reason}",
                 )
+            elif action.type in (ActionType.CHOOSE_INTENT, ActionType.ASK_SLOTS):
+                # A longer one names something ("Quay cóp bị trừ bao nhiêu điểm?"): search first,
+                # ask back only if nothing in the documents answers it.
+                flow.add("intent_check", "pass", f"{detail}: câu đủ dài, vẫn tra cứu")
+                flow.add("fail_open", "pass", "Chưa rõ ý nhưng câu nêu việc cụ thể: tra trước")
+                is_uncertain_fail_open = True
+                decision = RouteDecision(
+                    label=RouteLabel.SIMPLE_RETRIEVAL,
+                    confidence=decision.confidence,
+                    reason=f"{decision.reason} → Ý định chưa rõ: tra cứu trước, không thấy thì hỏi lại",
+                )
+                route_decision = decision.label.value
+                route_confidence = decision.confidence
+                route_reason = decision.reason
             else:
                 flow.add("intent_check", "override", detail)
                 label = (
@@ -543,7 +591,6 @@ async def _answer_turn(
     # Fail-Open to Search: If UNCERTAIN, do NOT reject immediately!
     # If the user has academic keywords or a multi-word inquiry, proceed to search (Pgvector).
     # If retrieval later finds zero sources, it will guide the user to clarify.
-    is_uncertain_fail_open = False
     if decision.label == RouteLabel.UNCERTAIN:
         if has_academic_keywords or len(question.strip().split()) >= 3:
             is_uncertain_fail_open = True
@@ -567,7 +614,9 @@ async def _answer_turn(
 
     agent_attempted = False
     if decision.label == RouteLabel.MULTI_STEP_RETRIEVAL:
-        if user_id is None:
+        if not settings.agent_enabled:
+            flow.add("agent", "skip", "Agent đang tắt: dùng RAG thường")
+        elif user_id is None:
             flow.add("agent", "skip", "Khách chưa đăng nhập: dùng RAG thường")
             route_reason = f"{decision.reason} (Khách vãng lai fallback sang Standard RAG)"
         else:
@@ -608,7 +657,9 @@ async def _answer_turn(
         # Step 5 reports the failure as "not available" (no FAQ can be matched either).
         vector = None
         flow.add("embed", "fail", "Không tạo được embedding cho câu hỏi")
-    if vector is not None and route_decision != RouteLabel.MULTI_STEP_RETRIEVAL.value:
+    if vector is not None and (
+        not settings.agent_enabled or route_decision != RouteLabel.MULTI_STEP_RETRIEVAL.value
+    ):
         candidates = await faq_service.semantic_candidates(
             db, provider, vector, min_similarity=faq_min_similarity
         )
@@ -694,6 +745,7 @@ async def _answer_turn(
         and llm is not None
         and not agent_attempted
         and settings.router_mode != "off"
+        and settings.agent_enabled
     ):
         try:
             agent_res = await run_academic_agent(

@@ -118,7 +118,10 @@ class Settings(BaseSettings):
     # still take the old route. "on" (dispatch by intent) comes with stage I2.
     intent_mode: Literal["off", "shadow"] = "off"
 
-    # Academic ReAct Agent configuration (PLAN.md §Giai đoạn 2)
+    # Academic ReAct Agent configuration (PLAN.md §Giai đoạn 2). Off by default (decided
+    # 2026-12-27): the EPU corpus is small enough for one search, so multi-step questions take
+    # plain RAG like the others and there is no escalation; the code stays for later measurements.
+    agent_enabled: bool = False
     agent_max_steps: int = 3
     agent_max_tool_calls: int = 4
     agent_max_tokens: int = 6000

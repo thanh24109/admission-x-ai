@@ -16,6 +16,8 @@ terms:
     official: học lại
   - student: [nghỉ một thời gian, nghỉ một kỳ, nghỉ học tạm]
     official: tạm dừng học tập, bảo lưu kết quả học tập
+  - student: [xin nghỉ học, xin nghỉ một buổi, nghỉ một buổi, nghỉ buổi học, vắng có phép]
+    official: vắng mặt có lý do chính đáng, số giờ lên lớp, điều kiện dự thi
   - student: [đóng tiền học, tiền học]
     official: học phí
   - student: [điểm tb, điểm trung bình chung]
@@ -32,3 +34,36 @@ terms:
     official: vắng thi có lý do
   - student: [chấm lại bài]
     official: phúc khảo
+  # Thêm 2026-12-27 từ 104 câu hỏi thật (crawldataepu) và các văn bản của kho EPU.
+  - student: [đtb, điểm tb tích lũy, gpa]
+    official: điểm trung bình chung tích lũy
+  - student: [đrl, drl, điểm rl]
+    official: kết quả rèn luyện, điểm rèn luyện
+  - student: [hb, học bổng kk]
+    official: học bổng khuyến khích học tập
+  - student: [quay cóp, phao, chép bài, nhìn bài]
+    official: vi phạm quy chế thi, trừ điểm bài thi
+  - student: [nợ học phí, chưa đóng học phí, nộp học phí muộn]
+    official: chưa hoàn thành nghĩa vụ tài chính, gia hạn nộp học phí
+  - student: [nghỉ ngang, bỏ học giữa chừng]
+    official: nghỉ học tạm thời, thôi học
+  - student: [tiết 7, tiết học, mấy giờ vào học, giờ học]
+    official: thời gian các tiết học trong ngày
+  - student: [hạ bằng, bị hạ loại bằng]
+    official: giảm một mức xếp loại tốt nghiệp
+  - student: [học song song, học hai ngành, 2 ngành]
+    official: học cùng lúc hai chương trình đào tạo
+  - student: [app trường, app oneuni, cổng sv]
+    official: ứng dụng OneUni, Cổng thông tin sinh viên
+  - student: [điểm danh qr, quét qr]
+    official: điểm danh bằng mã QR trên ứng dụng OneUni
+  - student: [học online, lớp online]
+    official: học trực tuyến
+  - student: [ktx]
+    official: ký túc xá, tiền lưu trú
+  - student: [bhyt, thẻ bảo hiểm]
+    official: bảo hiểm y tế sinh viên
+  - student: [làm lại thẻ, mất thẻ sv]
+    official: cấp lại thẻ sinh viên
+  - student: [vé xe buýt, vé tháng]
+    official: giấy xác nhận làm vé tháng ưu tiên xe buýt, tàu điện

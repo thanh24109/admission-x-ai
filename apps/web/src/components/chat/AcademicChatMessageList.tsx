@@ -326,6 +326,8 @@ export function AcademicChatMessageList({
                 })
               : null;
           const citations = message.citations ?? [];
+          // The greeting is a fixed answer saved as "faq", but it is not a FAQ.
+          const isFaq = message.source === "faq" && message.status !== "greeting";
           const isLast = message.id === lastAssistantId;
           const previous = messages[messageIndex - 1];
           const question = previous?.role === "user" ? previous.content : undefined;
@@ -443,9 +445,9 @@ export function AcademicChatMessageList({
                   </div>
                 )}
 
-                {(citations.length > 0 || message.source === "faq") && (
+                {(citations.length > 0 || isFaq) && (
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {message.source === "faq" && (
+                    {isFaq && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
                         Câu hỏi thường gặp

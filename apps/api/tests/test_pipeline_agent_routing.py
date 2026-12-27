@@ -28,8 +28,13 @@ def default_routing():
     with (
         patch("app.services.rag.pipeline.settings.router_mode", "rules"),
         patch("app.services.rag.pipeline.settings.intent_mode", "off"),
+        patch("app.services.rag.pipeline.settings.agent_enabled", False),
     ):
         yield
+
+
+# The agent tests below turn it on (AGENT_ENABLED=true); it is off by default.
+AGENT_ON = patch("app.services.rag.pipeline.settings.agent_enabled", True)
 
 
 async def test_guest_user_multi_step_falls_back_to_standard_rag() -> None:
@@ -42,6 +47,7 @@ async def test_guest_user_multi_step_falls_back_to_standard_rag() -> None:
     question = "Nếu sinh viên bị cảnh báo học vụ mức 1 và muốn xin học bổng thì điều kiện là gì?"
 
     with (
+        AGENT_ON,
         patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
         patch(
             "app.services.rag.pipeline.answer_question", new_callable=AsyncMock
@@ -105,6 +111,7 @@ async def test_authenticated_user_multi_step_invokes_agent() -> None:
     )
 
     with (
+        AGENT_ON,
         patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
         patch(
             "app.services.rag.pipeline.run_academic_agent",
@@ -162,12 +169,13 @@ def _rag_miss() -> MagicMock:
     return miss
 
 
-async def _simple_turn(*, user_id, rag, agent, llm=True, router_mode="rules"):
+async def _simple_turn(*, user_id, rag, agent, llm=True, router_mode="rules", agent_enabled=True):
     """A simple question (router: simple_retrieval) with the given RAG result and agent mock."""
     provider = AsyncMock()
     provider.embed = AsyncMock(return_value=[[0.1] * 1536])
     with (
         patch("app.services.rag.pipeline.settings.router_mode", router_mode),
+        patch("app.services.rag.pipeline.settings.agent_enabled", agent_enabled),
         patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
         patch(
             "app.services.faq_service.semantic_candidates",
@@ -383,14 +391,22 @@ def _frame(intent: str, *, candidates: list[str] | None = None, confidence: str 
     )
 
 
-async def _grey_turn(question: str, label: RouteLabel, understood):
-    """A turn whose router says `label`; `understood` is the intent step's frame (or error)."""
+async def _grey_turn(question: str, label: RouteLabel, understood, *, found: bool = True):
+    """A turn whose router says `label`; `understood` is the intent step's frame (or error);
+    `found`: whether retrieval answers (False: nothing grounded, a handover)."""
     from app.ai.routing.rules import RouteDecision
 
-    answered = MagicMock(
-        answer="Theo quy định…", handover=False, confidence=0.8, citations=[], reason="answered"
-    )
-    answered.sources = [1]
+    if found:
+        answered = MagicMock(
+            answer="Theo quy định…",
+            handover=False,
+            confidence=0.8,
+            citations=[],
+            reason="answered",
+        )
+        answered.sources = [1]
+    else:
+        answered = _rag_miss()
     understand = AsyncMock(side_effect=understood if isinstance(understood, Exception) else None)
     if not isinstance(understood, Exception):
         understand.return_value = understood
@@ -518,3 +534,129 @@ async def test_grey_zone_unsure_router_is_not_refused_on_the_intent_alone() -> N
     assert ans.source == AnswerSource.RAG
     steps = [s["step"] for s in ans.flow]
     assert "intent_check" in steps and "fail_open" in steps
+
+
+async def test_agent_off_multi_step_question_takes_plain_rag() -> None:
+    """AGENT_ENABLED=false (the default): a multi-step question is answered by RAG, its FAQs
+    are checked like any other question, and the agent is never called."""
+    agent = AsyncMock()
+    answered = MagicMock(
+        answer="Theo quy định…", handover=False, confidence=0.8, citations=[], reason="answered"
+    )
+    semantic = AsyncMock(return_value=[])
+    with (
+        patch("app.services.faq_service.match_exact", new_callable=AsyncMock, return_value=None),
+        patch("app.services.faq_service.semantic_candidates", semantic),
+        patch("app.services.rag.pipeline.answer_question", AsyncMock(return_value=answered)),
+        patch("app.services.rag.pipeline.run_academic_agent", agent),
+    ):
+        provider = AsyncMock()
+        provider.embed = AsyncMock(return_value=[[0.1] * 1024])
+        ans = await answer_turn(
+            AsyncMock(),
+            provider,
+            AsyncMock(),
+            MagicMock(spec=ModelPool),
+            "So sánh điều kiện cảnh báo học tập và xét học bổng khuyến khích",
+            user_id=uuid.uuid4(),
+            llm=AsyncMock(),
+        )
+
+    assert agent.await_count == 0
+    assert semantic.await_count == 1
+    assert ans.source == AnswerSource.RAG
+    assert ans.route_decision == RouteLabel.MULTI_STEP_RETRIEVAL.value
+    skip = next(s for s in ans.flow if s["step"] == "agent")
+    assert skip["status"] == "skip"
+
+
+async def test_agent_off_no_safety_net() -> None:
+    agent = AsyncMock(return_value=_agent_result(handover=False))
+    ans = await _simple_turn(
+        user_id=uuid.uuid4(), rag=_rag_miss(), agent=agent, agent_enabled=False
+    )
+
+    assert agent.await_count == 0
+    assert ans.source == AnswerSource.HANDOVER
+    assert "agent_escalation" not in [s["step"] for s in ans.flow]
+
+
+async def test_grey_zone_short_unclear_question_is_asked_back_whatever_the_label() -> None:
+    """PhoBERT leaned to out of scope, the intent step could not tell what was asked and the
+    question is short ("Thế còn vụ kia?"): ask back at once, never search on a guess."""
+    from app.ai.intents.frame import UNCLEAR
+
+    ans, _, rag = await _grey_turn("Thế còn vụ kia?", RouteLabel.OUT_OF_SCOPE, _frame(UNCLEAR))
+
+    assert rag.await_count == 0
+    assert ans.source == AnswerSource.CLARIFY
+    assert [s["step"] for s in ans.flow][-2:] == ["intent_check", "clarify"]
+
+
+async def test_grey_zone_long_unclear_question_is_searched_first() -> None:
+    """A longer question names something ("Quay cóp trong phòng thi bị trừ bao nhiêu điểm?"):
+    an unclear intent does not stop the search, and the answer found is kept."""
+    from app.ai.intents.frame import UNCLEAR
+
+    ans, _, rag = await _grey_turn(
+        "Quay cóp trong phòng thi bị trừ bao nhiêu điểm?", RouteLabel.UNCERTAIN, _frame(UNCLEAR)
+    )
+
+    assert rag.await_count == 1
+    assert ans.source == AnswerSource.RAG
+    assert "fail_open" in [s["step"] for s in ans.flow]
+
+
+async def test_grey_zone_long_unclear_question_with_nothing_found_is_asked_back() -> None:
+    from app.ai.intents.frame import UNCLEAR
+
+    ans, _, rag = await _grey_turn(
+        "Sau đây tôi sẽ đếm từ 1 đến 10 one two three four",
+        RouteLabel.OUT_OF_SCOPE,
+        _frame(UNCLEAR),
+        found=False,
+    )
+
+    assert rag.await_count == 1
+    assert ans.source == AnswerSource.CLARIFY
+    assert ans.flow[-1]["step"] == "clarify"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Xin chào",
+        "Xin chào cậu",
+        "chào bạn nhé",
+        "Hi ebot",
+        "Xin chào thầy cô",
+        "xin chao cau",
+        "Bạn là ai?",
+        "bạn giúp gì được",
+    ],
+)
+def test_greetings_are_recognised(text: str) -> None:
+    from app.services.rag.pipeline import is_greeting_or_intro
+
+    assert is_greeting_or_intro(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "chào bạn cho mình hỏi chút",
+        "Chào, mình muốn hỏi",
+        "chào bạn học phí bao nhiêu",
+        "Xin chào Sau đây tôi sẽ đếm từ 1 đến 10 one two three",
+    ],
+)
+def test_messages_that_ask_something_are_not_greetings(text: str) -> None:
+    from app.services.rag.pipeline import is_greeting_or_intro
+
+    assert not is_greeting_or_intro(text)
+
+
+def test_greeting_answer_is_not_marked_as_a_faq_for_the_web() -> None:
+    from app.services.rag.pipeline import greeting_answer
+
+    assert greeting_answer().status == "greeting"

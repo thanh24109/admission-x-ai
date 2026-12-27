@@ -63,10 +63,13 @@ trả về JSON đúng schema.
 đứng một mình; chỉ thêm những gì tin nhắn ngầm nhắc tới từ các tin trước (đối tượng, số liệu sinh \
 viên đã nêu). Nếu sinh viên vừa trả lời câu hỏi lại của trợ lý, gộp câu trả lời đó vào câu hỏi ban đầu. \
 Giữ nguyên ngôi và ý của sinh viên; không thêm khóa, ngành, lớp từ hồ sơ vào câu hỏi.
-2. intent: ý định chính, chọn đúng một mã trong danh sách. Chỉ câu không liên quan gì tới trường \
-hay việc học của sinh viên mới là he_thong.ngoai_pham_vi; câu về trường không khớp mục nào khác là \
-he_thong.thong_tin_truong. Không xác định được sinh viên muốn hỏi gì là \
-he_thong.chua_ro.
+2. intent: ý định chính, chọn đúng một mã trong danh sách, ưu tiên ý định cụ thể nhất. Mọi câu \
+về ứng dụng, cổng thông tin, tài khoản, email, giấy tờ, thẻ, bảo hiểm, các khoản phí, ký túc xá, \
+thư viện, nội quy, phòng thi, lịch học hay việc phụ huynh tra cứu của sinh viên đều là chuyện của \
+trường: chọn ý định tương ứng. Chỉ câu không liên quan gì tới trường hay việc học mới là \
+he_thong.ngoai_pham_vi. he_thong.thong_tin_truong chỉ dùng khi không ý định nào khác gần (sự kiện, \
+lịch nghỉ, giờ làm việc phòng ban). he_thong.chua_ro chỉ khi câu không nêu việc gì cụ thể; câu đã \
+nêu một việc cụ thể mà bạn không chắc thì chọn ý định gần nhất và để confidence low.
 3. secondary_intents: các ý định khác mà câu hỏi CŨNG liên quan (câu gộp hoặc đối chiếu nhiều chủ \
 đề; ví dụ "bị cảnh báo học vụ thì có được học bổng không" là hoc_bong.dieu_kien kèm \
 diem.canh_bao_thoi_hoc); không có thì [].

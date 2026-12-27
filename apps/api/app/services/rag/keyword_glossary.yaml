@@ -59,6 +59,8 @@ synonyms:
     add: nhìn bài trao đổi bài tài liệu vi phạm quy chế thi
   - pattern: "vắng|nghỉ (?:học )?(?:bao nhiêu|mấy|quá) (?:buổi|tiết)"
     add: tham dự số tiết vắng mặt số giờ lên lớp
+  - pattern: "xin nghỉ|nghỉ (?:học )?(?:một|1|vài|mấy|hai|2) (?:buổi|tiết|hôm|ngày)"
+    add: vắng mặt có lý do chính đáng minh chứng số giờ lên lớp
   - pattern: "(?:thi|học) hộ"
     add: thi hộ kiểm tra hộ học hộ
   - pattern: "song song|hai ngành|2 ngành"
