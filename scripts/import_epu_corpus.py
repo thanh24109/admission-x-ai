@@ -23,6 +23,9 @@ Re-runs compare each document with what was imported before (doc_code, content h
   metadata changed     columns updated, nothing embedded
   unchanged            skipped
   gone from catalog    archived (status = 'archived'), never deleted
+Every run also writes how each page was read (document_pages: method, OCR confidence, raw text
+before correction) and the version provenance (Alembic 0021) where they differ from the
+corpus, so the processing tabs of the web show the crawldataepu steps; no new version for that.
 `--purge-others` also deletes every document that does not come from the corpus (uploads,
 the mock corpus, old seeds) with their files, and the categories left without documents.
 
@@ -52,6 +55,7 @@ from app.db.models import (
     DocumentCategory,
     DocumentChunk,
     DocumentOrigin,
+    DocumentPage,
     DocumentReviewEvent,
     DocumentSection,
     DocumentStatus,
@@ -267,11 +271,13 @@ def _version_rows(
         extracted_md_key=markdown_key,
         reviewed_md_key=markdown_key,
         curated_md_key=markdown_key,
-        page_count=item.page_count,
+        page_count=item.page_count or len(item.pages) or None,
         warnings=[],
+        provenance=item.provenance(),
         created_by=admin_id,
     )
-    children: list[object] = [
+    children: list[object] = [*_page_rows(version.id, item)]
+    children += [
         DocumentReviewEvent(
             version_id=version.id,
             stage=stage.value,
@@ -321,6 +327,62 @@ def _version_rows(
         )
     # Chunks reference their section: the caller flushes `children` before them.
     return version, children, chunks
+
+
+def _page_rows(version_id: uuid.UUID, item: CorpusDocument) -> list[DocumentPage]:
+    return [
+        DocumentPage(
+            version_id=version_id,
+            page_no=page.page_no,
+            kind=page.kind,
+            method=page.method,
+            char_count=page.char_count,
+            status=page.status,
+            warnings=list(page.warnings),
+            confidence=page.confidence,
+            original_text=page.original_text,
+        )
+        for page in item.pages
+    ]
+
+
+async def sync_pages(sessions, corpus: list[CorpusDocument], *, apply: bool) -> int:
+    """Pages and provenance of the current imported versions, written where they differ."""
+    by_code = {item.code: item for item in corpus}
+    changed = 0
+    async with sessions() as db:
+        rows = (
+            await db.execute(
+                select(KnowledgeDocument.doc_code, DocumentVersion)
+                .join(
+                    DocumentVersion,
+                    DocumentVersion.id == KnowledgeDocument.current_version_id,
+                )
+                .where(KnowledgeDocument.origin == DocumentOrigin.EPU_CORPUS.value)
+            )
+        ).all()
+        for code, version in rows:
+            item = by_code.get(code)
+            if item is None:
+                continue
+            counts = await db.scalar(
+                select(func.count()).where(DocumentPage.version_id == version.id)
+            )
+            if version.provenance == item.provenance() and counts == len(item.pages):
+                continue
+            changed += 1
+            if not apply:
+                continue
+            await db.execute(
+                delete(DocumentPage).where(DocumentPage.version_id == version.id)
+            )
+            db.add_all(_page_rows(version.id, item))
+            version.provenance = item.provenance()
+            if not version.page_count:
+                version.page_count = item.page_count or len(item.pages) or None
+        if apply:
+            await db.commit()
+    return changed
 
 
 async def _store_files(
@@ -472,6 +534,10 @@ async def run(source: Path, *, apply: bool, purge_others: bool) -> int:
     sessions = db_session.AsyncSessionLocal
     plan, topics = await build_plan(sessions, corpus)
     print_plan(plan, purge_others)
+    pages_to_write = await sync_pages(sessions, corpus, apply=False)
+    print(
+        f"  pages     {pages_to_write} imported version(s) without the current page details"
+    )
     if not apply:
         print("Dry run: re-run with --apply to change the database and the buckets.")
         return 0
@@ -560,6 +626,9 @@ async def run(source: Path, *, apply: bool, purge_others: bool) -> int:
                 fresh.updated_at = datetime.now(UTC)
                 print(f"  archived  {row.doc_code}")
             await db.commit()
+        written = await sync_pages(sessions, corpus, apply=True)
+        if written:
+            print(f"  pages     written for {written} version(s)")
         if purge_others:
             async with sessions() as db:
                 empty = list(

@@ -65,6 +65,10 @@ export interface KnowledgeDocumentMeta {
   issuingNumber?: string;
   /** dd/mm/yyyy */
   issuedOn?: string;
+  /** dd/mm/yyyy: posted on the student portal. */
+  postedOn?: string;
+  /** How the corpus cut it: by_article | by_heading | by_step | form. */
+  structureKind?: string;
   validity: DocumentValidityValue;
   validityNote?: string;
   sourceUrl?: string;

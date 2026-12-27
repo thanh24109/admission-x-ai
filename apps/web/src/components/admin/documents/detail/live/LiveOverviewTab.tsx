@@ -6,7 +6,8 @@ import { KnowledgeDocument } from "@/types/knowledgeDocument";
 import { DocumentDetailTab } from "@/types/documentPipeline";
 import { formatFileSize } from "@/data/knowledgeDocumentsMock";
 import { PIPELINE_STAGE_META } from "@/components/admin/knowledge/KnowledgeStatusBadge";
-import { EXTRACTION_MODE_TEXT, formatPageRanges, pipelineStage } from "@/lib/ingestion";
+import { EXTRACTION_MODE_TEXT, PAGE_METHOD_LABELS, PageMethod, formatPageRanges, pipelineStage } from "@/lib/ingestion";
+import { isImported } from "@/lib/knowledgeDocuments";
 import { cn } from "@/lib/utils";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "../detailStyles";
 import type { DocumentPipelineData } from "./useDocumentPipeline";
@@ -62,6 +63,16 @@ export function LiveOverviewTab({
   const waiting = pages.filter((page) => page.status === "needs_vlm").length;
   const current = data?.extraction?.version;
   const warnings = current?.warnings.filter((warning) => warning.code !== "needs_vlm") ?? [];
+  // Imported EPU documents: read only, processed by crawldataepu (no worker job).
+  const imported = isImported(document);
+  const provenance = current?.provenance ?? null;
+  const methodNote = provenance
+    ? (Object.entries(provenance.pages.byMethod) as [PageMethod, number][])
+        .filter(([method]) => method !== "none")
+        .sort((a, b) => b[1] - a[1])
+        .map(([method, count]) => `${PAGE_METHOD_LABELS[method]} ${count}`)
+        .join(" · ")
+    : null;
 
   return (
     <div className="space-y-6">
@@ -79,7 +90,10 @@ export function LiveOverviewTab({
         <Stat
           label="Trang đã trích xuất"
           value={pages.length ? `${extracted}/${pages.length}` : "—"}
-          note={waiting ? `${waiting} trang chờ Gemini` : pages.length ? "Không còn trang chờ Gemini" : "Chưa trích xuất"}
+          note={
+            methodNote ||
+            (waiting ? `${waiting} trang chờ Gemini` : pages.length ? "Không còn trang chờ Gemini" : "Chưa trích xuất")
+          }
         />
         <Stat
           label="Phiên bản hiện tại"
@@ -144,7 +158,9 @@ export function LiveOverviewTab({
           <section className={`${DETAIL_CARD} p-5 space-y-3`}>
             <h2 className={DETAIL_CARD_TITLE}>Bước tiếp theo</h2>
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-              {NEXT_STEP[stage] ?? PIPELINE_STAGE_META[stage].note}
+              {imported
+                ? "Văn bản nhập từ kho văn bản EPU: chỉ xem, thay đổi bằng cách nhập lại kho. Xem các bước từ trích chữ tới index ở tab Xử lý & nhật ký."
+                : NEXT_STEP[stage] ?? PIPELINE_STAGE_META[stage].note}
             </p>
             <div className="flex flex-wrap gap-2">
               {onExtract && (
@@ -172,9 +188,11 @@ export function LiveOverviewTab({
                 Xử lý &amp; nhật ký
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
-              <button type="button" onClick={onEdit} className={DETAIL_SECONDARY_BUTTON}>
-                Sửa metadata
-              </button>
+              {!imported && (
+                <button type="button" onClick={onEdit} className={DETAIL_SECONDARY_BUTTON}>
+                  Sửa metadata
+                </button>
+              )}
             </div>
           </section>
 
@@ -204,6 +222,9 @@ export function LiveOverviewTab({
                           {version.createdBy ?? "Không rõ"} · {version.createdAt}
                           {version.pageCount ? ` · ${version.pageCount} trang` : ""}
                         </p>
+                        {version.provenance && (
+                          <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Nhập từ kho văn bản EPU</p>
+                        )}
                         {version.mode && (
                           <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                             Kiểu: {EXTRACTION_MODE_TEXT[version.mode].label}

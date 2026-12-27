@@ -299,6 +299,22 @@ Câu hỏi ─► chặn chèn lệnh, che PII ─► FAQ khớp chính xác ─
   - Đã thử trên DB dev với gpt-4o-mini và Gemini: trả lời có trích dẫn, đường tắt tài liệu, personal, not_found, out_of_scope, khóa D15.
   - Chưa chạy các test cần DB live.
 
+### 4.6 Đã làm: xem quá trình xử lý của văn bản kho EPU
+
+- **Migration `0021_page_provenance`:**
+  - Thêm 3 phương pháp trang: `tesseract` (OCR), `transcribed` (chép từ ảnh), `native` (chữ có sẵn trong DOCX, DOC, PPTX).
+  - Thêm cột `document_pages.confidence`, `original_text` và `document_versions.provenance`.
+- **`epu_corpus.load_pages`** đọc dữ liệu crawldataepu để lại:
+  - `data/pages` (phương pháp, độ tin cậy, chữ OCR gốc), `data/corrected`, `data/overrides`, `data/transcripts`.
+  - `data/corrections` (`ma_file.json`, từ đã sửa theo trang trong `tu.json`, dòng rác đã bỏ trong `dong_bi_bo.txt`).
+  - Kết quả: 685 trang của 71 văn bản.
+- **Script nhập kho:** mỗi lần chạy ghi dữ liệu trang và provenance cho phiên bản hiện tại nếu khác, không tạo phiên bản mới. DB dev đã được bổ sung cho cả 71 văn bản.
+- **Giao diện `/admin/documents/[id]`** cho văn bản kho:
+  - Tab Xử lý & nhật ký: dòng thời gian đăng web → tải tệp → trích chữ → sửa lỗi chữ → cắt đoạn → nhập → index.
+  - Tab Nội dung trích xuất: phương pháp và độ tin cậy từng trang, nút "Xem chữ OCR gốc".
+  - Tab Cấu hình pipeline: cách cắt đoạn, embedding, hiệu lực, khóa áp dụng.
+  - Ẩn các nút Trích xuất lại, Sửa metadata, Xóa; tab Duyệt & sàng lọc chỉ xem.
+
 ## 5. Thứ tự làm và ước lượng
 
 | Bước | Nội dung | Phụ thuộc |

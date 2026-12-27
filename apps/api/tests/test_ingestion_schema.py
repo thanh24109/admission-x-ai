@@ -32,6 +32,15 @@ SQL_0010 = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0010_docling_page_method.sql"
 ).read_text(encoding="utf-8")
 LOWER_0010 = re.sub(r"--[^\n]*", "", SQL_0010).lower()
+# 0021 replaces it again (pages of the EPU corpus) and adds columns to pages and versions.
+SQL_0021 = (
+    Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0021_page_provenance.sql"
+).read_text(encoding="utf-8")
+LOWER_0021 = re.sub(r"--[^\n]*", "", SQL_0021).lower()
+
+
+def _added_columns(table: str) -> set[str]:
+    return set(re.findall(rf"alter table {table} add column if not exists (\w+)", LOWER_0021))
 
 
 def _table_columns(table: str) -> set[str]:
@@ -54,7 +63,8 @@ def _check_values(constraint: str, sql: str = LOWER) -> set[str]:
 def test_new_tables_match_the_models() -> None:
     for model in (DocumentVersion, DocumentPage, IngestionJob):
         table = model.__tablename__
-        assert _table_columns(table) == set(model.__table__.columns.keys()), table
+        columns = _table_columns(table) | _added_columns(table)
+        assert columns == set(model.__table__.columns.keys()), table
 
 
 def test_columns_added_to_knowledge_documents_exist_on_the_model() -> None:
@@ -79,7 +89,8 @@ def test_checks_match_the_enums() -> None:
         assert _check_values(f"{table}_review_status_chk") == {s.value for s in ReviewStatus}
         assert _check_values(f"{table}_index_status_chk") == {s.value for s in IndexStatus}
     assert _check_values("document_pages_kind_chk") == {k.value for k in PageKind}
-    assert _check_values("document_pages_method_chk", LOWER_0010) == {m.value for m in PageMethod}
+    assert _check_values("document_pages_method_chk", LOWER_0021) == {m.value for m in PageMethod}
+    assert _check_values("document_pages_method_chk", LOWER_0010) < {m.value for m in PageMethod}
     assert _check_values("document_pages_status_chk") == {s.value for s in PageStatus}
     assert _check_values("ingestion_jobs_stage_chk", LOWER_0006) == {s.value for s in JobStage}
     assert _check_values("ingestion_jobs_status_chk") == {s.value for s in JobStatus}

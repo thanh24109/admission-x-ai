@@ -45,6 +45,8 @@ export interface ApiKnowledgeDocument {
   doc_type?: string | null;
   issuing_number?: string | null;
   issued_on?: string | null;
+  posted_on?: string | null;
+  structure_kind?: string | null;
   validity?: string;
   validity_note?: string | null;
   source_url?: string | null;
@@ -130,6 +132,8 @@ export function toDocumentMeta(api: ApiKnowledgeDocument): KnowledgeDocumentMeta
     docType: api.doc_type && DOC_TYPES.has(api.doc_type) ? (api.doc_type as KnowledgeDocumentMeta["docType"]) : undefined,
     issuingNumber: api.issuing_number ?? undefined,
     issuedOn: isoToVietnamese(api.issued_on),
+    postedOn: isoToVietnamese(api.posted_on),
+    structureKind: api.structure_kind ?? undefined,
     validity,
     validityNote: api.validity_note ?? undefined,
     sourceUrl: api.source_url ?? undefined,

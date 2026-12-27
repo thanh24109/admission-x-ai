@@ -33,6 +33,8 @@ interface DocumentDetailHeaderProps {
    * "Trích xuất lại"); absent when the user cannot start one.
    */
   extractLabel?: string;
+  /** Imported EPU documents: no metadata edit (they change only by importing again). */
+  readOnly?: boolean;
 }
 
 const SECONDARY_BUTTON =
@@ -50,6 +52,7 @@ export function DocumentDetailHeader({
   canDelete = true,
   actions,
   extractLabel,
+  readOnly = false,
 }: DocumentDetailHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const title = getDocumentTitle(document);
@@ -167,10 +170,12 @@ export function DocumentDetailHeader({
                   <Eye className="w-4 h-4" />
                   Xem tài liệu
                 </button>
-                <button type="button" onClick={onEdit} className={SECONDARY_BUTTON}>
-                  <Pencil className="w-4 h-4" />
-                  Sửa metadata
-                </button>
+                {!readOnly && (
+                  <button type="button" onClick={onEdit} className={SECONDARY_BUTTON}>
+                    <Pencil className="w-4 h-4" />
+                    Sửa metadata
+                  </button>
+                )}
                 {canReprocess && (
                   <button
                     type="button"

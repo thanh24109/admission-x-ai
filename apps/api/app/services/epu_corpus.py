@@ -11,6 +11,15 @@ The corpus holds the school's real documents, already cleaned and chunked by doc
                          for superseded documents
     tai_lieu/...         the original files
 
+and how each page was read, shown by the document pages of the web (`load_pages`, Alembic 0021):
+
+    data/pages/<f>/pNNN.json|txt   method (text layer, Tesseract OCR, blank), confidence, raw text
+    data/corrected/<f>/pNNN.txt    the OCR text after correct.py
+    data/overrides/<f>/pNNN.md     pages or slides copied from the picture (empty = page dropped)
+    data/transcripts/              image posts copied by hand
+    data/corrections/ma_file.json  document code → folder <f>; tu.json the words corrected,
+                                   dong_bi_bo.txt the junk lines dropped
+
 `load_corpus` checks it and maps the corpus vocabulary (Vietnamese codes) onto the columns of
 Alembic 0017. scripts/import_epu_corpus.py writes the result into the knowledge base: the
 chunks are imported as they are (decision Q2), never re-extracted.
@@ -48,6 +57,8 @@ STRUCTURES = {
     "theo_buoc": StructureKind.BY_STEP,
     "bieu_mau": StructureKind.FORM,
 }
+# How crawldataepu read a document (catalog column `cach_trich`).
+EXTRACTIONS = {"text": "text", "ocr": "ocr", "chep_tay_tu_anh": "transcribed"}
 # Topics of the corpus (crawldataepu scripts/registry.py CHU_DE): one document category each.
 TOPICS = {
     "dao_tao": "Đào tạo - Tốt nghiệp - Chuẩn đầu ra",
@@ -122,6 +133,22 @@ class CorpusChunk:
 
 
 @dataclass(frozen=True)
+class CorpusPage:
+    """One page as crawldataepu read it (values of PageKind, PageMethod, PageStatus)."""
+
+    page_no: int
+    kind: str
+    method: str
+    status: str
+    char_count: int
+    confidence: int | None = None
+    original_text: str | None = None  # the text before correction, when it differs
+    warnings: tuple[str, ...] = ()
+    words_corrected: int = 0
+    lines_dropped: int = 0
+
+
+@dataclass(frozen=True)
 class CorpusDocument:
     code: str  # "qd-3685"
     title: str
@@ -143,6 +170,33 @@ class CorpusDocument:
     chunks: list[CorpusChunk] = field(default_factory=list)
     file_sha256: str = ""
     content_sha256: str = ""
+    extraction: str = "text"  # EXTRACTIONS value
+    ocr_conf: int | None = None
+    pages: list[CorpusPage] = field(default_factory=list)
+
+    def provenance(self) -> dict[str, object]:
+        """document_versions.provenance of an imported version (Alembic 0021)."""
+        by_method: dict[str, int] = {}
+        for page in self.pages:
+            by_method[page.method] = by_method.get(page.method, 0) + 1
+        return {
+            "source": "epu_corpus",
+            "extraction": self.extraction,
+            "ocr_conf": self.ocr_conf,
+            "structure_kind": self.structure_kind.value if self.structure_kind else None,
+            "chunk_count": len(self.chunks),
+            "posted_on": self.posted_on.isoformat() if self.posted_on else None,
+            "source_url": self.source_url,
+            "original_file_url": self.original_file_url,
+            "pages": {
+                "total": len(self.pages),
+                "by_method": by_method,
+                "kept": sum(page.status == "extracted" for page in self.pages),
+                "corrected": sum(page.words_corrected > 0 for page in self.pages),
+                "words_corrected": sum(page.words_corrected for page in self.pages),
+                "lines_dropped": sum(page.lines_dropped for page in self.pages),
+            },
+        }
 
     @property
     def topic_name(self) -> str:
@@ -330,6 +384,8 @@ def load_corpus(root: Path, files_root: Path | None = None) -> list[CorpusDocume
         data = file_path.read_bytes()
         file_sha256 = hashlib.sha256(data).hexdigest()
         markdown = page_markdown(markdown_path.read_text(encoding="utf-8"))
+        extraction = EXTRACTIONS.get(row.get("cach_trich") or "", "text")
+        ocr_conf = _int(row.get("ocr_conf"))
         documents.append(
             CorpusDocument(
                 code=code,
@@ -352,6 +408,11 @@ def load_corpus(root: Path, files_root: Path | None = None) -> list[CorpusDocume
                 chunks=chunks,
                 file_sha256=file_sha256,
                 content_sha256=content_hash(file_sha256, markdown, chunks),
+                extraction=extraction,
+                ocr_conf=ocr_conf,
+                pages=load_pages(
+                    root, code, file_type=file_type, extraction=extraction, markdown=markdown
+                ),
             )
         )
     for code in sorted(chunks_by_doc):
@@ -364,3 +425,194 @@ def load_corpus(root: Path, files_root: Path | None = None) -> list[CorpusDocume
     if problems:
         raise CorpusError(problems)
     return documents
+
+
+# --- pages (Alembic 0021) -----------------------------------------------------------------------
+
+_PIPELINE_MARKER = re.compile(r"<!--\s*page:\s*(\d+)\s*-->")
+_DROPPED_LINE = re.compile(r"^(.+?)\.(\d+): ")
+
+
+def split_pages(markdown: str) -> dict[int, str]:
+    """Text of each page of a pipeline Markdown; a page cut by sections is joined back."""
+    pages: dict[int, list[str]] = {}
+    current: int | None = None
+    for line in markdown.splitlines():
+        marker = _PIPELINE_MARKER.fullmatch(line.strip())
+        if marker:
+            current = int(marker[1])
+            pages.setdefault(current, [])
+        elif current is not None:
+            pages[current].append(line)
+    return {n: "\n".join(lines).strip() for n, lines in pages.items()}
+
+
+@dataclass(frozen=True)
+class _Corrections:
+    folders: dict[str, str]  # document code → folder of data/pages, data/corrected, overrides
+    words: dict[tuple[str, int], int]  # (folder, page) → words corrected
+    dropped: dict[tuple[str, int], int]  # (document code, page) → junk lines dropped
+
+
+_corrections_cache: dict[Path, _Corrections] = {}
+
+
+def _corrections(data: Path) -> _Corrections:
+    cached = _corrections_cache.get(data)
+    if cached is not None:
+        return cached
+    folder = data / "corrections"
+    folders: dict[str, str] = {}
+    words: dict[tuple[str, int], int] = {}
+    dropped: dict[tuple[str, int], int] = {}
+    if (folder / "ma_file.json").is_file():
+        folders = json.loads((folder / "ma_file.json").read_text(encoding="utf-8"))
+    if (folder / "tu.json").is_file():
+        for entry in json.loads((folder / "tu.json").read_text(encoding="utf-8")):
+            key = (str(entry[0]), int(entry[1]))
+            words[key] = words.get(key, 0) + 1
+    if (folder / "dong_bi_bo.txt").is_file():
+        for line in (folder / "dong_bi_bo.txt").read_text(encoding="utf-8").splitlines():
+            match = _DROPPED_LINE.match(line)
+            if match:
+                key = (match[1], int(match[2]))
+                dropped[key] = dropped.get(key, 0) + 1
+    result = _Corrections(folders, words, dropped)
+    _corrections_cache[data] = result
+    return result
+
+
+def _read(path: Path) -> str | None:
+    return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+def _same_text(a: str, b: str) -> bool:
+    return " ".join(a.split()) == " ".join(b.split())
+
+
+def load_pages(
+    root: Path, code: str, *, file_type: str, extraction: str, markdown: str
+) -> list[CorpusPage]:
+    """How each page of a document was read, from the crawldataepu folders under `root/data`.
+
+    Text of the pages comes from the final Markdown (`char_count`); the raw text is kept only
+    when correction changed it. Without the page folders the pages follow the Markdown markers.
+    """
+    data = Path(root) / "data"
+    fixes = _corrections(data)
+    finals = split_pages(markdown)
+    folder = fixes.folders.get(code)
+    pages_dir = data / "pages" / folder if folder else None
+    metas: list[dict[str, object]] = []
+    if pages_dir is not None and pages_dir.is_dir():
+        metas = [
+            json.loads(p.read_text(encoding="utf-8")) for p in sorted(pages_dir.glob("p*.json"))
+        ]
+
+    def raw_of(page: int) -> str | None:
+        return _read(pages_dir / f"p{page:03d}.txt") if pages_dir is not None else None
+
+    if extraction == "transcribed" and not finals:
+        # Copied from the picture in one go (image posts, scanned forms): one page.
+        raw_parts = [
+            f"--- trang {meta['page']} ---\n{(raw_of(int(meta['page'])) or '').strip()}"
+            for meta in metas
+        ]
+        confs = [int(meta["conf"]) for meta in metas if meta.get("conf")]
+        kind = (
+            "image" if file_type in ("jpg", "png") else "scan" if file_type == "pdf" else "document"
+        )
+        return [
+            CorpusPage(
+                page_no=1,
+                kind=kind,
+                method="transcribed",
+                status="extracted",
+                char_count=len(markdown.strip()),
+                confidence=round(sum(confs) / len(confs)) if confs else None,
+                original_text="\n\n".join(raw_parts) or None,
+                warnings=("transcribed_from_image", "whole_document"),
+            )
+        ]
+
+    if metas and folder is not None:
+        result: list[CorpusPage] = []
+        for meta in metas:
+            n = int(meta["page"])
+            raw = raw_of(n) or ""
+            final = finals.get(n, "")
+            override = _read(data / "overrides" / folder / f"p{n:03d}.md")
+            corrected = _read(data / "corrected" / folder / f"p{n:03d}.txt")
+            method = {"ocr": "tesseract", "blank": "none"}.get(str(meta.get("method")), "pymupdf")
+            kind = {"tesseract": "scan", "none": "empty"}.get(method, "text")
+            confidence = int(meta["conf"]) if meta.get("conf") else None
+            warnings: list[str] = []
+            original: str | None = None
+            words = fixes.words.get((folder, n), 0)
+            if override is not None:
+                method = "transcribed"
+                warnings.append("transcribed_from_image" if override.strip() else "page_dropped")
+                original = raw or None
+                words = 0
+            elif corrected is not None and not _same_text(corrected, raw):
+                warnings.append("ocr_corrected")
+                original = raw
+            if method == "none" or (override is not None and not override.strip()):
+                status = "skipped"
+            elif not final:
+                status = "skipped"
+                warnings.append("removed_when_cleaning")
+            else:
+                status = "extracted"
+            result.append(
+                CorpusPage(
+                    page_no=n,
+                    kind=kind,
+                    method=method,
+                    status=status,
+                    char_count=len(final),
+                    confidence=confidence,
+                    original_text=original,
+                    warnings=tuple(warnings),
+                    words_corrected=words,
+                    lines_dropped=fixes.dropped.get((code, n), 0),
+                )
+            )
+        return result
+
+    if finals:
+        # PDFs read straight from the text layer, slides of a PPTX.
+        overrides = data / "overrides" / code
+        result = []
+        for n in sorted(finals):
+            transcribed = (overrides / f"p{n:03d}.md").is_file()
+            result.append(
+                CorpusPage(
+                    page_no=n,
+                    kind="text",
+                    method="transcribed"
+                    if transcribed
+                    else "pymupdf"
+                    if file_type == "pdf"
+                    else "native",
+                    status="extracted" if finals[n] else "skipped",
+                    char_count=len(finals[n]),
+                    warnings=("transcribed_from_image",) if transcribed else (),
+                    lines_dropped=fixes.dropped.get((code, n), 0),
+                )
+            )
+        return result
+
+    # DOCX, DOC: the file has no pages.
+    return [
+        CorpusPage(
+            page_no=1,
+            kind="document",
+            method="transcribed" if extraction == "transcribed" else "native",
+            status="extracted",
+            char_count=len(markdown.strip()),
+            warnings=("transcribed_from_image", "whole_document")
+            if extraction == "transcribed"
+            else ("whole_document",),
+        )
+    ]

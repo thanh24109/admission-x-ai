@@ -22,7 +22,16 @@ import type { LifecycleStep } from "../types/documentPipeline.ts";
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 export type JobStage = "extract" | "vlm" | "curate_suggest" | "index" | "reindex";
 export type PageKind = "text" | "scan" | "empty" | "image" | "document";
-export type PageMethod = "pymupdf" | "markitdown" | "docling" | "gemini" | "none";
+/** tesseract, transcribed, native: pages of the imported EPU corpus, read by crawldataepu. */
+export type PageMethod =
+  | "pymupdf"
+  | "markitdown"
+  | "docling"
+  | "gemini"
+  | "tesseract"
+  | "transcribed"
+  | "native"
+  | "none";
 export type PageStatus = "extracted" | "needs_vlm" | "skipped" | "failed";
 /** How the ADMIN chose to extract a document (docs/ingestion/01-audit.md §6). */
 export type ExtractionMode = "auto" | "parser_only" | "by_page" | "vlm";
@@ -72,6 +81,8 @@ export interface ApiVersion {
   warnings: { code: string; pages: number[]; count: number }[];
   mode: ExtractionMode | null;
   vlm_pages: number[];
+  /** Where an imported version came from (Alembic 0021); {} for the web pipeline. */
+  provenance?: Record<string, unknown>;
   created_by: { id: string; full_name: string } | null;
   created_at: string;
   updated_at: string;
@@ -85,6 +96,8 @@ export interface ApiPage {
   char_count: number;
   status: PageStatus;
   warnings: string[];
+  confidence?: number | null;
+  original_text?: string | null;
 }
 
 export interface ApiExtraction {
@@ -149,8 +162,31 @@ export interface PipelineVersion {
   warnings: { code: string; label: string; pages: number[] }[];
   mode: ExtractionMode | null;
   vlmPages: number[];
+  /** Imported EPU versions only: how crawldataepu read and cut the document. */
+  provenance: CorpusProvenance | null;
   createdBy: string | null;
   createdAt: string;
+}
+
+/** document_versions.provenance of a version imported from the EPU corpus. */
+export interface CorpusProvenance {
+  /** text = text layer of the file, ocr = Tesseract, transcribed = copied from the picture. */
+  extraction: "text" | "ocr" | "transcribed";
+  ocrConf: number | null;
+  structureKind: string | null;
+  chunkCount: number;
+  /** dd/mm/yyyy */
+  postedOn: string | null;
+  sourceUrl: string | null;
+  originalFileUrl: string | null;
+  pages: {
+    total: number;
+    byMethod: Partial<Record<PageMethod, number>>;
+    kept: number;
+    corrected: number;
+    wordsCorrected: number;
+    linesDropped: number;
+  };
 }
 
 export interface ExtractionPreview {
@@ -175,6 +211,9 @@ export interface PipelinePage {
   warnings: string[];
   /** Draft Markdown of the page, from the `<!-- page: N -->` markers. */
   markdown: string;
+  /** Imported pages: OCR confidence 0–100 and the text before correction. */
+  confidence: number | null;
+  originalText: string | null;
 }
 
 export interface PipelineExtraction {
@@ -236,8 +275,46 @@ export function toPipelineVersion(api: ApiVersion): PipelineVersion {
     })),
     mode: api.mode,
     vlmPages: api.vlm_pages,
+    provenance: toCorpusProvenance(api.provenance),
     createdBy: api.created_by?.full_name ?? null,
     createdAt: formatDateTime(api.created_at),
+  };
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+/** null for versions of the web pipeline (empty provenance). */
+export function toCorpusProvenance(raw: Record<string, unknown> | undefined): CorpusProvenance | null {
+  if (!raw || raw.source !== "epu_corpus") return null;
+  const pages = (raw.pages ?? {}) as Record<string, unknown>;
+  const byMethod: Partial<Record<PageMethod, number>> = {};
+  for (const [method, count] of Object.entries((pages.by_method ?? {}) as Record<string, unknown>)) {
+    if (method in PAGE_METHOD_LABELS && typeof count === "number") byMethod[method as PageMethod] = count;
+  }
+  const extraction = raw.extraction === "ocr" || raw.extraction === "transcribed" ? raw.extraction : "text";
+  const posted = textOrNull(raw.posted_on)?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return {
+    extraction,
+    ocrConf: typeof raw.ocr_conf === "number" ? raw.ocr_conf : null,
+    structureKind: textOrNull(raw.structure_kind),
+    chunkCount: numberOr(raw.chunk_count, 0),
+    postedOn: posted ? `${posted[3]}/${posted[2]}/${posted[1]}` : null,
+    sourceUrl: textOrNull(raw.source_url),
+    originalFileUrl: textOrNull(raw.original_file_url),
+    pages: {
+      total: numberOr(pages.total, 0),
+      byMethod,
+      kept: numberOr(pages.kept, 0),
+      corrected: numberOr(pages.corrected, 0),
+      wordsCorrected: numberOr(pages.words_corrected, 0),
+      linesDropped: numberOr(pages.lines_dropped, 0),
+    },
   };
 }
 
@@ -317,8 +394,12 @@ export function splitMarkdownPages(markdown: string): Map<number, string> {
   const pages = new Map<number, string>();
   let current: number | null = null;
   let lines: string[] = [];
+  // A page cut by several sections has several markers: its parts are joined back.
   const flush = () => {
-    if (current !== null) pages.set(current, lines.join("\n").trim());
+    if (current === null) return;
+    const text = lines.join("\n").trim();
+    const before = pages.get(current);
+    pages.set(current, before ? (text ? `${before}\n\n${text}` : before) : text);
   };
   for (const line of markdown.split(/\r?\n/)) {
     const marker = PAGE_MARKER.exec(line.trim());
@@ -336,6 +417,8 @@ export function splitMarkdownPages(markdown: string): Map<number, string> {
 
 export function toPipelineExtraction(api: ApiExtraction): PipelineExtraction {
   const byPage = api.markdown ? splitMarkdownPages(api.markdown) : new Map<number, string>();
+  // Documents read in one go (images, DOCX, transcribed forms) have no markers: one page.
+  const whole = byPage.size === 0 && api.pages.length === 1 && api.markdown ? api.markdown.trim() : null;
   return {
     version: toPipelineVersion(api.version),
     pages: api.pages.map((page) => ({
@@ -346,7 +429,9 @@ export function toPipelineExtraction(api: ApiExtraction): PipelineExtraction {
       charCount: page.char_count,
       status: page.status,
       warnings: page.warnings,
-      markdown: byPage.get(page.page_no) ?? "",
+      markdown: whole ?? byPage.get(page.page_no) ?? "",
+      confidence: page.confidence ?? null,
+      originalText: page.original_text ?? null,
     })),
     markdown: api.markdown,
   };
@@ -414,7 +499,16 @@ export const WARNING_LABELS: Record<string, string> = {
   vlm_unclear_text: "Gemini có chỗ không đọc rõ ([?])",
   vlm_no_text: "Gemini không thấy chữ trên trang",
   vlm_failed: "Gemini không đọc được trang",
+  // Pages of the imported EPU corpus (crawldataepu).
+  ocr_corrected: "Đã sửa lỗi OCR",
+  transcribed_from_image: "Chép lại từ ảnh",
+  whole_document: "Cả tài liệu đọc một lần",
+  page_dropped: "Bỏ trang khi chép lại",
+  removed_when_cleaning: "Bị bỏ khi làm sạch (bìa, mục lục, đầu trang lặp)",
 };
+
+/** Codes that describe how a page was read rather than a problem to check. */
+export const INFO_PAGE_CODES = new Set(["ocr_corrected", "transcribed_from_image", "whole_document"]);
 
 export function warningLabel(code: string): string {
   return WARNING_LABELS[code] ?? code;
@@ -425,7 +519,7 @@ export const PAGE_KIND_LABELS: Record<PageKind, string> = {
   scan: "Bản scan",
   empty: "Trang trống",
   image: "Ảnh",
-  document: "Văn bản DOCX",
+  document: "Văn bản Word (cả tệp)",
 };
 
 export const PAGE_METHOD_LABELS: Record<PageMethod, string> = {
@@ -433,7 +527,28 @@ export const PAGE_METHOD_LABELS: Record<PageMethod, string> = {
   markitdown: "MarkItDown",
   docling: "Docling",
   gemini: "Gemini",
+  tesseract: "OCR Tesseract",
+  transcribed: "Chép lại từ ảnh",
+  native: "Chữ có sẵn trong tệp",
   none: "—",
+};
+
+/** How crawldataepu read a whole document (catalog column cach_trich). */
+export const CORPUS_EXTRACTION_LABELS: Record<CorpusProvenance["extraction"], string> = {
+  text: "Lấy lớp chữ có sẵn trong tệp",
+  ocr: "OCR bản scan bằng Tesseract (tiếng Việt)",
+  transcribed: "Chép lại nội dung từ ảnh",
+};
+
+/** How the corpus cut a document into chunks (crawldataepu scripts/dang_tai_lieu.py). */
+export const STRUCTURE_KIND_TEXT: Record<string, { label: string; rule: string }> = {
+  by_article: { label: "Theo Chương / Điều", rule: "Mỗi Điều một đoạn, kèm Chương chứa nó; Điều dài được chia nhỏ nhưng giữ nhãn Điều." },
+  by_heading: { label: "Theo đề mục", rule: "Cắt theo các đề mục ##, mỗi mục một đoạn." },
+  by_step: {
+    label: "Theo bước",
+    rule: "Bỏ đầu trang lặp, bìa, mục lục, chú thích hình; mỗi chức năng một đoạn, không cắt giữa một bước.",
+  },
+  form: { label: "Biểu mẫu", rule: "Bỏ quốc hiệu; giữ cả mẫu trong một đoạn (tối đa 2.600 ký tự), tách phần quy định đi kèm." },
 };
 
 export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {

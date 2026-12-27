@@ -180,6 +180,62 @@ describe("document pipeline mapping", () => {
     assert.deepEqual(pagesForGemini(null), []);
   });
 
+  it("shows imported EPU pages: joined page parts, confidence, raw text, provenance", () => {
+    const markdown = "# QĐ\n<!-- page: 1 -->\nĐiều 1\n<!-- page: 2 -->\nĐiều 2\n<!-- page: 1 -->\ntiếp Điều 1";
+    assert.equal(splitMarkdownPages(markdown).get(1), "Điều 1\n\ntiếp Điều 1");
+    const version = {
+      id: "v1",
+      version_no: 1,
+      extraction_status: "extracted" as const,
+      review_status: "curation_approved" as const,
+      index_status: "indexed" as const,
+      page_count: 2,
+      warnings: [],
+      mode: null,
+      vlm_pages: [],
+      provenance: {
+        source: "epu_corpus",
+        extraction: "ocr",
+        ocr_conf: 94,
+        structure_kind: "by_article",
+        chunk_count: 45,
+        posted_on: "2026-05-20",
+        source_url: "https://sv.epu.edu.vn/x",
+        original_file_url: null,
+        pages: { total: 2, by_method: { tesseract: 1, transcribed: 1, bogus: 3 }, kept: 2, corrected: 1, words_corrected: 7, lines_dropped: 2 },
+      },
+      created_by: null,
+      created_at: "2026-12-26T03:15:00Z",
+      updated_at: "2026-12-26T03:15:00Z",
+    };
+    const extraction = toPipelineExtraction({
+      version,
+      pages: [
+        { page_no: 1, kind: "scan", method: "tesseract", model: null, char_count: 20, status: "extracted", warnings: ["ocr_corrected"], confidence: 91, original_text: "Điêu 1" },
+        { page_no: 2, kind: "scan", method: "transcribed", model: null, char_count: 6, status: "extracted", warnings: ["transcribed_from_image"] },
+      ],
+      markdown,
+    });
+    assert.equal(extraction.pages[0].confidence, 91);
+    assert.equal(extraction.pages[0].originalText, "Điêu 1");
+    assert.equal(extraction.pages[1].originalText, null);
+    const provenance = extraction.version.provenance;
+    assert.ok(provenance);
+    assert.equal(provenance.extraction, "ocr");
+    assert.equal(provenance.postedOn, "20/05/2026");
+    assert.deepEqual(provenance.pages.byMethod, { tesseract: 1, transcribed: 1 });
+    assert.equal(provenance.pages.wordsCorrected, 7);
+
+    // A document read in one go has no page markers: its single page gets the whole text.
+    const image = toPipelineExtraction({
+      version: { ...version, provenance: {} },
+      pages: [{ page_no: 1, kind: "image", method: "transcribed", model: null, char_count: 9, status: "extracted", warnings: [] }],
+      markdown: "Bước 1: …",
+    });
+    assert.equal(image.pages[0].markdown, "Bước 1: …");
+    assert.equal(image.version.provenance, null);
+  });
+
   it("draws the lifecycle: upload, extraction, review, curation, index", () => {
     const steps = lifecycleFromPipeline({ ...STATE, extractionStatus: "needs_vlm" }, "30/10/2026 09:00");
     assert.deepEqual(

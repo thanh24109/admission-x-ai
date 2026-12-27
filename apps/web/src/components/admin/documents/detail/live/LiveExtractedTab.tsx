@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Eye, FileText, Loader2, Sparkles } from "lucide-react";
+import { Eye, FileText, Loader2, ScanLine, Sparkles } from "lucide-react";
 import {
   EXTRACTION_MODE_TEXT,
+  INFO_PAGE_CODES,
   PAGE_KIND_LABELS,
   PAGE_METHOD_LABELS,
   PipelineExtraction,
@@ -42,8 +43,15 @@ const FILTERS: { key: PageFilter; label: string }[] = [
 ];
 
 function pageWarnings(page: PipelinePage): string[] {
-  return page.warnings.filter((code) => code !== "needs_vlm");
+  return page.warnings.filter((code) => code !== "needs_vlm" && !INFO_PAGE_CODES.has(code));
 }
+
+/** How the page was read (imported EPU pages): shown as plain notes, not as warnings. */
+function pageNotes(page: PipelinePage): string[] {
+  return page.warnings.filter((code) => INFO_PAGE_CODES.has(code) && code !== "transcribed_from_image");
+}
+
+const CONFIDENCE_TONE = (value: number) => (value >= 90 ? TONE.success : value >= 75 ? TONE.info : TONE.warning);
 
 function matches(page: PipelinePage, filter: PageFilter): boolean {
   if (filter === "all") return true;
@@ -60,7 +68,11 @@ function PagePlaceholder({ page }: { page: PipelinePage }) {
         : `Trang ${page.kind === "image" ? "ảnh" : "scan"} không có lớp chữ. Trang chờ Gemini đọc.`
       : page.status === "failed"
         ? "Gemini không đọc được trang này (kết quả sai cấu trúc hoặc bị từ chối). ADMIN có thể gửi lại cho Gemini."
-        : page.warnings.includes("vlm_no_text")
+        : page.warnings.includes("page_dropped")
+          ? "Trang không có nội dung dùng được (hình, chữ ký) nên bị bỏ khi chép lại từ ảnh."
+          : page.warnings.includes("removed_when_cleaning")
+            ? "Trang bị bỏ khi làm sạch: bìa, mục lục, đầu trang lặp lại hoặc không còn nội dung sau khi lọc."
+            : page.warnings.includes("vlm_no_text")
           ? "Gemini không thấy chữ nào trên trang này."
           : page.warnings.includes("vlm_not_selected")
             ? "Trang chỉ Gemini đọc được nhưng không được chọn gửi Gemini khi trích xuất."
@@ -88,6 +100,7 @@ export function LiveExtractedTab({
 }: LiveExtractedTabProps) {
   const [filter, setFilter] = useState<PageFilter>("all");
   const [selected, setSelected] = useState<number | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
   const pages = useMemo(() => extraction?.pages ?? [], [extraction]);
   const visible = pages.filter((page) => matches(page, filter));
 
@@ -119,6 +132,8 @@ export function LiveExtractedTab({
   }
 
   const page = pages.find((item) => item.pageNo === selected) ?? pages[0];
+  const imported = extraction.version.provenance !== null;
+  const original = showOriginal && page.originalText ? page.originalText : null;
   const counts = {
     extracted: pages.filter((item) => item.status === "extracted").length,
     needs_vlm: pages.filter((item) => item.status === "needs_vlm").length,
@@ -161,7 +176,8 @@ export function LiveExtractedTab({
       <div className={`${DETAIL_CARD} p-4 flex flex-wrap items-center justify-between gap-3`}>
         <p className="text-xs text-slate-700 dark:text-slate-300">
           Phiên bản <strong>v{extraction.version.versionNo}</strong>
-          {extraction.version.mode ? ` · ${EXTRACTION_MODE_TEXT[extraction.version.mode].label}` : ""} ·{" "}
+          {extraction.version.mode ? ` · ${EXTRACTION_MODE_TEXT[extraction.version.mode].label}` : ""}
+          {imported ? " · Kho văn bản EPU" : ""} ·{" "}
           {pages.length} trang ·{" "}
           <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{counts.extracted} đã trích xuất</span>
           {counts.needs_vlm > 0 && (
@@ -229,7 +245,11 @@ export function LiveExtractedTab({
                         {PAGE_KIND_LABELS[item.kind]}
                         {item.method !== "none" ? ` · ${PAGE_METHOD_LABELS[item.method]}` : ""}
                         {item.charCount > 0 ? ` · ${item.charCount.toLocaleString("vi-VN")} ký tự` : ""}
+                        {item.confidence !== null ? ` · tin cậy ${item.confidence}%` : ""}
                       </p>
+                      {item.warnings.includes("ocr_corrected") && (
+                        <p className="mt-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Đã sửa lỗi OCR</p>
+                      )}
                       {warnings.length > 0 && (
                         <p className="mt-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
                           {warnings.map(warningLabel).join(" · ")}
@@ -246,7 +266,9 @@ export function LiveExtractedTab({
         <section className={`${DETAIL_CARD} p-5 space-y-4 min-w-0`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <h2 className={DETAIL_CARD_TITLE}>Trang {page.pageNo} · Markdown nháp</h2>
+              <h2 className={DETAIL_CARD_TITLE}>
+                Trang {page.pageNo} · {original ? "Chữ OCR gốc (chưa sửa)" : imported ? "Nội dung sau xử lý" : "Markdown nháp"}
+              </h2>
               <div className="flex flex-wrap gap-1.5">
                 <span className={cn(BADGE, PAGE_STATUS_META[page.status].tone)}>{PAGE_STATUS_META[page.status].label}</span>
                 <span className={cn(BADGE, TONE.neutral)}>{PAGE_KIND_LABELS[page.kind]}</span>
@@ -256,6 +278,14 @@ export function LiveExtractedTab({
                     {page.model ? ` · ${page.model}` : ""}
                   </span>
                 )}
+                {page.confidence !== null && (
+                  <span className={cn(BADGE, CONFIDENCE_TONE(page.confidence))}>Độ tin cậy OCR {page.confidence}%</span>
+                )}
+                {pageNotes(page).map((code) => (
+                  <span key={code} className={cn(BADGE, TONE.neutral)}>
+                    {warningLabel(code)}
+                  </span>
+                ))}
                 {pageWarnings(page).map((code) => (
                   <span key={code} className={cn(BADGE, TONE.warning)}>
                     {warningLabel(code)}
@@ -263,13 +293,30 @@ export function LiveExtractedTab({
                 ))}
               </div>
             </div>
-            <button type="button" onClick={onOpenOriginal} className={DETAIL_SECONDARY_BUTTON}>
-              <Eye className="w-3.5 h-3.5" />
-              Mở file gốc
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {page.originalText && (
+                <button
+                  type="button"
+                  onClick={() => setShowOriginal((value) => !value)}
+                  aria-pressed={showOriginal}
+                  className={DETAIL_SECONDARY_BUTTON}
+                >
+                  <ScanLine className="w-3.5 h-3.5" />
+                  {showOriginal ? "Xem nội dung sau xử lý" : "Xem chữ OCR gốc"}
+                </button>
+              )}
+              <button type="button" onClick={onOpenOriginal} className={DETAIL_SECONDARY_BUTTON}>
+                <Eye className="w-3.5 h-3.5" />
+                Mở file gốc
+              </button>
+            </div>
           </div>
 
-          {page.markdown ? (
+          {original ? (
+            <pre className="max-h-[540px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-amber-200 dark:border-amber-800/40 bg-amber-50/50 dark:bg-amber-950/10 p-4 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+              {original}
+            </pre>
+          ) : page.markdown ? (
             <pre className="max-h-[540px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-[#E3ECF8] dark:border-[#1E3250] bg-slate-50 dark:bg-[#071328] p-4 font-mono text-xs leading-relaxed text-slate-800 dark:text-slate-200">
               {page.markdown}
             </pre>
@@ -277,7 +324,11 @@ export function LiveExtractedTab({
             <PagePlaceholder page={page} />
           )}
           <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-            Chỉnh sửa và duyệt nội dung ở tab Duyệt &amp; sàng lọc.
+            {imported
+              ? original
+                ? "Chữ Tesseract đọc ra trước khi sửa lỗi; nội dung sau xử lý là bản đã sửa, làm sạch và dùng để cắt đoạn."
+                : "Văn bản kho EPU chỉ xem; nội dung thay đổi khi nhập lại kho."
+              : "Chỉnh sửa và duyệt nội dung ở tab Duyệt & sàng lọc."}
           </p>
         </section>
       </div>

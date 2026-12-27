@@ -37,7 +37,7 @@ import { LiveReviewTab } from "@/components/admin/documents/detail/live/LiveRevi
 import { LiveChunksTab } from "@/components/admin/documents/detail/live/LiveChunksTab";
 import { createDocumentCategoryService } from "@/services/documentCategoryService";
 import { ApiError } from "@/lib/apiClient";
-import { isApiDocumentId } from "@/lib/knowledgeDocuments";
+import { isApiDocumentId, isImported } from "@/lib/knowledgeDocuments";
 import { KNOWLEDGE_DEMO_MODE } from "@/lib/knowledgeDemo";
 import { demoKnowledgeDocumentService } from "@/services/mockKnowledgeDocumentService";
 import { useAuth } from "@/lib/authContext";
@@ -49,6 +49,8 @@ import { useDocumentPipeline } from "@/components/admin/documents/detail/live/us
 import { LiveOverviewTab } from "@/components/admin/documents/detail/live/LiveOverviewTab";
 import { LiveProcessingTab } from "@/components/admin/documents/detail/live/LiveProcessingTab";
 import { LiveExtractedTab } from "@/components/admin/documents/detail/live/LiveExtractedTab";
+import { CorpusProcessTimeline } from "@/components/admin/documents/detail/live/CorpusProcessTimeline";
+import { CorpusConfigCard } from "@/components/admin/documents/detail/live/CorpusConfigCard";
 
 function apiMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback;
@@ -192,7 +194,10 @@ export function DocumentDetailClient({
     [reloadPipeline]
   );
   const extraction = useDocumentExtraction(ingestionService, showToast, onExtractionStarted);
-  const canExtract = isLive && isAdmin && canStartExtraction(document.fileType, document.pipeline);
+  // Imported EPU documents are read only (the API answers 409 imported_document_locked).
+  const imported = isImported(document);
+  const canExtract =
+    isLive && isAdmin && !imported && canStartExtraction(document.fileType, document.pipeline);
 
   // Send the pages still waiting for Gemini (or failed) to Gemini again (ADMIN).
   const [sendingToGemini, setSendingToGemini] = useState(false);
@@ -439,7 +444,8 @@ export function DocumentDetailClient({
         onDownload={isLive ? handleLiveDownload : handleSampleDownload}
         onDelete={() => setIsDeleteDialogOpen(true)}
         isReprocessing={isReprocessing || extraction.busyId === document.id}
-        canDelete={!isLive || isAdmin}
+        canDelete={!isLive || (isAdmin && !imported)}
+        readOnly={imported}
         extractLabel={canExtract ? extractActionLabel(document.pipeline) : undefined}
         actions={
           pipeline?.active ? <StateHeaderActions state={pipeline.active} onNavigateTab={handleTabChange} /> : undefined
@@ -464,7 +470,17 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {isLive && activeTab === "processing" && (
+        {isLive && imported && activeTab === "processing" && (
+          <div className="animate-in fade-in duration-150">
+            <CorpusProcessTimeline
+              document={document}
+              version={liveData ? (liveData.extraction?.version ?? null) : undefined}
+              onNavigateTab={handleTabChange}
+            />
+          </div>
+        )}
+
+        {isLive && !imported && activeTab === "processing" && (
           <div className="animate-in fade-in duration-150">
             <LiveProcessingTab
               jobs={liveData?.jobs ?? null}
@@ -494,7 +510,7 @@ export function DocumentDetailClient({
             <LiveReviewTab
               documentId={document.id}
               service={reviewService}
-              isAdmin={isAdmin}
+              isAdmin={isAdmin && !imported}
               imageUrl={imageUrl}
               onOpenOriginal={() => openDocumentPage(1)}
               refreshKey={reviewRefreshKey}
@@ -527,11 +543,17 @@ export function DocumentDetailClient({
           </div>
         )}
 
-        {isLive && activeTab === "config" && (
+        {isLive && imported && activeTab === "config" && (
+          <div className="animate-in fade-in duration-150">
+            <CorpusConfigCard document={document} version={liveData?.extraction?.version} />
+          </div>
+        )}
+
+        {isLive && !imported && activeTab === "config" && (
           <div className="animate-in fade-in duration-150">
             <PipelineUnavailable
               title="Chưa có cấu hình pipeline"
-              description="Màn cấu hình pipeline chưa được xây. Model và tham số hiện đặt trong .env (GEMINI_VLM_MODELS, OPENAI_EMBEDDING_MODEL, OPENAI_CHAT_MODELS, RAG_TOP_K, RAG_MIN_SIMILARITY)."
+              description="Màn cấu hình pipeline chưa được xây. Model và tham số hiện đặt trong .env (GEMINI_VLM_MODELS, EMBEDDING_MODEL, OPENAI_CHAT_MODELS, GEMINI_CHAT_MODELS, RAG_TOP_K, RAG_MIN_SIMILARITY)."
             />
           </div>
         )}

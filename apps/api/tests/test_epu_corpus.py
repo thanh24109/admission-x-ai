@@ -160,3 +160,97 @@ def test_imported_documents_are_read_only() -> None:
     with pytest.raises(ImportedDocumentLocked) as error:
         ensure_editable(KnowledgeDocument(origin="epu_corpus", doc_code="qd-3685"))
     assert error.value.status_code == 409 and error.value.code == "imported_document_locked"
+
+
+def _page_folders(root, folder="abc123"):
+    data = root / "data"
+    (data / "corrections").mkdir(parents=True, exist_ok=True)
+    (data / "corrections" / "ma_file.json").write_text(
+        json.dumps({"qd-3685": folder}), encoding="utf-8"
+    )
+    (data / "corrections" / "tu.json").write_text(
+        json.dumps([[folder, 1, 10, "Quyêt", "Quyết"], [folder, 1, 40, "thê", "thể"]]),
+        encoding="utf-8",
+    )
+    (data / "corrections" / "dong_bi_bo.txt").write_text(
+        "qd-3685.2: rác\nqd-3685.2: rác nữa\n", encoding="utf-8"
+    )
+    pages = data / "pages" / folder
+    pages.mkdir(parents=True)
+    (pages / "p001.json").write_text(json.dumps({"page": 1, "method": "ocr", "conf": 91}))
+    (pages / "p001.txt").write_text("Quyêt định thê", encoding="utf-8")
+    (pages / "p002.json").write_text(json.dumps({"page": 2, "method": "text", "conf": None}))
+    (pages / "p002.txt").write_text("B", encoding="utf-8")
+    (data / "corrected" / folder).mkdir(parents=True)
+    (data / "corrected" / folder / "p001.txt").write_text("Quyết định thể", encoding="utf-8")
+
+
+def test_pages_record_method_confidence_and_corrections(tmp_path) -> None:
+    from app.services.epu_corpus import _corrections_cache
+
+    _corrections_cache.clear()
+    _write(tmp_path, [_row(cach_trich="ocr", ocr_conf="91")], [CHUNK])
+    _page_folders(tmp_path)
+    [doc] = load_corpus(tmp_path)
+    first, second = doc.pages
+    assert (first.method, first.kind, first.status, first.confidence) == (
+        "tesseract",
+        "scan",
+        "extracted",
+        91,
+    )
+    assert first.original_text == "Quyêt định thê"
+    assert first.warnings == ("ocr_corrected",)
+    assert first.words_corrected == 2
+    assert first.char_count == 1  # "A": text of page 1 in the final Markdown
+    assert (second.method, second.original_text, second.lines_dropped) == ("pymupdf", None, 2)
+    provenance = doc.provenance()
+    assert provenance["extraction"] == "ocr" and provenance["ocr_conf"] == 91
+    assert provenance["pages"] == {
+        "total": 2,
+        "by_method": {"tesseract": 1, "pymupdf": 1},
+        "kept": 2,
+        "corrected": 1,
+        "words_corrected": 2,
+        "lines_dropped": 2,
+    }
+
+
+def test_override_transcribes_or_drops_a_page(tmp_path) -> None:
+    from app.services.epu_corpus import _corrections_cache
+
+    _corrections_cache.clear()
+    _write(tmp_path, [_row(cach_trich="ocr")], [CHUNK])
+    _page_folders(tmp_path)
+    overrides = tmp_path / "data" / "overrides" / "abc123"
+    overrides.mkdir(parents=True)
+    (overrides / "p001.md").write_text("| bảng | chép lại |", encoding="utf-8")
+    (overrides / "p002.md").write_text("", encoding="utf-8")
+    [doc] = load_corpus(tmp_path)
+    first, second = doc.pages
+    assert (first.method, first.warnings, first.words_corrected) == (
+        "transcribed",
+        ("transcribed_from_image",),
+        0,
+    )
+    assert (second.status, second.warnings) == ("skipped", ("page_dropped",))
+
+
+def test_documents_without_page_folders(tmp_path) -> None:
+    from app.services.epu_corpus import _corrections_cache, load_pages, split_pages
+
+    _corrections_cache.clear()
+    assert split_pages("# T\n<!-- page: 2 -->\nA\n<!-- page: 3 -->\nB\n<!-- page: 2 -->\nC") == {
+        2: "A\nC",
+        3: "B",
+    }
+    image = load_pages(tmp_path, "hd-1", file_type="png", extraction="transcribed", markdown="X")
+    assert [(p.kind, p.method, p.warnings) for p in image] == [
+        ("image", "transcribed", ("transcribed_from_image", "whole_document"))
+    ]
+    docx = load_pages(tmp_path, "bm-1", file_type="docx", extraction="text", markdown="Mẫu")
+    assert [(p.kind, p.method, p.char_count) for p in docx] == [("document", "native", 3)]
+    slides = load_pages(
+        tmp_path, "hd-2", file_type="pptx", extraction="text", markdown="<!-- page: 1 -->\nS"
+    )
+    assert [(p.page_no, p.method) for p in slides] == [(1, "native")]

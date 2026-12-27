@@ -59,6 +59,10 @@ class PageMethod(StrEnum):
     MARKITDOWN = "markitdown"
     DOCLING = "docling"
     GEMINI = "gemini"
+    # Pages of the imported EPU corpus (Alembic 0021): read by crawldataepu, not by this pipeline.
+    TESSERACT = "tesseract"
+    TRANSCRIBED = "transcribed"
+    NATIVE = "native"
     NONE = "none"
 
 
@@ -131,6 +135,8 @@ class DocumentVersion(Base):
     curated_md_key: Mapped[str | None] = mapped_column(Text)
     page_count: Mapped[int | None] = mapped_column(Integer)
     warnings: Mapped[list[Any]] = _jsonb("[]")
+    # Where an imported version came from (Alembic 0021); {} for the web pipeline.
+    provenance: Mapped[dict[str, Any]] = _jsonb("{}")
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
@@ -154,6 +160,9 @@ class DocumentPage(Base):
     char_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     status: Mapped[str] = mapped_column(Text, nullable=False)
     warnings: Mapped[list[Any]] = _jsonb("[]")
+    # OCR confidence 0-100 and the text before correction (imported pages, Alembic 0021).
+    confidence: Mapped[int | None] = mapped_column(Integer)
+    original_text: Mapped[str | None] = mapped_column(Text)
 
 
 class IngestionJob(Base):

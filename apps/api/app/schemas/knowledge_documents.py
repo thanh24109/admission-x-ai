@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -76,6 +77,8 @@ class KnowledgeDocumentOut(BaseModel):
     doc_type: str | None = None
     issuing_number: str | None = None
     issued_on: date | None = None
+    posted_on: date | None = None
+    structure_kind: str | None = None
     validity: str = "in_force"
     validity_note: str | None = None
     source_url: str | None = None
@@ -263,6 +266,8 @@ class VersionOut(BaseModel):
     # How the ADMIN chose to extract it (null if its job is gone).
     mode: ExtractionMode | None
     vlm_pages: list[int]
+    # Where an imported version came from (EPU corpus, Alembic 0021); {} for the web pipeline.
+    provenance: dict[str, Any] = {}
     created_by: UserRef | None
     created_at: datetime
     updated_at: datetime
@@ -276,6 +281,9 @@ class PageOut(BaseModel):
     char_count: int
     status: PageStatus
     warnings: list[str]
+    # OCR confidence 0-100 and the text before correction (imported pages only).
+    confidence: int | None = None
+    original_text: str | None = None
 
 
 class ExtractionOut(BaseModel):

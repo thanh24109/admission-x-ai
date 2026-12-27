@@ -92,6 +92,8 @@ def _out(row: DocumentRow, chunk_count: int = 0) -> KnowledgeDocumentOut:
         doc_type=document.doc_type,
         issuing_number=document.issuing_number,
         issued_on=document.issued_on,
+        posted_on=document.posted_on,
+        structure_kind=document.structure_kind,
         validity=document.validity,
         validity_note=document.validity_note,
         source_url=document.source_url,
@@ -163,6 +165,7 @@ def _version_out(row: extraction_service.VersionRow) -> VersionOut:
         warnings=[VersionWarning(**warning) for warning in version.warnings or []],
         mode=row.plan.mode if row.plan else None,
         vlm_pages=sorted(row.plan.vlm_pages) if row.plan else [],
+        provenance=dict(version.provenance or {}),
         created_by=_user_ref(row.creator),
         created_at=version.created_at,
         updated_at=version.updated_at,
@@ -508,6 +511,8 @@ async def document_extraction(
                 char_count=page.char_count,
                 status=page.status,
                 warnings=list(page.warnings or []),
+                confidence=page.confidence,
+                original_text=page.original_text,
             )
             for page in view.pages
         ],
