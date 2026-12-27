@@ -28,17 +28,6 @@ export interface SuggestedQuestionChip {
   question: string;
 }
 
-export interface RecentDocumentItem {
-  id: string;
-  title: string;
-  fileType: "pdf" | "docx" | "doc" | "xlsx";
-  updatedAt: string;
-  size: string;
-  category: string;
-  pages?: number;
-  href: string;
-}
-
 export interface TrainingProgramItem {
   id: string;
   name: string;
@@ -159,62 +148,6 @@ export const heroSuggestedQuestionsMock: SuggestedQuestionChip[] = [
     id: "q-6",
     label: "Điều kiện dự thi",
     question: "Điều kiện để sinh viên được dự thi kết thúc học phần là gì?",
-  },
-];
-
-/**
- * 5 Tài liệu học vụ mới cập nhật
- */
-export const recentAcademicDocumentsMock: RecentDocumentItem[] = [
-  {
-    id: "doc-01",
-    title: "Quy chế đào tạo đại học năm 2025",
-    fileType: "pdf",
-    updatedAt: "15/03/2026",
-    size: "2.1 MB",
-    category: "Quy chế đào tạo",
-    pages: 42,
-    href: "/candidate/documents/doc-01",
-  },
-  {
-    id: "doc-02",
-    title: "Chương trình đào tạo ngành Công nghệ kỹ thuật điện, điện tử",
-    fileType: "docx",
-    updatedAt: "10/03/2026",
-    size: "1.8 MB",
-    category: "Chương trình đào tạo",
-    pages: 35,
-    href: "/candidate/documents/doc-02",
-  },
-  {
-    id: "doc-03",
-    title: "Danh mục học phần và mô tả học phần",
-    fileType: "pdf",
-    updatedAt: "05/03/2026",
-    size: "4.2 MB",
-    category: "Học phần",
-    pages: 120,
-    href: "/candidate/documents/doc-03",
-  },
-  {
-    id: "doc-04",
-    title: "Quy định đánh giá kết quả học tập",
-    fileType: "pdf",
-    updatedAt: "01/03/2026",
-    size: "1.1 MB",
-    category: "Quy định",
-    pages: 18,
-    href: "/candidate/documents/doc-04",
-  },
-  {
-    id: "doc-05",
-    title: "Hướng dẫn đăng ký học phần học kỳ 2",
-    fileType: "docx",
-    updatedAt: "25/02/2026",
-    size: "0.8 MB",
-    category: "Thủ tục hành chính",
-    pages: 12,
-    href: "/candidate/documents/doc-05",
   },
 ];
 

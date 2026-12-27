@@ -2,39 +2,24 @@
 
 import React from "react";
 
-export type DetailTabKey = "viewer" | "info" | "toc" | "related";
+export type DetailTabKey = "viewer" | "text" | "toc" | "related";
 
-interface TabItem {
+export interface DetailTab {
   key: DetailTabKey;
   label: string;
 }
 
-const TABS: TabItem[] = [
-  { key: "viewer", label: "Xem tài liệu" },
-  { key: "info", label: "Thông tin chi tiết" },
-  { key: "toc", label: "Mục lục" },
-  { key: "related", label: "Tài liệu liên quan" },
-];
-
 interface DocumentDetailTabsProps {
+  tabs: DetailTab[];
   activeTab: DetailTabKey;
   onTabChange: (tab: DetailTabKey) => void;
-  hasToc?: boolean;
 }
 
-export function DocumentDetailTabs({
-  activeTab,
-  onTabChange,
-  hasToc = true,
-}: DocumentDetailTabsProps) {
+export function DocumentDetailTabs({ tabs, activeTab, onTabChange }: DocumentDetailTabsProps) {
   return (
     <div className="border-b border-[#E3ECF8] dark:border-[#1E3250] overflow-x-auto scrollbar-none">
-      <nav
-        aria-label="Document tabs"
-        className="flex items-center gap-6 sm:gap-8 min-w-max"
-      >
-        {TABS.map((tab) => {
-          // If no TOC, we can still show it or show empty
+      <nav role="tablist" aria-label="Nội dung tài liệu" className="flex items-center gap-6 sm:gap-8 min-w-max">
+        {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           return (
             <button

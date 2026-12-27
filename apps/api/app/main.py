@@ -18,6 +18,7 @@ from app.api.routes import (
     faqs,
     handovers,
     knowledge_documents,
+    library,
     metrics,
     profile,
     tickets,
@@ -67,6 +68,7 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(admin_users.router, prefix="/api/v1")
 app.include_router(document_categories.router, prefix="/api/v1")
 app.include_router(knowledge_documents.router, prefix="/api/v1")
+app.include_router(library.router, prefix="/api/v1")
 app.include_router(document_reviews.router, prefix="/api/v1")
 app.include_router(faqs.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1", tags=["chat"])

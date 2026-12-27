@@ -1,17 +1,31 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, ArrowRight, Eye, ChevronRight } from "lucide-react";
-import { recentAcademicDocumentsMock, RecentDocumentItem } from "@/data/academicDashboardMock";
+import { FileText, ArrowRight, ChevronRight } from "lucide-react";
+import { filterLibrary, type LibraryDocument } from "@/lib/library";
+import { useLibraryService } from "@/components/candidate/documents/useLibrary";
 
-interface RecentAcademicDocumentsCardProps {
-  documents?: RecentDocumentItem[];
-}
+/** The five newest documents of the student library (GET /api/v1/library/documents). */
+export function RecentAcademicDocumentsCard() {
+  const service = useLibraryService();
+  const [documents, setDocuments] = useState<LibraryDocument[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
-export function RecentAcademicDocumentsCard({
-  documents = recentAcademicDocumentsMock,
-}: RecentAcademicDocumentsCardProps) {
+  useEffect(() => {
+    let active = true;
+    service
+      .list()
+      .then((items) => {
+        if (!active) return;
+        setDocuments(filterLibrary(items, { query: "", categoryId: null, docType: null, sort: "newest" }));
+      })
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [service]);
+
   const getFileBadgeColor = (fileType: string) => {
     switch (fileType) {
       case "pdf":
@@ -66,13 +80,27 @@ export function RecentAcademicDocumentsCard({
 
         {/* Document List */}
         <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
-          {documents.slice(0, 5).map((doc) => {
+          {failed && (
+            <p className="py-6 text-center text-xs text-[#94A3B8]">Không tải được danh sách tài liệu.</p>
+          )}
+          {!failed && documents === null &&
+            Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="flex items-center gap-3 py-3 px-1 animate-pulse">
+                <div className="w-9 h-6 rounded-md bg-slate-200 dark:bg-slate-700" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+                  <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-slate-800" />
+                </div>
+              </div>
+            ))}
+          {(documents ?? []).slice(0, 5).map((doc) => {
             const badge = getFileBadgeColor(doc.fileType);
+            const date = doc.postedOn ?? doc.issuedOn;
 
             return (
               <Link
                 key={doc.id}
-                href="/candidate/documents"
+                href={`/candidate/documents/${doc.id}`}
                 className="group flex items-center justify-between gap-3 py-3 px-1 hover:bg-[#F8FAFD] dark:hover:bg-[#122A4E]/40 rounded-xl transition-all"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -80,7 +108,7 @@ export function RecentAcademicDocumentsCard({
                   <span
                     className={`shrink-0 uppercase px-2 py-1 rounded-md text-[10px] font-extrabold border ${badge.bg} ${badge.text} ${badge.border}`}
                   >
-                    {doc.fileType}
+                    {doc.fileLabel}
                   </span>
 
                   {/* Title & Metadata */}
@@ -89,9 +117,13 @@ export function RecentAcademicDocumentsCard({
                       {doc.title}
                     </h4>
                     <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                      <span>Cập nhật: {doc.updatedAt}</span>
-                      <span>•</span>
-                      <span>{doc.size}</span>
+                      <span className="truncate">{doc.categoryName}</span>
+                      {date && (
+                        <>
+                          <span>•</span>
+                          <span className="shrink-0">{date}</span>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

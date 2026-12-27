@@ -3,7 +3,7 @@
 import React from "react";
 import { Search, FileText } from "lucide-react";
 
-export function DocumentLibraryHeader() {
+export function DocumentLibraryHeader({ total }: { total?: number }) {
   return (
     <div className="flex items-center justify-between gap-6 pb-6 border-b border-[#E3ECF8] dark:border-[#1E3250]">
       {/* 1. Left: Eyebrow, Title & Subtitle */}
@@ -15,7 +15,9 @@ export function DocumentLibraryHeader() {
           Tài liệu học vụ đã công bố
         </h1>
         <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#94A3B8] leading-relaxed mt-2">
-          Quy chế, quy định, lịch học và thủ tục do Phòng Đào tạo ban hành. Đây cũng là nguồn tri thức mà trợ lý AI sử dụng để trả lời.
+          Quy chế, quy định, hướng dẫn và biểu mẫu của Nhà trường đăng trên cổng thông tin sinh viên.
+          Đây cũng là nguồn mà trợ lý AI dùng để trả lời
+          {total ? ` (${total} tài liệu)` : ""}.
         </p>
       </div>
 

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SlidersHorizontal, ChevronDown, Check } from "lucide-react";
-import { DocumentSortOption } from "@/types/academicDocument";
+import type { LibrarySort as DocumentSortOption } from "@/lib/library";
 import {
   DropdownMenu,
   DropdownMenuContent,
