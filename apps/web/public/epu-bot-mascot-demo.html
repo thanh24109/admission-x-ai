@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EPU Bot — Phong cách Claude (Clawd Minimalist)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --border: #e2e8f0;
+        --claude: #d97757;
+        --claude-dark: #b8593b;
+      }
+
+      [data-theme="dark"] {
+        --bg: #071326;
+        --surface: #0b1a33;
+        --surface-2: #112344;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --border: #1e3250;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.6;
+        transition: background-color 200ms ease, color 200ms ease;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 48px;
+      }
+
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .header p {
+        margin: 4px 0 0;
+        color: var(--text-muted);
+        font-size: 13.5px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      }
+
+      .btn:hover {
+        border-color: var(--claude);
+      }
+
+      .btn:active {
+        transform: scale(0.97);
+      }
+
+      .btn-primary {
+        background: #9a3412;
+        border-color: #9a3412;
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #7c2d12;
+      }
+
+      .grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      @media (min-width: 900px) {
+        .grid {
+          grid-template-columns: 1.1fr 0.9fr;
+          align-items: start;
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 24px;
+      }
+
+      .chat-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 360px;
+        border-radius: 20px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        padding: 44px 24px 30px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stage-label {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .stage-state-badge {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(217, 119, 87, 0.14);
+        color: #9a3412;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
+      [data-theme="dark"] .stage-state-badge {
+        color: #fdba74;
+      }
+
+      .bot-bubble {
+        margin-bottom: 14px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        transition: transform 220ms ease, opacity 220ms ease;
+      }
+
+      .bot-bubble.is-pop {
+        transform: translateY(-2px);
+      }
+
+      .chat-stage h2 {
+        margin: 14px 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
+      .chat-stage p {
+        margin: 0;
+        max-width: 42ch;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .interaction-hint {
+        margin-top: 16px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .mini-row {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+      }
+
+      .mini-msg {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      .states-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .state-btn {
+        text-align: left;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        cursor: pointer;
+        font: inherit;
+        transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+      }
+
+      .state-btn:hover {
+        border-color: var(--claude);
+        transform: translateY(-1px);
+      }
+
+      .state-btn.is-active {
+        background: rgba(217, 119, 87, 0.14);
+        border-color: var(--claude);
+      }
+
+      .state-btn strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 2px;
+      }
+
+      .state-btn span {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text-muted);
+      }
+
+      .spec-list {
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+      }
+
+      .spec-list li {
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+
+      .spec-list strong {
+        color: var(--text);
+      }
+
+      /* ================= CLAUDE-STYLE EPU BOT ================= */
+      .bot-btn {
+        background: transparent;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        border-radius: 18px;
+        transition: transform 220ms cubic-bezier(0.215, 0.61, 0.355, 1);
+      }
+
+      .bot-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .bot-btn:active {
+        transform: scale(0.96);
+      }
+
+      .clawd-bot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .clawd-bot svg {
+        display: block;
+        overflow: visible;
+      }
+
+      .clawd-body {
+        transform-origin: 36px 40px;
+        animation: clawd-breathe 3.8s ease-in-out infinite;
+        transition: transform 220ms cubic-bezier(0.215, 0.61, 0.355, 1);
+      }
+
+      .clawd-face-track {
+        transition: transform 140ms ease-out;
+      }
+
+      .expr {
+        opacity: 0;
+        transition: opacity 160ms ease;
+      }
+
+      /* 1. IDLE */
+      .clawd-bot[data-state="idle"] .expr-idle {
+        opacity: 1;
+      }
+      .clawd-bot[data-state="idle"] .eye-blink {
+        transform-origin: 36px 33px;
+        animation: clawd-blink 4.8s ease-in-out infinite;
+      }
+
+      /* 2. THINKING: calm glance side-to-side, subtle nod */
+      .clawd-bot[data-state="thinking"] .expr-thinking {
+        opacity: 1;
+      }
+      .clawd-bot[data-state="thinking"] .think-gaze {
+        animation: clawd-think-gaze 2.4s ease-in-out infinite;
+      }
+      .clawd-bot[data-state="thinking"] .clawd-body {
+        animation: clawd-think-tilt 2.4s ease-in-out infinite;
+      }
+
+      /* 3. LISTENING: wide attentive eyes, calm rhythmic bob */
+      .clawd-bot[data-state="listening"] .expr-listening {
+        opacity: 1;
+      }
+      .clawd-bot[data-state="listening"] .clawd-body {
+        animation: clawd-listen-bob 1.2s ease-in-out infinite;
+      }
+
+      /* 4. ANSWERING: happy ^ ^ eyes + gentle nod */
+      .clawd-bot[data-state="answering"] .expr-happy {
+        opacity: 1;
+      }
+      .clawd-bot[data-state="answering"] .clawd-body {
+        animation: clawd-nod 0.7s ease-in-out 1;
+      }
+
+      /* 5. HANDOVER: friendly raised brow */
+      .clawd-bot[data-state="handover"] .expr-handover {
+        opacity: 1;
+      }
+
+      /* 6. ERROR: empathetic - - eyes + tiny shake */
+      .clawd-bot[data-state="error"] .expr-error {
+        opacity: 1;
+      }
+      .clawd-bot[data-state="error"] .clawd-body {
+        animation: clawd-shake 0.4s ease-in-out 1;
+      }
+
+      /* Click happy override */
+      .clawd-bot.is-happy .expr {
+        opacity: 0 !important;
+      }
+      .clawd-bot.is-happy .expr-happy {
+        opacity: 1 !important;
+      }
+      .clawd-bot.is-happy .clawd-body {
+        animation: clawd-nod 0.55s cubic-bezier(0.215, 0.61, 0.355, 1) 1;
+      }
+
+      @keyframes clawd-breathe {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-2px);
+        }
+      }
+
+      @keyframes clawd-blink {
+        0%,
+        45%,
+        49%,
+        93%,
+        97%,
+        100% {
+          transform: scaleY(1);
+        }
+        47%,
+        95% {
+          transform: scaleY(0.12);
+        }
+      }
+
+      @keyframes clawd-think-gaze {
+        0%,
+        100% {
+          transform: translate(2.5px, -1.5px);
+        }
+        50% {
+          transform: translate(-2.5px, -1.5px);
+        }
+      }
+
+      @keyframes clawd-think-tilt {
+        0%,
+        100% {
+          transform: rotate(-2deg);
+        }
+        50% {
+          transform: rotate(2deg);
+        }
+      }
+
+      @keyframes clawd-listen-bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+
+      @keyframes clawd-nod {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        45% {
+          transform: translateY(-3px) scale(1.04);
+        }
+      }
+
+      @keyframes clawd-shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-3px);
+        }
+        75% {
+          transform: translateX(3px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .clawd-body,
+        .eye-blink,
+        .think-gaze {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div>
+          <h1>EPU Bot — Phong cách Claude (Terracotta Warm Tech)</h1>
+          <p>Dáng khối hình học tối giản kiểu Claude, không đổi màu viền, sắc thái ấm áp nổi bật trên cả Light &amp; Dark mode.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn" id="themeBtn">Đổi Sáng / Tối</button>
+          <button type="button" class="btn btn-primary" id="autoCycleBtn">Chạy thử chuỗi 6 trạng thái</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Left: Live Chat Empty State Preview -->
+        <div class="card">
+          <div class="chat-stage" id="chatStage">
+            <span class="stage-label">Di chuột hoặc bấm trực tiếp vào bot</span>
+            <span class="stage-state-badge" id="stateBadge">Trạng thái: Sẵn sàng (idle)</span>
+
+            <div class="bot-bubble" id="botBubble">Xin chào! Mình có thể giúp gì về học vụ?</div>
+
+            <button type="button" class="bot-btn" id="botTrigger" aria-label="Tương tác với EPU Bot">
+              <div class="clawd-bot" id="heroBot" data-state="idle">
+                <svg width="74" height="70" viewBox="0 0 72 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="claudeWarm" x1="14" y1="10" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#E58D6E" />
+                      <stop offset="55%" stop-color="#D97757" />
+                      <stop offset="100%" stop-color="#B8593B" />
+                    </linearGradient>
+                  </defs>
+
+                  <g class="clawd-body">
+                    <!-- Claude-style Blocky Side Ears / Tabs -->
+                    <rect x="6" y="25" width="7" height="14" rx="2.5" fill="#B8593B" />
+                    <rect x="59" y="25" width="7" height="14" rx="2.5" fill="#B8593B" />
+
+                    <!-- Top Small Blocky Crest -->
+                    <rect x="21" y="8" width="8" height="6" rx="2" fill="#E58D6E" />
+                    <rect x="43" y="8" width="8" height="6" rx="2" fill="#E58D6E" />
+
+                    <!-- Main Iconic Claude Blocky Head (No Border Color Changes) -->
+                    <rect x="11" y="13" width="50" height="39" rx="9" fill="url(#claudeWarm)" />
+
+                    <!-- Tiny Stubby Feet (Classic Clawd Silhouette) -->
+                    <rect x="18" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                    <rect x="28" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                    <rect x="37" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                    <rect x="47" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+
+                    <!-- Expressive Eyes Only (No Mouth, Tracks Cursor Gently) -->
+                    <g class="clawd-face-track" id="heroFace">
+                      <!-- 1. IDLE: Classic vertical eyes -->
+                      <g class="expr expr-idle">
+                        <g class="eye-blink">
+                          <rect x="22.5" y="26.5" width="6" height="12" rx="2.2" fill="#1C1917" />
+                          <rect x="43.5" y="26.5" width="6" height="12" rx="2.2" fill="#1C1917" />
+                        </g>
+                      </g>
+
+                      <!-- 2. THINKING: Eyes glance sideways -->
+                      <g class="expr expr-thinking">
+                        <g class="think-gaze">
+                          <rect x="22.5" y="27.5" width="6" height="10" rx="2.2" fill="#1C1917" />
+                          <rect x="43.5" y="27.5" width="6" height="10" rx="2.2" fill="#1C1917" />
+                        </g>
+                      </g>
+
+                      <!-- 3. LISTENING: Wide attentive eyes -->
+                      <g class="expr expr-listening">
+                        <rect x="22" y="25.5" width="7" height="13.5" rx="3.5" fill="#1C1917" />
+                        <rect x="43" y="25.5" width="7" height="13.5" rx="3.5" fill="#1C1917" />
+                      </g>
+
+                      <!-- 4. ANSWERING: Happy ^ ^ eyes -->
+                      <g class="expr expr-happy">
+                        <path
+                          d="M21 35C22.8 29.5 28.2 29.5 30 35"
+                          stroke="#1C1917"
+                          stroke-width="2.8"
+                          stroke-linecap="round"
+                        />
+                        <path
+                          d="M42 35C43.8 29.5 49.2 29.5 51 35"
+                          stroke="#1C1917"
+                          stroke-width="2.8"
+                          stroke-linecap="round"
+                        />
+                      </g>
+
+                      <!-- 5. HANDOVER: Raised brow + helpful gaze -->
+                      <g class="expr expr-handover">
+                        <path d="M21.5 23.5L29 24.8" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round" />
+                        <rect x="22.5" y="28" width="6" height="10" rx="2.2" fill="#1C1917" />
+                        <rect x="43.5" y="26.5" width="6" height="12" rx="2.2" fill="#1C1917" />
+                      </g>
+
+                      <!-- 6. ERROR: Calm empathetic - - eyes -->
+                      <g class="expr expr-error">
+                        <line x1="21.5" y1="32.5" x2="29.5" y2="32.5" stroke="#1C1917" stroke-width="2.8" stroke-linecap="round" />
+                        <line x1="42.5" y1="32.5" x2="50.5" y2="32.5" stroke="#1C1917" stroke-width="2.8" stroke-linecap="round" />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </button>
+
+            <h2>Bạn muốn hỏi gì về học vụ?</h2>
+            <p>
+              Trợ lý trả lời từ câu hỏi thường gặp và tài liệu học vụ đã được duyệt, kèm nguồn trích dẫn. Nếu chưa có thông tin, trợ lý sẽ gợi ý bạn liên hệ cán bộ học vụ.
+            </p>
+            <div class="interaction-hint">
+              Di chuột để mắt bot liếc theo bạn, hoặc bấm vào bot để xem nụ cười (^ ^) và đổi lời chào!
+            </div>
+          </div>
+
+          <!-- Mini Avatar Preview -->
+          <div class="mini-row">
+            <div class="mini-msg">
+              <div class="clawd-bot" id="miniBot" data-state="idle">
+                <svg width="30" height="28" viewBox="0 0 72 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="25" width="7" height="14" rx="2.5" fill="#B8593B" />
+                  <rect x="59" y="25" width="7" height="14" rx="2.5" fill="#B8593B" />
+                  <rect x="21" y="8" width="8" height="6" rx="2" fill="#E58D6E" />
+                  <rect x="43" y="8" width="8" height="6" rx="2" fill="#E58D6E" />
+                  <rect x="11" y="13" width="50" height="39" rx="9" fill="url(#claudeWarm)" />
+                  <rect x="18" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                  <rect x="28" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                  <rect x="37" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                  <rect x="47" y="51" width="7" height="7" rx="2" fill="#B8593B" />
+                  <g class="expr expr-idle">
+                    <rect x="23" y="25" width="6" height="11" rx="2" fill="#1C1917" />
+                    <rect x="43" y="25" width="6" height="11" rx="2" fill="#1C1917" />
+                  </g>
+                  <g class="expr expr-thinking">
+                    <rect x="23" y="24" width="6" height="9" rx="2" fill="#1C1917" />
+                    <rect x="43" y="24" width="6" height="9" rx="2" fill="#1C1917" />
+                  </g>
+                  <g class="expr expr-listening">
+                    <circle cx="26" cy="30" r="3.8" fill="#1C1917" />
+                    <circle cx="46" cy="30" r="3.8" fill="#1C1917" />
+                  </g>
+                  <g class="expr expr-happy">
+                    <path d="M22 32C23.5 27.5 28.5 27.5 30 32" stroke="#1C1917" stroke-width="3" stroke-linecap="round" />
+                    <path d="M42 32C43.5 27.5 48.5 27.5 50 32" stroke="#1C1917" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                  <g class="expr expr-handover">
+                    <rect x="23" y="26" width="6" height="9" rx="2" fill="#1C1917" />
+                    <rect x="43" y="25" width="6" height="11" rx="2" fill="#1C1917" />
+                  </g>
+                  <g class="expr expr-error">
+                    <line x1="22.5" y1="30" x2="29" y2="30" stroke="#1C1917" stroke-width="3" stroke-linecap="round" />
+                    <line x1="43" y1="30" x2="49.5" y2="30" stroke="#1C1917" stroke-width="3" stroke-linecap="round" />
+                  </g>
+                </svg>
+              </div>
+              <span>Kích thước avatar (30px) ấm áp, nhận diện rõ nét bên cạnh mỗi câu trả lời.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: State Selector & Design Notes -->
+        <div class="card">
+          <h3 style="margin: 0 0 4px; font-size: 16px">Chọn trạng thái biểu cảm</h3>
+          <p style="margin: 0; font-size: 13px; color: var(--text-muted)">
+            Không có viền đổi màu xung quanh — mọi sắc thái được thể hiện thuần túy qua đôi mắt và nhịp thở:
+          </p>
+
+          <div class="states-grid" id="statesGrid">
+            <button type="button" class="state-btn is-active" data-set-state="idle" data-label="Sẵn sàng (idle)">
+              <strong>1. Sẵn sàng</strong>
+              <span>Chớp mắt tự nhiên, liếc theo chuột</span>
+            </button>
+            <button type="button" class="state-btn" data-set-state="thinking" data-label="Đang tra cứu (thinking)">
+              <strong>2. Đang tra cứu</strong>
+              <span>Liếc qua lại suy nghĩ, nghiêng nhẹ</span>
+            </button>
+            <button type="button" class="state-btn" data-set-state="listening" data-label="Đang nghe giọng nói">
+              <strong>3. Đang nghe Mic</strong>
+              <span>Mắt mở tròn lắng nghe, nhún nhẹ</span>
+            </button>
+            <button type="button" class="state-btn" data-set-state="answering" data-label="Trả lời xong (^ ^)">
+              <strong>4. Trả lời xong</strong>
+              <span>Mắt cười (^ ^) &amp; gật nhẹ</span>
+            </button>
+            <button type="button" class="state-btn" data-set-state="handover" data-label="Đề nghị chuyển cán bộ">
+              <strong>5. Chuyển cán bộ</strong>
+              <span>Nhướng mày gợi ý kết nối cán bộ</span>
+            </button>
+            <button type="button" class="state-btn" data-set-state="error" data-label="Chưa thể xử lý (error)">
+              <strong>6. Lỗi kết nối</strong>
+              <span>Mắt (- -) cảm thông, lắc nhẹ</span>
+            </button>
+          </div>
+
+          <ul class="spec-list">
+            <li>
+              <strong>Phong cách Claude (Clawd):</strong> Khối hình học cổ điển ấm áp sắc <strong>Terracotta (<code>#D97757</code>)</strong>, nổi bật hài hòa trên nền sáng trắng/xanh lẫn nền tối Navy của EPU.
+            </li>
+            <li>
+              <strong>Thuần khiết không đổi màu viền:</strong> Giữ nguyên một tông màu đồng nhất ở mọi trạng thái, chỉ thay đổi đôi mắt và chuyển động nhẹ để tạo cảm giác tự nhiên, tinh tế.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const chatStage = document.getElementById("chatStage");
+      const heroBot = document.getElementById("heroBot");
+      const miniBot = document.getElementById("miniBot");
+      const heroFace = document.getElementById("heroFace");
+      const botTrigger = document.getElementById("botTrigger");
+      const botBubble = document.getElementById("botBubble");
+      const stateBadge = document.getElementById("stateBadge");
+      const stateButtons = Array.from(document.querySelectorAll("[data-set-state]"));
+      const autoCycleBtn = document.getElementById("autoCycleBtn");
+      const themeBtn = document.getElementById("themeBtn");
+
+      const GREETINGS = [
+        "Xin chào! Mình có thể giúp gì về học vụ?",
+        "Mọi câu trả lời đều trích dẫn quy chế chính thức",
+        "Đang sẵn sàng tra cứu học bổng, lịch thi, học phí",
+        "Nếu thiếu văn bản, mình sẽ chuyển cán bộ giúp bạn!",
+      ];
+
+      let greetingIdx = 0;
+      let cycleTimer = null;
+
+      function applyState(state, label) {
+        heroBot.dataset.state = state;
+        miniBot.dataset.state = state;
+        stateBadge.textContent = "Trạng thái: " + label;
+        stateButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.setState === state);
+        });
+      }
+
+      chatStage.addEventListener("mousemove", (e) => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const rect = heroBot.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 180));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 180));
+        heroFace.style.transform = `translate(${(dx * 2.8).toFixed(1)}px, ${(dy * 2).toFixed(1)}px)`;
+      });
+
+      chatStage.addEventListener("mouseleave", () => {
+        heroFace.style.transform = "translate(0px, 0px)";
+      });
+
+      botTrigger.addEventListener("click", () => {
+        greetingIdx = (greetingIdx + 1) % GREETINGS.length;
+        botBubble.textContent = GREETINGS[greetingIdx];
+        botBubble.classList.add("is-pop");
+        heroBot.classList.remove("is-happy");
+        void heroBot.offsetWidth;
+        heroBot.classList.add("is-happy");
+        setTimeout(() => {
+          botBubble.classList.remove("is-pop");
+          heroBot.classList.remove("is-happy");
+        }, 700);
+      });
+
+      stateButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (cycleTimer) {
+            clearInterval(cycleTimer);
+            cycleTimer = null;
+            autoCycleBtn.textContent = "Chạy thử chuỗi 6 trạng thái";
+          }
+          applyState(btn.dataset.setState, btn.dataset.label);
+        });
+      });
+
+      autoCycleBtn.addEventListener("click", () => {
+        if (cycleTimer) {
+          clearInterval(cycleTimer);
+          cycleTimer = null;
+          autoCycleBtn.textContent = "Chạy thử chuỗi 6 trạng thái";
+          return;
+        }
+        let idx = 0;
+        autoCycleBtn.textContent = "Dừng chạy thử";
+        const step = () => {
+          const btn = stateButtons[idx % stateButtons.length];
+          applyState(btn.dataset.setState, btn.dataset.label);
+          idx += 1;
+        };
+        step();
+        cycleTimer = setInterval(step, 2200);
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      });
+    </script>
+  </body>
+</html>

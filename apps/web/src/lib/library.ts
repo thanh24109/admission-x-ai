@@ -81,7 +81,14 @@ export interface LibraryPage {
 export interface LibraryDetail extends LibraryDocument {
   outline: LibraryOutlineItem[];
   pages: LibraryPage[];
+  /** Plain text of each page, for highlighting quotes (see `findQuoteRanges`). */
+  texts: PageText[];
   related: LibraryDocument[];
+}
+
+export interface PageText {
+  page: number | null;
+  text: string;
 }
 
 export interface LibraryCategory {
@@ -275,6 +282,83 @@ export function contentPages(content: string | null, title?: string): LibraryPag
   return pages;
 }
 
+/** Markdown as readable plain text: no markers, heading hashes, emphasis or table rulers. */
+export function plainPageText(markdown: string): string {
+  return markdown
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*<!--.*-->\s*$/.test(line) && !/^\s*\|?\s*:?-{2,}[-|:\s]*$/.test(line))
+    .map((line) => line.replace(/^\s*#{1,6}\s+/, "").replace(/\*\*|__/g, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Plain text of each page (one entry with page null when the text has no page markers). */
+export function pageTexts(content: string | null, title?: string): PageText[] {
+  if (!content || !content.trim()) return [];
+  const byPage = splitMarkdownPages(content);
+  if (byPage.size === 0) {
+    const text = plainPageText(content.replace(/^\s*#\s+.*(\r?\n|$)/, ""));
+    return text ? [{ page: null, text }] : [];
+  }
+  const dropTitle = (text: string) =>
+    title && text.startsWith(title) ? text.slice(title.length).trimStart() : text;
+  return [...byPage.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([page, text]) => ({ page, text: dropTitle(plainPageText(text)) }))
+    .filter((entry) => entry.text);
+}
+
+const QUOTE_IGNORED = new Set(["*", "`", "#"]);
+
+/**
+ * Where a quote is in a text, as [start, end) ranges of the text. Quotes are verbatim in the
+ * passage the answer used, but the text may differ in line breaks, spaces and Markdown emphasis:
+ * both sides are compared without them. A quote made of pieces joined by " … " gives one range
+ * per piece found, in order; pieces of 3 characters or less are ignored.
+ */
+export function findQuoteRanges(text: string, quote: string | undefined): [number, number][] {
+  if (!text || !quote) return [];
+  // Normalised text with the index in `text` of every kept character.
+  let norm = "";
+  const at: number[] = [];
+  let space = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (QUOTE_IGNORED.has(ch)) continue;
+    if (/\s/.test(ch)) {
+      space = norm.length > 0;
+      continue;
+    }
+    if (space) {
+      norm += " ";
+      at.push(i);
+      space = false;
+    }
+    norm += ch.toLowerCase();
+    at.push(i);
+  }
+  const normalise = (value: string) =>
+    [...value]
+      .filter((ch) => !QUOTE_IGNORED.has(ch))
+      .join("")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+
+  const ranges: [number, number][] = [];
+  let from = 0;
+  for (const piece of quote.split(/\s…\s|\s\.\.\.\s/)) {
+    const needle = normalise(piece);
+    if (needle.length <= 3) continue;
+    const found = norm.indexOf(needle, from);
+    if (found < 0) continue;
+    ranges.push([at[found], at[found + needle.length - 1] + 1]);
+    from = found + needle.length;
+  }
+  return ranges;
+}
+
 export function toLibraryDetail(api: ApiLibraryDetail): LibraryDetail {
   return {
     ...toLibraryDocument(api),
@@ -286,6 +370,7 @@ export function toLibraryDetail(api: ApiLibraryDetail): LibraryDetail {
         page: item.page && item.page > 0 ? item.page : null,
       })),
     pages: contentPages(api.content, api.title),
+    texts: pageTexts(api.content, api.title),
     related: (api.related ?? []).map(toLibraryDocument),
   };
 }

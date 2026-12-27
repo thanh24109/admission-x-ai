@@ -13,7 +13,10 @@ import { DocumentActionCard } from "./detail/DocumentActionCard";
 import { DocumentMetadataCard } from "./detail/DocumentMetadataCard";
 import { RelatedDocumentsCard } from "./detail/RelatedDocumentsCard";
 import { FileBadge, ValidityBadge } from "./LibraryBadges";
-import { useOpenOriginal } from "./useLibrary";
+import {
+  DocumentPreviewDialog,
+  type DocumentPreviewTarget,
+} from "@/components/documents/DocumentPreviewDialog";
 
 interface DocumentDetailPageProps {
   document: LibraryDetail | undefined;
@@ -75,7 +78,7 @@ function Missing({ error, onRetry }: { error?: string; onRetry?: () => void }) {
 export function DocumentDetailPage({ document, error, onRetry }: DocumentDetailPageProps) {
   const [activeTab, setActiveTab] = useState<DetailTabKey>("viewer");
   const [viewerPage, setViewerPage] = useState(1);
-  const original = useOpenOriginal();
+  const [preview, setPreview] = useState<DocumentPreviewTarget | null>(null);
 
   const tabs = useMemo<DetailTab[]>(() => {
     if (!document) return [];
@@ -104,7 +107,13 @@ export function DocumentDetailPage({ document, error, onRetry }: DocumentDetailP
     }
   };
 
-  const openOriginal = () => original.open(document.id, document.fileType === "pdf" ? viewerPage : null);
+  const openOriginal = () =>
+    setPreview({
+      documentId: document.id,
+      title: document.title,
+      fileType: document.fileType,
+      page: document.fileType === "pdf" ? viewerPage : undefined,
+    });
 
   return (
     <div className="space-y-6">
@@ -115,7 +124,7 @@ export function DocumentDetailPage({ document, error, onRetry }: DocumentDetailP
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 min-w-0 space-y-6">
           {activeTab === "viewer" && (
-            <DocumentViewer document={document} targetPage={viewerPage} onOpenOriginal={openOriginal} />
+            <DocumentViewer document={document} targetPage={viewerPage} />
           )}
 
           {activeTab === "text" && <DocumentText document={document} />}
@@ -211,16 +220,13 @@ export function DocumentDetailPage({ document, error, onRetry }: DocumentDetailP
         </div>
 
         <div className="lg:col-span-4 space-y-5">
-          <DocumentActionCard
-            document={document}
-            opening={original.opening === document.id}
-            error={original.error}
-            onOpenOriginal={openOriginal}
-          />
+          <DocumentActionCard document={document} onOpenOriginal={openOriginal} />
           <DocumentMetadataCard document={document} />
           <RelatedDocumentsCard document={document} />
         </div>
       </div>
+
+      <DocumentPreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

@@ -10,7 +10,6 @@ interface DocumentViewerProps {
   document: LibraryDetail;
   /** Page to open a PDF at (from the outline). */
   targetPage: number;
-  onOpenOriginal: () => void;
 }
 
 /**
@@ -18,7 +17,7 @@ interface DocumentViewerProps {
  * they are. Word, PowerPoint and other files cannot be shown by the browser: their text is shown
  * instead, with a button to download the original.
  */
-export function DocumentViewer({ document, targetPage, onOpenOriginal }: DocumentViewerProps) {
+export function DocumentViewer({ document, targetPage }: DocumentViewerProps) {
   const service = useLibraryService();
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +25,6 @@ export function DocumentViewer({ document, targetPage, onOpenOriginal }: Documen
   const isPdf = document.fileType === "pdf";
 
   useEffect(() => {
-    if (!document.viewable) return;
     let active = true;
     setUrl(null);
     setError(null);
@@ -38,7 +36,7 @@ export function DocumentViewer({ document, targetPage, onOpenOriginal }: Documen
     return () => {
       active = false;
     };
-  }, [service, document.id, document.viewable, attempt]);
+  }, [service, document.id, attempt]);
 
   if (!document.viewable) {
     return (
@@ -51,14 +49,19 @@ export function DocumentViewer({ document, targetPage, onOpenOriginal }: Documen
               văn bản; tải tệp gốc để xem đúng định dạng hoặc điền biểu mẫu.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenOriginal}
-            className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] text-white text-xs sm:text-sm font-semibold"
-          >
-            <Download className="w-4 h-4" />
-            Tải tệp {document.fileLabel}
-          </button>
+          {url ? (
+            <a
+              href={url}
+              className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] text-white text-xs sm:text-sm font-semibold"
+            >
+              <Download className="w-4 h-4" />
+              Tải tệp {document.fileLabel}
+            </a>
+          ) : (
+            <span className="shrink-0 inline-flex items-center gap-2 px-4 py-2 text-xs text-[#64748B]">
+              {error ? error : <Loader2 className="w-4 h-4 animate-spin" />}
+            </span>
+          )}
         </div>
         <DocumentText document={document} />
       </div>
@@ -72,14 +75,17 @@ export function DocumentViewer({ document, targetPage, onOpenOriginal }: Documen
           {document.title}
           {isPdf && document.pageCount ? ` · ${document.pageCount} trang` : ""}
         </span>
-        <button
-          type="button"
-          onClick={onOpenOriginal}
-          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-white/10 font-semibold"
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-          Mở tab mới
-        </button>
+        {url && (
+          <a
+            href={isPdf ? `${url}#page=${targetPage}` : url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-white/10 font-semibold"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Mở tab mới
+          </a>
+        )}
       </div>
 
       <div className="flex-1 min-h-0 flex items-center justify-center bg-[#525659]">

@@ -4,6 +4,8 @@ import test from "node:test";
 import {
   cohortText,
   contentPages,
+  findQuoteRanges,
+  pageTexts,
   filterLibrary,
   formatFileSize,
   libraryCategories,
@@ -113,4 +115,24 @@ test("maps a detail with outline and related documents", () => {
   ]);
   assert.equal(detail.related[0].id, "r1");
   assert.deepEqual(detail.pages, []);
+});
+
+test("finds quotes in page text across line breaks, emphasis and case", () => {
+  const text = "- Bước 1 - Đăng nhập thư điện tử:\nđăng nhập hòm thư\ndo Trường cấp.\n- Bước 4: nhận kết quả trong 3-5 ngày.";
+  const ranges = findQuoteRanges(text, "**Đăng nhập** thư điện tử: đăng nhập hòm thư do Trường cấp");
+  assert.equal(ranges.length, 1);
+  assert.equal(text.slice(...ranges[0]), "Đăng nhập thư điện tử:\nđăng nhập hòm thư\ndo Trường cấp");
+  // Pieces joined by " … " are found in order; unknown or tiny pieces are skipped.
+  const pieces = findQuoteRanges(text, "Bước 1 … không có … ab … nhận kết quả trong 3-5 ngày");
+  assert.deepEqual(pieces.map((r) => text.slice(...r)), ["Bước 1", "nhận kết quả trong 3-5 ngày"]);
+  assert.deepEqual(findQuoteRanges(text, undefined), []);
+});
+
+test("splits text per page without markers, headings or emphasis", () => {
+  const texts = pageTexts("# Tên\n<!-- page: 1 -->\n## Điều 1\n**Đậm** chữ\n<!-- page: 2 -->\n| A | B |\n|---|---|\n| 1 | 2 |", "Tên");
+  assert.deepEqual(texts, [
+    { page: 1, text: "Điều 1\nĐậm chữ" },
+    { page: 2, text: "| A | B |\n| 1 | 2 |" },
+  ]);
+  assert.deepEqual(pageTexts("# Mẫu\nKính gửi"), [{ page: null, text: "Kính gửi" }]);
 });

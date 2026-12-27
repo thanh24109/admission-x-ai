@@ -17,7 +17,11 @@ import { DocumentSortDropdown } from "./DocumentSortDropdown";
 import { DocumentGrid } from "./DocumentGrid";
 import { DocumentPagination } from "./DocumentPagination";
 import { DocumentEmptyState } from "./DocumentEmptyState";
-import { useLibraryService, useOpenOriginal } from "./useLibrary";
+import { useLibraryService } from "./useLibrary";
+import {
+  DocumentPreviewDialog,
+  type DocumentPreviewTarget,
+} from "@/components/documents/DocumentPreviewDialog";
 
 const PAGE_SIZE = 9;
 const ALL = "all";
@@ -47,7 +51,7 @@ function LibrarySkeleton() {
 function DocumentLibraryContent() {
   const searchParams = useSearchParams();
   const service = useLibraryService();
-  const original = useOpenOriginal();
+  const [preview, setPreview] = useState<DocumentPreviewTarget | null>(null);
 
   const [documents, setDocuments] = useState<LibraryDocument[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -171,18 +175,6 @@ function DocumentLibraryContent() {
         </div>
       </div>
 
-      {original.error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 px-4 py-2.5 text-sm text-red-700 dark:text-red-300"
-        >
-          <span>{original.error}</span>
-          <button type="button" onClick={original.clearError} className="text-xs font-semibold underline">
-            Đóng
-          </button>
-        </div>
-      )}
-
       {loadError ? (
         <div className="flex flex-col items-center justify-center p-10 text-center rounded-2xl bg-white dark:bg-[#0A1730] border border-[#E3ECF8] dark:border-[#1E3250]">
           <AlertCircle className="w-8 h-8 text-red-500 mb-3" />
@@ -202,8 +194,9 @@ function DocumentLibraryContent() {
       ) : visible.length > 0 ? (
         <DocumentGrid
           documents={visible}
-          openingId={original.opening}
-          onOpenOriginal={(doc) => original.open(doc.id)}
+          onOpenOriginal={(doc) =>
+            setPreview({ documentId: doc.id, title: doc.title, fileType: doc.fileType })
+          }
         />
       ) : (
         <DocumentEmptyState searchQuery={searchQuery} onResetFilters={resetFilters} />
@@ -217,6 +210,8 @@ function DocumentLibraryContent() {
           onPageChange={setCurrentPage}
         />
       )}
+
+      <DocumentPreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

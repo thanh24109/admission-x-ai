@@ -249,7 +249,7 @@ export function AcademicCitationPanel({
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#0866F5] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0756B5] cursor-pointer"
                 >
                   {viewable ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-                  {viewable ? `Mở file gốc${page && fileType === "pdf" ? ` · trang ${page}` : ""}` : "Tải file gốc"}
+                  {viewable ? `Mở file gốc${page && fileType === "pdf" ? ` · trang ${page}` : ""}` : "Xem tài liệu"}
                 </button>
               )}
               {citation.postUrl && (

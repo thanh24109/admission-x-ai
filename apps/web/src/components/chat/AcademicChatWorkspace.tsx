@@ -10,6 +10,10 @@ import { AcademicChatComposer } from "./AcademicChatComposer";
 import { AcademicCitationPanel } from "./AcademicCitationPanel";
 import { ChatPanelResizeHandle } from "./ChatPanelResizeHandle";
 import { ChatFlowGraph, type TracedTurn } from "./ChatFlowGraph";
+import {
+  DocumentPreviewDialog,
+  type DocumentPreviewTarget,
+} from "@/components/documents/DocumentPreviewDialog";
 import { AcademicConversation, ChatCitation, ChatMessage } from "@/types/chat";
 import { useAuth } from "@/lib/authContext";
 import { ApiError } from "@/lib/apiClient";
@@ -69,6 +73,7 @@ export function AcademicChatWorkspace() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   // Hidden until the user clicks a source of an answer.
   const [selectedCitation, setSelectedCitation] = useState<ChatCitation | null>(null);
+  const [preview, setPreview] = useState<DocumentPreviewTarget | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [failedMessage, setFailedMessage] = useState<string | null>(null);
 
@@ -549,22 +554,31 @@ export function AcademicChatWorkspace() {
     setIsMobileCitationsOpen(false);
   };
 
-  // A blank tab is opened at once (popup blockers allow it only during the click), then sent to
-  // the signed link; saved messages keep only the document id and pages.
-  const handleOpenDocument = async (documentId: string, page?: number) => {
-    const tab = typeof window !== "undefined" ? window.open("", "_blank") : null;
-    try {
-      const url = await service.documentFileUrl(documentId, page);
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = url;
-      } else {
-        window.location.assign(url);
-      }
-    } catch (error) {
-      tab?.close();
-      setNotice(errorText(error, "Không mở được tệp gốc. Vui lòng thử lại sau."));
-    }
+  // The original file opens in a dialog next to the quotes the answer took from it: the sources
+  // of the answer the selected source belongs to, when they come from this document.
+  const handleOpenDocument = (documentId: string, page?: number) => {
+    const owner = selectedCitation
+      ? messagesToRender.find((m) => m.citations?.includes(selectedCitation))
+      : undefined;
+    const fromDocument =
+      selectedCitation?.documentId === documentId
+        ? (owner?.citations ?? [selectedCitation]).filter((c) => c.documentId === documentId)
+        : [];
+    const first = fromDocument[0];
+    setPreview({
+      documentId,
+      page,
+      title: first?.title,
+      fileType: first?.originalFileType ?? first?.fileType,
+      evidence: fromDocument.map((c) => ({
+        number: c.number,
+        quote: c.quote,
+        excerpt: c.excerpt,
+        pages: c.pages,
+        label: c.sectionLabel,
+      })),
+      selected: selectedCitation ? Math.max(fromDocument.indexOf(selectedCitation), 0) : 0,
+    });
   };
 
   const handleChooseCohort = (question: string, cohort: number) => {
@@ -868,6 +882,7 @@ export function AcademicChatWorkspace() {
           </div>
         </div>
       )}
+      <DocumentPreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

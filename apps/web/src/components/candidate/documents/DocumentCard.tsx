@@ -2,17 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { FileText, Calendar, Download, ExternalLink, Loader2 } from "lucide-react";
+import { FileText, Calendar, Eye } from "lucide-react";
 import type { LibraryDocument } from "@/lib/library";
 import { FileBadge, ValidityBadge } from "./LibraryBadges";
 
 interface DocumentCardProps {
   document: LibraryDocument;
-  opening?: boolean;
   onOpenOriginal: (doc: LibraryDocument) => void;
 }
 
-export function DocumentCard({ document, opening = false, onOpenOriginal }: DocumentCardProps) {
+export function DocumentCard({ document, onOpenOriginal }: DocumentCardProps) {
   const date = document.issuedOn
     ? `Ban hành: ${document.issuedOn}`
     : document.postedOn
@@ -86,18 +85,11 @@ export function DocumentCard({ document, opening = false, onOpenOriginal }: Docu
         <button
           type="button"
           onClick={() => onOpenOriginal(document)}
-          disabled={opening}
           className="relative z-10 p-1 rounded-md text-slate-400 hover:text-[#0866F5] dark:hover:text-[#3B82F6] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 ml-2 disabled:opacity-60"
-          title={document.viewable ? "Mở tệp gốc" : "Tải tệp gốc"}
-          aria-label={document.viewable ? "Mở tệp gốc" : "Tải tệp gốc"}
+          title="Xem nhanh tài liệu"
+          aria-label="Xem nhanh tài liệu"
         >
-          {opening ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : document.viewable ? (
-            <ExternalLink className="w-4 h-4" />
-          ) : (
-            <Download className="w-4 h-4" />
-          )}
+          <Eye className="w-4 h-4" />
         </button>
       </div>
     </div>

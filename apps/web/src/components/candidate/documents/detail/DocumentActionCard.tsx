@@ -2,18 +2,16 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Download, ExternalLink, Link2, AlertTriangle, Check, Loader2 } from "lucide-react";
+import { Eye, Link2, AlertTriangle, Check } from "lucide-react";
 import type { LibraryDetail } from "@/lib/library";
 import { FileBadge } from "../LibraryBadges";
 
 interface DocumentActionCardProps {
   document: LibraryDetail;
-  opening: boolean;
-  error: string | null;
   onOpenOriginal: () => void;
 }
 
-export function DocumentActionCard({ document, opening, error, onOpenOriginal }: DocumentActionCardProps) {
+export function DocumentActionCard({ document, onOpenOriginal }: DocumentActionCardProps) {
   const [copied, setCopied] = useState(false);
 
   const copyLink = async () => {
@@ -52,23 +50,11 @@ export function DocumentActionCard({ document, opening, error, onOpenOriginal }:
       <button
         type="button"
         onClick={onOpenOriginal}
-        disabled={opening}
-        className="w-full py-2.5 px-4 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-xs transition-colors disabled:opacity-70"
+        className="w-full py-2.5 px-4 rounded-xl bg-[#0866F5] hover:bg-[#0756B5] active:bg-[#064796] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-xs transition-colors"
       >
-        {opening ? (
-          <Loader2 className="w-4 h-4 animate-spin" />
-        ) : document.viewable ? (
-          <ExternalLink className="w-4 h-4" />
-        ) : (
-          <Download className="w-4 h-4" />
-        )}
-        <span>{document.viewable ? "Mở tệp gốc" : "Tải về tài liệu"}</span>
+        <Eye className="w-4 h-4" />
+        <span>{document.viewable ? "Mở tệp gốc" : "Xem và tải tệp gốc"}</span>
       </button>
-      {error && (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
 
       <div className="grid grid-cols-2 gap-2.5 pt-1">
         <button
