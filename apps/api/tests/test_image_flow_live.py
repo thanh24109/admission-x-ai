@@ -27,6 +27,8 @@ from app.db.models import EMBEDDING_DIMENSIONS
 from app.services.rag import generation
 from app.services.rag.prompts import HANDOVER_ANSWER
 
+QUOTE = "Điểm trung bình học kỳ từ 3,20 trở lên"
+
 pytestmark = [pytest.mark.anyio, requires_test_db]
 
 __all__ = ["docs_api"]  # fixture re-exported for pytest
@@ -194,7 +196,15 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     async def generate(model, *, system, user, schema, name):
         asked.append(user)
         return json.dumps(
-            {"answerable": True, "answer": "Cần điểm trung bình từ 3,20 trở lên.", "sources": [1]},
+            {
+                "status": "answered",
+                "points": [
+                    {
+                        "text": "Cần điểm trung bình từ 3,20 trở lên.",
+                        "quotes": [{"passage": 1, "quote": QUOTE}],
+                    }
+                ],
+            },
             ensure_ascii=False,
         )
 
@@ -213,20 +223,22 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     assert citation["title"] == "Học bổng KKHT"
     assert citation["source"] == "Học bổng khuyến khích học tập · trang 1"
     assert citation["page"] == "Trang 1" and "3,20" in citation["excerpt"]
+    assert citation["number"] == 1 and "3,20" in citation["quote"]
+    assert result.points == [{"text": "Cần điểm trung bình từ 3,20 trở lên.", "citations": [1]}]
     assert 0 < citation["relevance"] <= 100
     # Excluded sections never reach the answer model.
     assert "Công tác sinh viên" not in asked[0] and "3,20" in asked[0]
 
     # The model says the sources do not answer: no answer, offered to the staff.
     async def cannot(model, **kwargs):
-        return json.dumps({"answerable": False, "answer": "", "sources": []})
+        return json.dumps({"status": "not_found", "points": []})
 
     async with sessions() as session:
         result = await generation.answer_question(
             session, embeddings, cannot, ModelPool(["gpt-x"]), "Học bổng KKHT?", min_similarity=0.1
         )
     assert result.handover is True and result.citations == []
-    assert result.answer == HANDOVER_ANSWER
+    assert result.answer == HANDOVER_ANSWER and result.status == "not_found"
 
     # --- reopen and index again -------------------------------------------------------------
     reopen = {"version_id": version_id, "target": "curation"}

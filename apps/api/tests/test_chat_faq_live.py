@@ -46,6 +46,9 @@ class FakeOpenAI:
     async def __aexit__(self, *exc_info) -> None:
         pass
 
+    async def aclose(self) -> None:
+        pass
+
     async def generate_json(self, model, *, system, user, schema, name):
         FakeOpenAI.calls.append((name, user))
         if FakeOpenAI.down:
@@ -56,7 +59,7 @@ class FakeOpenAI:
             )
         if name == "faq_choice":
             return json.dumps({"choice": FakeOpenAI.choice})
-        return json.dumps({"answerable": False, "answer": "", "sources": []})
+        return json.dumps({"status": "not_found", "points": []})
 
 
 @pytest.fixture
@@ -68,7 +71,8 @@ def models(monkeypatch):
     monkeypatch.setattr(settings, "openai_api_key", "sk-test")
     monkeypatch.setattr(settings, "openai_chat_models", "gpt-x")
     monkeypatch.setattr(settings, "faq_min_similarity", 0.6)
-    monkeypatch.setattr(pipeline, "_chat_pool", None)
+    monkeypatch.setattr(settings, "gemini_api_key", None)
+    monkeypatch.setattr(pipeline, "_pools", {})
     monkeypatch.setattr(pipeline, "OpenAIChat", FakeOpenAI)
     monkeypatch.setattr(pipeline, "embedding_provider_from_settings", lambda s: embeddings)
     monkeypatch.setattr(faq_route, "embedding_provider_from_settings", lambda s: embeddings)

@@ -10,7 +10,7 @@
 
 A FAQ answer is returned verbatim; no model writes it. `answer_turn` is the pipeline with its
 models passed in (tests give fakes). `run_turn` builds the configured models (BGE-M3 embedding
-on this machine, OpenAI chat models) and falls back without them: exact FAQ only, then the deterministic scaffold,
+on this machine, OpenAI then Gemini answer models) and falls back without them: exact FAQ only, then the deterministic scaffold,
 which always hands over.
 
 Saving the turn (conversation, messages) is the job of `chat_service`; this module only answers.
@@ -42,15 +42,19 @@ from app.ai.intents import (
     slot_question,
     understand,
 )
+from app.ai.llm.chat_models import ChatModels
 from app.ai.llm.openai_chat import OpenAIChat
 from app.ai.routing import RouteDecision, RouteLabel, is_explicit_out_of_scope, route_academic_query
+from app.ai.vlm.gemini import GeminiClient
 from app.ai.vlm.pool import ModelPool, VlmError
 from app.core.config import settings
 from app.db.models import AnswerSource
 from app.services import faq_service
+from app.services.rag.documents import find_documents, wants_document
 from app.services.rag.faq_match import choose_faq
 from app.services.rag.generation import answer_question
 from app.services.rag.keywords import cohort_in, cohort_of_profile
+from app.services.rag.prompts import DOCUMENTS_ANSWER, NO_DOCUMENTS_ANSWER, OUT_OF_SCOPE_ANSWER
 from app.services.rag.query import condense_question
 from app.services.rag.retrieval import Retrieval
 
@@ -63,6 +67,9 @@ RAG_REASON_SOURCE = {
     "answered": AnswerSource.RAG,
     "no_sources": AnswerSource.HANDOVER,
     "not_answerable": AnswerSource.HANDOVER,
+    "personal": AnswerSource.PERSONAL,
+    "document_request": AnswerSource.DOCUMENTS,
+    "out_of_scope": AnswerSource.OUT_OF_SCOPE,
 }
 
 
@@ -87,6 +94,20 @@ class TurnAnswer:
     # What the understanding step made of the question (INTENT_MODE=shadow), with the action
     # the dispatcher would take; None when intent recognition is off or never ran.
     intent_frame: dict[str, Any] | None = None
+    # What kind of answer this is (docs/rag-epu/PLAN.md R3): answered, not_found, personal,
+    # document_request, out_of_scope, clarify, unavailable; "" for FAQ and greeting answers.
+    status: str = ""
+    # {text, citations: [n…]} per checked point of a RAG answer.
+    points: list[dict[str, Any]] = field(default_factory=list)
+    # Document cards: asked-for documents, or the closest ones when nothing answered.
+    documents: list[dict[str, Any]] = field(default_factory=list)
+    # {kind: cohort | cohort_unknown | to_verify, text, …}
+    notices: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _list(value: Any) -> list[Any]:
+    """A list field of a RAG result (test doubles may leave it out)."""
+    return value if isinstance(value, list) else []
 
 
 class Flow:
@@ -94,7 +115,8 @@ class Flow:
 
     Steps: guardrail, faq_exact, greeting, understand, condense, faq_exact_rewritten, router,
     intent_check (PhoBERT's grey zone: the intent step decides), scope_guard, out_of_scope,
-    clarify, fail_open, agent, embed, faq_semantic, retrieve,
+    clarify, fail_open, agent, embed, faq_semantic, document_request (only a document asked for),
+    retrieve, verify (the quote check of the answer),
     agent_escalation (the safety net: RAG found nothing, the agent tried).
     Statuses: pass, hit (the step answered), miss, skip, fail, blocked, handover, override.
     Details are short and hold no prompt or key.
@@ -210,13 +232,6 @@ def greeting_answer() -> TurnAnswer:
     )
 
 
-OUT_OF_SCOPE_ANSWER = (
-    "Xin lỗi, câu hỏi của bạn nằm ngoài phạm vi tư vấn quy chế và học vụ của Trường Đại học Điện lực. "
-    "Bạn vui lòng đặt câu hỏi liên quan đến chương trình đào tạo, đăng ký tín chỉ, điểm rèn luyện, "
-    "học phí hoặc xét tốt nghiệp nhé!"
-)
-
-
 def _out_of_scope_answer(confidence: float, reason: str) -> TurnAnswer:
     return TurnAnswer(
         OUT_OF_SCOPE_ANSWER,
@@ -226,6 +241,7 @@ def _out_of_scope_answer(confidence: float, reason: str) -> TurnAnswer:
         route_decision=RouteLabel.OUT_OF_SCOPE.value,
         route_confidence=confidence,
         route_reason=reason,
+        status="out_of_scope",
     )
 
 
@@ -290,6 +306,7 @@ async def answer_turn(
     filters: dict[str, Any] | None = None,
     llm: OpenAIChat | None = None,
     profile: UserProfile | None = None,
+    agent_pool: ModelPool | None = None,
 ) -> TurnAnswer:
     """Steps 1 to 5. `history`: earlier (role, text) pairs, oldest first. `profile`: what the
     users table knows about a signed-in asker (cohort, department, class)."""
@@ -309,6 +326,7 @@ async def answer_turn(
         filters=filters,
         llm=llm,
         profile=profile,
+        agent_pool=agent_pool or pool,
     )
     answer.flow = flow.steps
     answer.intent_frame = flow.frame
@@ -331,6 +349,7 @@ async def _answer_turn(
     filters: dict[str, Any] | None,
     llm: OpenAIChat | None,
     profile: UserProfile | None,
+    agent_pool: ModelPool,
 ) -> TurnAnswer:
     # 0. Input Guardrails: detect prompt injection
     injection = check_prompt_injection(message)
@@ -410,6 +429,23 @@ async def _answer_turn(
         if is_greeting_or_intro(question):
             flow.add("greeting", "hit")
             return greeting_answer()
+
+    # 2.1 Only a document, a form or a file is asked for: document cards, no model call
+    # (crawldataepu `muon_tai_lieu`). Not inside one document (filters) or the admin's tests.
+    if not filters and wants_document(question):
+        documents = await _find_documents(db, provider, question)
+        flow.add("document_request", "hit", f"{len(documents)} tài liệu")
+        return TurnAnswer(
+            DOCUMENTS_ANSWER if documents else NO_DOCUMENTS_ANSWER,
+            AnswerSource.DOCUMENTS,
+            False,
+            0.8 if documents else 0.3,
+            route_decision="document_request",
+            route_confidence=1.0,
+            route_reason="Sinh viên chỉ xin tài liệu, mẫu đơn hoặc file",
+            status="document_request",
+            documents=documents,
+        )
 
     # 3. Router decision
     route_decision = "simple_retrieval"
@@ -542,7 +578,7 @@ async def _answer_turn(
                         db,
                         provider,
                         llm,
-                        pool,
+                        agent_pool,
                         question,
                         history=history,
                     )
@@ -635,6 +671,17 @@ async def _answer_turn(
         ),
     )
 
+    check = result.check if isinstance(getattr(result, "check", None), dict) else {}
+    # The quote check ran on proposed points (not for personal or out-of-scope questions).
+    if check.get("proposed") or check.get("attempts", 0) > 1:
+        flow.add(
+            "verify",
+            "pass" if result.reason == "answered" else "handover",
+            f"giữ {check.get('kept', 0)}/{check.get('proposed', 0)} ý"
+            + (" · đã cho AI sửa 1 lần" if check.get("attempts", 0) > 1 else "")
+            + (f" · {result.model}" if isinstance(result.model, str) else ""),
+        )
+
     # 6. Safety net: one search found nothing to answer from, so the agent (several searches,
     # whole sections) tries once before the student is told nothing was found. Only for questions
     # the router itself sent to RAG (not out-of-scope or unclear ones a guard kept searching),
@@ -649,7 +696,9 @@ async def _answer_turn(
         and settings.router_mode != "off"
     ):
         try:
-            agent_res = await run_academic_agent(db, provider, llm, pool, question, history=history)
+            agent_res = await run_academic_agent(
+                db, provider, llm, agent_pool, question, history=history
+            )
         except Exception as exc:  # noqa: BLE001 - the net must never cost the RAG answer
             logger.warning("Agent escalation failed, keeping the RAG answer: %s", exc)
             flow.add("agent_escalation", "fail", "Agent lỗi: giữ kết quả RAG")
@@ -682,6 +731,7 @@ async def _answer_turn(
             route_reason="Đã tra cứu nhưng chưa đủ căn cứ xác thực (Cần làm rõ thêm)",
         )
 
+    status = getattr(result, "status", None)
     return TurnAnswer(
         result.answer,
         RAG_REASON_SOURCE.get(result.reason, AnswerSource.UNAVAILABLE),
@@ -691,7 +741,32 @@ async def _answer_turn(
         route_decision=route_decision,
         route_confidence=route_confidence,
         route_reason=route_reason or "Truy vấn tri thức quy chế (Standard RAG)",
+        status=status if isinstance(status, str) else "",
+        points=_list(getattr(result, "points", None)),
+        documents=_list(getattr(result, "documents", None)),
+        notices=_list(getattr(result, "notices", None)),
     )
+
+
+async def _find_documents(
+    db: AsyncSession, provider: EmbeddingProvider, question: str
+) -> list[dict[str, Any]]:
+    try:
+        cards = await find_documents(
+            db,
+            provider,
+            question,
+            min_similarity=settings.rag_min_similarity,
+            default_cohort=settings.rag_default_cohort,
+            new_cohort=settings.rag_new_cohort,
+            mode=settings.rag_retrieval_mode,
+            vector_weight=settings.rag_vector_weight,
+            vector_unaccented=settings.rag_vector_unaccented,
+        )
+    except EmbeddingError:
+        logger.warning("Document search failed: embedding unavailable")
+        return []
+    return [card.as_dict() for card in cards]
 
 
 def _agent_turn(
@@ -716,20 +791,29 @@ def _agent_turn(
 
 # --- configured models ---------------------------------------------------------------------------
 
-# Remembers which chat models are over quota across requests (like the VLM pool of the worker).
-_chat_pool: ModelPool | None = None
+# Remember which chat models are over quota across requests (like the VLM pool of the worker):
+# one pool for the answers (OpenAI and Gemini), one for the agent's tool calls (OpenAI only).
+_pools: dict[str, ModelPool] = {}
 
 
 def models_configured() -> bool:
-    """OpenAI writes the answers: it needs its key and a model list (BGE-M3 needs neither)."""
-    return bool(settings.openai_api_key and settings.chat_models)
+    """An answer model with its key (OpenAI or Gemini); BGE-M3 needs neither."""
+    return bool(settings.chat_models)
+
+
+def _pool_of(name: str, models: list[str]) -> ModelPool:
+    pool = _pools.get(name)
+    if pool is None or list(pool.models) != models:
+        pool = _pools[name] = ModelPool(models)
+    return pool
 
 
 def _pool() -> ModelPool:
-    global _chat_pool
-    if _chat_pool is None or list(_chat_pool.models) != settings.chat_models:
-        _chat_pool = ModelPool(settings.chat_models)
-    return _chat_pool
+    return _pool_of("answer", settings.chat_models)
+
+
+def _agent_pool() -> ModelPool | None:
+    return _pool_of("agent", settings.openai_models) if settings.openai_models else None
 
 
 def scaffold_answer(message: str, user_id: uuid.UUID | None) -> TurnAnswer:
@@ -763,16 +847,31 @@ async def run_turn(
         await faq_service.count_use(db, match.faq.id)
         return faq_answer(match)
     provider = embedding_provider_from_settings(settings)
-    try:
-        async with OpenAIChat(
+    openai = (
+        OpenAIChat(
             settings.openai_api_key,
             base_url=settings.openai_api_base,
             timeout=settings.openai_timeout_seconds,
-        ) as llm:
+        )
+        if settings.openai_models
+        else None
+    )
+    gemini = (
+        GeminiClient(
+            settings.gemini_api_key or "",
+            base_url=settings.gemini_api_base,
+            timeout=settings.gemini_chat_timeout_seconds,
+        )
+        if settings.gemini_chat_model_list
+        else None
+    )
+    agent_pool = _agent_pool()
+    try:
+        async with ChatModels(openai, gemini) as models:
             answer = await answer_turn(
                 db,
                 provider,
-                llm.generate_json,
+                models.generate_json,
                 _pool(),
                 message,
                 user_id=user_id,
@@ -781,13 +880,16 @@ async def run_turn(
                 min_similarity=settings.rag_min_similarity,
                 faq_min_similarity=settings.faq_min_similarity,
                 filters=filters,
-                llm=llm,
+                # The agent calls tools, which only the OpenAI models do here.
+                llm=openai if agent_pool is not None else None,
                 profile=profile,
+                agent_pool=agent_pool,
             )
-            answer.prompt_tokens = llm.total_prompt_tokens
-            answer.completion_tokens = llm.total_completion_tokens
-            answer.total_tokens = llm.total_tokens
-            answer.latency_ms = llm.total_latency_ms
+            # Every model call of the turn (the agent's tool calls go through `openai` too).
+            answer.prompt_tokens = models.total_prompt_tokens
+            answer.completion_tokens = models.total_completion_tokens
+            answer.total_tokens = models.total_tokens
+            answer.latency_ms = models.total_latency_ms
             return answer
     finally:
         await provider.aclose()

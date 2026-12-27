@@ -57,6 +57,7 @@ ALL_UPGRADE_SQL = (
     API_DIR / "migrations" / "sql" / "0017_document_metadata.sql",
     API_DIR / "migrations" / "sql" / "0018_keyword_index.sql",
     API_DIR / "migrations" / "sql" / "0019_bge_m3.sql",
+    API_DIR / "migrations" / "sql" / "0020_chat_answer_details.sql",
 )
 
 
@@ -68,8 +69,9 @@ def _config(stdout: io.StringIO | None = None) -> Config:
 
 def test_single_linear_head() -> None:
     script = ScriptDirectory.from_config(_config())
-    assert script.get_heads() == ["0019_bge_m3"]
+    assert script.get_heads() == ["0020_chat_answer_details"]
     assert script.get_revision("0019_bge_m3").down_revision == "0018_keyword_index"
+    assert script.get_revision("0020_chat_answer_details").down_revision == "0019_bge_m3"
     assert script.get_revision("0018_keyword_index").down_revision == "0017_document_metadata"
     assert script.get_revision("0017_document_metadata").down_revision == (
         "0016_personal_email_unique"

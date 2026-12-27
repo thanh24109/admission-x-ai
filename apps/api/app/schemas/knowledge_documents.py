@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -70,6 +70,19 @@ class KnowledgeDocumentOut(BaseModel):
     uploaded_by: UserRef | None
     created_at: datetime
     updated_at: datetime
+    # Legal metadata (Alembic 0017): imported EPU documents carry it and are read only.
+    origin: str = "upload"
+    doc_code: str | None = None
+    doc_type: str | None = None
+    issuing_number: str | None = None
+    issued_on: date | None = None
+    validity: str = "in_force"
+    validity_note: str | None = None
+    source_url: str | None = None
+    cohort_from: int | None = None
+    cohort_to: int | None = None
+    # Chunks of the current version (what the chat searches).
+    chunk_count: int = 0
 
 
 class KnowledgeDocumentPage(BaseModel):
@@ -86,6 +99,12 @@ class KnowledgeDocumentStats(BaseModel):
     pending: int
     failed: int
     added_last_7_days: int
+    # Answerable from in the chat: current version approved and indexed, not archived or
+    # superseded; counts by validity, file type and origin (docs/rag-epu/PLAN.md R3).
+    serving: int = 0
+    by_validity: dict[str, int] = Field(default_factory=dict)
+    by_file_type: dict[str, int] = Field(default_factory=dict)
+    by_origin: dict[str, int] = Field(default_factory=dict)
 
 
 def clean_title(value: str) -> str:

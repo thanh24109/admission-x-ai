@@ -5,7 +5,7 @@
  */
 
 import { formatDate, formatTime } from "./adminUsers.ts";
-import { formatSafeCitation } from "./chatClient.ts";
+import { formatSafeCitation, parseAnswerDetails } from "./chatClient.ts";
 import type { AcademicConversation, ChatCitation, ChatMessage } from "../types/chat.ts";
 
 export const DEFAULT_CONVERSATION_TITLE = "Hội thoại mới";
@@ -32,6 +32,11 @@ export interface ApiMessage {
   handover: boolean;
   feedback: "like" | "dislike" | null;
   created_at: string;
+  /** R3 answers: status, points, documents, notices (absent or empty on older messages). */
+  status?: string | null;
+  points?: unknown[];
+  documents?: unknown[];
+  notices?: unknown[];
 }
 
 export interface ApiConversationDetail extends ApiConversation {
@@ -104,7 +109,12 @@ function toCitations(raw: unknown[]): ChatCitation[] {
 
 export function toMessage(api: ApiMessage): ChatMessage {
   const citations = toCitations(api.citations ?? []);
+  const details = parseAnswerDetails(api as unknown as Record<string, unknown>);
   return {
+    status: details.status,
+    points: details.points.length ? details.points : undefined,
+    documents: details.documents.length ? details.documents : undefined,
+    notices: details.notices.length ? details.notices : undefined,
     id: api.id,
     role: api.role,
     content: api.content,

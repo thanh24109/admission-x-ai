@@ -5,7 +5,7 @@
  */
 
 import { ApiError, NETWORK_ERROR_MESSAGE, readError } from "../lib/apiClient.ts";
-import { parseChatResponse } from "../lib/chatClient.ts";
+import { cleanDocumentId, isValidUrlSyntax, parseChatResponse } from "../lib/chatClient.ts";
 import type { ParsedChatSuccess } from "../lib/chatClient.ts";
 import { toConversation, toConversationDetail, toFaq } from "../lib/chatConversations.ts";
 import type {
@@ -42,6 +42,8 @@ export interface ChatService {
   clearMessages(id: string): Promise<void>;
   setFeedback(conversationId: string, messageId: string, feedback: "like" | "dislike" | null): Promise<void>;
   send(message: string, options?: SendOptions): Promise<ParsedChatSuccess>;
+  /** Short-lived link to the original file of a cited document (at `page` for PDFs). */
+  documentFileUrl(documentId: string, page?: number): Promise<string>;
   /** Published FAQ questions shown next to the chat. */
   suggestions(): Promise<string[]>;
   listFaqs(query?: string): Promise<Faq[]>;
@@ -123,6 +125,17 @@ export function createChatService(authFetch: AuthFetch): ChatService {
         signal: options.signal,
       });
       return parseChatResponse(reply, message);
+    },
+
+    async documentFileUrl(documentId, page) {
+      const id = cleanDocumentId(documentId);
+      if (!id) throw new ApiError(400, "invalid_document", "Tài liệu không hợp lệ.");
+      const query = page && Number.isInteger(page) && page > 0 ? `?page=${page}` : "";
+      const link = await json<{ url?: unknown }>(`/api/v1/chat/documents/${id}/file${query}`);
+      if (typeof link.url !== "string" || !isValidUrlSyntax(link.url.split("#")[0])) {
+        throw new ApiError(502, "invalid_link", "Không mở được tệp gốc. Vui lòng thử lại sau.");
+      }
+      return link.url;
     },
 
     async suggestions() {

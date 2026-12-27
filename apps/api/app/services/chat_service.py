@@ -252,6 +252,17 @@ def intent_columns(answer: TurnAnswer) -> dict[str, Any]:
     }
 
 
+def answer_details(answer: TurnAnswer) -> dict[str, Any]:
+    """chat_messages.details of an answer: only what it has (earlier messages hold '{}')."""
+    details: dict[str, Any] = {}
+    if answer.status:
+        details["status"] = answer.status
+    for key in ("points", "documents", "notices"):
+        if value := getattr(answer, key):
+            details[key] = value
+    return details
+
+
 async def save_answer(
     db: AsyncSession,
     conversation: ChatConversation,
@@ -265,6 +276,7 @@ async def save_answer(
         content=answer.answer,
         citations=answer.citations,
         source=answer.source.value,
+        details=answer_details(answer),
         handover=answer.handover,
         faq_id=answer.faq_id,
     )

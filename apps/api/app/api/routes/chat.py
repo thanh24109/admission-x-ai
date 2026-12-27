@@ -9,17 +9,22 @@ gets the turn saved and follow-up questions understood from the earlier messages
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ai.graph.nodes import intent_classifier
 from app.ai.intents import UserProfile
-from app.api.deps import auth_error, get_optional_user, get_session_factory
+from app.api.deps import auth_error, get_optional_user, get_session_factory, get_storage
+from app.core.config import settings
 from app.db.models import ChatConversation, ChatMessage, ChatTurnTrace, User
-from app.schemas.chat import ChatRequest, ChatResponse, Citation
+from app.schemas.chat import ChatRequest, ChatResponse, Citation, DocumentFileLink
 from app.services import chat_service
 from app.services.knowledge_document_service import DocumentError
 from app.services.rag.pipeline import run_turn, scaffold_answer
+from app.services.storage import StorageError, SupabaseStorage
 
 router = APIRouter()
 
@@ -51,8 +56,10 @@ def _response(
     tool_calls: list[dict] | None = None,
     flow: list[dict] | None = None,
     intent_frame: dict | None = None,
+    details: dict | None = None,
 ) -> ChatResponse:
     return ChatResponse(
+        **(details or {}),
         answer=answer,
         intent=intent_classifier({"message": message}).get("intent", "academic"),
         confidence=confidence,
@@ -136,6 +143,7 @@ async def chat(
                 tool_calls=result.tool_calls,
                 flow=result.flow,
                 intent_frame=result.intent_frame,
+                details=chat_service.answer_details(result),
             )
 
         try:
@@ -155,6 +163,7 @@ async def chat(
                 conversation=conversation,
                 user_message=turn.user_message,
                 saved=saved,
+                details=saved.details,
             )
         result = await run_turn(
             db, message, user_id=user.id, history=turn.history, profile=_profile(user)
@@ -179,7 +188,61 @@ async def chat(
             tool_calls=result.tool_calls,
             flow=result.flow,
             intent_frame=result.intent_frame,
+            details=chat_service.answer_details(result),
         )
+
+
+# Documents the chat may cite or list: the current version approved and indexed, not archived.
+_CHAT_DOCUMENT = text(
+    """
+    select d.storage_key, d.original_filename, d.file_type
+    from knowledge_documents d
+    join document_versions v on v.id = d.current_version_id
+    where d.id = :document_id and d.status != 'archived'
+      and v.review_status = 'curation_approved' and v.index_status = 'indexed'
+    """
+)
+# Opened in the browser (PDF at the cited page); other types are downloaded.
+_VIEWABLE = {"pdf", "jpg", "jpeg", "png"}
+
+
+@router.get("/chat/documents/{document_id}/file", response_model=DocumentFileLink)
+async def chat_document_file(
+    document_id: uuid.UUID,
+    page: int | None = Query(default=None, ge=1, le=5000),
+    _user: User | None = Depends(get_optional_user),
+    factory: async_sessionmaker[AsyncSession] | None = Depends(get_session_factory),
+    storage: SupabaseStorage = Depends(get_storage),
+) -> DocumentFileLink:
+    """Short-lived signed URL to the original file of a document the chat cites (guests too).
+
+    Saved messages keep only the document id and pages, so links are signed when opened.
+    """
+    if factory is None:
+        raise auth_error(503, "database_unavailable", "Cơ sở dữ liệu chưa được cấu hình.")
+    async with factory() as db:
+        row = (await db.execute(_CHAT_DOCUMENT, {"document_id": document_id})).first()
+    if row is None or not row.storage_key:
+        raise auth_error(404, "document_not_found", "Không tìm thấy tài liệu.")
+    name = row.original_filename or row.storage_key.rsplit("/", 1)[-1]
+    file_type = (row.file_type or "").lower() or None
+    viewable = file_type in _VIEWABLE
+    expires_in = settings.storage_signed_url_ttl_seconds
+    try:
+        url = await storage.create_signed_url(
+            row.storage_key, expires_in, download_name=None if viewable else name
+        )
+    except StorageError as exc:
+        if exc.status_code in (400, 404):
+            raise auth_error(404, "file_missing", "Không tìm thấy tệp gốc của tài liệu.") from exc
+        raise auth_error(
+            502, "storage_failed", "Không thể tạo liên kết mở tệp. Vui lòng thử lại sau."
+        ) from exc
+    if page and file_type == "pdf":
+        url += f"#page={page}"
+    return DocumentFileLink(
+        url=url, expires_in=expires_in, file_name=name, file_type=file_type, page=page
+    )
 
 
 def _http_error(exc: DocumentError) -> HTTPException:

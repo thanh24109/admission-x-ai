@@ -88,6 +88,37 @@ export function KnowledgeFilters({
         </select>
       </div>
 
+      {!withSampleFilters && (
+        <>
+          <div className="flex-[1_1_170px]">
+            <select
+              value={filters.origin ?? "all"}
+              onChange={(e) => onFilterChange({ origin: e.target.value })}
+              aria-label="Nguồn"
+              className={SELECT_CLASS}
+            >
+              <option value="all">Nguồn: Tất cả</option>
+              <option value="epu_corpus">Kho văn bản EPU</option>
+              <option value="upload">Tải lên trên web</option>
+            </select>
+          </div>
+          <div className="flex-[1_1_170px]">
+            <select
+              value={filters.documentValidity ?? "all"}
+              onChange={(e) => onFilterChange({ documentValidity: e.target.value })}
+              aria-label="Hiệu lực"
+              className={SELECT_CLASS}
+            >
+              <option value="all">Hiệu lực: Tất cả</option>
+              <option value="in_force">Còn hiệu lực</option>
+              <option value="transitional">Chuyển tiếp</option>
+              <option value="to_verify">Cần kiểm tra</option>
+              <option value="superseded">Hết hiệu lực</option>
+            </select>
+          </div>
+        </>
+      )}
+
       {withSampleFilters && (
         <>
           <div className="flex-[1_1_170px]">

@@ -12,7 +12,7 @@ import io
 import logging
 import uuid
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import PureWindowsPath
 
@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
     DocumentCategory,
+    DocumentChunk,
     DocumentFileType,
     DocumentOrigin,
     DocumentVersion,
@@ -152,6 +153,8 @@ class DocumentRow:
 class DocumentPage:
     items: list[DocumentRow]
     total: int
+    # Chunks of each listed document's current version (absent: none).
+    chunk_counts: dict[uuid.UUID, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -162,6 +165,12 @@ class DocumentStats:
     pending: int
     failed: int
     added_last_7_days: int
+    # R3 (docs/rag-epu/PLAN.md): documents the chat may answer from (current version approved
+    # and indexed, not archived or superseded), counts by validity, file type and origin.
+    serving: int = 0
+    by_validity: dict[str, int] = field(default_factory=dict)
+    by_file_type: dict[str, int] = field(default_factory=dict)
+    by_origin: dict[str, int] = field(default_factory=dict)
 
 
 def build_search_text(
@@ -210,6 +219,8 @@ async def list_documents(
     sort: DocumentSort = DocumentSort.NEWEST,
     page: int = 1,
     page_size: int = 10,
+    origin: str | None = None,
+    validity: str | None = None,
 ) -> DocumentPage:
     conditions = []
     needle = search_key(q or "")
@@ -221,6 +232,10 @@ async def list_documents(
         conditions.append(KnowledgeDocument.file_type == file_type.value)
     if status is not None:
         conditions.append(KnowledgeDocument.processing_status == status.value)
+    if origin is not None:
+        conditions.append(KnowledgeDocument.origin == origin)
+    if validity is not None:
+        conditions.append(KnowledgeDocument.validity == validity)
 
     total = (
         await db.scalar(select(func.count()).select_from(KnowledgeDocument).where(*conditions)) or 0
@@ -233,7 +248,23 @@ async def list_documents(
         .limit(page_size)
     )
     rows = await db.execute(stmt)
-    return DocumentPage([DocumentRow(*row) for row in rows], total)
+    items = [DocumentRow(*row) for row in rows]
+    return DocumentPage(items, total, await chunk_counts(db, [i.document for i in items]))
+
+
+async def chunk_counts(
+    db: AsyncSession, documents: list[KnowledgeDocument]
+) -> dict[uuid.UUID, int]:
+    """Chunks of the current version of each document (what the chat searches)."""
+    versions = [d.current_version_id for d in documents if d.current_version_id is not None]
+    if not versions:
+        return {}
+    rows = await db.execute(
+        select(DocumentChunk.document_id, func.count())
+        .where(DocumentChunk.version_id.in_(versions))
+        .group_by(DocumentChunk.document_id)
+    )
+    return {document_id: count for document_id, count in rows.all()}
 
 
 async def document_stats(db: AsyncSession, *, now: datetime | None = None) -> DocumentStats:
@@ -252,7 +283,37 @@ async def document_stats(db: AsyncSession, *, now: datetime | None = None) -> Do
         .select_from(KnowledgeDocument)
         .where(KnowledgeDocument.created_at >= since)
     )
+
+    def grouped(column) -> dict[str, int]:
+        return {str(key): value for key, value in counts_by[column]}
+
+    counts_by = {}
+    for column in (
+        KnowledgeDocument.validity,
+        KnowledgeDocument.file_type,
+        KnowledgeDocument.origin,
+    ):
+        counts_by[column] = (
+            await db.execute(
+                select(column, func.count()).where(column.is_not(None)).group_by(column)
+            )
+        ).all()
+    serving = await db.scalar(
+        select(func.count())
+        .select_from(KnowledgeDocument)
+        .join(DocumentVersion, DocumentVersion.id == KnowledgeDocument.current_version_id)
+        .where(
+            DocumentVersion.review_status == "curation_approved",
+            DocumentVersion.index_status == "indexed",
+            KnowledgeDocument.status != "archived",
+            KnowledgeDocument.validity != "superseded",
+        )
+    )
     return DocumentStats(
+        serving=serving or 0,
+        by_validity=grouped(KnowledgeDocument.validity),
+        by_file_type=grouped(KnowledgeDocument.file_type),
+        by_origin=grouped(KnowledgeDocument.origin),
         total=sum(counts.values()),
         indexed=counts.get(ProcessingStatus.INDEXED.value, 0),
         processing=counts.get(ProcessingStatus.PROCESSING.value, 0),

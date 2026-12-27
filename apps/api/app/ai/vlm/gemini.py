@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import json
 import re
+import time
 from typing import Any, Self
 
 import httpx
@@ -48,6 +49,11 @@ class GeminiClient:
             timeout=httpx.Timeout(timeout, connect=15.0),
             transport=transport,
         )
+        # Token use summed over the calls of this client (usageMetadata), for the chat trace.
+        self.total_prompt_tokens: int = 0
+        self.total_completion_tokens: int = 0
+        self.total_tokens: int = 0
+        self.total_latency_ms: int = 0
 
     async def __aenter__(self) -> Self:
         return self
@@ -81,15 +87,32 @@ class GeminiClient:
                 "responseSchema": schema,
             },
         }
+        start = time.perf_counter()
         try:
             response = await self._http.post(f"/models/{model}:generateContent", json=body)
         except httpx.TimeoutException as exc:
             raise VlmModelUnavailable(f"{model}: hết thời gian chờ") from exc
         except httpx.HTTPError as exc:
             raise VlmModelUnavailable(f"{model}: lỗi kết nối ({type(exc).__name__})") from exc
+        finally:
+            self.total_latency_ms += int((time.perf_counter() - start) * 1000)
         if response.status_code != 200:
             raise _error_for(model, response)
+        self._count(response)
         return _reply_text(model, response)
+
+    def _count(self, response: httpx.Response) -> None:
+        try:
+            usage = response.json().get("usageMetadata") or {}
+        except (ValueError, AttributeError):
+            return
+        prompt = int(usage.get("promptTokenCount") or 0)
+        completion = int(usage.get("candidatesTokenCount") or 0) + int(
+            usage.get("thoughtsTokenCount") or 0
+        )
+        self.total_prompt_tokens += prompt
+        self.total_completion_tokens += completion
+        self.total_tokens += int(usage.get("totalTokenCount") or prompt + completion)
 
 
 def _error_body(response: httpx.Response) -> dict[str, Any]:

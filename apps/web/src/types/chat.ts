@@ -41,6 +41,83 @@ export interface ChatCitation {
   relevanceScore?: number; // e.g. 79
   chunkId?: string; // e.g. "#73"
   excerpt?: string; // e.g. verbatim citation excerpt
+  /** [n] of the answer (R3 answers). */
+  number?: number;
+  /** The sentence the answer quotes, as it is in the passage (checked by the API). */
+  quote?: string;
+  /** Knowledge document of the passage: its file opens through GET /chat/documents/{id}/file. */
+  documentId?: string;
+  pages?: number[];
+  /** "Chương III > Điều 24. Xử lý kết quả học tập". */
+  sectionLabel?: string;
+  /** "QĐ 1835". */
+  shortName?: string;
+  /** "1835/QĐ-ĐHĐL". */
+  issuingNumber?: string;
+  /** ISO date. */
+  issuedOn?: string;
+  validity?: DocumentValidity;
+  validityNote?: string;
+  /** The post on epu.edu.vn the document was published with (allowlisted only). */
+  postUrl?: string;
+  /** Type of the original file: pdf, docx, doc, pptx, xlsx, jpg, png. */
+  originalFileType?: string;
+  /** Training regulations: the cohorts (Dxx) they apply to. */
+  cohortFrom?: number;
+  cohortTo?: number;
+}
+
+export type DocumentValidity = "in_force" | "transitional" | "to_verify" | "superseded";
+
+/** What kind of answer it is (R3, docs/rag-epu/PLAN.md); absent for FAQ and older answers. */
+export type AnswerStatus =
+  | "answered"
+  | "not_found"
+  | "personal"
+  | "document_request"
+  | "out_of_scope"
+  | "clarify"
+  | "unavailable";
+
+export interface AnswerPoint {
+  text: string;
+  citations: number[];
+}
+
+/** A document the student asked for, or one of the closest when nothing answered. */
+export interface ChatDocumentCard {
+  documentId: string;
+  title: string;
+  docType?: "regulation" | "guide" | "form";
+  issuingNumber?: string;
+  issuedOn?: string;
+  postedOn?: string;
+  validity?: DocumentValidity;
+  validityNote?: string;
+  postUrl?: string;
+  fileType?: string;
+}
+
+export interface ChatNoticeOption {
+  label: string;
+  cohort: number;
+}
+
+/** cohort: the regulation of the asker's cohort was used; cohort_unknown: it depends on the
+ * cohort (choose yours); to_verify: a cited document's validity must still be confirmed. */
+export interface ChatNotice {
+  kind: "cohort" | "cohort_unknown" | "to_verify";
+  text: string;
+  cohort?: number;
+  documentId?: string;
+  options: ChatNoticeOption[];
+}
+
+export interface AnswerDetails {
+  status?: AnswerStatus;
+  points: AnswerPoint[];
+  documents: ChatDocumentCard[];
+  notices: ChatNotice[];
 }
 
 export type ReasoningStepStatus = "completed" | "in_progress" | "pending" | "skipped";
@@ -123,6 +200,10 @@ export interface ChatMessage {
   reasoning?: ReasoningTrace;
   /** Only for answers received in this session; saved messages do not carry it. */
   trace?: TurnTrace;
+  status?: AnswerStatus;
+  points?: AnswerPoint[];
+  documents?: ChatDocumentCard[];
+  notices?: ChatNotice[];
 }
 
 export type SuggestionTabKey = "popular" | "by_major" | "admissions" | "tuition";

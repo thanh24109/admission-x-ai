@@ -260,6 +260,45 @@ Câu hỏi ─► chặn chèn lệnh, che PII ─► FAQ khớp chính xác ─
   - So với OpenAI `3-small` thì kém 1 câu ở mỗi bộ: Q50 "hoc phi 1 tin chi bao nhieu" và B18 "dong bao hiem y te bao nhieu tien". Cả hai đều là câu gõ không dấu.
   - Vẫn giữ trọng số 0,3.
 
+### 4.5 Đã làm (R3)
+
+- **Câu trả lời theo ý và trích nguyên văn** (`rag/prompts.ANSWER_PROMPT`, `ANSWER_SCHEMA`, theo `chatbot/tra_loi.py`):
+  - Mô hình trả JSON `{status, points: [{text, quotes: [{passage, quote}]}]}`.
+  - `status` là một trong `answered | not_found | personal | document_request | out_of_scope`.
+- **Kiểm tra trích dẫn** (`rag/quote_check.py`, thuần):
+  - Câu trích phải có nguyên văn trong đoạn được dẫn. Câu dài từ 5 từ mà ghi sai số đoạn thì được tìm lại trong các đoạn khác.
+  - Mọi con số và đường link trong ý phải có trong câu trích.
+  - Có lỗi thì cho mô hình sửa 1 lần. Lần sau vẫn sai thì bỏ ý sai. Kết quả kiểm tra ghi vào bước `verify` của luồng xử lý.
+- **Trích dẫn** (`rag/citations.quote_citations`):
+  - Đánh số `[n]` theo ý. Mỗi trích dẫn kèm câu trích, số hiệu, tên ngắn ("QĐ 1835"), điều khoản, trang, hiệu lực, khóa áp dụng và link bài đăng.
+  - Không bao giờ lưu URL file.
+- **Tìm tài liệu** (`rag/documents.py`):
+  - Câu xin mẫu đơn hoặc văn bản (`wants_document`) đi đường tắt, không gọi mô hình.
+  - Văn bản được xếp hạng bằng BM25 trên mô tả, ghép RRF với thứ tự văn bản của tìm đoạn.
+  - `not_found` cũng kèm các tài liệu gần nhất.
+- **Khóa (phương án A):**
+  - Không hỏi khóa. Chưa biết khóa thì trả lời theo QĐ 1835 (D18), không thêm đoạn QĐ 3685 (`add_new_cohort=False`).
+  - Thông báo `cohort_unknown` có nút chọn khóa D15, D16, D22 chỉ hiện khi câu trả lời dùng quy chế đào tạo.
+  - Văn bản cần kiểm tra có thông báo `to_verify`.
+- **Mô hình:**
+  - `ChatModels` (`ai/llm/chat_models.py`) gọi OpenAI hoặc Gemini theo `CHAT_MODEL_ORDER` (mặc định `openai,gemini`).
+  - Cấu hình mới: `OPENAI_CHAT_MODELS` (mặc định `gpt-6-luna`), `GEMINI_CHAT_MODELS` (`gemini-3.1-flash-lite`), `GEMINI_CHAT_TIMEOUT_SECONDS` (30).
+  - Mô hình không trả lời được thì hiện 3 đoạn gần nhất kèm trích dẫn.
+  - `ROUTER_MODE` mặc định là `off`. Agent chỉ dùng OpenAI.
+- **API và dữ liệu:**
+  - Migration `0020_chat_answer_details`: cột `chat_messages.details` (status, points, documents, notices) và nguồn `personal`, `documents`.
+  - `GET /chat/documents/{id}/file?page=` trả URL ký có hạn của file gốc, khách cũng dùng được, chỉ cho văn bản đang phục vụ chat.
+  - Danh sách Nguồn tri thức có thêm metadata, số chunk, bộ lọc `origin` và `validity`, cùng thống kê `serving`, `by_validity`, `by_file_type`, `by_origin`.
+- **Giao diện:**
+  - Chat: pill trích dẫn kiểu "QĐ 1835 · Điều 24", thẻ tài liệu (mở hoặc tải file gốc, bài đăng gốc), ô thông báo khóa và hiệu lực.
+  - Khi `not_found`, sinh viên có nút "Gửi câu hỏi cho cán bộ học vụ". Khi `personal` hoặc `out_of_scope`, có gợi ý câu hỏi.
+  - Panel trích dẫn tô vàng câu trích và có nút mở file gốc tại đúng trang.
+  - Nguồn tri thức: cột Hiệu lực và Chunk, bộ lọc Nguồn và Hiệu lực, dải thống kê theo hiệu lực. Văn bản nhập kho ghi "Kho văn bản EPU · chỉ xem" và ẩn các thao tác sửa.
+- **Kiểm tra:**
+  - `tests/test_rag_answer_r3.py` (23 test) và `apps/web/tests/chatAnswer.test.ts`.
+  - Đã thử trên DB dev với gpt-4o-mini và Gemini: trả lời có trích dẫn, đường tắt tài liệu, personal, not_found, out_of_scope, khóa D15.
+  - Chưa chạy các test cần DB live.
+
 ## 5. Thứ tự làm và ước lượng
 
 | Bước | Nội dung | Phụ thuộc |

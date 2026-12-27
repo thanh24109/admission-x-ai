@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/authContext";
 import { ApiError } from "@/lib/apiClient";
 import { createSafeErrorAssistantMessage } from "@/lib/chatClient";
 import { DEFAULT_CONVERSATION_TITLE, isSavedMessage } from "@/lib/chatConversations";
+import { questionForCohort, supportRequestHref } from "@/lib/chatAnswer";
 import {
   DEFAULT_LEFT_WIDTH,
   MIN_LEFT_WIDTH,
@@ -47,6 +48,8 @@ const errorText = (error: unknown, fallback: string) => (error instanceof ApiErr
 export function AcademicChatWorkspace() {
   const pathname = usePathname();
   const isAdminChat = pathname?.startsWith("/admin");
+  // Support requests are the students' (/candidate/support); staff and admin chats do not offer them.
+  const isStudentChat = Boolean(pathname?.startsWith("/candidate"));
   const searchParams = useSearchParams();
   const initialQuery = searchParams?.get("q");
   const initialConversation = searchParams?.get("conversation");
@@ -492,6 +495,10 @@ export function AcademicChatWorkspace() {
         handover: reply.handover,
         reasoning: reply.reasoning,
         trace: reply.trace,
+        status: reply.status,
+        points: reply.points.length > 0 ? reply.points : undefined,
+        documents: reply.documents.length > 0 ? reply.documents : undefined,
+        notices: reply.notices.length > 0 ? reply.notices : undefined,
       };
       setConversations((prev) => {
         const current = prev.find((c) => c.id === targetId);
@@ -541,6 +548,32 @@ export function AcademicChatWorkspace() {
     handleSendMessage(question);
     setIsMobileCitationsOpen(false);
   };
+
+  // A blank tab is opened at once (popup blockers allow it only during the click), then sent to
+  // the signed link; saved messages keep only the document id and pages.
+  const handleOpenDocument = async (documentId: string, page?: number) => {
+    const tab = typeof window !== "undefined" ? window.open("", "_blank") : null;
+    try {
+      const url = await service.documentFileUrl(documentId, page);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = url;
+      } else {
+        window.location.assign(url);
+      }
+    } catch (error) {
+      tab?.close();
+      setNotice(errorText(error, "Không mở được tệp gốc. Vui lòng thử lại sau."));
+    }
+  };
+
+  const handleChooseCohort = (question: string, cohort: number) => {
+    handleSendMessage(questionForCohort(question, cohort));
+  };
+
+  const supportHrefFor = isStudentChat
+    ? (question?: string) => supportRequestHref(question, activeConversationId)
+    : undefined;
 
   // Sources of the answer the selected source belongs to.
   const citationsCount = selectedCitation
@@ -696,6 +729,11 @@ export function AcademicChatWorkspace() {
               isGenerating={isGenerating}
               onSelectCitation={handleSelectCitation}
               onFeedback={handleFeedback}
+              onOpenDocument={handleOpenDocument}
+              onChooseCohort={handleChooseCohort}
+              supportHrefFor={supportHrefFor}
+              suggestions={suggestions}
+              onAsk={handleSelectQuestion}
             />
           )}
 
@@ -755,6 +793,8 @@ export function AcademicChatWorkspace() {
           suggestions={suggestions}
           onSelectQuestion={handleSelectQuestion}
           onClearCitation={() => setSelectedCitation(null)}
+          onOpenDocument={handleOpenDocument}
+          supportHref={isStudentChat ? "/candidate/support" : undefined}
           topSlot={flowGraph}
           className="w-full border-l-0"
         />
@@ -820,6 +860,8 @@ export function AcademicChatWorkspace() {
               onSelectQuestion={handleSelectQuestion}
               onClearCitation={() => setSelectedCitation(null)}
               onCloseMobile={() => setIsMobileCitationsOpen(false)}
+              onOpenDocument={handleOpenDocument}
+              supportHref={isStudentChat ? "/candidate/support" : undefined}
               topSlot={flowGraph}
               className="w-full flex-1"
             />

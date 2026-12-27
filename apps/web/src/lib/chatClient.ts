@@ -7,9 +7,15 @@
  */
 
 import type {
+  AnswerDetails,
+  AnswerPoint,
+  AnswerStatus,
   ChatCitation,
+  ChatDocumentCard,
   ChatMessage,
+  ChatNotice,
   CitationProvenanceMetadata,
+  DocumentValidity,
   ReasoningTrace,
   TurnTrace,
 } from "../types/chat.ts";
@@ -19,7 +25,7 @@ import { resolveReasoningTrace } from "./chatReasoning.ts";
 export const SAFE_STATIC_ERROR_MESSAGE =
   "Hệ thống tư vấn hiện chưa thể xử lý yêu cầu. Vui lòng thử lại sau.";
 
-export interface ParsedChatSuccess {
+export interface ParsedChatSuccess extends AnswerDetails {
   answer: string;
   citations: ChatCitation[];
   handover: boolean;
@@ -386,6 +392,7 @@ export function formatSafeCitation(
     isVerifiedDestination: isAuthoritativeVerified, // Invariant: NEVER true solely from URL allowlist or raw boolean!
     isAllowedDestination: isAllowedDest,
     provenance,
+    ...citationDetails(record),
   };
 }
 
@@ -452,6 +459,7 @@ export function parseChatResponse(
   });
 
   return {
+    ...parseAnswerDetails(record),
     answer,
     citations,
     handover,
@@ -463,6 +471,147 @@ export function parseChatResponse(
     messageId: typeof record.message_id === "string" ? record.message_id : undefined,
     reasoning,
     trace: parseTurnTrace(record, citations.length),
+  };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VALIDITIES = new Set<DocumentValidity>(["in_force", "transitional", "to_verify", "superseded"]);
+const STATUSES = new Set<AnswerStatus>([
+  "answered",
+  "not_found",
+  "personal",
+  "document_request",
+  "out_of_scope",
+  "clarify",
+  "unavailable",
+]);
+const DOC_TYPES = new Set(["regulation", "guide", "form"]);
+const FILE_TYPES = new Set(["pdf", "docx", "doc", "pptx", "xlsx", "jpg", "jpeg", "png"]);
+
+const cleanText = (value: unknown, max = 600): string | undefined =>
+  typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined;
+
+const cleanInt = (value: unknown, min = 0, max = 100_000): number | undefined =>
+  typeof value === "number" && Number.isInteger(value) && value >= min && value <= max ? value : undefined;
+
+/** A document id the file API may be asked about (a UUID, nothing else). */
+export const cleanDocumentId = (value: unknown): string | undefined =>
+  typeof value === "string" && UUID.test(value) ? value.toLowerCase() : undefined;
+
+const cleanValidity = (value: unknown): DocumentValidity | undefined =>
+  typeof value === "string" && VALIDITIES.has(value as DocumentValidity) ? (value as DocumentValidity) : undefined;
+
+/** The post a document was published with: only allowlisted (epu.edu.vn, HTTPS) links. */
+const cleanPostUrl = (value: unknown): string | undefined => {
+  const url = cleanText(value, 600);
+  return url && isAllowedDocumentDestination(url) ? url : undefined;
+};
+
+const cleanFileType = (value: unknown): string | undefined => {
+  const type = cleanText(value, 10)?.toLowerCase();
+  return type && FILE_TYPES.has(type) ? type : undefined;
+};
+
+/** R3 fields of a citation (quote, document, pages, validity); unknown or unsafe values dropped. */
+function citationDetails(record: Record<string, unknown>): Partial<ChatCitation> {
+  const pages = Array.isArray(record.pages)
+    ? record.pages.map((page) => cleanInt(page, 1, 5000)).filter((page): page is number => page !== undefined)
+    : [];
+  return {
+    number: cleanInt(record.number, 1, 200),
+    quote: cleanText(record.quote, 1200),
+    documentId: cleanDocumentId(record.document_id),
+    pages: pages.length ? pages.slice(0, 50) : undefined,
+    sectionLabel: cleanText(record.section_label, 300),
+    shortName: cleanText(record.short_name, 40),
+    issuingNumber: cleanText(record.issuing_number, 60),
+    issuedOn: cleanText(record.issued_on, 10),
+    validity: cleanValidity(record.validity),
+    validityNote: cleanText(record.validity_note, 600),
+    postUrl: cleanPostUrl(record.source_url),
+    originalFileType: cleanFileType(record.file_type),
+    cohortFrom: cleanInt(record.cohort_from, 0, 99),
+    cohortTo: cleanInt(record.cohort_to, 0, 99),
+  };
+}
+
+function parsePoints(raw: unknown): AnswerPoint[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+    .map((item) => ({
+      text: cleanText(item.text, 2000) ?? "",
+      citations: Array.isArray(item.citations)
+        ? item.citations.map((n) => cleanInt(n, 1, 200)).filter((n): n is number => n !== undefined)
+        : [],
+    }))
+    .filter((point) => point.text);
+}
+
+function parseDocuments(raw: unknown): ChatDocumentCard[] {
+  if (!Array.isArray(raw)) return [];
+  const cards: ChatDocumentCard[] = [];
+  for (const item of raw.slice(0, 10)) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const documentId = cleanDocumentId(record.document_id);
+    const title = cleanText(record.title, 300);
+    if (!documentId || !title) continue;
+    const docType = cleanText(record.doc_type, 20);
+    cards.push({
+      documentId,
+      title,
+      docType: docType && DOC_TYPES.has(docType) ? (docType as ChatDocumentCard["docType"]) : undefined,
+      issuingNumber: cleanText(record.issuing_number, 60),
+      issuedOn: cleanText(record.issued_on, 10),
+      postedOn: cleanText(record.posted_on, 10),
+      validity: cleanValidity(record.validity),
+      validityNote: cleanText(record.validity_note, 600),
+      postUrl: cleanPostUrl(record.source_url),
+      fileType: cleanFileType(record.file_type),
+    });
+  }
+  return cards;
+}
+
+function parseNotices(raw: unknown): ChatNotice[] {
+  if (!Array.isArray(raw)) return [];
+  const notices: ChatNotice[] = [];
+  for (const item of raw.slice(0, 10)) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    const kind = record.kind;
+    const text = cleanText(record.text, 800);
+    if ((kind !== "cohort" && kind !== "cohort_unknown" && kind !== "to_verify") || !text) continue;
+    const options = Array.isArray(record.options)
+      ? record.options
+          .filter((option): option is Record<string, unknown> => Boolean(option) && typeof option === "object")
+          .map((option) => ({ label: cleanText(option.label, 80), cohort: cleanInt(option.cohort, 1, 99) }))
+          .filter((option): option is { label: string; cohort: number } =>
+            Boolean(option.label) && option.cohort !== undefined
+          )
+      : [];
+    notices.push({
+      kind,
+      text,
+      cohort: cleanInt(record.cohort, 0, 99),
+      documentId: cleanDocumentId(record.document_id),
+      options,
+    });
+  }
+  return notices;
+}
+
+/** status, points, documents and notices of an answer (POST /chat or a saved message). */
+export function parseAnswerDetails(record: Record<string, unknown>): AnswerDetails {
+  const status = typeof record.status === "string" && STATUSES.has(record.status as AnswerStatus)
+    ? (record.status as AnswerStatus)
+    : undefined;
+  return {
+    status,
+    points: parsePoints(record.points),
+    documents: parseDocuments(record.documents),
+    notices: parseNotices(record.notices),
   };
 }
 

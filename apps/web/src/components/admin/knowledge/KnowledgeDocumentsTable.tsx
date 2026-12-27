@@ -57,7 +57,8 @@ export function KnowledgeDocumentsTable({
 }: KnowledgeDocumentsTableProps) {
   const headerCheckboxRef = useRef<HTMLInputElement>(null);
   // Sample documents carry the extra columns of the design (type, validity, chunks).
-  const withSample = documents.some((doc) => doc.sample);
+  // Type, validity and chunk columns: sample documents, or API documents with their metadata.
+  const withSample = documents.some((doc) => doc.sample || doc.meta);
   const columnCount = withSample ? 8 : 6;
 
   const allPageSelected =

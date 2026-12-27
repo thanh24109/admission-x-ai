@@ -14,6 +14,79 @@ class Citation(BaseModel):
     relevance: int | None = None
     # Where the passage can be checked (FAQ source).
     url: str | None = None
+    # R3 (docs/rag-epu/PLAN.md): the [n] of the answer, the checked quote, and the document.
+    # The original file is opened through GET /chat/documents/{document_id}/file.
+    number: int | None = None
+    quote: str | None = None
+    document_id: uuid.UUID | None = None
+    pages: list[int] = Field(default_factory=list)
+    section_label: str | None = None
+    doc_code: str | None = None
+    doc_type: str | None = None
+    issuing_number: str | None = None
+    short_name: str | None = None
+    issued_on: str | None = None
+    validity: str | None = None
+    validity_note: str | None = None
+    # The post on epu.edu.vn the document was published with.
+    source_url: str | None = None
+    file_type: str | None = None
+    # Training regulations: the cohorts (Dxx) they apply to.
+    cohort_from: int | None = None
+    cohort_to: int | None = None
+
+
+class AnswerPoint(BaseModel):
+    text: str
+    citations: list[int] = Field(default_factory=list)
+
+
+class DocumentCard(BaseModel):
+    document_id: uuid.UUID
+    title: str
+    doc_type: str | None = None
+    doc_code: str | None = None
+    issuing_number: str | None = None
+    issued_on: str | None = None
+    posted_on: str | None = None
+    validity: str | None = None
+    validity_note: str | None = None
+    source_url: str | None = None
+    file_type: str | None = None
+
+
+class NoticeOption(BaseModel):
+    label: str
+    cohort: int
+
+
+class Notice(BaseModel):
+    # cohort (the regulation of the asker's cohort was used), cohort_unknown (it depends on the
+    # cohort: choose yours), to_verify (a cited document's validity must be confirmed).
+    kind: str
+    text: str
+    cohort: int | None = None
+    document_id: uuid.UUID | None = None
+    options: list[NoticeOption] = Field(default_factory=list)
+
+
+class AnswerDetails(BaseModel):
+    """What an answer has besides its text and citations (chat_messages.details)."""
+
+    # answered | not_found | personal | document_request | out_of_scope | clarify | unavailable;
+    # null for FAQ and greeting answers and earlier messages.
+    status: str | None = None
+    points: list[AnswerPoint] = Field(default_factory=list)
+    documents: list[DocumentCard] = Field(default_factory=list)
+    notices: list[Notice] = Field(default_factory=list)
+
+
+class DocumentFileLink(BaseModel):
+    url: str
+    expires_in: int
+    file_name: str
+    file_type: str | None = None
+    page: int | None = None
 
 
 class ChatRequest(BaseModel):
@@ -27,7 +100,7 @@ class ChatRequest(BaseModel):
     retry: bool = False
 
 
-class ChatResponse(BaseModel):
+class ChatResponse(AnswerDetails):
     answer: str
     intent: str
     confidence: float
@@ -91,7 +164,7 @@ class ConversationPage(BaseModel):
     next_cursor: str | None
 
 
-class MessageOut(BaseModel):
+class MessageOut(AnswerDetails):
     id: uuid.UUID
     role: str
     content: str

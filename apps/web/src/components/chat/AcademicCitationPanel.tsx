@@ -7,11 +7,14 @@ import {
   ChevronRight,
   Headphones,
   ArrowRight,
+  Download,
+  ExternalLink,
   FileText,
   X,
 } from "lucide-react";
 import { ChatCitation } from "@/types/chat";
 import { suggestionPage } from "@/lib/chatConversations";
+import { VALIDITY_LABELS, cohortLabel, documentMeta, firstPage, pageLabel } from "@/lib/chatAnswer";
 import { cn } from "@/lib/utils";
 
 interface AcademicCitationPanelProps {
@@ -27,7 +30,57 @@ interface AcademicCitationPanelProps {
   onCloseMobile?: () => void;
   /** Shown first (the admin chat puts its flow graph here). */
   topSlot?: React.ReactNode;
+  /** Opens the original file of the cited document (at the cited page for PDFs). */
+  onOpenDocument?: (documentId: string, page?: number) => void;
+  /** Where "Cần hỗ trợ thêm?" leads; hidden without it (staff and admin chats). */
+  supportHref?: string;
   className?: string;
+}
+
+const VIEWABLE = new Set(["pdf", "jpg", "jpeg", "png"]);
+const FILE_TILES: Record<string, string> = {
+  pdf: "bg-[#EF4444]",
+  docx: "bg-[#0866F5]",
+  doc: "bg-[#0866F5]",
+  pptx: "bg-[#F97316]",
+  xlsx: "bg-[#16A34A]",
+  png: "bg-[#7C3AED]",
+  jpg: "bg-[#7C3AED]",
+  jpeg: "bg-[#7C3AED]",
+};
+const VALIDITY_CHIPS: Record<string, string> = {
+  in_force: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+  transitional: "bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300",
+  to_verify: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
+  superseded: "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+};
+
+/** The passage with the quoted sentence marked (plain text: no HTML from the API is rendered). */
+function Excerpt({ excerpt, quote }: { excerpt: string; quote?: string }) {
+  const pieces = (quote ?? "").split(" … ").map((piece) => piece.trim()).filter((piece) => piece.length > 3);
+  if (!pieces.length) return <>{excerpt}</>;
+  const marks: [number, number][] = [];
+  let from = 0;
+  for (const piece of pieces) {
+    const at = excerpt.indexOf(piece, from);
+    if (at < 0) continue;
+    marks.push([at, at + piece.length]);
+    from = at + piece.length;
+  }
+  if (!marks.length) return <>{excerpt}</>;
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  marks.forEach(([start, end], idx) => {
+    if (start > last) out.push(excerpt.slice(last, start));
+    out.push(
+      <mark key={idx} className="rounded-sm bg-amber-100 px-0.5 text-[#07164F] dark:bg-amber-500/30 dark:text-white">
+        {excerpt.slice(start, end)}
+      </mark>
+    );
+    last = end;
+  });
+  if (last < excerpt.length) out.push(excerpt.slice(last));
+  return <>{out}</>;
 }
 
 export function AcademicCitationPanel({
@@ -38,6 +91,8 @@ export function AcademicCitationPanel({
   onClearCitation,
   onCloseMobile,
   topSlot,
+  onOpenDocument,
+  supportHref,
   className = "",
 }: AcademicCitationPanelProps) {
   const [suggestionSetIdx, setSuggestionSetIdx] = useState(0);
@@ -49,8 +104,13 @@ export function AcademicCitationPanel({
   };
 
   const citation = selectedCitation;
-  const isPdf = citation?.fileType === "pdf";
-  const isDoc = citation?.fileType === "docx";
+  const fileType = citation?.originalFileType ?? citation?.fileType;
+  const tile = fileType ? FILE_TILES[fileType] : undefined;
+  const meta = citation ? documentMeta(citation.issuingNumber, citation.issuedOn) : undefined;
+  const pages = citation ? pageLabel(citation) : undefined;
+  const page = citation ? firstPage(citation) : undefined;
+  const cohort = citation ? cohortLabel(citation.cohortFrom, citation.cohortTo) : undefined;
+  const viewable = VIEWABLE.has(fileType ?? "");
 
   return (
     <div
@@ -108,13 +168,9 @@ export function AcademicCitationPanel({
 
           {/* Selected Document Card */}
           <div className="flex items-start gap-3 p-3 rounded-xl bg-[#F8FAFD] dark:bg-[#12223C] border border-[#E3ECF8] dark:border-[#1E3250]">
-            {isPdf ? (
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#EF4444] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
-                PDF
-              </div>
-            ) : isDoc ? (
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#0866F5] text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5">
-                DOCX
+            {tile ? (
+              <div className={cn("flex items-center justify-center w-8 h-8 rounded-lg text-white font-bold text-[10px] uppercase shrink-0 shadow-2xs mt-0.5", tile)}>
+                {fileType}
               </div>
             ) : (
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#0866F5] shrink-0 mt-0.5">
@@ -123,7 +179,10 @@ export function AcademicCitationPanel({
             )}
             <div className="flex flex-col min-w-0 flex-1">
               <h3 className="text-xs sm:text-sm font-bold text-[#07164F] dark:text-white">{citation.title}</h3>
-              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">{citation.source}</p>
+              {meta && <p className="text-[11px] font-medium text-[#0866F5] dark:text-[#3B82F6] mt-0.5">{meta}</p>}
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                {citation.sectionLabel || citation.source}
+              </p>
               {citation.url && citation.isAllowedDestination && (
                 <a
                   href={citation.url}
@@ -142,11 +201,21 @@ export function AcademicCitationPanel({
             </div>
           </div>
 
-          {(citation.page || citation.relevanceScore !== undefined) && (
+          {(pages || citation.validity || cohort || citation.relevanceScore !== undefined) && (
             <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-              {citation.page && (
+              {pages && (
                 <span className="px-2 py-0.5 rounded-md bg-[#EBF3FE] text-[#0866F5] dark:bg-[#122A4E] dark:text-[#3B82F6]">
-                  {citation.page}
+                  {pages}
+                </span>
+              )}
+              {citation.validity && (
+                <span className={cn("px-2 py-0.5 rounded-md", VALIDITY_CHIPS[citation.validity])} title={citation.validityNote}>
+                  {VALIDITY_LABELS[citation.validity]}
+                </span>
+              )}
+              {cohort && (
+                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {cohort}
                 </span>
               )}
               {citation.relevanceScore !== undefined && (
@@ -164,12 +233,37 @@ export function AcademicCitationPanel({
           <div className="p-3.5 rounded-r-xl bg-[#F5F8FD] dark:bg-[#0E1B33] border-y border-r border-[#E3ECF8] dark:border-[#1E3250] border-l-4 border-l-[#0866F5] text-xs leading-relaxed text-[#07164F] dark:text-slate-100 shadow-2xs">
             {citation.excerpt ? (
               <div className="whitespace-pre-line text-[11.5px] sm:text-xs max-h-[420px] overflow-y-auto">
-                {citation.excerpt}
+                <Excerpt excerpt={citation.excerpt} quote={citation.quote} />
               </div>
             ) : (
               <p className="text-[#64748B] dark:text-[#94A3B8] italic">Nguồn này không kèm trích đoạn.</p>
             )}
           </div>
+
+          {((citation.documentId && onOpenDocument) || citation.postUrl) && (
+            <div className="flex flex-wrap gap-2">
+              {citation.documentId && onOpenDocument && (
+                <button
+                  type="button"
+                  onClick={() => onOpenDocument(citation.documentId as string, page)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0866F5] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0756B5] cursor-pointer"
+                >
+                  {viewable ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+                  {viewable ? `Mở file gốc${page && fileType === "pdf" ? ` · trang ${page}` : ""}` : "Tải file gốc"}
+                </button>
+              )}
+              {citation.postUrl && (
+                <a
+                  href={citation.postUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3ECF8] px-3 py-1.5 text-xs font-semibold text-[#0866F5] transition-colors hover:bg-[#EBF3FE] dark:border-[#1E3250] dark:text-[#3B82F6]"
+                >
+                  Bài đăng gốc
+                </a>
+              )}
+            </div>
+          )}
         </section>
       )}
 
@@ -216,9 +310,10 @@ export function AcademicCitationPanel({
       {/* ========================================================= */}
       {/* Section D: Cần hỗ trợ thêm? Card                           */}
       {/* ========================================================= */}
+      {supportHref && (
       <div className="pt-2">
         <Link
-          href="/candidate/support"
+          href={supportHref}
           className="flex items-center justify-between p-3.5 rounded-2xl bg-[#EBF3FE] dark:bg-[#122A4E] border border-[#D5E4F8] dark:border-[#1E365E] hover:border-[#0866F5]/50 transition-all group"
         >
           <div className="flex items-center gap-3">
@@ -237,6 +332,7 @@ export function AcademicCitationPanel({
           <ArrowRight className="w-4 h-4 text-[#0866F5] dark:text-[#3B82F6] transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
+      )}
     </div>
   );
 }

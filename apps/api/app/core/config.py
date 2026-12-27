@@ -9,6 +9,10 @@ from sqlalchemy.exc import SQLAlchemyError
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
+def _names(value: str) -> list[str]:
+    return list(dict.fromkeys(part.strip() for part in value.split(",") if part.strip()))
+
+
 class Settings(BaseSettings):
     app_env: str = "development"
     log_level: str = "INFO"
@@ -67,8 +71,15 @@ class Settings(BaseSettings):
     embedding_allow_download: bool = False
     # Load the model when the API starts, so the first question does not wait 10-20 s.
     embedding_preload: bool = True
-    # Ordered, comma-separated chat models (the next one is used on 429/5xx/404).
-    openai_chat_models: str = "gpt-4o-mini"
+    # Answer models (docs/rag-epu/PLAN.md R3): ordered, comma-separated lists per provider, tried
+    # in the provider order of CHAT_MODEL_ORDER (the next one is used on 429/5xx/404). Measured on
+    # the crawldataepu question sets: gpt-6-luna 53/54 and 18/19, gemini-3.1-flash-lite 53/54 and
+    # 19/19, gpt-4o-mini 42/54 (and retired on 14/1/2027). A provider without a key is skipped.
+    openai_chat_models: str = "gpt-6-luna"
+    gemini_chat_models: str = "gemini-3.1-flash-lite"
+    chat_model_order: str = "openai,gemini"
+    # A chat answer should not wait for the VLM's long timeout: past it the next model answers.
+    gemini_chat_timeout_seconds: float = 30.0
     # Retrieval (docs/rag-epu/PLAN.md R2): chunks sent to the answer model, and the lowest cosine
     # similarity kept for a passage that matched no keyword.
     rag_top_k: int = 8
@@ -91,7 +102,9 @@ class Settings(BaseSettings):
     faq_min_similarity: float = 0.45
 
     # Agentic RAG router configuration (PLAN.md §Giai đoạn 1)
-    router_mode: Literal["off", "rules", "phobert"] = "rules"
+    # off (default since R3): every question goes to plain RAG, as in crawldataepu; rules and
+    # phobert keep the router, the intent step and the agent (decision Q3 of docs/rag-epu/PLAN.md).
+    router_mode: Literal["off", "rules", "phobert"] = "off"
     router_threshold: float = 0.75
     phobert_model_path: str = "ml/phobert/artifacts/router"
     # ONNX file inside phobert_model_path. The full-precision export is the default: the INT8
@@ -160,10 +173,23 @@ class Settings(BaseSettings):
         return [x.strip() for x in self.api_cors_origins.split(",") if x.strip()]
 
     @property
+    def openai_models(self) -> list[str]:
+        """The OpenAI chat models (the agent's tool calling uses only these)."""
+        if not self.openai_api_key:
+            return []
+        return _names(self.openai_chat_models)
+
+    @property
+    def gemini_chat_model_list(self) -> list[str]:
+        return _names(self.gemini_chat_models) if self.gemini_api_key else []
+
+    @property
     def chat_models(self) -> list[str]:
-        return list(
-            dict.fromkeys(m.strip() for m in self.openai_chat_models.split(",") if m.strip())
-        )
+        """Every usable answer model, in the provider order of CHAT_MODEL_ORDER."""
+        lists = {"openai": self.openai_models, "gemini": self.gemini_chat_model_list}
+        order = [p for p in _names(self.chat_model_order.lower()) if p in lists]
+        order += [p for p in lists if p not in order]
+        return list(dict.fromkeys(m for provider in order for m in lists[provider]))
 
     @property
     def vlm_models(self) -> list[str]:

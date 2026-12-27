@@ -32,6 +32,8 @@ class AnswerSource(StrEnum):
     AGENT = "agent"  # multi-step answer derived with tool calling
     OUT_OF_SCOPE = "out_of_scope"  # out of academic affairs scope
     CLARIFY = "clarify"  # clarification required from student
+    PERSONAL = "personal"  # about the asker's own data: pointed to the student portal
+    DOCUMENTS = "documents"  # only a document was asked for: document cards
 
 
 class MessageFeedback(StrEnum):
@@ -128,6 +130,10 @@ class ChatMessage(Base):
         JSONB, nullable=False, server_default=text("'[]'::jsonb")
     )
     source: Mapped[str | None] = mapped_column(Text)
+    # status, points, documents and notices of an answer (Alembic 0020_chat_answer_details).
+    details: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )
     handover: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     faq_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("faqs.id", ondelete="SET NULL")

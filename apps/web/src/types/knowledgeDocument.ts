@@ -50,6 +50,28 @@ export interface KnowledgeDocument {
   sample?: KnowledgeDocumentSampleInfo;
   /** Pipeline state; only documents from the API have it. */
   pipeline?: DocumentPipelineState;
+  /** Legal metadata and chunks; only documents from the API have it (docs/rag-epu/PLAN.md). */
+  meta?: KnowledgeDocumentMeta;
+}
+
+/** Where a document comes from: uploaded on the web, or imported from the EPU corpus (read only). */
+export type DocumentOrigin = "upload" | "epu_corpus";
+export type DocumentValidityValue = "in_force" | "transitional" | "to_verify" | "superseded";
+
+export interface KnowledgeDocumentMeta {
+  origin: DocumentOrigin;
+  docCode?: string;
+  docType?: "regulation" | "guide" | "form";
+  issuingNumber?: string;
+  /** dd/mm/yyyy */
+  issuedOn?: string;
+  validity: DocumentValidityValue;
+  validityNote?: string;
+  sourceUrl?: string;
+  cohortFrom?: number;
+  cohortTo?: number;
+  /** Chunks of the current version (what the chat searches). */
+  chunkCount: number;
 }
 
 /** "ok": in force, "warning": ends within 14 days, "expired", "missing": metadata incomplete. */
@@ -151,6 +173,10 @@ export interface KnowledgeFilterState {
   docType?: string;
   /** Sample documents only: "valid" | "expiring" | "expired". */
   validity?: string;
+  /** API documents: "upload" | "epu_corpus". */
+  origin?: string;
+  /** API documents: in_force | transitional | to_verify | superseded. */
+  documentValidity?: string;
 }
 
 export interface KnowledgeStatsData {
@@ -165,8 +191,12 @@ export interface KnowledgeStatsData {
   /** Of `pending`, those being processed right now. */
   processing: number;
   failed: number;
-  /** Sample statistics only: documents per file format, most common first. */
+  /** Documents per file format, most common first. */
   formats?: { label: string; count: number }[];
+  /** API: documents the chat answers from (approved, indexed, not archived or superseded). */
+  serving?: number;
+  /** API: documents per validity (in_force, transitional, to_verify, superseded). */
+  byValidity?: Partial<Record<DocumentValidityValue, number>>;
   /** Sample statistics only: documents whose validity ends within 14 days. */
   expiringSoon?: { count: number; note: string };
   /** Sample statistics only: documents waiting for approval / retired. */

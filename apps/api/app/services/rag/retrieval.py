@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any, Literal
 
 from sqlalchemy import text
@@ -134,7 +135,7 @@ _DETAILS = text(
     select c.id, c.document_id, c.section_id, c.heading_path, c.section_label, c.content,
            c.source_pages, c.page_from, c.page_to, c.chunk_key,
            d.title, d.file_type, d.doc_code, d.issuing_number, d.validity, d.validity_note,
-           d.cohort_from, d.cohort_to,
+           d.cohort_from, d.cohort_to, d.issued_on, d.source_url, d.doc_type,
            case when cast(:query as text) is null or c.embedding is null then null
                 else 1 - (c.embedding operator(extensions.<=>)
                           cast(cast(:query as text) as extensions.vector)) end as similarity
@@ -179,6 +180,10 @@ class Source:
     validity_note: str | None = None
     cohort_from: int | None = None
     cohort_to: int | None = None
+    issued_on: date | None = None
+    source_url: str | None = None
+    file_type: str | None = None
+    doc_type: str | None = None
 
     @property
     def location(self) -> str:
@@ -277,6 +282,10 @@ def _source(row: Any, score: float) -> Source:
         validity_note=row.validity_note,
         cohort_from=row.cohort_from,
         cohort_to=row.cohort_to,
+        issued_on=row.issued_on,
+        source_url=row.source_url,
+        file_type=row.file_type,
+        doc_type=row.doc_type,
     )
 
 
@@ -350,8 +359,13 @@ async def search(
     mode: RetrievalMode = "hybrid",
     vector_weight: float = 0.3,
     vector_unaccented: bool = False,
+    add_new_cohort: bool = True,
 ) -> Retrieval:
     """Best passages for `question`, best first, with what the answer must know about cohorts.
+
+    `add_new_cohort`: when the cohort is unknown, add the best passages of the newest cohorts'
+    regulation (the answer pipeline does not: option A of PLAN.md answers by the default
+    cohort and offers the cohort choice instead).
 
     `vector`: the embedding of the question if already computed (it is reused when writing the
     abbreviations out changes nothing). `filters` may contain `document_id` and `category_id`.
@@ -386,7 +400,7 @@ async def search(
         and any(source.cohort_bound for source in sources[:5])
     )
     notes: list[str] = []
-    if needs_cohort:
+    if needs_cohort and add_new_cohort:
         newer, _, _ = await _fused(db, provider, cohort=new_cohort, **common)
         have = {source.chunk_id for source in sources}
         extra = [

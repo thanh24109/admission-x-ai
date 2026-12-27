@@ -53,6 +53,7 @@ def message_out(row: ChatMessage) -> MessageOut:
         handover=row.handover,
         feedback=row.feedback,
         created_at=row.created_at,
+        **(row.details or {}),
     )
 
 

@@ -26,6 +26,7 @@ import { DemoBulkAction, demoKnowledgeDocumentService } from "@/services/mockKno
 import { SampleDataNotice } from "@/components/admin/documents/detail/SampleDataNotice";
 import { KnowledgeSourcesHeader } from "./KnowledgeSourcesHeader";
 import { KnowledgeStatistics } from "./KnowledgeStatistics";
+import { KnowledgeValidityStrip } from "./KnowledgeValidityStrip";
 import { UploadDocumentDialog } from "./UploadDocumentDialog";
 import { DocumentPreviewDialog } from "./DocumentPreviewDialog";
 import { KnowledgeStatusTabs } from "./KnowledgeStatusTabs";
@@ -209,7 +210,9 @@ export function KnowledgeSourcesContent() {
       filters.status !== "all" ||
       filters.sortBy !== "newest" ||
       (filters.docType ?? "all") !== "all" ||
-      (filters.validity ?? "all") !== "all"
+      (filters.validity ?? "all") !== "all" ||
+      (filters.origin ?? "all") !== "all" ||
+      (filters.documentValidity ?? "all") !== "all"
     );
   }, [filters]);
 
@@ -451,6 +454,14 @@ export function KnowledgeSourcesContent() {
         onShowFailed={() => handleFilterChange({ status: "failed" })}
         onShowStatus={(status) => handleFilterChange({ status })}
       />
+
+      {!KNOWLEDGE_DEMO_MODE && (
+        <KnowledgeValidityStrip
+          stats={stats}
+          active={filters.documentValidity ?? "all"}
+          onSelect={(documentValidity) => handleFilterChange({ documentValidity })}
+        />
+      )}
 
       <section
         aria-label="Danh sách tài liệu"

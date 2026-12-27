@@ -34,7 +34,14 @@ from app.api.deps import (
 )
 from app.core.config import settings
 from app.core.roles import STAFF_ROLES, RoleCode
-from app.db.models import DocumentFileType, IngestionJob, ProcessingStatus, User
+from app.db.models import (
+    DocumentFileType,
+    DocumentOrigin,
+    DocumentValidity,
+    IngestionJob,
+    ProcessingStatus,
+    User,
+)
 from app.schemas.knowledge_documents import (
     DESCRIPTION_MAX_LENGTH,
     KEYWORD_MAX_LENGTH,
@@ -77,9 +84,20 @@ require_document_managers = require_roles(RoleCode.ADMIN, *STAFF_ROLES)
 require_admin = require_roles(RoleCode.ADMIN)
 
 
-def _out(row: DocumentRow) -> KnowledgeDocumentOut:
+def _out(row: DocumentRow, chunk_count: int = 0) -> KnowledgeDocumentOut:
     document = row.document
     return KnowledgeDocumentOut(
+        origin=document.origin,
+        doc_code=document.doc_code,
+        doc_type=document.doc_type,
+        issuing_number=document.issuing_number,
+        issued_on=document.issued_on,
+        validity=document.validity,
+        validity_note=document.validity_note,
+        source_url=document.source_url,
+        cohort_from=document.cohort_from,
+        cohort_to=document.cohort_to,
+        chunk_count=chunk_count,
         id=document.id,
         title=document.title,
         description=document.description,
@@ -179,6 +197,10 @@ async def list_documents(
     sort: DocumentSort = DocumentSort.NEWEST,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=PAGE_SIZE_MAX),
+    origin: DocumentOrigin | None = Query(
+        default=None, description="upload (added on the web) or epu_corpus (imported)."
+    ),
+    validity: DocumentValidity | None = None,
     _user: User = Depends(require_document_managers),
     db: AsyncSession = Depends(get_auth_db),
 ) -> KnowledgeDocumentPage:
@@ -191,9 +213,11 @@ async def list_documents(
         sort=sort,
         page=page,
         page_size=page_size,
+        origin=origin.value if origin else None,
+        validity=validity.value if validity else None,
     )
     return KnowledgeDocumentPage(
-        items=[_out(row) for row in result.items],
+        items=[_out(row, result.chunk_counts.get(row.document.id, 0)) for row in result.items],
         total=result.total,
         page=page,
         page_size=page_size,
@@ -230,7 +254,9 @@ async def get_document(
     db: AsyncSession = Depends(get_auth_db),
 ) -> KnowledgeDocumentOut:
     try:
-        return _out(await service.get_document(db, document_id))
+        row = await service.get_document(db, document_id)
+        counts = await service.chunk_counts(db, [row.document])
+        return _out(row, counts.get(row.document.id, 0))
     except DocumentError as exc:
         raise _http_error(exc) from exc
 

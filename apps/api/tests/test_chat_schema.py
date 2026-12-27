@@ -29,6 +29,10 @@ SQL_0011 = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0011_agentic_chat.sql"
 ).read_text(encoding="utf-8")
 LOWER_0011 = re.sub(r"--[^\n]*", "", SQL_0011).lower()
+SQL_0020 = (
+    Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0020_chat_answer_details.sql"
+).read_text(encoding="utf-8")
+LOWER_0020 = re.sub(r"--[^\n]*", "", SQL_0020).lower()
 SQL_0012 = (
     Path(__file__).resolve().parents[1] / "migrations" / "sql" / "0012_intent_trace.sql"
 ).read_text(encoding="utf-8")
@@ -56,8 +60,14 @@ def _check_values(constraint: str, sql: str = LOWER) -> set[str]:
 
 
 def test_tables_match_the_models() -> None:
-    for model in (ChatConversation, ChatMessage):
-        assert _table_columns(model.__tablename__) == set(model.__table__.columns.keys())
+    assert _table_columns(ChatConversation.__tablename__) == set(
+        ChatConversation.__table__.columns.keys()
+    )
+    added = set(re.findall(r"alter table chat_messages add column if not exists (\w+)", LOWER_0020))
+    assert added == {"details"}
+    assert _table_columns(ChatMessage.__tablename__) | added == set(
+        ChatMessage.__table__.columns.keys()
+    )
     added = set(re.findall(r"alter table faqs add column if not exists (\w+)", SQL_0009))
     assert added == {"external_id", "category", "keywords", "source_url"}
     assert _table_columns("faqs") | added == set(Faq.__table__.columns.keys())
@@ -102,7 +112,10 @@ def test_the_seed_check_refuses_bad_files(tmp_path) -> None:
 
 def test_checks_match_the_enums() -> None:
     assert _check_values("chat_messages_role_chk") == {r.value for r in MessageRole}
-    assert _check_values("chat_messages_source_chk", sql=LOWER_0011) == {
+    assert _check_values("chat_messages_source_chk", sql=LOWER_0020) == {
+        s.value for s in AnswerSource
+    }
+    assert _check_values("chat_messages_source_chk", sql=LOWER_0011) < {
         s.value for s in AnswerSource
     }
     assert _check_values("chat_messages_feedback_chk") == {f.value for f in MessageFeedback}

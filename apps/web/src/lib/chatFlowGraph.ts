@@ -23,7 +23,9 @@ const KNOWN_STEPS = new Set([
   "agent_escalation",
   "embed",
   "faq_semantic",
+  "document_request",
   "retrieve",
+  "verify",
 ]);
 
 const KNOWN_STATUSES = new Set(["pass", "hit", "miss", "skip", "fail", "blocked", "handover", "override"]);
@@ -250,8 +252,20 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
   // A clarify after the documents were searched (fail-open) ends at the bottom, not at the router.
   const clarifyAfterSearch = status("clarify") === "hit" && has("retrieve");
   const evidenceChecked = has("retrieve") || agentStatus === "hit" || agentStatus === "handover";
-  const answered = trace.source === "rag" || trace.source === "agent";
+  // Only a document was asked for: document cards, no search for an answer (R3).
+  const documentRequest = status("document_request") === "hit";
+  const answered =
+    trace.source === "rag" || trace.source === "agent" || trace.source === "documents";
   const sources = trace.citationCount > 0 ? `${trace.citationCount} nguồn trích dẫn` : undefined;
+  const verify = steps.get("verify")?.detail;
+  const notAnsweredReason =
+    trace.source === "personal"
+      ? "Dữ liệu cá nhân: chỉ đường tới cổng sinh viên"
+      : trace.source === "out_of_scope"
+        ? "Ngoài phạm vi học vụ"
+        : trace.source === "handover"
+          ? "Không tìm thấy: gợi ý tài liệu gần nhất"
+          : undefined;
 
   const routerNotes = [
     routerStep ? routerDetail(routerStep, trace) : undefined,
@@ -292,12 +306,25 @@ export function buildFlowChart(trace: TurnTrace): FlowChart {
     },
     agentToRag: !escalated && (agentStatus === "skip" || agentStatus === "fail"),
     ragToAgent: escalated,
-    evidence: box(evidenceChecked, "on", retrieveStatus === "hit" || agentStatus === "hit" ? "Đủ" : evidenceChecked ? "Chưa đủ" : undefined),
-    answered: box(evidenceChecked && answered, "answer", sources),
+    evidence: box(
+      evidenceChecked,
+      "on",
+      [
+        retrieveStatus === "hit" || agentStatus === "hit" ? "Đủ" : evidenceChecked ? "Chưa đủ" : undefined,
+        verify ? `Kiểm tra trích dẫn: ${verify}` : undefined,
+      ]
+        .filter(Boolean)
+        .join(" · ") || undefined
+    ),
+    answered: box(
+      (evidenceChecked || documentRequest) && answered,
+      "answer",
+      documentRequest ? `Chỉ xin tài liệu: ${steps.get("document_request")?.detail ?? ""}` : sources
+    ),
     notAnswered: box(
       evidenceChecked && !answered,
       "stop",
-      clarifyAfterSearch ? "Hỏi lại: câu chưa rõ" : trace.source === "handover" ? "Đề nghị chuyển cán bộ" : undefined
+      clarifyAfterSearch ? "Hỏi lại: câu chưa rõ" : notAnsweredReason
     ),
     latencyMs: trace.latencyMs,
   };
