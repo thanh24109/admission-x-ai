@@ -23,18 +23,20 @@ WARN_VLM_NOT_SELECTED = "vlm_not_selected"  # only Gemini could read it, but it 
 WARN_VLM_UNCLEAR = "vlm_unclear_text"  # Gemini could not read some text ([?] in the draft)
 WARN_VLM_NO_TEXT = "vlm_no_text"  # Gemini found no text on the page
 WARN_VLM_FAILED = "vlm_failed"  # Gemini could not read the page (bad output, refused)
+WARN_OCR_LOW_CONFIDENCE = "ocr_low_confidence"  # Tesseract was unsure: compare with the original
+WARN_LITTLE_TEXT = "little_text"  # a page with almost no text (a picture, a stamp)
 
 
 class ExtractionMode(StrEnum):
     """How the ADMIN asked to extract a document (docs/ingestion/01-audit.md §6)."""
 
-    # Readable text pages with PyMuPDF/Docling, scanned/broken pages and images with Gemini.
+    # On this machine: the text layer when it is good, Tesseract OCR otherwise (no Gemini).
     AUTO = "auto"
-    # PyMuPDF/Docling only: nothing is sent to Gemini, scanned pages stay empty.
+    # Older jobs only (before Tesseract): runs as AUTO.
     PARSER_ONLY = "parser_only"
-    # Gemini for the pages the ADMIN lists, PyMuPDF for the others.
+    # Gemini for the pages the ADMIN lists, AUTO for the others.
     BY_PAGE = "by_page"
-    # JPG/PNG: Gemini (VLM) reads the whole image. The only mode for images.
+    # JPG/PNG: Gemini (VLM) reads the whole image instead of Tesseract.
     VLM = "vlm"
 
 
@@ -43,15 +45,13 @@ class ExtractionPlan:
     mode: ExtractionMode = ExtractionMode.AUTO
     vlm_pages: frozenset[int] = frozenset()
 
-    def uses_vlm(self, page_no: int, *, parser_can_read: bool) -> bool:
-        """Whether Gemini reads this page under the plan."""
+    def uses_vlm(self, page_no: int) -> bool:
+        """Whether Gemini reads this page under the plan (otherwise text layer or Tesseract)."""
         if self.mode == ExtractionMode.VLM:
             return True
-        if self.mode == ExtractionMode.PARSER_ONLY:
-            return False
         if self.mode == ExtractionMode.BY_PAGE:
             return page_no in self.vlm_pages
-        return not parser_can_read
+        return False
 
 
 class PageCategory(StrEnum):
@@ -90,6 +90,10 @@ class PageResult:
     markdown: str = ""
     model: str | None = None
     warnings: list[str] = field(default_factory=list)
+    # Tesseract pages: mean confidence, and the OCR text before correction when it changed.
+    confidence: int | None = None
+    original_text: str | None = None
+    dropped_lines: int = 0  # stamp/signature lines removed from a scan
 
     @property
     def char_count(self) -> int:

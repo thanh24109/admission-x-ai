@@ -1,12 +1,14 @@
 """The question pipeline: one chat turn, from the user's message to the answer.
 
     message
-      1. exact FAQ match (question_key: no accents, case, punctuation; no API call)  ─► FAQ answer
-      2. follow-up rewritten as a standalone question (query.py), exact FAQ match again ─► FAQ
-      3. question embedded; closest published FAQs, the model keeps the one that
-         really answers it (faq_service.semantic_candidates + faq_match.py)          ─► FAQ
-      4-5. retrieval + grounded answer (retrieval.py, generation.py)                 ─► RAG answer
-                                                                                    or handover
+      1. guardrails, exact FAQ (no API call), greeting
+      2. follow-up rewritten as a standalone question; a document asked for ─► document cards
+      3. ROUTER_MODE=phobert: out of scope ─► refusal; unsure ─► the intent step decides
+      4. INTENT_MODE=on: intent, slots and search queries in the documents' terms
+      5. retrieval (question + queries) and a grounded answer with checked quotes ─► RAG answer
+         nothing found ─► the closest FAQ that really answers, else handover
+
+Plain RAG (benchmark config A) is ROUTER_MODE=off, INTENT_MODE=off: steps 3 and 4 do nothing.
 
 A FAQ answer is returned verbatim; no model writes it. `answer_turn` is the pipeline with its
 models passed in (tests give fakes). `run_turn` builds the configured models (BGE-M3 embedding
@@ -57,6 +59,8 @@ from app.services.rag.keywords import cohort_in, cohort_of_profile
 from app.services.rag.prompts import DOCUMENTS_ANSWER, NO_DOCUMENTS_ANSWER, OUT_OF_SCOPE_ANSWER
 from app.services.rag.query import condense_question
 from app.services.rag.retrieval import Retrieval
+from app.services.tickets.catalog import get_catalog
+from app.services.tickets.draft import build_ticket_draft
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +107,8 @@ class TurnAnswer:
     documents: list[dict[str, Any]] = field(default_factory=list)
     # {kind: cohort | cohort_unknown | to_verify, text, …}
     notices: list[dict[str, Any]] = field(default_factory=list)
+    # A support request the student may review and send (services/tickets/draft.py), or None.
+    ticket_draft: dict[str, Any] | None = None
 
 
 def _list(value: Any) -> list[Any]:
@@ -125,6 +131,8 @@ class Flow:
     def __init__(self) -> None:
         self.steps: list[dict[str, Any]] = []
         self.frame: dict[str, Any] | None = None
+        # The message rewritten as a standalone question (follow-ups only).
+        self.question: str | None = None
 
     def add(self, step: str, status: str, detail: str | None = None) -> None:
         item: dict[str, Any] = {"step": step, "status": status}
@@ -205,6 +213,9 @@ _ASKING_PATTERN: Final[re.Pattern[str]] = re.compile(
 # An unclear question (intent step: choose intent / ask slots) this short is asked back at once;
 # a longer one is searched first and asked back only when nothing answers it.
 CLARIFY_MAX_WORDS: Final = 5
+
+# Passages added for a question PhoBERT sees as multi-step (INTENT_MODE=on).
+MULTI_STEP_EXTRA_PASSAGES: Final = 4
 
 _ACADEMIC_KEYWORD_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"\b(học phí|hoc phi|tín chỉ|tin chi|học phần|hoc phan|học lại|hoc lai|học cải thiện|hoc cai thien|"
@@ -289,6 +300,17 @@ def _clarify_text(frame: IntentFrame, action: Action) -> str:
     )
 
 
+def _record_frame(flow: Flow, frame: IntentFrame, action: Action) -> None:
+    flow.frame = {
+        **frame.as_dict(),
+        "action": action.type.value,
+        "action_reason": action.reason,
+        "ask_slots": list(action.ask_slots),
+        "chips": list(action.chips),
+    }
+    flow.add("understand", "pass", frame_detail(frame, action))
+
+
 async def _judge_intent(
     generate,
     pool: ModelPool,
@@ -356,7 +378,36 @@ async def answer_turn(
     )
     answer.flow = flow.steps
     answer.intent_frame = flow.frame
+    if not filters:  # not when an admin tries one document
+        answer.ticket_draft = _ticket_draft(answer, message, flow.question, history)
     return answer
+
+
+# Turns that never lead to a support request.
+_NO_DRAFT_STATUSES: Final = frozenset({"greeting", "out_of_scope"})
+
+
+def _ticket_draft(
+    answer: TurnAnswer,
+    message: str,
+    question: str | None,
+    history: list[tuple[str, str]] | None,
+) -> dict[str, Any] | None:
+    if answer.status in _NO_DRAFT_STATUSES or answer.route_decision == "guardrail_blocked":
+        return None
+    try:
+        return build_ticket_draft(
+            message,
+            status=answer.status,
+            handover=answer.handover,
+            catalog=get_catalog(),
+            registry=get_registry(),
+            question=question,
+            history=history,
+        )
+    except Exception:
+        logger.exception("Ticket draft failed; the answer goes out without it")
+        return None
 
 
 async def _answer_turn(
@@ -415,7 +466,7 @@ async def _answer_turn(
     # Otherwise a follow-up becomes a standalone question.
     question = clean_message
     judged: tuple[IntentFrame, Action] | None = None
-    if settings.intent_mode != "off":
+    if settings.intent_mode == "shadow" or (settings.intent_mode == "on" and history):
         registry = get_registry()
         frame = await understand(
             generate, pool, registry, clean_message, history=history, profile=profile
@@ -427,14 +478,7 @@ async def _answer_turn(
             has_academic_keywords=bool(_ACADEMIC_KEYWORD_PATTERN.search(frame.standalone_question)),
             asked_before=asked_for_slots(history),
         )
-        flow.frame = {
-            **frame.as_dict(),
-            "action": action.type.value,
-            "action_reason": action.reason,
-            "ask_slots": list(action.ask_slots),
-            "chips": list(action.chips),
-        }
-        flow.add("understand", "pass", frame_detail(frame, action))
+        _record_frame(flow, frame, action)
         judged = (frame, action)
         if history:
             question = frame.standalone_question
@@ -444,6 +488,7 @@ async def _answer_turn(
             "condense", "pass", question if question != clean_message else "Giữ nguyên câu hỏi"
         )
     if history:
+        flow.question = question
         match = await faq_service.match_exact(db, question)
         flow.add("faq_exact_rewritten", "hit" if match is not None else "miss")
         if match is not None:
@@ -494,6 +539,7 @@ async def _answer_turn(
     # to say more, or search. Questions PhoBERT is sure about never pay for it.
     # Set when an unclear question is searched anyway: no grounded answer turns into asking back.
     is_uncertain_fail_open = False
+    understood = judged
     grey_zone = decision.label == RouteLabel.UNCERTAIN or (
         decision.label == RouteLabel.OUT_OF_SCOPE
         and not has_academic_keywords
@@ -504,6 +550,7 @@ async def _answer_turn(
             judged = await _judge_intent(
                 generate, pool, clean_message, history, profile, user_id=user_id
             )
+            understood = judged
         if judged is not None:
             frame, action = judged
             detail = f"{frame.intent} → {action.describe()}"
@@ -649,39 +696,28 @@ async def _answer_turn(
                     flow.add("agent", "fail", "Agent lỗi: dùng RAG thường")
                     route_reason = f"{route_reason} (Agent lỗi, fallback Standard RAG)"
 
-    # 4. Closest FAQs; the model keeps the one that answers (close is not enough).
+    # 4. INTENT_MODE=on: the intent step writes the question in the documents' terms ("đuổi học" →
+    # "buộc thôi học"); PhoBERT has already turned away what is out of scope without this call.
+    # A question of several parts (PhoBERT: multi_step) gets more passages.
+    queries: list[str] = []
+    if settings.intent_mode == "on" and not filters:
+        if understood is None:
+            understood = await _judge_intent(
+                generate, pool, clean_message, history, profile, user_id=user_id
+            )
+        if understood is not None:
+            if flow.frame is None:
+                _record_frame(flow, *understood)
+            queries = understood[0].search_queries
+        if router_label == RouteLabel.MULTI_STEP_RETRIEVAL:
+            top_k += MULTI_STEP_EXTRA_PASSAGES
+
     vector: list[float] | None = None
     try:
         [vector] = await provider.embed([question], task="query")
     except EmbeddingError:
         # Step 5 reports the failure as "not available" (no FAQ can be matched either).
-        vector = None
         flow.add("embed", "fail", "Không tạo được embedding cho câu hỏi")
-    if vector is not None and (
-        not settings.agent_enabled or route_decision != RouteLabel.MULTI_STEP_RETRIEVAL.value
-    ):
-        candidates = await faq_service.semantic_candidates(
-            db, provider, vector, min_similarity=faq_min_similarity
-        )
-        chosen = (
-            await choose_faq(
-                generate, pool, question, [(c.faq.question, c.faq.answer) for c in candidates]
-            )
-            if candidates
-            else None
-        )
-        flow.add(
-            "faq_semantic",
-            "hit" if chosen is not None else "miss",
-            f"{len(candidates)} FAQ gần nghĩa",
-        )
-        if chosen is not None:
-            await faq_service.count_use(db, candidates[chosen].faq.id)
-            ans = faq_answer(candidates[chosen])
-            ans.route_decision = route_decision
-            ans.route_confidence = route_confidence
-            ans.route_reason = route_reason or "Khớp ngữ nghĩa câu hỏi thường gặp"
-            return ans
 
     # 5. Retrieval and grounded answer (the embedding of step 4 is reused). The cohort decides
     # which training regulation applies: named in the question, earlier in the conversation, or
@@ -698,6 +734,7 @@ async def _answer_turn(
         vector=vector,
         filters=filters,
         cohort=cohort,
+        queries=queries,
     )
     found = result.retrieval if isinstance(result.retrieval, Retrieval) else None
     flow.add(
@@ -732,6 +769,32 @@ async def _answer_turn(
             + (" · đã cho AI sửa 1 lần" if check.get("attempts", 0) > 1 else "")
             + (f" · {result.model}" if isinstance(result.model, str) else ""),
         )
+
+    # 5.1 Nothing in the documents: the closest FAQs; the model keeps the one that answers (close
+    # is not enough). Documents go first because their answers are specific and cited.
+    if vector is not None and result.reason in ("no_sources", "not_answerable"):
+        candidates = await faq_service.semantic_candidates(
+            db, provider, vector, min_similarity=faq_min_similarity
+        )
+        chosen = (
+            await choose_faq(
+                generate, pool, question, [(c.faq.question, c.faq.answer) for c in candidates]
+            )
+            if candidates
+            else None
+        )
+        flow.add(
+            "faq_semantic",
+            "hit" if chosen is not None else "miss",
+            f"{len(candidates)} FAQ gần nghĩa",
+        )
+        if chosen is not None:
+            await faq_service.count_use(db, candidates[chosen].faq.id)
+            ans = faq_answer(candidates[chosen])
+            ans.route_decision = route_decision
+            ans.route_confidence = route_confidence
+            ans.route_reason = route_reason or "Khớp ngữ nghĩa câu hỏi thường gặp"
+            return ans
 
     # 6. Safety net: one search found nothing to answer from, so the agent (several searches,
     # whole sections) tries once before the student is told nothing was found. Only for questions

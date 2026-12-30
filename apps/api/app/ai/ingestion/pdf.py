@@ -1,12 +1,15 @@
-"""PDF, page by page (architecture doc §3.1).
+"""PDF, page by page, the way crawldataepu read the EPU corpus (extract_pdf.py, xu_ly_file.py).
 
 `check_page` classifies a page without extracting it (readable text, text with large pictures,
 broken text layer, scan, empty): the pre-check shown to the ADMIN before extraction.
-`extract_page` follows the plan the ADMIN chose: a page goes to Gemini (`needs_vlm`, read in
-Task 3) when the plan says so, otherwise a readable page is converted here with PyMuPDF (tables
-with `find_tables` as Markdown tables, the rest as paragraphs in reading order, "Chương"/"Điều"
-lines as headings) and a page only Gemini could read is skipped with a warning. A broken text
-layer is never kept. There is no OCR engine.
+
+`extract_page` follows the plan the ADMIN chose. A page the plan sends to Gemini is left
+`needs_vlm` (read by the vlm stage). Otherwise the text layer is used when it is good Vietnamese;
+a scan or a broken layer is rendered at 300 dpi and read by Tesseract on this machine
+(`app.ai.ingestion.ocr`). Either way the text is corrected by the corpus rules
+(`epu_chunks.clean_page`: OCR errors with one reading, stamp and signature lines of a scan) and
+kept as lines; the structure (Chương, Điều, steps, forms) is recognised when the reviewed text
+is cut into chunks, not here.
 """
 
 from __future__ import annotations
@@ -15,29 +18,27 @@ import re
 
 import pymupdf
 
+from app.ai.ingestion import ocr
+from app.ai.ingestion.epu_chunks import clean_page
 from app.ai.ingestion.models import (
     WARN_IMAGES_NOT_READ,
+    WARN_LITTLE_TEXT,
     WARN_NEEDS_VLM,
-    WARN_TABLE_SHAPE,
+    WARN_OCR_LOW_CONFIDENCE,
     WARN_UNREADABLE_TEXT_LAYER,
-    WARN_VLM_NOT_SELECTED,
     ExtractionPlan,
     PageCategory,
     PageCheck,
     PageResult,
 )
 from app.ai.ingestion.text_quality import is_readable_vietnamese
-from app.ai.rag.extraction.layout import is_box_overlapping, normalize_whitespace
 from app.db.models import PageKind, PageMethod, PageStatus
 
 MIN_TEXT_CHARS = 50
 # Share of the page covered by pictures above which a text page is flagged for the reviewer.
 IMAGE_COVERAGE_WARNING = 0.25
-
-_CHAPTER = re.compile(r"^(chương|phần)\s+[\divxlc]+\b", re.IGNORECASE)
-_ARTICLE = re.compile(r"^(điều\s+\d+[a-zđ]?\s*[.:])\s*", re.IGNORECASE)
-# An "Điều N. …" block longer than this is the article's body, not its title.
-MAX_HEADING_CHARS = 160
+# A page with fewer letters than this is flagged (upstream: "Trang có rất ít chữ").
+LITTLE_TEXT_LETTERS = 60
 
 
 class PdfSource:
@@ -64,12 +65,11 @@ class PdfSource:
         return PageCheck(page_no, category)
 
     def extract_page(self, page_no: int, plan: ExtractionPlan) -> PageResult:
-        category = self.check_page(page_no).category
-        if category == PageCategory.EMPTY:
-            return PageResult(page_no, PageKind.EMPTY, PageMethod.NONE, PageStatus.SKIPPED)
-        kind = PageKind.TEXT if category.parser_can_read else PageKind.SCAN
-        warnings = [WARN_UNREADABLE_TEXT_LAYER] if category == PageCategory.UNREADABLE else []
-        if plan.uses_vlm(page_no, parser_can_read=category.parser_can_read):
+        page = self._doc[page_no - 1]
+        if plan.uses_vlm(page_no):
+            category = self.check_page(page_no).category
+            kind = PageKind.TEXT if category.parser_can_read else PageKind.SCAN
+            warnings = [WARN_UNREADABLE_TEXT_LAYER] if category == PageCategory.UNREADABLE else []
             return PageResult(
                 page_no,
                 kind,
@@ -77,26 +77,63 @@ class PdfSource:
                 PageStatus.NEEDS_VLM,
                 warnings=[*warnings, WARN_NEEDS_VLM],
             )
-        if not category.parser_can_read:
-            # Only Gemini could read it and the plan does not send it there.
-            return PageResult(
-                page_no,
-                kind,
-                PageMethod.NONE,
-                PageStatus.SKIPPED,
-                warnings=[*warnings, WARN_VLM_NOT_SELECTED],
-            )
-        markdown = _page_markdown(self._doc[page_no - 1], warnings)
-        if category == PageCategory.TEXT_WITH_IMAGES:
-            warnings.append(WARN_IMAGES_NOT_READ)
-        return PageResult(
-            page_no,
-            PageKind.TEXT,
-            PageMethod.PYMUPDF,
-            PageStatus.EXTRACTED,
-            markdown=markdown,
-            warnings=warnings,
-        )
+        text = page.get_text(sort=True)
+        warnings: list[str] = []
+        confidence: int | None = None
+        if ocr.has_good_text(text):
+            method, kind = PageMethod.PYMUPDF, PageKind.TEXT
+            if _image_coverage(page) > IMAGE_COVERAGE_WARNING:
+                warnings.append(WARN_IMAGES_NOT_READ)
+        else:
+            pix = page.get_pixmap(dpi=ocr.DPI)
+            if _is_blank(pix):
+                return PageResult(page_no, PageKind.EMPTY, PageMethod.NONE, PageStatus.SKIPPED)
+            if not page.get_images() and text.strip() and ocr.vietnamese_ratio(text) > 0.08:
+                method, kind = PageMethod.PYMUPDF, PageKind.TEXT  # a short page of good text
+            else:
+                from PIL import Image
+
+                if text.strip() and not is_readable_vietnamese(text):
+                    warnings.append(WARN_UNREADABLE_TEXT_LAYER)
+                image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                read = ocr.read_image(image)
+                text, confidence = read.text, read.confidence
+                method, kind = PageMethod.TESSERACT, PageKind.SCAN
+                if confidence < ocr.LOW_CONFIDENCE:
+                    warnings.append(WARN_OCR_LOW_CONFIDENCE)
+        return _result(page_no, kind, method, text, warnings, confidence)
+
+
+def _result(
+    page_no: int,
+    kind: PageKind,
+    method: PageMethod,
+    text: str,
+    warnings: list[str],
+    confidence: int | None,
+) -> PageResult:
+    scanned = method == PageMethod.TESSERACT
+    cleaned = clean_page(text, ocr=scanned)
+    body = lines_text(cleaned.text)
+    if len(re.sub(r"\W", "", body)) < LITTLE_TEXT_LETTERS:
+        warnings.append(WARN_LITTLE_TEXT)
+    original = text.strip() if scanned else None
+    return PageResult(
+        page_no,
+        kind,
+        method,
+        PageStatus.EXTRACTED if body else PageStatus.SKIPPED,
+        markdown=body,
+        warnings=warnings,
+        confidence=confidence,
+        original_text=original if original and original != body else None,
+        dropped_lines=len(cleaned.dropped),
+    )
+
+
+def lines_text(text: str) -> str:
+    """Alignment spaces collapsed; line breaks (and blank lines) kept for the chunker."""
+    return "\n".join(re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")).strip()
 
 
 def render_page(data: bytes, page_no: int, dpi: int) -> bytes:
@@ -110,6 +147,10 @@ def page_count(data: bytes) -> int:
         return doc.page_count
 
 
+def _is_blank(pix: pymupdf.Pixmap) -> bool:
+    return min(pix.samples_mv[::97]) > 200
+
+
 def _image_coverage(page: pymupdf.Page) -> float:
     area = page.rect.width * page.rect.height
     if not area:
@@ -119,37 +160,3 @@ def _image_coverage(page: pymupdf.Page) -> float:
         rect = pymupdf.Rect(info["bbox"]) & page.rect
         covered += rect.width * rect.height
     return min(covered / area, 1.0)
-
-
-def _paragraph(text: str) -> str:
-    # Lines of a block are soft line wraps of one paragraph.
-    paragraph = " ".join(line for line in normalize_whitespace(text).splitlines() if line)
-    if _CHAPTER.match(paragraph):
-        return f"## {paragraph}"
-    article = _ARTICLE.match(paragraph)
-    if article:
-        if len(paragraph) <= MAX_HEADING_CHARS:
-            return f"### {paragraph}"
-        return f"**{article.group(1)}** {paragraph[article.end() :]}"
-    return paragraph
-
-
-def _page_markdown(page: pymupdf.Page, warnings: list[str]) -> str:
-    items: list[tuple[float, float, str]] = []
-    table_boxes: list[list[float]] = []
-    for table in page.find_tables().tables:
-        rows = table.extract()
-        if not rows:
-            continue
-        if any(cell is None for row in rows for cell in row):
-            warnings.append(WARN_TABLE_SHAPE)
-        table_boxes.append(list(table.bbox))
-        items.append((table.bbox[1], table.bbox[0], table.to_markdown(clean=False).strip()))
-    for x0, y0, x1, y1, text, _no, block_type in page.get_text("blocks", sort=True):
-        if block_type != 0 or not text.strip():
-            continue
-        if any(is_box_overlapping([x0, y0, x1, y1], box) for box in table_boxes):
-            continue
-        items.append((y0, x0, _paragraph(text)))
-    items.sort(key=lambda item: (item[0], item[1]))
-    return "\n\n".join(markdown for _y, _x, markdown in items if markdown)

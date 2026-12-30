@@ -76,31 +76,33 @@ async def test_admin_extracts_a_pdf_and_reads_the_draft(docs_api) -> None:
     check = (await client.get(f"{BASE}/{doc_id}/extraction-preview", headers=admin)).json()
     assert [page["category"] for page in check["pages"]] == ["text", "unreadable", "empty"]
     assert check["counts"] == {"text": 1, "unreadable": 1, "empty": 1}
-    assert check["suggested_mode"] == "auto" and check["suggested_vlm_pages"] == [2]
-    assert check["allowed_modes"] == ["auto", "parser_only", "by_page"]
+    assert check["suggested_mode"] == "auto" and check["suggested_vlm_pages"] == []
+    assert check["allowed_modes"] == ["auto", "by_page"]
     assert check["needs_confirmation"] is False
     bad = await client.post(
         f"{BASE}/{doc_id}/extract", json={"mode": "by_page", "vlm_pages": [9]}, headers=admin
     )
     assert bad.status_code == 422 and bad.json()["detail"]["reason"] == "page_out_of_range"
 
-    accepted = await client.post(f"{BASE}/{doc_id}/extract", headers=admin)
+    # The ADMIN sends the broken page to Gemini (by default Tesseract would read it).
+    plan = {"mode": "by_page", "vlm_pages": [2]}
+    accepted = await client.post(f"{BASE}/{doc_id}/extract", json=plan, headers=admin)
     assert accepted.status_code == 202, accepted.text
     body = accepted.json()
     assert body["version"]["version_no"] == 1
-    assert body["version"]["mode"] == "auto" and body["version"]["vlm_pages"] == []
+    assert body["version"]["mode"] == "by_page" and body["version"]["vlm_pages"] == [2]
     assert body["job"]["status"] == "queued" and body["job"]["stage"] == "extract"
     assert body["document"]["extraction_status"] == "extracting"
     assert body["document"]["processing_status"] == "processing"
     assert body["document"]["page_count"] == 3
-    again = await client.post(f"{BASE}/{doc_id}/extract", headers=admin)
+    again = await client.post(f"{BASE}/{doc_id}/extract", json=plan, headers=admin)
     assert again.status_code == 409 and again.json()["detail"]["code"] == "extraction_in_progress"
 
     worker = worker_for(db, storage)
     assert await worker.run_once() is True
 
     document = (await client.get(f"{BASE}/{doc_id}", headers=staff)).json()
-    # Page 2 has a broken text layer: the version waits for Gemini (Task 3).
+    # Page 2 was sent to Gemini: the version waits for it.
     assert document["extraction_status"] == "needs_vlm"
     assert document["review_status"] == "not_reviewed"
     assert document["processing_status"] == "processing"
@@ -145,18 +147,16 @@ async def test_admin_extracts_a_pdf_and_reads_the_draft(docs_api) -> None:
     vlm_job = (await client.get(f"{BASE}/{doc_id}/jobs", headers=staff)).json()[0]
     assert (vlm_job["status"], vlm_job["error_code"]) == ("failed", "gemini_not_configured")
 
-    # Extracting again without Gemini makes version 2: the broken page is skipped with a warning.
-    again = await client.post(
-        f"{BASE}/{doc_id}/reprocess", json={"mode": "parser_only"}, headers=admin
-    )
+    # Extracting again on this machine makes version 2: Tesseract reads the broken page.
+    again = await client.post(f"{BASE}/{doc_id}/reprocess", json={"mode": "auto"}, headers=admin)
     assert again.status_code == 202
     assert await worker.run_once() is True
     versions = (await client.get(f"{BASE}/{doc_id}/versions", headers=staff)).json()
-    assert [(v["version_no"], v["mode"]) for v in versions] == [(2, "parser_only"), (1, "auto")]
+    assert [(v["version_no"], v["mode"]) for v in versions] == [(2, "auto"), (1, "by_page")]
     assert versions[0]["extraction_status"] == "extracted"
     v2 = (await client.get(f"{BASE}/{doc_id}/extraction", headers=staff)).json()
-    assert v2["pages"][1]["status"] == "skipped"
-    assert v2["pages"][1]["warnings"] == ["unreadable_text_layer", "vlm_not_selected"]
+    assert (v2["pages"][1]["status"], v2["pages"][1]["method"]) == ("extracted", "tesseract")
+    assert "unreadable_text_layer" in v2["pages"][1]["warnings"]
     assert (await client.delete(f"{BASE}/{doc_id}", headers=admin)).status_code == 204
     assert not storage.markdown.objects
 

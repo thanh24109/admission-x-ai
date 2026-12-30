@@ -34,6 +34,8 @@ dependencies = [
   "torch>=2.5",
   "transformers>=4.45",
   "numpy>=1.26",
+  "tesserocr>=2.13,<3",
+  "onnxruntime>=1.32,<2",
 ]
 
 [project.optional-dependencies]
@@ -48,7 +50,7 @@ where = ["."]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["ai/prompts/*.md", "ai/prompts/modules/*.md", "py.typed"]
+app = ["ai/prompts/*.md", "ai/prompts/modules/*.md", "ai/ingestion/tessdata/*", "py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "../.."]

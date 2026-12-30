@@ -134,10 +134,10 @@ class InvalidExtractionPlan(DocumentError):
 
 
 MODE_LABELS = {
-    ExtractionMode.AUTO: "Tự động",
-    ExtractionMode.PARSER_ONLY: "Không dùng Gemini",
+    ExtractionMode.AUTO: "Tự động trên máy (lớp chữ, Tesseract OCR)",
+    ExtractionMode.PARSER_ONLY: "Tự động trên máy (lớp chữ, Tesseract OCR)",
     ExtractionMode.BY_PAGE: "Chọn trang cho Gemini",
-    ExtractionMode.VLM: "Gemini VLM đọc ảnh",
+    ExtractionMode.VLM: "Gemini đọc ảnh",
 }
 
 
@@ -310,6 +310,8 @@ METHOD_NAMES = {
     "markitdown": "MarkItDown",
     "docling": "Docling",
     "gemini": "Gemini",
+    "tesseract": "Tesseract OCR",
+    "native": "chữ trong file",
 }
 
 
@@ -322,6 +324,10 @@ def _page_log(page: PageResult) -> str:
     )
     if page.status == PageStatus.EXTRACTED:
         method = METHOD_NAMES.get(page.method.value, page.method.value)
+        if page.confidence is not None:
+            method += f", tin cậy {page.confidence}%"
+        if page.dropped_lines:
+            method += f", bỏ {page.dropped_lines} dòng mộc/chữ ký"
         return f"Trang {n}: đã trích xuất ({method}, {page.char_count} ký tự)"
     if page.status == PageStatus.SKIPPED:
         if WARN_VLM_NOT_SELECTED in page.warnings:
@@ -464,6 +470,8 @@ class ExtractStage:
                     char_count=page.char_count,
                     status=page.status.value,
                     warnings=list(dict.fromkeys(page.warnings)),
+                    confidence=page.confidence,
+                    original_text=page.original_text,
                 )
                 for page in pages
             )

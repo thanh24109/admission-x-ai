@@ -42,7 +42,7 @@ const TAB_META: Record<DocumentDetailTabKey, { label: string; icon: React.Elemen
   overview: { label: "Tổng quan", icon: Layers },
   processing: { label: "Xử lý & Nhật ký", icon: Activity },
   extracted: { label: "Nội dung trích xuất", icon: FileText },
-  review: { label: "Duyệt & sàng lọc", icon: ClipboardCheck },
+  review: { label: "Duyệt & đưa vào kho", icon: ClipboardCheck },
   chunks: { label: "Chunk & Kiểm thử", icon: Boxes },
   config: { label: "Cấu hình pipeline", icon: Sliders },
 };

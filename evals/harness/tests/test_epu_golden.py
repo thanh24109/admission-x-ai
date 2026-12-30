@@ -5,7 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from evals.epu.golden import OUTCOMES, RAG_FILE, ROUTING_FILE, load, parse_evidence
+from evals.epu.golden import (
+    HELDOUT_FILE,
+    OUTCOMES,
+    RAG_FILE,
+    ROUTING_FILE,
+    load,
+    parse_evidence,
+)
 
 CHUNKS = Path(__file__).resolve().parents[3] / "data" / "chunks.jsonl"
 
@@ -36,13 +43,23 @@ def test_every_evidence_phrase_is_in_the_corpus() -> None:
         json.loads(line) for line in CHUNKS.read_text(encoding="utf-8").splitlines()
     ]
     docs = {c["doc_id"] for c in chunks}
-    for case in load(RAG_FILE) + load(ROUTING_FILE):
+    for case in load(RAG_FILE) + load(ROUTING_FILE) + load(HELDOUT_FILE):
         for e in case.evidence:
             assert e.doc in docs, (case.id, e.doc)
             if e.quote:
                 assert any(
                     c["doc_id"] == e.doc and e.quote in c["text"] for c in chunks
                 ), (case.id, e.quote)
+
+
+def test_compare_scores_and_sign_test() -> None:
+    from evals.epu.compare import quality, sign_test
+
+    assert quality({"verdict": "partial", "outcome_ok": True}) == 0.5
+    assert quality({"verdict": None, "outcome_ok": True}) == 1.0
+    assert sign_test(0, 0) == 1.0
+    assert sign_test(5, 5) == 1.0
+    assert sign_test(9, 1) == pytest.approx(0.0215, abs=1e-3)
 
 
 def test_outcome_of() -> None:

@@ -333,3 +333,15 @@ async def test_chat_models_send_each_model_to_its_provider() -> None:
     assert openai.generate_json.await_args.kwargs["user"] == "u"
     assert gemini.generate_json.await_args.kwargs["prompt"] == "u"
     assert models.total_tokens == 12
+
+
+def test_a_lead_in_without_content_is_refused() -> None:
+    passage = "Quy chế\n\nSinh viên bị cảnh báo học tập nếu thuộc một trong các trường hợp sau"
+    quote = "bị cảnh báo học tập nếu thuộc một trong các trường hợp sau"
+    good, errors = check_points(
+        [{"text": "Bạn bị cảnh báo khi:", "quotes": [{"passage": 1, "quote": quote}]}],
+        [passage],
+        "Bị cảnh báo khi nào?",
+    )
+    assert good == []
+    assert "câu dẫn" in errors[0]

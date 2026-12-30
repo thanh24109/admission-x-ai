@@ -257,7 +257,7 @@ def answer_details(answer: TurnAnswer) -> dict[str, Any]:
     details: dict[str, Any] = {}
     if answer.status:
         details["status"] = answer.status
-    for key in ("points", "documents", "notices"):
+    for key in ("points", "documents", "notices", "ticket_draft"):
         if value := getattr(answer, key):
             details[key] = value
     return details

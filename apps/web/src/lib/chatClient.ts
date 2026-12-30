@@ -14,6 +14,8 @@ import type {
   ChatDocumentCard,
   ChatMessage,
   ChatNotice,
+  TicketDraft,
+  TicketDraftOption,
   CitationProvenanceMetadata,
   DocumentValidity,
   ReasoningTrace,
@@ -603,7 +605,56 @@ function parseNotices(raw: unknown): ChatNotice[] {
   return notices;
 }
 
-/** status, points, documents and notices of an answer (POST /chat or a saved message). */
+const REQUEST_TYPE = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;
+const FIELD_KEY = /^[a-z][a-z0-9_]*$/;
+
+/** The support request offered under an answer; undefined when it has no usable option. */
+function parseTicketDraft(raw: unknown): TicketDraft | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const record = raw as Record<string, unknown>;
+  const { reason } = record;
+  const subject = cleanText(record.subject, 200);
+  const body = cleanText(record.body, 5000);
+  if ((reason !== "request" && reason !== "personal" && reason !== "no_answer") || !subject || !body) {
+    return undefined;
+  }
+  const options: TicketDraftOption[] = [];
+  for (const item of Array.isArray(record.options) ? record.options.slice(0, 5) : []) {
+    if (!item || typeof item !== "object") continue;
+    const option = item as Record<string, unknown>;
+    const requestType = cleanText(option.request_type, 80);
+    const label = cleanText(option.label, 200);
+    const unitName = cleanText(option.unit_name, 120);
+    if (!requestType || !REQUEST_TYPE.test(requestType) || !label || !unitName) continue;
+    const fields: Record<string, string> = {};
+    for (const [key, value] of Object.entries((option.fields as object | null) ?? {})) {
+      const text = typeof value === "number" ? String(value) : cleanText(value, 2000);
+      if (FIELD_KEY.test(key) && text) fields[key] = text;
+    }
+    options.push({
+      requestType,
+      label,
+      unitName,
+      confidential: option.confidential === true,
+      fields,
+      missingFields: (Array.isArray(option.missing_fields) ? option.missing_fields : [])
+        .map((name) => cleanText(name, 120))
+        .filter((name): name is string => Boolean(name))
+        .slice(0, 10),
+    });
+  }
+  if (!options.length) return undefined;
+  return {
+    reason,
+    question: cleanText(record.question, 300),
+    note: cleanText(record.note, 600),
+    subject,
+    body,
+    options,
+  };
+}
+
+/** status, points, documents, notices and ticket draft of an answer (POST /chat or a saved message). */
 export function parseAnswerDetails(record: Record<string, unknown>): AnswerDetails {
   const status = typeof record.status === "string" && STATUSES.has(record.status as AnswerStatus)
     ? (record.status as AnswerStatus)
@@ -613,6 +664,7 @@ export function parseAnswerDetails(record: Record<string, unknown>): AnswerDetai
     points: parsePoints(record.points),
     documents: parseDocuments(record.documents),
     notices: parseNotices(record.notices),
+    ticketDraft: parseTicketDraft(record.ticket_draft),
   };
 }
 

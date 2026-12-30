@@ -10,8 +10,8 @@ account). Nothing is written: each case runs in a session that is rolled back.
 
 Configurations (they override the .env for the run; the agent stays off in both):
     A  ROUTER_MODE=off,     INTENT_MODE=off      plain RAG
-    B  ROUTER_MODE=phobert, INTENT_MODE=off      PhoBERT router; the intent step runs only for
-                                                 the questions PhoBERT is unsure of
+    B  ROUTER_MODE=phobert, INTENT_MODE=on       PhoBERT router, then the intent step: search
+                                                 queries in the documents' terms
 
 Scores per case:
 - outcome: what the student got (answer, documents, refuse, not_found, personal, clarify,
@@ -19,6 +19,8 @@ Scores per case:
 - found: rank (1-8) of the first retrieved passage of an evidence document containing its phrase,
   from the same hybrid search the answer uses (independent of A/B: no rewrite without history).
 - cited: an answer cites a document of the evidence (FAQ answers are not judged).
+- judge: verdict of a stronger model against the expected answer (evals/epu/judge.py): correct 1,
+  partial 0.5, wrong 0.
 - numbers: the numbers of the expected answer appear in the answer ("08" = "8", "1,60" = "1.6").
 - docs: a document request lists a document of the evidence.
 
@@ -48,19 +50,20 @@ from app.services.rag import retrieval
 from app.services.rag.pipeline import run_turn, student_cohort
 from sqlalchemy import func, select
 
-from evals.epu.golden import RAG_FILE, ROUTING_FILE, EpuCase, load
+from evals.epu.golden import HELDOUT_FILE, RAG_FILE, ROUTING_FILE, EpuCase, load
+from evals.epu.judge import JUDGE_MODEL, judge_cases, judged, score
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports" / "live"
 
 CONFIGS = {
     "A": {"router_mode": "off", "intent_mode": "off", "agent_enabled": False},
-    "B": {"router_mode": "phobert", "intent_mode": "off", "agent_enabled": False},
+    "B": {"router_mode": "phobert", "intent_mode": "on", "agent_enabled": False},
 }
 
 SETTINGS_KEYS = (
     "router_mode", "router_threshold", "phobert_model_file", "intent_mode", "agent_enabled",
     "openai_chat_models", "gemini_chat_models", "chat_model_order", "embedding_model",
-    "rag_retrieval_mode", "rag_vector_weight", "rag_top_k", "rag_min_similarity",
+    "rag_retrieval_mode", "rag_vector_weight", "rag_extra_query_weight", "rag_top_k", "rag_min_similarity",
     "faq_min_similarity",
 )  # fmt: skip
 
@@ -136,6 +139,9 @@ class CaseResult:
     citations: list[dict[str, Any]] = field(default_factory=list)
     flow: list[dict[str, Any]] = field(default_factory=list)
     error: str | None = None
+    # LLM judge (evals/epu/judge.py): correct | partial | wrong; None when not judged.
+    verdict: str | None = None
+    verdict_reason: str = ""
 
 
 async def _found_rank(db, provider, case: EpuCase) -> int | None:
@@ -159,12 +165,17 @@ async def _found_rank(db, provider, case: EpuCase) -> int | None:
     return 99
 
 
-async def run_case(case: EpuCase, user: User, provider) -> CaseResult:
+async def run_case(
+    case: EpuCase, user: User, provider, *, measure_found: bool = True
+) -> CaseResult:
     started = time.perf_counter()
     try:
         async with db_session.AsyncSessionLocal() as db:
             try:
-                found_rank = await _found_rank(db, provider, case)
+                found_rank = (
+                    await _found_rank(db, provider, case) if measure_found else None
+                )
+                started = time.perf_counter()  # the turn alone
                 result = await run_turn(
                     db,
                     case.question,
@@ -229,6 +240,7 @@ def block(rows: list[CaseResult]) -> dict[str, Any]:
         "outcome_ok": _rate([r.outcome_ok for r in rows]),
         "found_top5": _rate([rank <= FOUND_TOP for rank in ranks]),
         "found_top8": _rate([rank <= 8 for rank in ranks]),
+        "judge": score([asdict(r) for r in rows]),
         "cited": _rate([r.cited for r in rows if r.cited is not None]),
         "numbers": _rate([r.numbers for r in rows if r.numbers is not None]),
         "docs": _rate([r.docs for r in rows if r.docs is not None]),
@@ -258,7 +270,7 @@ def summarize(results: list[CaseResult]) -> dict[str, Any]:
 
 
 COLUMNS = (
-    "cases", "outcome_ok", "found_top5", "cited", "numbers", "docs", "wall_ms_median",
+    "cases", "outcome_ok", "judge", "found_top5", "cited", "numbers", "docs", "wall_ms_median",
     "tokens_mean", "errors",
 )  # fmt: skip
 
@@ -295,21 +307,21 @@ def markdown(label: str, meta: dict[str, Any], summary: dict[str, Any], results)
     misses = [
         r
         for r in results
-        if not r.outcome_ok or r.cited is False or r.numbers is False or r.docs is False
-        or (r.found_rank or 0) > FOUND_TOP
+        if not r.outcome_ok or r.docs is False or r.verdict in ("partial", "wrong")
     ]  # fmt: skip
     lines += [
         "",
         f"## Câu cần xem ({len(misses)})",
         "",
-        "| id | expect → got | found | cited | numbers | route | question |",
-        "|---|---|---|---|---|---|---|",
+        "| id | expect → got | giám khảo | found | cited | route | question | lý do |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in misses:
         mark = {True: "✓", False: "✗", None: "–"}
         lines.append(
-            f"| {r.id} | {'|'.join(r.expect)} → {r.outcome} | {r.found_rank or '–'} | "
-            f"{mark[r.cited]} | {mark[r.numbers]} | {r.route} | {r.question} |"
+            f"| {r.id} | {'|'.join(r.expect)} → {r.outcome} | {r.verdict or '–'} | "
+            f"{r.found_rank or '–'} | {mark[r.cited]} | {r.route} | {r.question} | "
+            f"{r.verdict_reason} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -318,7 +330,8 @@ def select_cases(dataset: str, only: str, limit: int) -> list[EpuCase]:
     files = {
         "rag": [RAG_FILE],
         "routing": [ROUTING_FILE],
-        "all": [RAG_FILE, ROUTING_FILE],
+        "heldout": [HELDOUT_FILE],
+        "all": [RAG_FILE, ROUTING_FILE, HELDOUT_FILE],
     }
     cases = [case for path in files[dataset] for case in load(path)]
     if only:
@@ -353,7 +366,9 @@ async def main_async(args: argparse.Namespace) -> int:
     async def guarded(case: EpuCase) -> CaseResult:
         nonlocal done
         async with semaphore:
-            result = await run_case(case, user, provider)
+            result = await run_case(
+                case, user, provider, measure_found=not args.no_found
+            )
         done += 1
         mark = "ok " if result.outcome_ok else "BAD"
         print(
@@ -367,11 +382,18 @@ async def main_async(args: argparse.Namespace) -> int:
     results = sorted(
         await asyncio.gather(*(guarded(c) for c in cases)), key=lambda r: r.id
     )
+    rows = [asdict(r) for r in results]
+    await judge_cases(rows, {c.id: [e.quote for e in c.evidence if e.quote] for c in cases})
+    for result, row in zip(results, rows, strict=True):
+        if judged(row):
+            result.verdict = row["verdict"]
+            result.verdict_reason = row["verdict_reason"]
     summary = summarize(results)
     meta = {
         "label": args.label,
         "config": args.config,
         "dataset": args.dataset,
+        "judge_model": JUDGE_MODEL,
         "started_at": started_at,
         "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "settings": {key: getattr(settings, key) for key in SETTINGS_KEYS},
@@ -402,9 +424,14 @@ def main() -> int:
     parser.add_argument(
         "--label", required=True, help="report folder under evals/reports/live"
     )
-    parser.add_argument("--dataset", choices=("rag", "routing", "all"), default="all")
+    parser.add_argument("--dataset", choices=("rag", "routing", "heldout", "all"), default="all")
     parser.add_argument("--concurrency", type=int, default=3)
     parser.add_argument("--limit", type=int, default=0, help="first N cases only")
+    parser.add_argument(
+        "--no-found",
+        action="store_true",
+        help="skip the retrieval rank (same in A and B; one more search per question)",
+    )
     parser.add_argument("--only", default="", help="comma-separated case ids")
     return asyncio.run(main_async(parser.parse_args()))
 

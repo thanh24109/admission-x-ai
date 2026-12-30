@@ -15,9 +15,8 @@ Status: **proposed for review**, not production-ready. Branch: `docs/phase-1-ai-
 3. `rulebase-v1.yaml` and `decision-matrix.md`
 4. `response-contract.md` and `citation-contract.md`
 5. `agent-architecture.md`, `tool-contracts.md`, `agent-state-execution-policy.md`
-6. `ai-orchestration-design.md` and `agentic-rag-roadmap.md`
+6. `ai-orchestration-design.md`
 7. `evaluation-plan.md` and `evals/datasets/golden_admission_v1.jsonl`
-8. `implementation-mapping.md`
 
 ## Explicitly out of scope
 No operational LangGraph agent or tool adapters, prompt runtime replacement, RAG retrieval, parsing, embeddings, database migrations, API changes, frontend changes, or automatic handover. This is a **design and evaluation specification**.

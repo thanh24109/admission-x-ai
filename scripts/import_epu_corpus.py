@@ -120,6 +120,26 @@ def _keywords(item: CorpusDocument) -> list[str]:
     ]
 
 
+def _metadata(item: CorpusDocument, row: KnowledgeDocument) -> dict[str, object]:
+    """The corpus's metadata, except a replacement made on the web.
+
+    An uploaded document may supersede an imported one (review form, "văn bản bị thay thế"):
+    `superseded_by` then names a code that is not the corpus's own (codes are "qd-1835", the
+    corpus's are listed by `CorpusDocument.code`), and importing again keeps it.
+    """
+    values = item.metadata()
+    replaced_on_web = (
+        row.superseded_by is not None
+        and row.superseded_by != item.superseded_by
+        and row.validity == DocumentValidity.SUPERSEDED.value
+        and not item.superseded_by
+    )
+    if replaced_on_web:
+        values["validity"] = row.validity
+        values["superseded_by"] = row.superseded_by
+    return values
+
+
 def _metadata_differs(
     item: CorpusDocument, row: KnowledgeDocument, category_id
 ) -> bool:
@@ -129,7 +149,9 @@ def _metadata_differs(
         return True
     if row.status != DocumentStatus.PUBLISHED.value:
         return True
-    return any(getattr(row, name) != value for name, value in item.metadata().items())
+    return any(
+        getattr(row, name) != value for name, value in _metadata(item, row).items()
+    )
 
 
 async def build_plan(
@@ -244,7 +266,7 @@ def _apply_metadata(row: KnowledgeDocument, item: CorpusDocument, category_id) -
     row.keywords = _keywords(item)
     row.status = DocumentStatus.PUBLISHED.value
     row.origin = DocumentOrigin.EPU_CORPUS.value
-    for name, value in item.metadata().items():
+    for name, value in _metadata(item, row).items():
         setattr(row, name, value)
     documents.refresh_search_fields(row)
     row.updated_at = datetime.now(UTC)

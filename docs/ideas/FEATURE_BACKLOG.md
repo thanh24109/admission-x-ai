@@ -6,7 +6,7 @@
 
 Mỗi ý chỉ thêm vào `docs/<chủ đề>/PLAN.md` khi đã chốt làm.
 
-Đã có kế hoạch riêng: **Vòng ticket khép kín** (`docs/tickets/PLAN.md`), **Benchmark Giai đoạn 4** (`docs/agentic-rag/PLAN.md`).
+Đã có kế hoạch riêng: **Vòng ticket khép kín** (`docs/tickets/PLAN.md`), **Chatbot và benchmark** (`docs/CHATBOT_PLAN.md`).
 
 ---
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Eye, FileText, Loader2, ScanLine, Sparkles } from "lucide-react";
+import { BookOpenText, Eye, FileText, Loader2, ScanLine, Sparkles } from "lucide-react";
 import {
   EXTRACTION_MODE_TEXT,
   INFO_PAGE_CODES,
@@ -17,12 +17,15 @@ import { cn } from "@/lib/utils";
 import { DETAIL_CARD, DETAIL_CARD_TITLE, DETAIL_MUTED, DETAIL_SECONDARY_BUTTON } from "../detailStyles";
 import { PipelineUnavailable } from "../PipelineUnavailable";
 import { BADGE, PAGE_STATUS_META, TONE } from "./liveMeta";
+import { FullMarkdownDialog } from "./FullMarkdownDialog";
 
 interface LiveExtractedTabProps {
   extraction: PipelineExtraction | null | undefined;
   error: string | null;
   /** Opens the original file (the preview dialog cannot jump to a page). */
   onOpenOriginal: () => void;
+  /** Title of the document, shown and used as the file name in "Xem toàn văn". */
+  documentTitle?: string;
   /** A Gemini job is queued or running for the document. */
   geminiRunning?: boolean;
   /** The Gemini job waits before trying again (HH:MM) and why, e.g. every model over quota. */
@@ -92,6 +95,7 @@ export function LiveExtractedTab({
   extraction,
   error,
   onOpenOriginal,
+  documentTitle = "Tài liệu",
   geminiRunning = false,
   geminiRetryAt = null,
   geminiNote = null,
@@ -101,6 +105,7 @@ export function LiveExtractedTab({
   const [filter, setFilter] = useState<PageFilter>("all");
   const [selected, setSelected] = useState<number | null>(null);
   const [showOriginal, setShowOriginal] = useState(false);
+  const [showFull, setShowFull] = useState(false);
   const pages = useMemo(() => extraction?.pages ?? [], [extraction]);
   const visible = pages.filter((page) => matches(page, filter));
 
@@ -305,6 +310,17 @@ export function LiveExtractedTab({
                   {showOriginal ? "Xem nội dung sau xử lý" : "Xem chữ OCR gốc"}
                 </button>
               )}
+              {extraction.markdown?.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setShowFull(true)}
+                  className={DETAIL_SECONDARY_BUTTON}
+                  title="Xem toàn bộ văn bản đã trích xuất (dạng đọc hoặc Markdown)"
+                >
+                  <BookOpenText className="w-3.5 h-3.5" />
+                  Xem toàn văn
+                </button>
+              )}
               <button type="button" onClick={onOpenOriginal} className={DETAIL_SECONDARY_BUTTON}>
                 <Eye className="w-3.5 h-3.5" />
                 Mở file gốc
@@ -328,10 +344,21 @@ export function LiveExtractedTab({
               ? original
                 ? "Chữ Tesseract đọc ra trước khi sửa lỗi; nội dung sau xử lý là bản đã sửa, làm sạch và dùng để cắt đoạn."
                 : "Văn bản kho EPU chỉ xem; nội dung thay đổi khi nhập lại kho."
-              : "Chỉnh sửa và duyệt nội dung ở tab Duyệt & sàng lọc."}
+              : "Chỉnh sửa và duyệt nội dung ở tab Duyệt & đưa vào kho."}
           </p>
         </section>
       </div>
+      {extraction.markdown && (
+        <FullMarkdownDialog
+          open={showFull}
+          onClose={() => setShowFull(false)}
+          markdown={extraction.markdown}
+          documentTitle={documentTitle}
+          subtitle={`Phiên bản v${extraction.version.versionNo}${
+            extraction.version.mode ? ` · ${EXTRACTION_MODE_TEXT[extraction.version.mode].label}` : ""
+          }`}
+        />
+      )}
     </div>
   );
 }

@@ -12,6 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.ai.ingestion.models import ExtractionMode, PageCategory
 from app.db.models import (
     DocumentFileType,
+    DocumentType,
+    DocumentValidity,
     ExtractionStatus,
     IndexStatus,
     JobStage,
@@ -342,8 +344,28 @@ class SectionOut(BaseModel):
     decided_at: datetime | None
 
 
+class DocumentRef(BaseModel):
+    id: uuid.UUID
+    title: str
+    doc_code: str | None
+    validity: DocumentValidity
+
+
+class DocumentInfoOut(BaseModel):
+    """What the document is: number, date, kind, validity, cohorts."""
+
+    doc_type: DocumentType | None = None
+    issuing_number: str | None = None
+    doc_code: str | None = None
+    issued_on: date | None = None
+    validity: DocumentValidity = DocumentValidity.IN_FORCE
+    validity_note: str | None = None
+    cohort_from: int | None = None
+    cohort_to: int | None = None
+
+
 class ReviewOut(BaseModel):
-    """Current version with its draft, the ADMIN's reviewed Markdown, sections and audit."""
+    """Current version with its draft, the ADMIN's reviewed text, chunks (sections) and audit."""
 
     document_id: uuid.UUID
     version_id: uuid.UUID
@@ -356,17 +378,14 @@ class ReviewOut(BaseModel):
     sections: list[SectionOut]
     events: list[ReviewEventOut]
     chunk_count: int
+    info: DocumentInfoOut
+    # Documents this one replaces (superseded by its number).
+    supersedes: list[DocumentRef]
 
 
 class ReviewSaveIn(BaseModel):
     version_id: uuid.UUID
     markdown: str = Field(min_length=1, max_length=500_000)
-
-
-class ReviewApproveIn(BaseModel):
-    version_id: uuid.UUID
-    # Saved first when given (edit and approve in one click).
-    markdown: str | None = Field(default=None, max_length=500_000)
 
 
 class ReviewRejectIn(BaseModel):
@@ -378,20 +397,48 @@ class VersionRefIn(BaseModel):
     version_id: uuid.UUID
 
 
-class ReviewReopenIn(BaseModel):
+class DocumentInfoIn(BaseModel):
+    doc_type: DocumentType | None = None
+    issuing_number: str | None = Field(default=None, max_length=60)
+    issued_on: date | None = None
+    validity: DocumentValidity = DocumentValidity.IN_FORCE
+    validity_note: str | None = Field(default=None, max_length=1000)
+    cohort_from: int | None = Field(default=None, ge=0, le=99)
+    cohort_to: int | None = Field(default=None, ge=0, le=99)
+    supersedes: list[uuid.UUID] = Field(default_factory=list, max_length=20)
+
+
+class ReviewPreviewIn(BaseModel):
     version_id: uuid.UUID
-    # The review to go back to: edit the Markdown, or only keep/exclude sections again.
-    target: str = Field(pattern="^(extraction|curation)$")
+    markdown: str = Field(min_length=1, max_length=500_000)
+    # The form as it is (the chunks' header shows the number and validity); stored info if None.
+    info: DocumentInfoIn | None = None
 
 
-class SectionDecisionIn(BaseModel):
-    id: uuid.UUID
-    decision: str = Field(pattern="^(keep|exclude)$")
+class PreviewChunkOut(BaseModel):
+    position: int  # 0-based, what `excluded` of the publication refers to
+    label: str
+    heading_path: str
+    body: str
+    text: str  # what is embedded and searched
+    page_from: int | None
+    page_to: int | None
+    char_count: int
+    excluded: bool  # unticked at the last publication
 
 
-class SectionDecisionsIn(BaseModel):
+class ReviewPreviewOut(BaseModel):
+    structure: str  # theo_dieu | theo_de_muc | theo_buoc | bieu_mau | tu_do
+    chunks: list[PreviewChunkOut]
+    # Read from the first pages: the form starts from it when a field is empty.
+    suggested: DocumentInfoOut
+
+
+class ReviewPublishIn(BaseModel):
     version_id: uuid.UUID
-    decisions: list[SectionDecisionIn] = Field(min_length=1, max_length=2000)
+    markdown: str = Field(min_length=1, max_length=500_000)
+    excluded: list[int] = Field(default_factory=list, max_length=5000)
+    info: DocumentInfoIn
 
 
 class ChunkOut(BaseModel):

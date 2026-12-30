@@ -12,6 +12,7 @@ import {
   FileText,
   GraduationCap,
   Info,
+  LifeBuoy,
   Sparkles,
   Square,
   ThumbsDown,
@@ -31,6 +32,7 @@ import { LiveThinkingIndicator } from "./LiveThinkingIndicator";
 import { resolveReasoningTrace } from "@/lib/chatReasoning";
 import { SAFE_STATIC_ERROR_MESSAGE } from "@/lib/chatClient";
 import { useSpeechOutput } from "./useSpeechOutput";
+import { TicketDraftCard } from "./TicketDraftCard";
 
 interface AcademicChatMessageListProps {
   messages: ChatMessage[];
@@ -43,6 +45,8 @@ interface AcademicChatMessageListProps {
   onChooseCohort?: (question: string, cohort: number) => void;
   /** Link to a prefilled support request for an unanswered question (students only). */
   supportHrefFor?: (question?: string) => string | undefined;
+  /** Conversation a support request sent from the chat refers to. */
+  ticketConversationId?: string | null;
   /** Published FAQ questions offered under out-of-scope and personal answers. */
   suggestions?: string[];
   onAsk?: (question: string) => void;
@@ -169,6 +173,7 @@ export function AcademicChatMessageList({
   onOpenDocument,
   onChooseCohort,
   supportHrefFor,
+  ticketConversationId,
   suggestions = [],
   onAsk,
 }: AcademicChatMessageListProps) {
@@ -336,8 +341,11 @@ export function AcademicChatMessageList({
           const cohortChoice = notices.find((n) => n.kind === "cohort_unknown");
           const toVerify = notices.filter((n) => n.kind === "to_verify");
           const documents = message.documents ?? [];
+          // Students only, like the plain link, which stays for answers without a draft.
+          const ticketDraft = supportHrefFor ? message.ticketDraft : undefined;
           const supportHref =
-            message.status === "not_found" || (message.handover && !message.status)
+            !ticketDraft &&
+            (message.status === "not_found" || (message.handover && !message.status))
               ? supportHrefFor?.(question)
               : undefined;
           const offerSuggestions =
@@ -414,6 +422,10 @@ export function AcademicChatMessageList({
                     heading={message.status === "document_request" ? "Tài liệu phù hợp" : "Tài liệu gần nhất"}
                     onOpen={onOpenDocument}
                   />
+                )}
+
+                {ticketDraft && (
+                  <TicketDraftCard draft={ticketDraft} conversationId={ticketConversationId} />
                 )}
 
                 {supportHref && (
@@ -506,6 +518,16 @@ export function AcademicChatMessageList({
                           <Volume2 className="h-4 w-4" />
                         )}
                       </button>
+                    )}
+                    {!isError && supportHrefFor && !ticketDraft && !supportHref && (
+                      <Link
+                        href={supportHrefFor(question) ?? "/candidate/support/new"}
+                        className={actionButton}
+                        title="Hỏi cán bộ"
+                        aria-label="Gửi câu hỏi này cho cán bộ"
+                      >
+                        <LifeBuoy className="h-4 w-4" />
+                      </Link>
                     )}
                     {!isError && (
                       <>

@@ -8,6 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.ai.agents.academic.agent import AgentResult
+from app.ai.intents import get_registry
+from app.ai.intents.rules import classify_by_rules
 from app.ai.routing.rules import RouteLabel
 from app.ai.vlm.pool import ModelPool
 from app.db.models import AnswerSource
@@ -207,7 +209,7 @@ async def test_safety_net_rag_miss_escalates_to_agent() -> None:
     assert ans.handover is False
     assert ans.route_decision == RouteLabel.MULTI_STEP_RETRIEVAL.value
     assert "chuyển Agent" in ans.route_reason
-    assert [s["step"] for s in ans.flow][-2:] == ["retrieve", "agent_escalation"]
+    assert [s["step"] for s in ans.flow][-3:] == ["retrieve", "faq_semantic", "agent_escalation"]
     assert ans.flow[-1]["status"] == "hit"
 
 
@@ -537,8 +539,8 @@ async def test_grey_zone_unsure_router_is_not_refused_on_the_intent_alone() -> N
 
 
 async def test_agent_off_multi_step_question_takes_plain_rag() -> None:
-    """AGENT_ENABLED=false (the default): a multi-step question is answered by RAG, its FAQs
-    are checked like any other question, and the agent is never called."""
+    """AGENT_ENABLED=false (the default): a multi-step question is answered by RAG and
+    the agent is never called."""
     agent = AsyncMock()
     answered = MagicMock(
         answer="Theo quy định…", handover=False, confidence=0.8, citations=[], reason="answered"
@@ -563,7 +565,7 @@ async def test_agent_off_multi_step_question_takes_plain_rag() -> None:
         )
 
     assert agent.await_count == 0
-    assert semantic.await_count == 1
+    assert semantic.await_count == 0  # the documents answered: no FAQ is looked up
     assert ans.source == AnswerSource.RAG
     assert ans.route_decision == RouteLabel.MULTI_STEP_RETRIEVAL.value
     skip = next(s for s in ans.flow if s["step"] == "agent")
@@ -660,3 +662,53 @@ def test_greeting_answer_is_not_marked_as_a_faq_for_the_web() -> None:
     from app.services.rag.pipeline import greeting_answer
 
     assert greeting_answer().status == "greeting"
+
+
+# --- INTENT_MODE=on: the intent step's queries reach the search ------------------------------------
+
+
+async def _intent_on_turn(question: str, *, reason: str = "answered", router_mode: str = "rules"):
+    frame = classify_by_rules(question, get_registry())
+    frame.search_queries = ["điều kiện buộc thôi học"]
+    understand = AsyncMock(return_value=frame)
+    rag = AsyncMock(
+        return_value=MagicMock(
+            answer="…", handover=reason != "answered", confidence=0.8, citations=[], reason=reason
+        )
+    )
+    provider = AsyncMock()
+    provider.embed = AsyncMock(return_value=[[0.1] * 1024])
+    with (
+        patch("app.services.rag.pipeline.settings.intent_mode", "on"),
+        patch("app.services.rag.pipeline.settings.router_mode", router_mode),
+        patch("app.services.rag.pipeline.understand", understand),
+        patch("app.services.faq_service.match_exact", AsyncMock(return_value=None)),
+        patch("app.services.faq_service.semantic_candidates", AsyncMock(return_value=[])),
+        patch("app.services.rag.pipeline.answer_question", rag),
+    ):
+        ans = await answer_turn(
+            AsyncMock(), provider, AsyncMock(), MagicMock(spec=ModelPool), question, top_k=8
+        )
+    return ans, understand, rag
+
+
+async def test_intent_on_searches_the_documents_terms_too() -> None:
+    ans, understand, rag = await _intent_on_turn("Khi nào thì bị đuổi học?")
+    assert understand.await_count == 1
+    assert rag.await_args.kwargs["queries"] == ["điều kiện buộc thôi học"]
+    assert ans.intent_frame is not None
+    assert "understand" in [step["step"] for step in ans.flow]
+
+
+async def test_intent_on_multi_step_question_reads_more_passages() -> None:
+    _, _, rag = await _intent_on_turn(
+        "So sánh điều kiện cảnh báo học tập và xét học bổng khuyến khích"
+    )
+    assert rag.await_args.kwargs["top_k"] == 12
+
+
+async def test_intent_on_out_of_scope_costs_no_model_call() -> None:
+    ans, understand, rag = await _intent_on_turn("Thời tiết Hà Nội hôm nay thế nào?")
+    assert ans.source == AnswerSource.OUT_OF_SCOPE
+    assert understand.await_count == 0
+    assert rag.await_count == 0

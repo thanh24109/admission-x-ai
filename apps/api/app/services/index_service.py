@@ -1,11 +1,12 @@
 """Index stage of the document pipeline (architecture doc §6; docs/ingestion/04-*.md).
 
-Queued when the ADMIN approves the curation (HITL 2). `IndexStage` (worker) chunks the kept
-sections (`app.ai.ingestion.sections.chunk_sections`), embeds the chunks with the configured
-model (EMBEDDING_MODEL, BGE-M3 on this machine) and replaces the document's chunks in `document_chunks`,
-with their keyword index (`chunk_terms`), in one transaction, so retrieval never sees half of a
-document or two versions of it. Only the text of approved sections is embedded, never the
-management JSON (§6.1).
+Queued when the ADMIN publishes the review (app/services/review_service.py). Every kept section
+is one chunk, cut by the corpus rules at the review: `IndexStage` (worker) writes its text the
+way the corpus's chunks read (title and number, validity note, heading path, body:
+`epu_chunks.chunk_text`), embeds it with the configured model (EMBEDDING_MODEL, BGE-M3 on this
+machine) and replaces the document's chunks in `document_chunks`, with their keyword index
+(`chunk_terms`), in one transaction, so retrieval never sees half of a document or two versions
+of it. Only the text of approved sections is embedded, never the management JSON (§6.1).
 
 Job logs and errors carry counts and codes only, never document text.
 """
@@ -25,7 +26,7 @@ from app.ai.embeddings import (
     EmbeddingUnavailable,
 )
 from app.ai.embeddings.base import EmbeddingError
-from app.ai.ingestion.sections import Section, chunk_sections
+from app.ai.ingestion.epu_chunks import LABEL_SEPARATOR, PATH_SEPARATOR, chunk_text
 from app.db.models import (
     DocumentChunk,
     DocumentSection,
@@ -65,6 +66,7 @@ class IndexStage:
     async def run(self, ctx: JobContext) -> None:
         async with ctx.sessions() as db:
             version = await db.get(DocumentVersion, ctx.job.version_id)
+            document = await db.get(KnowledgeDocument, ctx.job.document_id)
             rows = list(
                 await db.scalars(
                     select(DocumentSection)
@@ -75,30 +77,18 @@ class IndexStage:
                     .order_by(DocumentSection.section_no)
                 )
             )
-        if version is None:
+        if version is None or document is None:
             raise JobError("not_curated", "Phiên bản không còn tồn tại.")
         if version.review_status != ReviewStatus.CURATION_APPROVED.value:
-            raise JobError("not_curated", "Phiên bản chưa được duyệt sàng lọc.")
-        sections = [
-            Section(
-                row.section_no,
-                row.heading,
-                row.level,
-                row.content,
-                list(row.source_pages),
-                list(row.parents),
-            )
-            for row in rows
-        ]
-        chunks = chunk_sections(sections)
+            raise JobError("not_curated", "Phiên bản chưa được duyệt.")
+        chunks = [_chunk(document, row, n) for n, row in enumerate(rows)]
         if not chunks:
             raise JobError("nothing_to_index", "Không có nội dung nào được giữ lại.")
-        section_ids = {row.section_no: row.id for row in rows}
         await ctx.progress(
             done=0,
             total=len(chunks),
             step="Tạo embedding",
-            message=f"Chia {len(sections)} phần thành {len(chunks)} chunk",
+            message=f"{len(chunks)} đoạn",
         )
 
         try:
@@ -106,7 +96,7 @@ class IndexStage:
         except EmbeddingAuthError as exc:
             raise JobError("embedding_not_configured", exc.message) from exc
         try:
-            vectors = await provider.embed([chunk.embedding_text for chunk in chunks])
+            vectors = await provider.embed([chunk.content for chunk in chunks])
         except EmbeddingQuotaExceeded as exc:
             wait = round(exc.retry_after or 60) + 5
             await ctx.log(
@@ -136,23 +126,15 @@ class IndexStage:
                 raise JobError("not_curated", "Tài liệu đã bị xóa trong lúc index.")
             # One indexed version per document: the new chunks replace every older one.
             await db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
-            rows_to_add = [
-                DocumentChunk(
-                    document_id=document.id,
-                    version_id=version.id,
-                    section_id=section_ids.get(chunk.section_no),
-                    chunk_no=chunk.chunk_no,
-                    heading_path=chunk.heading_path,
-                    content=chunk.content,
-                    source_pages=chunk.source_pages,
-                    char_count=len(chunk.content),
-                    embedding=vector,
-                    provider=provider.name,
-                    model=provider.model,
-                    dimensions=provider.dimensions,
-                )
-                for chunk, vector in zip(chunks, vectors, strict=True)
-            ]
+            rows_to_add = []
+            for chunk, vector in zip(chunks, vectors, strict=True):
+                chunk.document_id = document.id
+                chunk.version_id = version.id
+                chunk.embedding = vector
+                chunk.provider = provider.name
+                chunk.model = provider.model
+                chunk.dimensions = provider.dimensions
+                rows_to_add.append(chunk)
             db.add_all(rows_to_add)
             await db.flush()
             # Keyword (BM25) index of the same chunks, in the same transaction (Alembic 0018).
@@ -186,6 +168,33 @@ class IndexStage:
             sync_document_state(
                 document, version, error=INDEX_FAILURE_MESSAGES.get(code, DEFAULT_INDEX_FAILURE)
             )
+
+
+def _chunk(document: KnowledgeDocument, section: DocumentSection, n: int) -> DocumentChunk:
+    """The chunk of one kept section (provider fields are set once the vector is made)."""
+    parts = [*(section.parents or []), section.heading] if section.heading else []
+    label = LABEL_SEPARATOR.join(part for part in parts if part)
+    pages = sorted(int(page) for page in section.source_pages or [])
+    content = chunk_text(
+        title=document.title,
+        issuing_number=document.issuing_number,
+        validity=document.validity,
+        validity_note=document.validity_note,
+        label=label,
+        body=section.content,
+    )
+    return DocumentChunk(
+        section_id=section.id,
+        chunk_no=n + 1,
+        chunk_key=f"{document.doc_code or str(document.id)[:8]}#{n:03d}",
+        section_label=label,
+        page_from=pages[0] if pages else None,
+        page_to=pages[-1] if pages else None,
+        heading_path=PATH_SEPARATOR.join(part for part in parts if part),
+        content=content,
+        source_pages=pages,
+        char_count=len(content),
+    )
 
 
 async def chunk_count(db: AsyncSession, document_id: uuid.UUID) -> int:

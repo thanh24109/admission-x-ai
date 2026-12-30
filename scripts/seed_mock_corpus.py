@@ -11,7 +11,7 @@ Usage (from repo root):
 Source: evals/corpus/academic_mock_v1 (see its README). Each Markdown source is laid out as a
 formatted administrative document; `--build` writes the DOCX files and exports the PDF ones with
 Microsoft Word into `files/` (committed, with a manifest). `--apply` uploads those files like a
-user upload; they are extracted by the worker stages, approved at both reviews
+user upload; they are extracted by the worker stages, approved at the review
 by DEV_ADMIN_EMAIL with every section kept, and indexed (BGE-M3 embeddings). The documents are
 synthetic: titles start with "[Mẫu]", the files say they have no legal value, and every row
 carries the keyword `tai-lieu-mau-academic-v1`, which `--remove` uses. Re-runs continue
@@ -216,25 +216,23 @@ async def seed(corpus: list[MockDocument]) -> int:
         async with sessions() as db:
             for title in titles:
                 row = rows[title]
-                if row.review_status == "needs_extraction_review":
-                    await review_service.approve_extraction(
+                if row.review_status in (
+                    "needs_extraction_review",
+                    "needs_curation_review",
+                ):
+                    # The one-screen review, approved as extracted: every chunk kept.
+                    view = await review_service.get_review(db, notes, row.id)
+                    await review_service.publish(
                         db,
                         notes,
                         row.id,
                         actor_id=admin_id,
                         version_id=row.current_version_id,
-                    )
-        rows = await _mock_rows(sessions)
-        async with sessions() as db:
-            for title in titles:
-                row = rows[title]
-                if row.review_status == "needs_curation_review":
-                    await review_service.approve_curation(
-                        db,
-                        notes,
-                        row.id,
-                        actor_id=admin_id,
-                        version_id=row.current_version_id,
+                        markdown=view.reviewed_markdown
+                        or view.extracted_markdown
+                        or "",
+                        excluded=set(),
+                        info=review_service.current_info(view.document),
                     )
         print("  indexing...")
         rows = await _drain(

@@ -10,7 +10,6 @@ import {
   ExtractionMode,
   ExtractionPreview,
   formatPageRanges,
-  needsGemini,
   PAGE_CATEGORY_LABELS,
   PageCategory,
   parsePageRanges,
@@ -28,9 +27,8 @@ interface ExtractDialogProps {
   onSubmit: (choice: ExtractionChoice) => void;
 }
 
-const DOCUMENT_MODES: ExtractionMode[] = ["auto", "parser_only", "by_page", "vlm"];
-// An image has its own mode (Gemini VLM), shown first; the others stay visible but disabled.
-const IMAGE_MODES: ExtractionMode[] = ["vlm", "auto", "parser_only", "by_page"];
+const DOCUMENT_MODES: ExtractionMode[] = ["auto", "by_page", "vlm"];
+const IMAGE_MODES: ExtractionMode[] = ["auto", "vlm", "by_page"];
 
 const CATEGORY_ORDER: { category: PageCategory; tone: string }[] = [
   { category: "text", tone: "text-emerald-600 dark:text-emerald-400" },
@@ -42,8 +40,8 @@ const CATEGORY_ORDER: { category: PageCategory; tone: string }[] = [
   { category: "empty", tone: "text-slate-500 dark:text-slate-400" },
 ];
 
-/** Pages that only Gemini can read in a pre-check. */
-function vlmOnlyPages(preview: ExtractionPreview): number[] {
+/** Pages without a usable text layer: Tesseract reads them in the auto mode. */
+function ocrPages(preview: ExtractionPreview): number[] {
   return [
     ...(preview.pagesByCategory.unreadable ?? []),
     ...(preview.pagesByCategory.scan ?? []),
@@ -53,8 +51,8 @@ function vlmOnlyPages(preview: ExtractionPreview): number[] {
 
 /**
  * "Trích xuất" of a document: shows the pre-check (what each page is), suggests a mode, and lets
- * the ADMIN pick auto, parser only, or the pages Gemini reads. For documents longer than the
- * page limit, starting here is the confirmation.
+ * the ADMIN pick auto (on this machine: text layer, Tesseract OCR) or the pages Gemini reads. For
+ * documents longer than the page limit, starting here is the confirmation.
  */
 export function ExtractDialog({
   document,
@@ -92,18 +90,16 @@ export function ExtractDialog({
 
   if (!document || !mounted) return null;
 
-  const skipped = preview && mode === "parser_only" ? vlmOnlyPages(preview) : [];
   const vlmCount = !preview
     ? 0
     : mode === "vlm"
       ? preview.pageCount
-      : mode === "auto"
-      ? vlmOnlyPages(preview).length
       : mode === "by_page" && parsed && "pages" in parsed
         ? parsed.pages.length
         : 0;
-  const wouldFindNothing = preview !== null && mode === "parser_only" && needsGemini(preview);
-  const canSubmit = preview !== null && !isSubmitting && !wouldFindNothing && !(parsed && "error" in parsed);
+  const vlmPages = mode === "by_page" && parsed && "pages" in parsed ? new Set(parsed.pages) : new Set<number>();
+  const tesseractCount = !preview || mode === "vlm" ? 0 : ocrPages(preview).filter((n) => !vlmPages.has(n)).length;
+  const canSubmit = preview !== null && !isSubmitting && !(parsed && "error" in parsed);
 
   const submit = () => {
     if (!preview || !canSubmit) return;
@@ -265,16 +261,9 @@ export function ExtractDialog({
                 ? `${vlmCount} trang sẽ được gửi cho Gemini, đọc lần lượt ngay sau bước trích xuất (khoảng 10 giây đến vài phút mỗi trang).`
                 : "Không trang nào được gửi cho Gemini."}
             </p>
-            {wouldFindNothing ? (
-              <p role="alert" className="flex items-start gap-1.5 font-medium text-rose-600 dark:text-rose-400">
-                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                Không trang nào đọc được nếu không dùng Gemini, nên kiểu này sẽ không trích xuất được gì. Hãy chọn{" "}
-                {EXTRACTION_MODE_TEXT.auto.label}.
-              </p>
-            ) : skipped.length > 0 && (
-              <p className="flex items-start gap-1.5 text-amber-700 dark:text-amber-300">
-                <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                Trang {formatPageRanges(skipped)} chỉ Gemini đọc được; với kiểu này chúng sẽ để trống trong bản nháp.
+            {tesseractCount > 0 && (
+              <p className="text-slate-600 dark:text-slate-300">
+                {tesseractCount} trang scan hoặc lớp chữ hỏng được Tesseract OCR đọc trên máy chủ (miễn phí, khoảng 5 giây mỗi trang), rồi sửa lỗi OCR và bỏ dòng mộc, chữ ký theo luật của kho văn bản EPU.
               </p>
             )}
             {preview.needsConfirmation && (

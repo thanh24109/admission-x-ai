@@ -114,11 +114,34 @@ export interface ChatNotice {
   options: ChatNoticeOption[];
 }
 
+export interface TicketDraftOption {
+  requestType: string;
+  label: string;
+  unitName: string;
+  confidential: boolean;
+  /** Values read from the student's own words. */
+  fields: Record<string, string>;
+  /** Labels of the required fields the student still has to fill. */
+  missingFields: string[];
+}
+
+/** A support request the student may review and send; the chatbot never creates it. */
+export interface TicketDraft {
+  reason: "request" | "personal" | "no_answer";
+  /** Asked when the options belong to different units. */
+  question?: string;
+  note?: string;
+  subject: string;
+  body: string;
+  options: TicketDraftOption[];
+}
+
 export interface AnswerDetails {
   status?: AnswerStatus;
   points: AnswerPoint[];
   documents: ChatDocumentCard[];
   notices: ChatNotice[];
+  ticketDraft?: TicketDraft;
 }
 
 export type ReasoningStepStatus = "completed" | "in_progress" | "pending" | "skipped";
@@ -205,6 +228,7 @@ export interface ChatMessage {
   points?: AnswerPoint[];
   documents?: ChatDocumentCard[];
   notices?: ChatNotice[];
+  ticketDraft?: TicketDraft;
 }
 
 export type SuggestionTabKey = "popular" | "by_major" | "admissions" | "tuition";

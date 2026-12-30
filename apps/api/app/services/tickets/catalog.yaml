@@ -11,6 +11,10 @@
 # - types[].fields: thông tin form yêu cầu ngoài tiêu đề và nội dung. Họ tên, MSSV, lớp, ngành
 #   lấy từ hồ sơ sinh viên. type: text | textarea | number | date | select (cần options).
 # - types[].intents: mã ý định trong app/ai/intents/registry.yaml (chatbot dùng để chọn loại).
+# - types[].phrases: cách sinh viên nói khi cần làm việc này; chatbot thấy cụm này (cho phép chen
+#   tối đa 2 từ giữa các từ, dấu … cho phép tối đa 8 từ) thì mời gửi yêu cầu đúng loại (draft.py). safety_note: kèm lời nhắc
+#   gọi trợ giúp khẩn cấp.
+# - boundaries: cụm từ hợp với loại của nhiều bộ phận: chatbot hỏi lại để sinh viên chọn (§3.3).
 # - sla_hours: hạn xử lý tính từ lúc gửi (mặc định default_sla_hours).
 
 version: 1
@@ -37,6 +41,10 @@ types:
     unit: ctsv
     kind: request
     label: Xin giấy xác nhận sinh viên
+    phrases:
+      - xin giấy xác nhận sinh viên
+      - cần giấy xác nhận sinh viên
+      - làm giấy xác nhận sinh viên
     description: Giấy xác nhận để vay vốn, tạm hoãn nghĩa vụ quân sự, xin việc, làm hồ sơ.
     intents: [giay_to.xac_nhan_sinh_vien]
     fields:
@@ -48,6 +56,14 @@ types:
     unit: ctsv
     kind: request
     label: Cấp mới, cấp lại thẻ sinh viên
+    phrases:
+      - mất thẻ sinh viên
+      - hỏng thẻ sinh viên
+      - thẻ sinh viên bị hỏng
+      - thẻ sinh viên bị mất
+      - làm lại thẻ sinh viên
+      - cấp lại thẻ sinh viên
+      - sai thông tin trên thẻ
     description: Mất, hỏng thẻ, hoặc thông tin trên thẻ và hệ thống bị sai.
     intents: [giay_to.the_thong_tin_ca_nhan]
     fields:
@@ -58,6 +74,10 @@ types:
     unit: ctsv
     kind: request
     label: Bảo hiểm y tế
+    phrases:
+      - chưa nhận được thẻ bảo hiểm
+      - sai thông tin bảo hiểm
+      - thẻ bảo hiểm bị sai
     description: Đăng ký, gia hạn, sai thông tin thẻ bảo hiểm y tế sinh viên.
     fields:
       - { key: van_de, label: Vấn đề, type: select, required: true,
@@ -67,6 +87,12 @@ types:
     unit: ctsv
     kind: request
     label: Khiếu nại điểm rèn luyện
+    phrases:
+      - khiếu nại điểm rèn luyện
+      - điểm rèn luyện bị sai
+      - điểm rèn luyện bị thiếu
+      - sai điểm rèn luyện
+      - thiếu điểm rèn luyện
     description: Điểm rèn luyện chưa đúng với hoạt động đã tham gia.
     intents: [ren_luyen.cach_tinh]
     fields:
@@ -78,6 +104,10 @@ types:
     unit: ctsv
     kind: request
     label: Thắc mắc kết quả xét học bổng của tôi
+    phrases:
+      - không có tên trong danh sách học bổng
+      - chưa nhận được học bổng
+      - chưa nhận được tiền học bổng
     description: Hỏi về kết quả xét học bổng khuyến khích học tập của bản thân.
     intents: [hoc_bong.dieu_kien, hoc_bong.muc_hoc_bong, hoc_bong.lich_xet]
     fields:
@@ -107,6 +137,8 @@ types:
     unit: ctsv
     kind: request
     label: Xác nhận tham gia hoạt động ngoại khóa
+    phrases:
+      - xác nhận tham gia hoạt động
     description: Xác nhận tham gia hoạt động ngoại khóa, tình nguyện để cộng điểm rèn luyện.
     fields:
       - { key: ten_hoat_dong, label: Tên hoạt động, type: text, required: true }
@@ -116,6 +148,15 @@ types:
     unit: ctsv
     kind: confidential
     label: Tư vấn khó khăn học tập, đời sống, tâm lý
+    safety_note: true
+    phrases:
+      - trầm cảm
+      - tự tử
+      - muốn chết
+      - không muốn sống
+      - tự làm hại
+      - khủng hoảng tâm lý
+      - tư vấn tâm lý
     description: Chỉ cán bộ Công tác sinh viên đọc được nội dung yêu cầu này.
     intents: [ho_tro.suc_khoe_tam_ly, ho_tro.hoan_canh_kho_khan]
 
@@ -123,6 +164,10 @@ types:
     unit: ctsv
     kind: request
     label: Phản ánh, kiến nghị, đề xuất
+    phrases:
+      - muốn phản ánh
+      - muốn góp ý
+      - muốn kiến nghị
     description: Góp ý về cơ sở vật chất, dịch vụ, hoạt động của trường.
 
   - id: ctsv.khac
@@ -156,6 +201,17 @@ types:
     unit: hoc_vu
     kind: incident
     label: Điểm thành phần, điểm thi bị sai hoặc thiếu
+    phrases:
+      - điểm bị sai
+      - điểm bị thiếu
+      - điểm … em bị sai
+      - điểm … em bị thiếu
+      - điểm … em chưa có
+      - nhập sai điểm
+      - thiếu điểm giữa kỳ
+      - thiếu điểm thành phần
+      - chưa có điểm
+      - sai điểm thi
     intents: [diem.thang_diem_quy_doi, diem.gpa_xep_loai]
     fields:
       - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
@@ -175,6 +231,10 @@ types:
     unit: hoc_vu
     kind: incident
     label: Trùng lịch thi, không có tên trong danh sách thi
+    phrases:
+      - trùng lịch thi
+      - bị trùng lịch thi
+      - không có tên trong danh sách thi
     intents: [thi.lich_thi, thi.dieu_kien_du_thi]
     fields:
       - { key: hoc_ky, label: Học kỳ, type: text, required: true, placeholder: "HK1 2026-2027" }
@@ -269,6 +329,10 @@ types:
     unit: cntt
     kind: request
     label: Tài khoản, quên mật khẩu
+    phrases:
+      - quên mật khẩu
+      - mất mật khẩu
+      - tài khoản bị khóa
     description: Cấp, kích hoạt, khôi phục tài khoản các hệ thống của trường.
     intents: [tan_sv.tai_khoan_he_thong]
     fields:
@@ -279,12 +343,22 @@ types:
     unit: cntt
     kind: request
     label: Email sinh viên
+    phrases:
+      - không đăng nhập được email
+      - không vào được email
+      - chưa được cấp email
+      - quên mật khẩu email
     description: Cấp mới, không đăng nhập được email sinh viên.
 
   - id: cntt.loi_truy_cap
     unit: cntt
     kind: incident
     label: Không truy cập được cổng sinh viên, LMS, thư viện số
+    phrases:
+      - không vào được cổng sinh viên
+      - không truy cập được cổng sinh viên
+      - không vào được lms
+      - không vào được thư viện số
     intents: [tan_sv.tai_khoan_he_thong]
     sla_hours: 24
     fields:
@@ -297,6 +371,9 @@ types:
     unit: cntt
     kind: incident
     label: Hệ thống báo lỗi khi đăng ký học phần
+    phrases:
+      - báo lỗi khi đăng ký học phần
+      - hệ thống lỗi khi đăng ký học phần
     description: Hệ thống treo, báo lỗi kỹ thuật. Hết chỗ, không đủ điều kiện thì gửi Học vụ.
     intents: [dkhp.loi_dang_ky]
     sla_hours: 24
@@ -308,6 +385,9 @@ types:
     unit: cntt
     kind: incident
     label: Lỗi lớp học trực tuyến, nền tảng học online
+    phrases:
+      - không vào được lớp học trực tuyến
+      - không vào được lớp online
     sla_hours: 24
     fields:
       - { key: nen_tang, label: Nền tảng, type: text, required: true }
@@ -317,6 +397,11 @@ types:
     unit: cntt
     kind: incident
     label: Không kết nối được Wi-Fi của trường
+    phrases:
+      - không kết nối được wifi
+      - không vào được wifi
+      - wifi bị lỗi
+      - wifi không vào được
     sla_hours: 24
     fields:
       - { key: vi_tri, label: Vị trí, type: text, required: true, placeholder: "Nhà A, tầng 3" }
@@ -343,3 +428,18 @@ types:
     kind: inquiry
     label: Câu hỏi khác về sử dụng hệ thống
     description: Dùng khi chatbot chưa hướng dẫn được cách sử dụng hệ thống.
+
+boundaries:
+  - phrases:
+      - không đăng ký được học phần
+      - không đăng ký được môn
+      - không đăng ký được tín chỉ
+      - không đăng ký học phần được
+      - không đăng ký môn được
+    question: Hệ thống báo lỗi kỹ thuật, hay báo hết chỗ hoặc không đủ điều kiện?
+    types: [cntt.loi_dang_ky_hoc_phan, hoc_vu.dang_ky_hoc_phan]
+  - phrases:
+      - không đăng nhập được
+      - lỗi tài khoản sinh viên
+    question: Bạn quên mật khẩu, hệ thống báo lỗi, hay đăng nhập được nhưng thông tin bị sai?
+    types: [cntt.tai_khoan, cntt.loi_truy_cap, ctsv.the_sinh_vien]

@@ -7,6 +7,8 @@ Two files share one shape, one JSON object per line:
   --source <crawldataepu>/danh_gia`. They test finding the passage and answering from it.
 - `evals/datasets/epu_routing_v1.jsonl`: questions written for the router and the intent step
   (greetings, unclear questions, out-of-scope ones, student wording), maintained by hand.
+- `evals/datasets/epu_heldout_v1.jsonl`: 38 questions drafted by a model from passages the other
+  files do not use, then picked by hand (2026-12-28). Never tune prompts or weights on them.
 
 Fields: `id`, `set`, `group`, `cohort` ("D18" or ""), `question`, `answer` (the expected answer in
 a few words, for people), `evidence` (passages that answer it: document code of the corpus and a
@@ -25,6 +27,7 @@ from pathlib import Path
 DATASETS = Path(__file__).resolve().parents[1] / "datasets"
 RAG_FILE = DATASETS / "epu_rag_v1.jsonl"
 ROUTING_FILE = DATASETS / "epu_routing_v1.jsonl"
+HELDOUT_FILE = DATASETS / "epu_heldout_v1.jsonl"
 
 # What the student got (evals/harness/epu_runner.outcome_of).
 OUTCOMES = {

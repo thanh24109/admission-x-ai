@@ -28,13 +28,13 @@ from app.db.models import ExtractionStatus, PageStatus
 
 EXTRACTABLE_FILE_TYPES = frozenset({"pdf", "docx", "jpg", "png"})
 
-# Modes that make sense per file type. A DOCX has no pages Gemini could read separately; an
-# image can only be read by Gemini: it has its own mode, Gemini VLM, and nothing else.
+# Modes that make sense per file type. AUTO runs on this machine (text layer, Tesseract); Gemini
+# is chosen per page for a PDF, for the whole picture for an image. A DOCX has its text.
 ALLOWED_MODES: dict[str, tuple[ExtractionMode, ...]] = {
-    "pdf": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY, ExtractionMode.BY_PAGE),
-    "docx": (ExtractionMode.AUTO, ExtractionMode.PARSER_ONLY),
-    "jpg": (ExtractionMode.VLM,),
-    "png": (ExtractionMode.VLM,),
+    "pdf": (ExtractionMode.AUTO, ExtractionMode.BY_PAGE),
+    "docx": (ExtractionMode.AUTO,),
+    "jpg": (ExtractionMode.AUTO, ExtractionMode.VLM),
+    "png": (ExtractionMode.AUTO, ExtractionMode.VLM),
 }
 
 
@@ -118,8 +118,8 @@ class Preview:
     checks: list[PageCheck]
     allowed_modes: tuple[ExtractionMode, ...]
     suggested_mode: ExtractionMode
-    # Pages the "by page" mode starts from: those only Gemini can read, and text pages with
-    # large pictures the parser would not read.
+    # Pages the "by page" mode starts from: text pages with large pictures, whose text inside
+    # the pictures neither the text layer nor Tesseract reads well.
     suggested_vlm_pages: list[int]
 
     def pages(self, category: PageCategory) -> list[int]:
@@ -133,28 +133,21 @@ def preview(file_type: str | None, data: bytes) -> Preview:
     finally:
         source.close()
     allowed = ALLOWED_MODES[file_type or ""]
-    needs_vlm = [check.page_no for check in checks if check.category.needs_vlm]
     with_images = [c.page_no for c in checks if c.category == PageCategory.TEXT_WITH_IMAGES]
-    if file_type in ("jpg", "png"):
-        suggested = ExtractionMode.VLM
-    elif needs_vlm:
-        suggested = ExtractionMode.AUTO
-    elif file_type == "pdf" and with_images:
-        suggested = ExtractionMode.BY_PAGE
-    else:
-        suggested = ExtractionMode.PARSER_ONLY
-    return Preview(len(checks), checks, allowed, suggested, sorted({*needs_vlm, *with_images}))
+    return Preview(len(checks), checks, allowed, ExtractionMode.AUTO, with_images)
 
 
 def default_mode(file_type: str | None) -> ExtractionMode:
-    """Mode used when the request names none: Gemini VLM for images, auto otherwise."""
-    return ExtractionMode.VLM if file_type in ("jpg", "png") else ExtractionMode.AUTO
+    """Mode used when the request names none: on this machine, no Gemini."""
+    return ExtractionMode.AUTO
 
 
 def make_plan(
     file_type: str | None, mode: ExtractionMode, vlm_pages: Sequence[int], page_count: int
 ) -> ExtractionPlan:
     """Validate the ADMIN's choice against the file (InvalidPlan with a reason otherwise)."""
+    if mode == ExtractionMode.PARSER_ONLY:
+        mode = ExtractionMode.AUTO  # the mode before Tesseract
     if mode not in ALLOWED_MODES.get(file_type or "", ()):
         raise InvalidPlan("mode_not_allowed")
     if mode != ExtractionMode.BY_PAGE:

@@ -90,6 +90,10 @@ class RequestType(BaseModel):
     label: str = Field(min_length=1)
     description: str = ""
     intents: tuple[str, ...] = ()
+    # What a student writes when they need this done (draft.py); not sent to the web.
+    phrases: tuple[str, ...] = ()
+    # Shows the emergency note with the draft.
+    safety_note: bool = False
     fields: tuple[FieldSpec, ...] = ()
     sla_hours: int | None = Field(default=None, gt=0)
     active: bool = True
@@ -116,6 +120,16 @@ class RequestType(BaseModel):
         return cleaned
 
 
+class Boundary(BaseModel):
+    """Phrases that fit types of several units: the chatbot asks which one (PLAN §3.3)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    phrases: tuple[str, ...] = Field(min_length=1)
+    question: str = Field(min_length=1)
+    types: tuple[str, ...] = Field(min_length=2)
+
+
 class _CatalogFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -124,6 +138,7 @@ class _CatalogFile(BaseModel):
     default_unit: str
     units: tuple[UnitSpec, ...]
     types: tuple[RequestType, ...]
+    boundaries: tuple[Boundary, ...] = ()
 
 
 class TicketCatalog:
@@ -132,6 +147,7 @@ class TicketCatalog:
         self.default_unit = data.default_unit
         self.units: dict[str, UnitSpec] = {unit.code: unit for unit in data.units}
         self.types: dict[str, RequestType] = {t.id: t for t in data.types}
+        self.boundaries = data.boundaries
 
     def get(self, type_id: str) -> RequestType | None:
         return self.types.get(type_id)
@@ -175,6 +191,10 @@ def _check(data: _CatalogFile) -> list[str]:
                 problems.append(f"{t.id}: khóa ô sai dạng {spec.key!r}")
             if spec.type == "select" and not spec.options:
                 problems.append(f"{t.id}.{spec.key}: ô chọn cần options")
+    for boundary in data.boundaries:
+        for type_id in boundary.types:
+            if type_id not in seen:
+                problems.append(f"boundaries: loại {type_id!r} không tồn tại")
     for unit in units:
         if f"{unit}.khac" not in seen:
             problems.append(f"Bộ phận {unit} cần loại {unit}.khac")

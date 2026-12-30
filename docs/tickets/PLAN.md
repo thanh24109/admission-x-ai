@@ -1,7 +1,7 @@
 # Kế hoạch: Ticket hỗ trợ sinh viên (chatbot hướng dẫn tạo ticket)
 
-**Trạng thái:** T1 (backend) và T2 (giao diện) xong ngày 2026-12-12; T3–T6 chưa làm. Lập ngày 2026-12-02, viết lại ngày 2026-12-10 theo hướng mới (§1). Các câu hỏi 1–6 ở §12 đã chốt theo phương án mặc định.
-**Liên quan:** `docs/intent/DESIGN.md` (registry ý định, giai đoạn I2), `docs/ai/phase-1/tool-contracts.md` (§5 `offer_handover`, §6 `create_handover_ticket`), `docs/agentic-rag/PLAN.md`, các bản mẫu giao diện trong `DemoUiFlow/`.
+**Trạng thái:** T1 (backend) và T2 (giao diện) xong ngày 2026-12-12; T3 (chatbot hướng dẫn) xong ngày 2026-12-28; T4–T6 chưa làm. Lập ngày 2026-12-02, viết lại ngày 2026-12-10 theo hướng mới (§1). Các câu hỏi 1–6 ở §12 đã chốt theo phương án mặc định.
+**Liên quan:** `docs/intent/DESIGN.md` (registry ý định, giai đoạn I2), `docs/ai/phase-1/tool-contracts.md` (§5 `offer_handover`, §6 `create_handover_ticket`), `docs/CHATBOT_PLAN.md`, các bản mẫu giao diện trong `DemoUiFlow/`.
 
 ---
 
@@ -218,6 +218,11 @@ Chạy trong `answer_turn`, dựa trên khung ý định (`IntentFrame`) và dan
 - Bộ phận suy ra từ danh mục, không do LLM viết ra; mã loại do LLM chọn phải nằm trong `enum` của danh mục.
 - Khách chưa đăng nhập: bot vẫn hướng dẫn, nhưng thẻ "Xem và gửi" đổi thành lời mời đăng nhập; nháp được giữ lại sau khi đăng nhập.
 - Bước nhận diện cần ý định chạy thật (`INTENT_MODE=on`, giai đoạn I2 của `docs/intent/DESIGN.md`). Trước khi có I2, chỉ dùng hai cửa: `HANDOVER_ANSWER` và nút "Hỏi cán bộ"; khi mô hình lỗi, `rules.classify_by_rules` vẫn cho ra ý định để chọn loại.
+
+**Đã làm (2026-12-28), khác thiết kế ở ba điểm**
+- Chọn loại bằng luật trong `catalog.yaml` (`phrases`, `boundaries`, `safety_note`; `services/tickets/draft.py`), không cần `INTENT_MODE=on` và không gọi thêm mô hình.
+- Bot vẫn trả lời từ văn bản như cũ rồi gắn thẻ "Xem và gửi" bên dưới, thay vì bỏ qua tra cứu: câu "em mất thẻ sinh viên" cần cả hướng dẫn lẫn yêu cầu.
+- Ô còn thiếu do sinh viên điền trong form (thẻ có ghi tên các ô đó), bot không hỏi lại trong chat. Nháp chưa kèm văn bản liên quan; ticket có lưu `conversation_id` nhưng trang cán bộ chưa hiển thị hội thoại.
 
 ### 7.2 AI hỗ trợ cán bộ
 

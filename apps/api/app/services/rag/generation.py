@@ -101,6 +101,7 @@ def passages_prompt(
     *,
     cohort: int | None = None,
     needs_cohort: bool = False,
+    queries: list[str] | None = None,
 ) -> str:
     """The user message: numbered passages as they were indexed, the cohort, the question."""
     blocks = "\n\n".join(
@@ -108,7 +109,8 @@ def passages_prompt(
     )
     return (
         f"{blocks}\n\n=== HẾT CÁC ĐOẠN ===\n{cohort_line(cohort, needs_cohort)}\n"
-        f"CÂU HỎI: {question}"
+        + (f"THUẬT NGỮ VĂN BẢN LIÊN QUAN: {'; '.join(queries)}\n" if queries else "")
+        + f"CÂU HỎI: {question}"
     )
 
 
@@ -225,7 +227,9 @@ async def answer_question(
     vector: list[float] | None = None,
     filters: dict[str, Any] | None = None,
     cohort: int | None = None,
+    queries: list[str] | None = None,
 ) -> RagAnswer:
+    """`queries`: the question in the documents' terms (intent step), searched along with it."""
     try:
         found = await search(
             db,
@@ -242,6 +246,8 @@ async def answer_question(
             vector_weight=settings.rag_vector_weight,
             vector_unaccented=settings.rag_vector_unaccented,
             add_new_cohort=False,
+            extra_queries=queries,
+            extra_weight=settings.rag_extra_query_weight,
         )
     except EmbeddingError as exc:
         logger.warning("RAG retrieval failed: %s", exc.code)
@@ -266,7 +272,9 @@ async def answer_question(
     )
 
     passages = [source.content for source in sources]
-    prompt = passages_prompt(question, sources, cohort=cohort, needs_cohort=found.needs_cohort)
+    prompt = passages_prompt(
+        question, sources, cohort=cohort, needs_cohort=found.needs_cohort, queries=queries
+    )
     good: list[CheckedPoint] = []
     errors: list[str] = []
     correction = ""

@@ -236,15 +236,14 @@ describe("document pipeline mapping", () => {
     assert.equal(image.version.provenance, null);
   });
 
-  it("draws the lifecycle: upload, extraction, review, curation, index", () => {
+  it("draws the lifecycle: upload, extraction, review, index", () => {
     const steps = lifecycleFromPipeline({ ...STATE, extractionStatus: "needs_vlm" }, "30/10/2026 09:00");
     assert.deepEqual(
       steps.map((step) => [step.label, step.state]),
       [
         ["Đã tải lên", "done"],
         ["Trích xuất", "current"],
-        ["Duyệt trích xuất", "upcoming"],
-        ["Sàng lọc", "upcoming"],
+        ["Duyệt & đưa vào kho", "upcoming"],
         ["Đã index", "upcoming"],
       ]
     );

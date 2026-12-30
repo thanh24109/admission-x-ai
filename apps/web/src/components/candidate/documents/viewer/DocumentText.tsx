@@ -7,7 +7,8 @@ export function pageAnchor(page: number): string {
   return `trang-${page}`;
 }
 
-function Block({ block }: { block: MarkdownBlock }) {
+/** One Markdown block as React (never raw HTML): headings, lists, tables, paragraphs. */
+export function MarkdownBlockView({ block }: { block: MarkdownBlock }) {
   switch (block.kind) {
     case "heading":
       return block.level <= 2 ? (
@@ -81,7 +82,7 @@ export function DocumentText({ document }: { document: LibraryDetail }) {
           )}
           <div className="text-[13px] sm:text-sm leading-relaxed text-[#334155] dark:text-[#CBD5E1] break-words">
             {page.blocks.map((block, blockIndex) => (
-              <Block key={blockIndex} block={block} />
+              <MarkdownBlockView key={blockIndex} block={block} />
             ))}
           </div>
         </section>

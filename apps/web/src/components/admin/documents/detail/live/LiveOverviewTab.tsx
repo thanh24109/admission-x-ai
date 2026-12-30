@@ -40,8 +40,8 @@ const NEXT_STEP: Partial<Record<ReturnType<typeof pipelineStage>, string>> = {
   extracting: "Worker đang đọc từng trang; trang này tự cập nhật.",
   needs_vlm: "Các trang scan/ảnh đang chờ Gemini đọc. Trang có chữ đã có Markdown nháp.",
   extraction_failed: "Xem nhật ký ở tab Xử lý & nhật ký, rồi trích xuất lại.",
-  needs_extraction_review: "Bản nháp đã sẵn sàng: đối chiếu với file gốc, sửa và duyệt ở tab Duyệt & sàng lọc.",
-  needs_curation_review: "Nội dung đã duyệt: chọn giữ hoặc loại từng phần ở tab Duyệt & sàng lọc, rồi duyệt để index.",
+  needs_extraction_review: "Bản nháp đã sẵn sàng: đối chiếu với file gốc, sửa chữ, xem các đoạn và đưa vào kho ở tab Duyệt & đưa vào kho.",
+  needs_curation_review: "Bản nháp đã sẵn sàng: đối chiếu với file gốc, sửa chữ, xem các đoạn và đưa vào kho ở tab Duyệt & đưa vào kho.",
   indexing: "Đang chia chunk và tạo embedding; trang này tự cập nhật.",
   indexed: "Tài liệu đã được index và dùng được trong Chat AI học vụ.",
   index_failed: "Xem lý do ở tab Xử lý & nhật ký.",
@@ -180,7 +180,7 @@ export function LiveOverviewTab({
                   onClick={() => onNavigateTab("review")}
                   className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Đi tới Duyệt &amp; sàng lọc
+                  Đi tới Duyệt &amp; đưa vào kho
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}

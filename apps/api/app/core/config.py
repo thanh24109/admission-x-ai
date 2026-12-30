@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     # in the provider order of CHAT_MODEL_ORDER (the next one is used on 429/5xx/404). Measured on
     # the crawldataepu question sets: gpt-6-luna 53/54 and 18/19, gemini-3.1-flash-lite 53/54 and
     # 19/19, gpt-4o-mini 42/54 (and retired on 14/1/2027). A provider without a key is skipped.
-    openai_chat_models: str = "gpt-6-luna"
+    openai_chat_models: str = "gpt-5.4-mini,gpt-4.1-mini,gpt-4o-mini"
     gemini_chat_models: str = "gemini-3.1-flash-lite"
     chat_model_order: str = "openai,gemini"
     # A chat answer should not wait for the VLM's long timeout: past it the next model answers.
@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     # without accents also use the vector side. Measured on the crawldataepu question sets
     # (docs/rag-epu/PLAN.md R2): 0.3 + vectors for them finds 54/54, 19/19, 24/24 in the top 8;
     # at 1.0 weak vector ranks push keyword hits out (50/54).
+    # Weight of the intent step's search queries together, against 1 for the question itself.
+    rag_extra_query_weight: float = 0.5
     rag_vector_weight: float = 0.3
     rag_vector_unaccented: bool = True
     # Cohort (Dxx) assumed when neither the question, the conversation nor the profile names
@@ -115,8 +117,9 @@ class Settings(BaseSettings):
 
     # Intent recognition (docs/intent/DESIGN.md): off = old flow only; shadow = the understanding
     # step runs, its frame is traced and its rewrite replaces the follow-up rewrite, but answers
-    # still take the old route. "on" (dispatch by intent) comes with stage I2.
-    intent_mode: Literal["off", "shadow"] = "off"
+    # still take the old route; on = its search queries (the documents' own terms) are searched
+    # together with the question, after PhoBERT let the question through.
+    intent_mode: Literal["off", "shadow", "on"] = "off"
 
     # Academic ReAct Agent configuration (PLAN.md §Giai đoạn 2). Off by default (decided
     # 2026-12-27): the EPU corpus is small enough for one search, so multi-step questions take

@@ -70,6 +70,30 @@ class Notice(BaseModel):
     options: list[NoticeOption] = Field(default_factory=list)
 
 
+class TicketDraftOption(BaseModel):
+    request_type: str
+    label: str
+    unit_code: str
+    unit_name: str
+    confidential: bool = False
+    # Values read from the student's words, and labels of the required fields still empty.
+    fields: dict[str, Any] = Field(default_factory=dict)
+    missing_fields: list[str] = Field(default_factory=list)
+
+
+class TicketDraft(BaseModel):
+    """A support request the student may review and send; the chatbot never creates it."""
+
+    # request (needs staff to act) | personal (about the student's own record) | no_answer
+    reason: str
+    # Asked when `options` belong to different units.
+    question: str | None = None
+    note: str | None = None
+    subject: str
+    body: str
+    options: list[TicketDraftOption] = Field(min_length=1)
+
+
 class AnswerDetails(BaseModel):
     """What an answer has besides its text and citations (chat_messages.details)."""
 
@@ -79,6 +103,7 @@ class AnswerDetails(BaseModel):
     points: list[AnswerPoint] = Field(default_factory=list)
     documents: list[DocumentCard] = Field(default_factory=list)
     notices: list[Notice] = Field(default_factory=list)
+    ticket_draft: TicketDraft | None = None
 
 
 class DocumentFileLink(BaseModel):

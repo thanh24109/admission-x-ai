@@ -11,6 +11,7 @@ Same rules as crawldataepu chatbot/tra_loi.py (`tim_nguyen_van`, `tim_trich`, `c
   validity note, label) or in the question; years of the passage, list numbering and numbers of
   names found in the passage ("Điều 5", "Tiếng Anh 1") are allowed, as are the percentages of a
   quoted "(a1×4 + a2×6)/10" formula;
+- a point must say something itself: "… như sau:" with nothing after it is refused;
 - a link of a point must be in a quoted passage.
 
 `check_points` returns the points that pass, each with the real text of its quotes, and the
@@ -189,6 +190,12 @@ def check_points(
         text = point["text"].strip()
         if not evidence:
             errors.append(f'Ý "{text[:100]}" không có trích dẫn hợp lệ.')
+            continue
+        if text.endswith(":"):
+            errors.append(
+                f'Ý "{text[:100]}" chỉ là câu dẫn. Bỏ câu dẫn và viết ngay nội dung cụ thể '
+                "(từng mức, từng trường hợp, con số) thành các ý có trích dẫn."
+            )
             continue
         quoted = " ".join(passages[e.passage - 1] for e in evidence)
         links = [link.rstrip(".,;)") for link in _LINK.findall(text)]

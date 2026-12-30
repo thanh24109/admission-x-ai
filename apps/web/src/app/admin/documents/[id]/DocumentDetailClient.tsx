@@ -172,20 +172,32 @@ export function DocumentDetailClient({
 
   const reloadPipeline = livePipeline.reload;
 
-  // Signed URL of an image original, shown next to the Markdown in the review tab.
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const isImage = document.fileType === "jpg" || document.fileType === "png";
+  // Signed URL of the original (PDF or picture), shown next to the text in the review tab.
+  const [originalUrl, setOriginalUrl] = useState<string | null>(null);
+  const showsOriginal = ["pdf", "jpg", "png"].includes(document.fileType ?? "");
   useEffect(() => {
-    if (!isLive || liveState !== "ready" || !isImage) return;
+    if (!isLive || liveState !== "ready" || !showsOriginal) return;
     let cancelled = false;
     service
       .fileUrl(document.id, true)
-      .then((link) => !cancelled && setImageUrl(link.url))
-      .catch(() => !cancelled && setImageUrl(null));
+      .then((link) => !cancelled && setOriginalUrl(link.url))
+      .catch(() => !cancelled && setOriginalUrl(null));
     return () => {
       cancelled = true;
     };
-  }, [isLive, liveState, isImage, service, document.id]);
+  }, [isLive, liveState, showsOriginal, service, document.id]);
+  // "Văn bản bị thay thế" of the review form: documents of the knowledge base by name or number.
+  const searchDocuments = useCallback(
+    async (query: string) => {
+      const found = await service.list(
+        { search: query, category: "", fileType: "", status: "", sortBy: "newest" },
+        1,
+        10
+      );
+      return found.items.map((item) => ({ id: item.id, title: getDocumentTitle(item), docCode: item.meta?.docCode ?? null }));
+    },
+    [service]
+  );
   const onExtractionStarted = useCallback(
     (started: { document: KnowledgeDocument }) => {
       setDocument(started.document);
@@ -496,6 +508,7 @@ export function DocumentDetailClient({
               extraction={liveData?.extraction}
               error={livePipeline.error}
               onOpenOriginal={() => openDocumentPage(1)}
+              documentTitle={getDocumentTitle(document)}
               geminiRunning={geminiRunning}
               geminiRetryAt={geminiJob?.status === "queued" ? geminiJob.retryAt : null}
               geminiNote={geminiJob?.status === "queued" ? geminiJob.error : null}
@@ -511,8 +524,10 @@ export function DocumentDetailClient({
               documentId={document.id}
               service={reviewService}
               isAdmin={isAdmin && !imported}
-              imageUrl={imageUrl}
+              fileType={document.fileType ?? ""}
+              originalUrl={originalUrl}
               onOpenOriginal={() => openDocumentPage(1)}
+              searchDocuments={searchDocuments}
               refreshKey={reviewRefreshKey}
               onChanged={() => {
                 reloadDocumentQuietly();

@@ -53,6 +53,8 @@ VALIDITY_WEIGHTS = {"in_force": 1.0, "transitional": 1.0, "to_verify": 0.8}
 VECTOR_CANDIDATES = 5000
 KEYWORD_CANDIDATES = 5000
 EXTRA_NEW_COHORT_PASSAGES = 3
+# Best passages of the newest cohort looked through for them.
+NEW_COHORT_CANDIDATES = 40
 
 # Chunks a question may be answered from (current, approved, indexed, published or draft).
 _BASE = """
@@ -78,7 +80,9 @@ def _filters_sql(*, document: bool, category: bool, cohort: bool) -> str:
 def _vector_query(filters: str) -> text:
     return text(
         f"""
-        select c.id
+        select c.id, d.validity,
+               1 - (c.embedding operator(extensions.<=>)
+                    cast(cast(:query as text) as extensions.vector)) as similarity
         {_BASE}
           and c.provider = :provider and c.model = :model and c.embedding is not null
           {filters}
@@ -110,7 +114,7 @@ def _bm25_query(filters: str) -> text:
             where t.plain = :plain and t.term = any(cast(:terms as text[]))
         ),
         df as (select term, count(*)::float8 as df from hits group by term)
-        select h.chunk_id as id,
+        select h.chunk_id as id, d.validity,
                sum(ln(1 + (s.n - df.df + 0.5) / (df.df + 0.5))
                    * h.tf * {BM25_K1 + 1}
                    / (h.tf + {BM25_K1} * ({1 - BM25_B} + {BM25_B} * b.term_count / s.avgdl)))
@@ -123,7 +127,7 @@ def _bm25_query(filters: str) -> text:
         join knowledge_documents d on d.id = c.document_id
         where true
           {filters}
-        group by h.chunk_id
+        group by h.chunk_id, d.validity
         order by score desc
         limit :limit
         """
@@ -230,9 +234,10 @@ async def _ranked(
     use_keywords: bool,
     params: dict[str, Any],
     filters: str,
-) -> tuple[list[uuid.UUID], list[uuid.UUID]]:
-    vector_ids: list[uuid.UUID] = []
-    keyword_ids: list[uuid.UUID] = []
+) -> tuple[list[Any], list[Any]]:
+    """Best-first rows (id, validity, similarity of vector rows); no text is fetched here."""
+    vector_rows: list[Any] = []
+    keyword_rows: list[Any] = []
     if use_vector and query_vector is not None:
         rows = await db.execute(
             _vector_query(filters),
@@ -244,14 +249,14 @@ async def _ranked(
                 "limit": VECTOR_CANDIDATES,
             },
         )
-        vector_ids = [row.id for row in rows]
+        vector_rows = list(rows)
     if use_keywords and keyword_terms:
         rows = await db.execute(
             _bm25_query(filters),
             {**params, "terms": keyword_terms, "plain": plain, "limit": KEYWORD_CANDIDATES},
         )
-        keyword_ids = [row.id for row in rows]
-    return vector_ids, keyword_ids
+        keyword_rows = list(rows)
+    return vector_rows, keyword_rows
 
 
 async def _details(
@@ -303,7 +308,8 @@ async def _fused(
     category_id: uuid.UUID | None,
     vector_weight: float,
     vector_unaccented: bool,
-) -> tuple[list[Source], int, int]:
+) -> tuple[dict[uuid.UUID, float], int, int]:
+    """Chunk id → fused score (RRF × validity weight) of one query, best first."""
     use_vector = mode in ("hybrid", "vector") and not (
         plain and mode == "hybrid" and not vector_unaccented
     )
@@ -316,7 +322,7 @@ async def _fused(
     filters = _filters_sql(
         document=document_id is not None, category=category_id is not None, cohort=True
     )
-    vector_ids, keyword_ids = await _ranked(
+    vector_rows, keyword_rows = await _ranked(
         db,
         query_vector=query_vector,
         keyword_terms=keyword_terms,
@@ -327,21 +333,50 @@ async def _fused(
         params=params,
         filters=filters,
     )
-    fused = rrf(keyword_ids, vector_ids, weights=(1.0, vector_weight))
-    rows = await _details(db, list(fused), query_vector)
-    keyword_set = set(keyword_ids)
-    sources = []
-    for chunk_id, score in fused.items():
-        row = rows.get(chunk_id)
-        if row is None:
-            continue
-        weight = VALIDITY_WEIGHTS.get(row.validity, 0.0)
-        similarity = row.similarity
-        close = similarity is not None and float(similarity) >= min_similarity
-        if weight and (close or chunk_id in keyword_set):
-            sources.append(_source(row, score * weight))
-    sources.sort(key=lambda source: source.score, reverse=True)
-    return sources, len(vector_ids), len(keyword_ids)
+    fused = rrf(
+        [row.id for row in keyword_rows],
+        [row.id for row in vector_rows],
+        weights=(1.0, vector_weight),
+    )
+    validity = {row.id: row.validity for row in (*vector_rows, *keyword_rows)}
+    # Kept when it matched keywords or is close enough in meaning.
+    kept = {row.id for row in keyword_rows}
+    kept |= {
+        row.id
+        for row in vector_rows
+        if row.similarity is not None and float(row.similarity) >= min_similarity
+    }
+    scores = {
+        chunk_id: score * weight
+        for chunk_id, score in fused.items()
+        if chunk_id in kept and (weight := VALIDITY_WEIGHTS.get(validity[chunk_id], 0.0))
+    }
+    return best_first(scores), len(vector_rows), len(keyword_rows)
+
+
+def best_first(scores: dict[uuid.UUID, float]) -> dict[uuid.UUID, float]:
+    return dict(sorted(scores.items(), key=lambda item: item[1], reverse=True))
+
+
+async def _load(
+    db: AsyncSession, scores: dict[uuid.UUID, float], query_vector: str | None, limit: int
+) -> list[Source]:
+    """The passages of the best `limit` chunks. Only these are read in full: fetching the text
+    of every candidate took seconds over the network."""
+    ids = list(scores)[:limit]
+    rows = await _details(db, ids, query_vector)
+    return [_source(rows[i], scores[i]) for i in ids if i in rows]
+
+
+def merge_rankings(
+    rankings: list[tuple[dict[uuid.UUID, float], float]],
+) -> dict[uuid.UUID, float]:
+    """One best-first ranking from several searches: weighted sum of each chunk's scores."""
+    merged: dict[uuid.UUID, float] = {}
+    for scores, weight in rankings:
+        for chunk_id, score in scores.items():
+            merged[chunk_id] = merged.get(chunk_id, 0.0) + weight * score
+    return best_first(merged)
 
 
 async def search(
@@ -360,12 +395,18 @@ async def search(
     vector_weight: float = 0.3,
     vector_unaccented: bool = False,
     add_new_cohort: bool = True,
+    extra_queries: list[str] | None = None,
+    extra_weight: float = 1.0,
 ) -> Retrieval:
     """Best passages for `question`, best first, with what the answer must know about cohorts.
 
     `add_new_cohort`: when the cohort is unknown, add the best passages of the newest cohorts'
     regulation (the answer pipeline does not: option A of PLAN.md answers by the default
     cohort and offers the cohort choice instead).
+
+    `extra_queries`: other wordings of the question (the intent step's, in the documents' terms);
+    each is searched the same way and the ranks are fused, all of them together weighing
+    `extra_weight` against 1 for the question itself.
 
     `vector`: the embedding of the question if already computed (it is reused when writing the
     abbreviations out changes nothing). `filters` may contain `document_id` and `category_id`.
@@ -390,18 +431,44 @@ async def search(
         "vector_weight": vector_weight,
         "vector_unaccented": vector_unaccented,
     }
-    sources, vector_hits, keyword_hits = await _fused(
+    scores, vector_hits, keyword_hits = await _fused(
         db, provider, cohort=cohort if cohort is not None else default_cohort, **common
     )
-    sources = sources[:top_k]
+    notes: list[str] = []
+    extras = [q for q in dict.fromkeys(extra_queries or []) if q.strip() and q != question]
+    if extras:
+        extra_texts = [expand_question(q) for q in extras]
+        vectors = (
+            await provider.embed(extra_texts, task="query")
+            if mode != "bm25"
+            else [None] * len(extras)
+        )
+        rankings = [(scores, 1.0)]
+        for text, extra_vector in zip(extras, vectors, strict=True):
+            terms = keyword_query(text)
+            found, _, _ = await _fused(
+                db,
+                provider,
+                cohort=cohort if cohort is not None else default_cohort,
+                **{
+                    **common,
+                    "query_vector": _vector_literal(extra_vector) if extra_vector else None,
+                    "keyword_terms": terms.terms,
+                    "plain": terms.plain,
+                },
+            )
+            rankings.append((found, extra_weight / len(extras)))
+        scores = merge_rankings(rankings)
+        notes.append(f"+{len(extras)} truy vấn theo thuật ngữ văn bản")
+    sources = await _load(db, scores, query_vector, top_k)
     needs_cohort = (
         cohort is None
         and document_id is None
         and any(source.cohort_bound for source in sources[:5])
     )
-    notes: list[str] = []
     if needs_cohort and add_new_cohort:
-        newer, _, _ = await _fused(db, provider, cohort=new_cohort, **common)
+        newer_scores, _, _ = await _fused(db, provider, cohort=new_cohort, **common)
+        newer = await _load(db, newer_scores, query_vector, NEW_COHORT_CANDIDATES)
         have = {source.chunk_id for source in sources}
         extra = [
             source

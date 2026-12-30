@@ -504,6 +504,7 @@ export function AcademicChatWorkspace() {
         points: reply.points.length > 0 ? reply.points : undefined,
         documents: reply.documents.length > 0 ? reply.documents : undefined,
         notices: reply.notices.length > 0 ? reply.notices : undefined,
+        ticketDraft: reply.ticketDraft,
       };
       setConversations((prev) => {
         const current = prev.find((c) => c.id === targetId);
@@ -746,6 +747,7 @@ export function AcademicChatWorkspace() {
               onOpenDocument={handleOpenDocument}
               onChooseCohort={handleChooseCohort}
               supportHrefFor={supportHrefFor}
+              ticketConversationId={activeConversationId}
               suggestions={suggestions}
               onAsk={handleSelectQuestion}
             />

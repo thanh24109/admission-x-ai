@@ -1,7 +1,7 @@
 """Full flow of an image document, end to end on a real database (no network):
 
-upload → extract → Gemini (fake) → HITL 1 review → HITL 2 curation → index (fake embeddings,
-real pgvector) → RAG answer with citations (fake chat model).
+upload → extract → Gemini (fake) → the one-screen review (preview, publish) → index (fake
+embeddings, real pgvector) → RAG answer with citations (fake chat model) → reopen.
 """
 
 from __future__ import annotations
@@ -83,7 +83,8 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     )
     assert uploaded.status_code == 201, uploaded.text
     doc_id = uploaded.json()["id"]
-    assert (await client.post(f"{BASE}/{doc_id}/extract", headers=admin)).status_code == 202
+    extract = await client.post(f"{BASE}/{doc_id}/extract", json={"mode": "vlm"}, headers=admin)
+    assert extract.status_code == 202, extract.text
 
     gemini = FakeGemini(
         _blocks(
@@ -98,7 +99,7 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     assert await worker.run_once() is True  # extract
     assert await worker.run_once() is True  # Gemini
 
-    # --- HITL 1 ------------------------------------------------------------------------------
+    # --- review: the text ----------------------------------------------------------------------
     review = (await client.get(f"{BASE}/{doc_id}/review", headers=staff)).json()
     assert review["review_status"] == "needs_extraction_review"
     assert "## Học bổng khuyến khích học tập" in review["extracted_markdown"]
@@ -121,37 +122,41 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     )
     assert event["chars_after"] == event["chars_before"] + 1
 
+    # --- review: chunks and publication -------------------------------------------------------
+    preview = {"version_id": version_id, "markdown": edited}
+    assert (
+        await client.post(f"{BASE}/{doc_id}/review/preview", json=preview, headers=staff)
+    ).status_code == 403
+    previewed = await client.post(f"{BASE}/{doc_id}/review/preview", json=preview, headers=admin)
+    assert previewed.status_code == 200, previewed.text
+    shown = previewed.json()
+    assert shown["structure"] == "theo_de_muc"
+    assert [
+        (c["position"], c["label"], c["page_from"], c["excluded"]) for c in shown["chunks"]
+    ] == [
+        (0, "Học bổng khuyến khích học tập", 1, False),
+        (1, "Liên hệ", 1, False),
+    ]
+    assert shown["chunks"][0]["text"].startswith("Học bổng KKHT\nHọc bổng khuyến khích học tập\n\n")
+
+    info = {"doc_type": "regulation", "issuing_number": "15/QĐ-ĐHĐL", "validity": "in_force"}
+    publish = {"version_id": version_id, "markdown": edited, "excluded": [1], "info": info}
     stale = await client.post(
-        f"{BASE}/{doc_id}/review/approve",
-        json={"version_id": "00000000-0000-0000-0000-000000000000"},
+        f"{BASE}/{doc_id}/review/publish",
+        json={**publish, "version_id": "00000000-0000-0000-0000-000000000000"},
         headers=admin,
     )
     assert stale.status_code == 409 and stale.json()["detail"]["code"] == "version_changed"
-    approved = await client.post(
-        f"{BASE}/{doc_id}/review/approve", json={"version_id": version_id}, headers=admin
-    )
-    assert approved.status_code == 200, approved.text
-    review = approved.json()
-    assert review["review_status"] == "needs_curation_review"
+    curated = await client.post(f"{BASE}/{doc_id}/review/publish", json=publish, headers=admin)
+    assert curated.status_code == 202, curated.text
+    review = curated.json()
+    assert review["review_status"] == "curation_approved"
+    assert review["index_status"] == "indexing"
+    assert review["info"]["doc_code"] == "qd-15" and review["info"]["doc_type"] == "regulation"
     assert [(s["heading"], s["source_pages"], s["decision"]) for s in review["sections"]] == [
         ("Học bổng khuyến khích học tập", [1], "keep"),
-        ("Liên hệ", [1], "keep"),
+        ("Liên hệ", [1], "exclude"),
     ]
-
-    # --- HITL 2 ------------------------------------------------------------------------------
-    contact = review["sections"][1]["id"]
-    decided = await client.put(
-        f"{BASE}/{doc_id}/sections",
-        json={"version_id": version_id, "decisions": [{"id": contact, "decision": "exclude"}]},
-        headers=admin,
-    )
-    assert [s["decision"] for s in decided.json()["sections"]] == ["keep", "exclude"]
-    curated = await client.post(
-        f"{BASE}/{doc_id}/curation/approve", json={"version_id": version_id}, headers=admin
-    )
-    assert curated.status_code == 202, curated.text
-    assert curated.json()["review_status"] == "curation_approved"
-    assert curated.json()["index_status"] == "indexing"
     key = f"documents/{doc_id}/v1/curated.md"
     curated_md = storage.markdown.objects[key][0].decode()
     assert "3,20" in curated_md and "Công tác sinh viên" not in curated_md
@@ -241,17 +246,18 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     assert result.answer == HANDOVER_ANSWER and result.status == "not_found"
 
     # --- reopen and index again -------------------------------------------------------------
-    reopen = {"version_id": version_id, "target": "curation"}
+    reopen = {"version_id": version_id}
     assert (
         await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=staff)
     ).status_code == 403
     reopened = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
     assert reopened.status_code == 200, reopened.text
     review = reopened.json()
-    assert review["review_status"] == "needs_curation_review"
+    # Same version, the ADMIN's edit is kept, and the document no longer answers.
+    assert review["version_id"] == version_id and review["version_no"] == 1
+    assert review["review_status"] == "needs_extraction_review"
     assert review["index_status"] == "not_indexed" and review["chunk_count"] == 0
-    # The choices are still there, and the document no longer answers.
-    assert [s["decision"] for s in review["sections"]] == ["keep", "exclude"]
+    assert "3,20" in review["reviewed_markdown"]
     async with sessions() as session:
         result = await generation.answer_question(
             session,
@@ -264,21 +270,11 @@ async def test_an_image_goes_from_upload_to_a_cited_answer(docs_api, monkeypatch
     assert result.handover is True
     again = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
     assert again.status_code == 409 and again.json()["detail"]["code"] == "not_reviewable"
-
-    curated = await client.post(
-        f"{BASE}/{doc_id}/curation/approve", json={"version_id": version_id}, headers=admin
-    )
-    assert curated.status_code == 202, curated.text
-    assert await worker.run_once() is True
-    reopen["target"] = "extraction"
-    reopened = await client.post(f"{BASE}/{doc_id}/review/reopen", json=reopen, headers=admin)
-    assert reopened.status_code == 200, reopened.text
-    review = reopened.json()
-    # Back to the editor: same version, the ADMIN's edit is kept, sections are cut again later.
-    assert review["version_id"] == version_id and review["version_no"] == 1
-    assert review["review_status"] == "needs_extraction_review"
-    assert "3,20" in review["reviewed_markdown"] and review["sections"] == []
-    assert review["chunk_count"] == 0
+    # The excluded chunk is still unticked in the next preview.
+    shown = (
+        await client.post(f"{BASE}/{doc_id}/review/preview", json=preview, headers=admin)
+    ).json()
+    assert [c["excluded"] for c in shown["chunks"]] == [False, True]
     assert (await client.get(f"{BASE}/{doc_id}", headers=admin)).json()[
         "processing_status"
     ] == "processing"

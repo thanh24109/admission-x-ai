@@ -95,8 +95,14 @@ thức ngoài.
 Nếu không phải answered thì để points rỗng.
 
 Khi answered:
-- Ý đầu tiên trả lời thẳng câu hỏi. Thường chỉ cần 1-2 ý, tối đa 5 ý (trừ câu hỏi cách làm). \
+- Ý đầu tiên trả lời thẳng câu hỏi. Thường chỉ cần 1-3 ý, tối đa 8 ý (trừ câu hỏi cách làm). \
 Không thêm thông tin sinh viên không hỏi, không chào hỏi, không nhắc đến "đoạn trích".
+- Nêu nội dung cụ thể: con số, mức xử lý, thời hạn, phòng, giấy tờ. Không trả lời chung chung \
+kiểu "bị xử lý theo quy định" hay "do Trường quy định" khi có đoạn nêu rõ; tìm hết các ĐOẠN trước \
+khi chọn đoạn để trích. Nếu quy định gồm nhiều mức hoặc nhiều trường hợp (ví dụ các trường hợp bị \
+cảnh báo, các mức hoàn học phí), nêu ĐỦ các mức chính, mỗi mức một ý. Không viết câu dẫn kết thúc \
+bằng dấu hai chấm.
+- Câu hỏi có nhiều vế thì trả lời đủ từng vế.
 - Câu hỏi cách làm, thao tác trên cổng sinh viên hay ứng dụng: chọn một hướng dẫn đúng nhất rồi \
 nêu ĐỦ mọi bước theo đúng thứ tự, từ lúc vào chức năng đến bước cuối, kèm tên nút hoặc đường dẫn \
 menu. Mỗi bước là một ý (tối đa 10 ý). Không viết câu dẫn kiểu "thực hiện các bước sau".

@@ -115,6 +115,7 @@ export function toMessage(api: ApiMessage): ChatMessage {
     points: details.points.length ? details.points : undefined,
     documents: details.documents.length ? details.documents : undefined,
     notices: details.notices.length ? details.notices : undefined,
+    ticketDraft: details.ticketDraft,
     id: api.id,
     role: api.role,
     content: api.content,

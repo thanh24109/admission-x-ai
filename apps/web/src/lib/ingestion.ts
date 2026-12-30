@@ -478,10 +478,10 @@ export const PIPELINE_STAGE_TEXT: Record<PipelineStageKey, { label: string; note
   extracting: { label: "Đang trích xuất", note: "Worker đang đọc từng trang" },
   needs_vlm: { label: "Chờ Gemini", note: "Có trang scan hoặc ảnh, Gemini đọc ở bước tiếp theo" },
   extraction_failed: { label: "Lỗi trích xuất", note: "Xem nhật ký và trích xuất lại" },
-  needs_extraction_review: { label: "Chờ duyệt trích xuất", note: "ADMIN đối chiếu bản nháp với file gốc" },
-  extraction_approved: { label: "Đã duyệt trích xuất", note: "Chờ sàng lọc nội dung" },
-  needs_curation_review: { label: "Chờ duyệt sàng lọc", note: "ADMIN duyệt đề xuất giữ/loại" },
-  curation_approved: { label: "Đã duyệt sàng lọc", note: "Sẵn sàng index" },
+  needs_extraction_review: { label: "Chờ duyệt", note: "ADMIN sửa chữ, xem các đoạn, điền thông tin rồi đưa vào kho" },
+  extraction_approved: { label: "Chờ duyệt", note: "ADMIN sửa chữ, xem các đoạn, điền thông tin rồi đưa vào kho" },
+  needs_curation_review: { label: "Chờ duyệt", note: "ADMIN sửa chữ, xem các đoạn, điền thông tin rồi đưa vào kho" },
+  curation_approved: { label: "Đã duyệt", note: "Sẵn sàng index" },
   rejected: { label: "Bị từ chối", note: "Bản trích xuất bị từ chối, cần trích xuất lại" },
   indexing: { label: "Đang index", note: "Đang tạo chunk và embedding" },
   indexed: { label: "Đã index", note: "Sẵn sàng phục vụ RAG" },
@@ -490,6 +490,8 @@ export const PIPELINE_STAGE_TEXT: Record<PipelineStageKey, { label: string; note
 
 export const WARNING_LABELS: Record<string, string> = {
   needs_vlm: "Chờ Gemini đọc",
+  ocr_low_confidence: "Tesseract đọc chưa chắc chắn: đối chiếu với bản gốc",
+  little_text: "Trang có rất ít chữ",
   vlm_not_selected: "Không chọn Gemini nên chưa được đọc",
   unreadable_text_layer: "Lớp chữ bị lỗi mã hóa",
   images_not_read: "Có hình ảnh chưa được đọc",
@@ -560,20 +562,20 @@ export const PAGE_STATUS_LABELS: Record<PageStatus, string> = {
 
 export const EXTRACTION_MODE_TEXT: Record<ExtractionMode, { label: string; description: string }> = {
   auto: {
-    label: "Tự động (kết hợp)",
-    description: "Trang có chữ tốt đọc bằng PyMuPDF/Docling; trang scan, lớp chữ hỏng và ảnh gửi Gemini.",
+    label: "Tự động trên máy",
+    description: "Như kho văn bản EPU: trang có chữ tốt dùng luôn lớp chữ; trang scan, lớp chữ hỏng và ảnh đọc bằng Tesseract OCR. Không gửi gì ra ngoài, không tốn phí.",
   },
   parser_only: {
-    label: "Không dùng Gemini",
-    description: "Chỉ đọc chữ có sẵn trong tệp (PDF bằng PyMuPDF, DOCX bằng Docling). Trang scan hoặc lớp chữ hỏng để trống và được đánh dấu.",
+    label: "Tự động trên máy",
+    description: "Kiểu cũ, nay chạy như Tự động trên máy.",
   },
   by_page: {
     label: "Chọn trang cho Gemini",
-    description: "Chỉ các trang bạn nhập được gửi Gemini; các trang còn lại đọc bằng PyMuPDF.",
+    description: "Các trang bạn nhập (bảng phức tạp, ảnh chụp màn hình) được gửi Gemini; các trang còn lại đọc tự động trên máy.",
   },
   vlm: {
-    label: "Gemini VLM đọc ảnh",
-    description: "Gemini đọc toàn bộ ảnh theo từng khối nội dung (tiêu đề, đoạn, danh sách, bảng). Dành riêng cho ảnh JPG/PNG.",
+    label: "Gemini đọc ảnh",
+    description: "Gemini đọc toàn bộ ảnh theo từng khối nội dung (tiêu đề, đoạn, danh sách, bảng). Dành cho ảnh JPG/PNG khó đọc.",
   },
 };
 
@@ -675,14 +677,13 @@ export function lifecycleFromPipeline(state: DocumentPipelineState, uploadedAt: 
   })();
   const extracted = state.extractionStatus === "extracted";
   const review = state.reviewStatus;
-  const reviewDone = ["extraction_approved", "needs_curation_review", "curation_approved"].includes(review);
-  const curationDone = review === "curation_approved";
+  const reviewDone = review === "curation_approved";
   const indexed = state.indexStatus === "indexed";
   return [
     { label: "Đã tải lên", detail: uploadedAt, state: "done" },
     extraction,
     {
-      label: "Duyệt trích xuất",
+      label: "Duyệt & đưa vào kho",
       state:
         review === "rejected"
           ? "failed"
@@ -691,11 +692,6 @@ export function lifecycleFromPipeline(state: DocumentPipelineState, uploadedAt: 
             : extracted
               ? "current"
               : "upcoming",
-      tone: "warning",
-    },
-    {
-      label: "Sàng lọc",
-      state: curationDone ? "done" : reviewDone ? "current" : "upcoming",
       tone: "warning",
     },
     {

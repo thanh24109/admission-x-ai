@@ -26,6 +26,8 @@ def test_phobert_router_not_ready_when_files_missing(tmp_path):
 def test_dispatcher_phobert_fallback_when_weights_missing(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "router_mode", "phobert")
     monkeypatch.setattr(settings, "phobert_model_path", str(tmp_path / "no_model"))
+    # The router is cached per process: an earlier test may have loaded the real weights.
+    monkeypatch.setattr("app.ai.routing.phobert._ROUTER_INSTANCE", None)
 
     # Test out_of_scope query
     decision = route_academic_query("Thời tiết Hà Nội hôm nay thế nào?")

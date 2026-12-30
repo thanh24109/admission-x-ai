@@ -2,7 +2,6 @@
 
 Follows specifications defined in:
 - docs/ai/phase-2/data-contracts.md (ExtractedPage, ExtractedTable, ExtractedTextBlock)
-- docs/ai/phase-2/implementation-plan.md (Task 2.2 extraction contracts)
 
 Invariants:
 - page_number >= 1 (1-based index).

@@ -2,7 +2,7 @@
 
 > Bản thiết kế 2026-12-04, chưa triển khai. Cơ sở là các pain point trong
 > [../ideas/STUDENT_PAIN_POINTS.md](../ideas/STUDENT_PAIN_POINTS.md).
-> Thay thế dần bước router 4 nhãn của [../agentic-rag/PLAN.md](../agentic-rag/PLAN.md); không phá vỡ API hiện tại.
+> Thay thế dần bước router 4 nhãn của [../CHATBOT_PLAN.md](../CHATBOT_PLAN.md); không phá vỡ API hiện tại.
 
 ## 1. Vấn đề của luồng hiện tại
 

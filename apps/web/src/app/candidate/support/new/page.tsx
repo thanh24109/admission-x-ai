@@ -24,6 +24,7 @@ import {
   newIdempotencyKey,
   validateTicketForm,
 } from "@/lib/tickets";
+import { clearTicketDraft, readTicketDraft } from "@/lib/ticketDraft";
 import type { CatalogField, RequestType, TicketCatalog } from "@/lib/tickets";
 
 export default function NewSupportTicketPage() {
@@ -45,16 +46,18 @@ function NewTicketForm() {
   const router = useRouter();
   const params = useSearchParams();
   // The chatbot links here with what it gathered (PLAN §7): the student reviews it before sending.
-  const conversationId = params.get("conversation") ?? undefined;
-  const presetType = params.get("type") ?? "";
+  // A chat draft comes through sessionStorage (?draft=1): its text stays out of the URL.
+  const [draft] = useState(() => (params.get("draft") ? readTicketDraft() : null));
+  const conversationId = draft?.conversationId ?? params.get("conversation") ?? undefined;
+  const presetType = draft?.requestType ?? params.get("type") ?? "";
 
   const [catalog, setCatalog] = useState<TicketCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [unit, setUnit] = useState("");
   const [typeId, setTypeId] = useState("");
-  const [subject, setSubject] = useState(params.get("subject") ?? "");
-  const [body, setBody] = useState(params.get("body") ?? "");
-  const [fields, setFields] = useState<Record<string, string>>({});
+  const [subject, setSubject] = useState(draft?.subject ?? params.get("subject") ?? "");
+  const [body, setBody] = useState(draft?.body ?? params.get("body") ?? "");
+  const [fields, setFields] = useState<Record<string, string>>(draft?.fields ?? {});
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -114,6 +117,7 @@ function NewTicketForm() {
         conversationId,
         origin: conversationId ? "chatbot" : "form",
       });
+      clearTicketDraft();
       let failed = 0;
       for (const file of files) {
         try {

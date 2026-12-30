@@ -90,11 +90,11 @@ export function LiveChunksTab({ documentId, service, refreshKey, onOpenReview }:
       <div className="space-y-3">
         <PipelineUnavailable
           title="Chưa có chunk"
-          description="Chunk được tạo sau khi ADMIN duyệt trích xuất và duyệt sàng lọc ở tab Duyệt & sàng lọc."
+          description="Chunk được tạo sau khi ADMIN duyệt và đưa vào kho ở tab Duyệt & đưa vào kho."
         />
         <div className="flex justify-center">
           <button type="button" onClick={onOpenReview} className={DETAIL_SECONDARY_BUTTON}>
-            Đi tới Duyệt &amp; sàng lọc
+            Đi tới Duyệt &amp; đưa vào kho
           </button>
         </div>
       </div>

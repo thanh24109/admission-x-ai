@@ -1,6 +1,7 @@
-"""JPG/PNG (architecture doc §3.3): only Gemini can read an infographic (Task 3).
+"""JPG/PNG: Tesseract reads the picture on this machine (AUTO), or Gemini does (VLM).
 
-Here the image is only opened with Pillow to check that it is a real, readable picture.
+Gemini reads infographics and photographed tables better; Tesseract costs nothing. The image is
+first opened with Pillow to check that it is a real, readable picture.
 """
 
 from __future__ import annotations
@@ -9,9 +10,11 @@ import io
 
 from PIL import Image, UnidentifiedImageError
 
+from app.ai.ingestion import ocr
+from app.ai.ingestion.epu_chunks import clean_page
 from app.ai.ingestion.models import (
     WARN_NEEDS_VLM,
-    WARN_VLM_NOT_SELECTED,
+    WARN_OCR_LOW_CONFIDENCE,
     ExtractionPlan,
     PageResult,
 )
@@ -35,10 +38,25 @@ def inspect_image(data: bytes) -> tuple[int, int]:
 
 def extract_image(data: bytes, plan: ExtractionPlan) -> PageResult:
     inspect_image(data)
-    if plan.uses_vlm(1, parser_can_read=False):
+    if plan.uses_vlm(1):
         return PageResult(
             1, PageKind.IMAGE, PageMethod.NONE, PageStatus.NEEDS_VLM, warnings=[WARN_NEEDS_VLM]
         )
+    from app.ai.ingestion.pdf import lines_text
+
+    with Image.open(io.BytesIO(data)) as image:
+        read = ocr.read_image(image.convert("RGB"))
+    cleaned = clean_page(read.text, ocr=True)
+    body = lines_text(cleaned.text)
+    original = read.text.strip()
     return PageResult(
-        1, PageKind.IMAGE, PageMethod.NONE, PageStatus.SKIPPED, warnings=[WARN_VLM_NOT_SELECTED]
+        1,
+        PageKind.IMAGE,
+        PageMethod.TESSERACT,
+        PageStatus.EXTRACTED if body else PageStatus.SKIPPED,
+        markdown=body,
+        warnings=[WARN_OCR_LOW_CONFIDENCE] if read.confidence < ocr.LOW_CONFIDENCE else [],
+        confidence=read.confidence,
+        original_text=original if original and original != body else None,
+        dropped_lines=len(cleaned.dropped),
     )

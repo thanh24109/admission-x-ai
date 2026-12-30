@@ -64,7 +64,10 @@ async def test_gemini_reads_the_waiting_pages_switching_models_and_resuming(docs
     client, db, storage = docs_api
     admin = await _token(client)
     doc_id = await uploaded_pdf(client, db, admin, "QĐ 543", _pdf(VIETNAMESE, "IMAGE", BROKEN))
-    assert (await client.post(f"{BASE}/{doc_id}/extract", headers=admin)).status_code == 202
+    plan = {"mode": "by_page", "vlm_pages": [2, 3]}  # Tesseract would read them otherwise
+    assert (
+        await client.post(f"{BASE}/{doc_id}/extract", json=plan, headers=admin)
+    ).status_code == 202
 
     # Page 2 is read by "pro" because "flash" is over quota; then every model is over quota
     # on page 3: the job goes back to the queue without losing page 2.
@@ -95,7 +98,9 @@ async def test_gemini_reads_the_waiting_pages_switching_models_and_resuming(docs
     assert halfway["version"]["extraction_status"] == "needs_vlm"
 
     # Quota is back: the job carries on with page 3 only.
-    await db.conn.execute("update ingestion_jobs set run_after = now() - interval '1 minute' where stage = 'vlm'")
+    await db.conn.execute(
+        "update ingestion_jobs set run_after = now() - interval '1 minute' where stage = 'vlm'"
+    )
     gemini = FakeGemini(_reply("Quy chế đào tạo đại học hệ chính quy"))
     assert await worker_for(db, storage, readers(gemini)).run_once() is True
     assert gemini.models == ["flash"]
@@ -125,7 +130,8 @@ async def test_a_page_gemini_cannot_read_is_flagged_and_can_be_sent_again(docs_a
     admin = await _token(client)
     staff = await _token(client, RoleCode.ACADEMIC_STAFF)
     doc_id = await uploaded_pdf(client, db, admin, "Hướng dẫn", _pdf(VIETNAMESE, "IMAGE", "IMAGE"))
-    await client.post(f"{BASE}/{doc_id}/extract", headers=admin)
+    plan = {"mode": "by_page", "vlm_pages": [2, 3]}
+    await client.post(f"{BASE}/{doc_id}/extract", json=plan, headers=admin)
 
     # Page 2: two replies that do not fit the schema; page 3 is read.
     gemini = FakeGemini("{", '{"blocks": [{"type": "poem"}]}', _reply("Lịch học trực tuyến"))
