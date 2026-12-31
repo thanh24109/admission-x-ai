@@ -10,6 +10,7 @@ import {
   Database,
   BookOpen,
   Users,
+  MessagesSquare,
   Headphones,
   FlaskConical,
   PieChart,
@@ -66,6 +67,19 @@ const navGroups: NavGroup[] = [
     children: [
       { title: "Danh sách người dùng", href: "/admin/users" },
       { title: "Phân quyền", href: "/admin/users/permissions" },
+    ],
+  },
+  {
+    id: "community",
+    title: "Quản lý cộng đồng",
+    icon: MessagesSquare,
+    children: [
+      { title: "Tổng quan", href: "/admin/community" },
+      { title: "Cộng đồng", href: "/admin/community/communities" },
+      { title: "Thử nghiệm AI", href: "/admin/community/ai-lab" },
+      { title: "Quản lý Mod", href: "/admin/community/moderators" },
+      { title: "Quản lý nội dung", href: "/admin/community/content" },
+      { title: "Lệnh bot", href: "/admin/community/bot-commands" },
     ],
   },
   {
