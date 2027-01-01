@@ -1,0 +1,76 @@
+# Production stack on the VPS (see deploy/README.md). Run from /opt/epu-chatbot/app:
+#   docker compose -f deploy/compose.yml up -d
+# DOMAIN and REDIRECT_DOMAINS come from deploy/.env (not secret); the app's secrets from /opt/epu-chatbot/.env.
+name: epu-chatbot
+
+x-api: &api
+  image: epu-chatbot-api
+  restart: unless-stopped
+  environment: &api-env
+    # These win over the mounted .env, so a copy of the development file is safe here.
+    APP_ENV: production
+    DEMO_LOGIN_ENABLED: "false"
+    API_CORS_ORIGINS: https://${DOMAIN:?set DOMAIN in deploy/.env}
+    REFRESH_COOKIE_SECURE: "true"
+    REFRESH_COOKIE_SAMESITE: lax
+    EMBEDDING_ALLOW_DOWNLOAD: "false"
+    PHOBERT_MODEL_PATH: ml/phobert/artifacts/router
+    PHOBERT_MODEL_FILE: model_quantized.onnx
+  volumes:
+    # Read by pydantic-settings, the same parser as in development (passwords may contain $).
+    - /opt/epu-chatbot/.env:/app/.env:ro
+    - /opt/epu-chatbot/models/hf:/models/hf:ro
+    - /opt/epu-chatbot/models/phobert/model_quantized.onnx:/app/ml/phobert/artifacts/router/model_quantized.onnx:ro
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  api:
+    <<: *api
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "workers.ingestion.worker"]
+    depends_on: [api]
+
+  web:
+    image: epu-chatbot-web
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}
+    restart: unless-stopped
+    logging: *logging
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:?set REDIRECT_DOMAINS in deploy/.env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+    logging: *logging
+
+networks:
+  default:
+    # Supabase's direct database host has only an IPv6 address.
+    enable_ipv6: true
+
+volumes:
+  caddy_data:
+  caddy_config:
