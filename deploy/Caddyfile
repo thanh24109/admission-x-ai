@@ -1,0 +1,21 @@
+# HTTPS certificate is obtained and renewed automatically. Web and API share one domain, so the
+# refresh cookie is first-party. Only /api/* reaches FastAPI (not /docs or /health/db).
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# Other names of the site (www, the VPS hostname): comma-separated, sent to the main domain.
+{$REDIRECT_DOMAINS} {
+	redir https://{$DOMAIN}{uri} permanent
+}
