@@ -38,3 +38,6 @@ git -c core.autocrlf=false archive origin/main | ssh root@<IP> 'tar -x -C /opt/e
 
 - Migration không tự chạy: `env.py` từ chối production nếu thiếu `-x allow_production=true`.
 - Worker ở đây và worker trên máy dev dùng chung hàng đợi khi chung database.
+- Đăng nhập nhanh không mật khẩu (chỉ cho buổi demo, ai có link cũng vào được admin): thêm
+  `APP_ENV=development` và `DEMO_LOGIN_ENABLED=true` vào `deploy/.env` rồi `up -d api`; xóa hai dòng
+  đó và `up -d api` để tắt.

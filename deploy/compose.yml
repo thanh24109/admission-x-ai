@@ -8,8 +8,10 @@ x-api: &api
   restart: unless-stopped
   environment: &api-env
     # These win over the mounted .env, so a copy of the development file is safe here.
-    APP_ENV: production
-    DEMO_LOGIN_ENABLED: "false"
+    # Demo quick login (anyone with the link signs in, ADMIN included) needs both of the next two
+    # set in deploy/.env: APP_ENV=development and DEMO_LOGIN_ENABLED=true.
+    APP_ENV: ${APP_ENV:-production}
+    DEMO_LOGIN_ENABLED: ${DEMO_LOGIN_ENABLED:-false}
     API_CORS_ORIGINS: https://${DOMAIN:?set DOMAIN in deploy/.env}
     REFRESH_COOKIE_SECURE: "true"
     REFRESH_COOKIE_SAMESITE: lax
